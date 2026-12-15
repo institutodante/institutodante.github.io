@@ -5,24 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#050508" />
-    <meta name="description" content="DANTE — o app que mostra o seu pulmão vivo e te acompanha até parar de fumar. institutodante.github.io" />
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.json" />
+    <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE — o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
+    <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DANTE" />
     <meta property="og:title" content="DANTE — Pare de fumar hoje" />
-    <meta property="og:description" content="Comece a parar hoje. Pare hoje com o DANTE. Veja o seu pulmão vivo e acompanhe sua recuperação dia após dia." />
+    <meta property="og:description" content="Comece a parar hoje. Pare hoje com o DANTE." />
     <meta property="og:url" content="https://institutodante.github.io/" />
     <meta property="og:image" content="https://institutodante.github.io/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Pulmão em pixel art: metade preto e enfumaçado, metade rosa e brilhando — DANTE, pare de fumar hoje." />
+    <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="DANTE — Pare de fumar hoje" />
     <meta name="twitter:description" content="Comece a parar hoje. Pare hoje com o DANTE." />
     <meta name="twitter:image" content="https://institutodante.github.io/og-image.png" />
-    <title>DANTE — App</title>
+    <!-- Ícone de instalação: a imagem do pulmão escolhida -->
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="shortcut icon" type="image/png" href="favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DANTE" />
+    <link rel="manifest" href="manifest.json" />
+    <title>DANTE — Pare de fumar hoje</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -158,13 +168,38 @@
       .day-counter .big{font-family:var(--px);font-size:clamp(19px,5.6vw,26px);color:var(--ink);line-height:1.6;}
       .day-counter .big b{color:var(--gold-l);font-weight:400;}
       .phase-line{font-family:var(--silk);color:var(--mint);font-size:14.5px;margin-top:6px;letter-spacing:.04em;}
-      .lung-stage{position:relative;margin:8px auto 0;width:min(430px,94vw);}
-      #lungCanvas{width:100%;height:auto;display:block;}
-      .breath-label{
-        position:absolute;top:8px;left:10px;font-family:var(--px);font-size:10px;color:#fff;
-        background:#000a;padding:6px 8px;border:2px solid #ffffff33;line-height:1.7;text-align:left;
-      }
-      .breath-label span{color:var(--gold-l);}
+      .lung-stage{margin:4px auto 0;width:min(500px,96vw);}
+      .lung-art svg{width:100%;height:auto;display:block;}
+      .lung-art .layer{transition:opacity .35s ease;}
+      .lung-art.focusing .layer{opacity:.14;}
+      .lung-art.focusing .layer.hl{opacity:1;filter:drop-shadow(0 0 7px rgba(255,210,63,.55));}
+      .lung-pair{transform-box:fill-box;transform-origin:50% 42%;}
+      .br-calm .lung-pair{animation:brCalm 4.8s ease-in-out infinite;}
+      .br-mid .lung-pair{animation:brMid 3.1s ease-in-out infinite;}
+      .br-fast .lung-pair{animation:brFast 1.7s ease-in-out infinite;}
+      @keyframes brCalm{0%,100%{transform:scale(1,1);}50%{transform:scale(1.035,1.05);}}
+      @keyframes brMid{0%,100%{transform:scale(1,1);}50%{transform:scale(1.02,1.028);}}
+      @keyframes brFast{0%,100%{transform:scale(1,1) translateX(0);}25%{transform:scale(1.013,1.016) translateX(.6px);}55%{transform:scale(1.004,1.006) translateX(-.6px);}80%{transform:scale(1.012,1.015) translateX(.4px);}}
+      .mac{transform-box:fill-box;transform-origin:center;animation:macFloat 5s ease-in-out infinite;}
+      @keyframes macFloat{0%,100%{transform:translate(0,0);}50%{transform:translate(3px,-4px);}}
+      .hotspot{cursor:pointer;}
+      .hs-ring{fill:none;stroke:var(--gold-l);stroke-width:1.6;opacity:.85;transform-box:fill-box;transform-origin:center;animation:hsPulse 2.2s ease-out infinite;}
+      .hs-core{fill:rgba(255,210,63,.16);stroke:none;}
+      .hs-dot{fill:#FFD23F;stroke:#20140a;stroke-width:1;}
+      .hotspot.sel .hs-core{fill:rgba(255,255,255,.3);}
+      .hotspot.sel .hs-dot{fill:#fff;}
+      @keyframes hsPulse{0%{transform:scale(.62);opacity:.95;}70%{transform:scale(1.3);opacity:.2;}100%{transform:scale(1.3);opacity:0;}}
+      .lung-status{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:2px;font-family:var(--silk);font-weight:700;font-size:13.5px;color:var(--gold-l);letter-spacing:.06em;text-align:center;}
+      .ls-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--mint);animation:lsPulse 2.4s ease-in-out infinite;}
+      @keyframes lsPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(.8);}}
+      .lung-hint{text-align:center;color:var(--faint);font-size:13px;line-height:1.5;margin:7px 0 0;}
+      .lung-legend{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center;margin-top:8px;font-family:var(--silk);font-size:12px;color:var(--muted);}
+      .lung-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+      .lung-info{margin:12px auto 0;width:min(500px,96vw);padding:14px 16px;}
+      .li-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+      .li-title{font-family:var(--px);font-size:11px;line-height:1.7;color:var(--gold-l);margin:2px 0 0;}
+      .li-close{flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);border:2px solid var(--line);color:var(--ink);cursor:pointer;font-size:15px;line-height:1;}
+      .li-body{font-size:15.5px;line-height:1.6;color:var(--ink);margin:8px 0 2px;}
       .health-meter{margin:14px auto 0;width:min(430px,94vw);}
       .health-meter .hm-top{display:flex;justify-content:space-between;font-family:var(--silk);font-weight:700;font-size:13px;color:var(--muted);letter-spacing:.05em;margin-bottom:6px;}
       .health-meter .hm-top b{color:var(--ink);}
@@ -273,7 +308,8 @@
       .analysis-wrap{padding:26px 0 40px;text-align:center;}
       .analysis-wrap h1{font-family:var(--px);font-size:clamp(15px,4.6vw,20px);line-height:1.8;margin:0 0 4px;}
       .analysis-wrap .a-sub{color:var(--muted);font-size:15px;line-height:1.55;max-width:400px;margin:0 auto 14px;}
-      #analysisCanvas{width:min(480px,96vw);height:auto;background:#07070e;border:3px solid var(--line);box-shadow:6px 6px 0 #00000088;}
+      .analysis-art{width:min(480px,96vw);margin:0 auto;}
+      .analysis-wrap .lung-info{width:min(480px,96vw);text-align:left;}
       .damage-badge{
         display:inline-block;margin:16px auto 0;font-family:var(--px);font-size:12px;line-height:1.8;
         padding:10px 14px;border:3px solid #000;box-shadow:4px 4px 0 #000;color:#fff;background:var(--blood);
@@ -352,7 +388,7 @@
       .fade-in{animation:fadeUp .45s ease both;}
       @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
       @media (prefers-reduced-motion: reduce){
-        .fade-in,.mic-btn.rec,.mile.now .mile-dot{animation:none;}
+        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot{animation:none !important;}
       }
     </style>
   </head>
@@ -421,7 +457,9 @@
         <p class="pxlabel" style="color:var(--purple-l);font-size:13px;">EQUIPE DANTE · ANÁLISE DO ESPECIALISTA</p>
         <h1>É ASSIM QUE O SEU<br />PULMÃO PODE ESTAR</h1>
         <p class="a-sub" id="analysisSub">Gerado das suas respostas: tempo de uso, quantidade por dia e sintomas.</p>
-        <canvas id="analysisCanvas" width="480" height="430"></canvas>
+        <div id="analysisArt" class="lung-art analysis-art br-calm"></div>
+        <div id="analysisInfo" class="lung-info pxbox hidden"></div>
+        <p class="lung-hint" style="margin:10px auto 0;max-width:440px;">Toque nos pontos luminosos do pulmão para ver o que é cada parte por dentro.</p>
         <div><span class="damage-badge" id="damageBadge">DANO MODERADO</span></div>
         <div class="pxbox analysis-findings">
           <h3>O QUE O ESPECIALISTA VIU</h3>
@@ -451,9 +489,12 @@
             <div class="phase-line" id="phaseLine">FASE ESSENCIAL — os primeiros 14 dias limpos decidem tudo.</div>
           </div>
           <div class="lung-stage">
-            <canvas id="lungCanvas" class="px" width="440" height="400"></canvas>
-            <div class="breath-label" id="breathLabel">RESPIRAÇÃO<br /><span>—</span></div>
+            <div id="lungArt" class="lung-art br-calm"></div>
+            <div class="lung-status"><span class="ls-dot"></span><span id="breathText">RESPIRAÇÃO · —</span></div>
+            <p class="lung-hint">Seu pulmão aberto, por dentro. Toque nos pontos luminosos e descubra o que é cada parte, cada vaso, cada célula.</p>
+            <div class="lung-legend"><span><i style="background:#FBDCE2"></i>vias aéreas</span><span><i style="background:#7183E8"></i>artéria</span><span><i style="background:#F2493F"></i>veia</span><span><i style="background:#FFACBB"></i>alvéolos</span><span><i style="background:#F2B134"></i>macrófagos</span></div>
           </div>
+          <div id="lungInfo" class="lung-info pxbox hidden"></div>
           <div class="health-meter">
             <div class="hm-top"><span>SAÚDE DO PULMÃO</span><b id="healthPct">—</b></div>
             <div class="hm-bar" id="hmBar"></div>
@@ -520,7 +561,7 @@
             <p>Cada fase limpa destrava a próxima. Seu pulmão acompanha você no caminho.</p>
           </div>
           <div class="map-lung">
-            <canvas id="mapLung" class="px" width="440" height="400"></canvas>
+            <div id="mapLung" class="lung-art br-calm"></div>
           </div>
           <div class="trail" id="trail"></div>
           <div class="foot-space"></div>
@@ -748,157 +789,259 @@
         return { streak: streak, totalDays: totalDays, health: health, todayLog: todayLog, lastSmoke: lastSmoke };
       }
 
-      /* ================= pixel lung engine ================= */
-      var LUNG_MAP = [
-        "...................TT...................",
-        "...................TT...................",
-        "...................TT...................",
-        "...................TT...................",
-        "..................TTTT..................",
-        "...................TT...................",
-        ".......LLLLLL...............LLLLLL......",
-        "......LLLLLLLL.............LLLLLLLL.....",
-        ".....LLLLLLLLLL...........LLLLLLLLLL....",
-        "....LLLLLLLLLLLL.........LLLLLLLLLLLL...",
-        "....LLLLLLLLLLLL.........LLLLLLLLLLLL...",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "...LLLLLLLLLLLLLL.......LLLLLLLLLLLLLL..",
-        "....LLLLLLLLLLLL.........LLLLLLLLLLLL...",
-        "....LLLLLLLLLLLL.........LLLLLLLLLLLL...",
-        "....LLLLLLLLLLLL.........LLLLLLLLLLLL...",
-        ".....LLLLLLLLLL...........LLLLLLLLLL....",
-        ".....LLLLLLLLLL...........LLLLLLLLLL....",
-        "......LLLLLLLL.............LLLLLLLL.....",
-        "......LLLLLLLL.............LLLLLLLL.....",
-        ".......LLLLLL...............LLLLLL......",
-        ".......LLLLLL...............LLLLLL......",
-        "........LLLL.................LLLL.......",
-        "........LLLL.................LLLL.......",
-        ".........LL...................LL........",
-        ".........LL...................LL........"
-      ];
-      var BRONCHI = [[17,5],[16,6],[15,7],[14,8],[13,9],[22,5],[23,6],[24,7],[25,8],[26,9]];
-      var MAP_W = 40, MAP_H = LUNG_MAP.length;
-      function cellAt(x,y){
-        if(y===4 && (x===18||x===21)) return "T";
-        for(var i=0;i<BRONCHI.length;i++) if(BRONCHI[i][0]===x && BRONCHI[i][1]===y) return "B";
-        var row = LUNG_MAP[y]; if(!row) return ".";
-        return row.charAt(x) || ".";
-      }
-      function hash2(x,y){ var h = (x*374761393 + y*668265263) ^ 0x5bf03635; h = (h ^ (h>>13)) * 1274126177; return ((h ^ (h>>16)) >>> 0) / 4294967295; }
-      /* ramps per damage level 0..4: [light, base, shadow] */
-      var RAMPS = [
-        ["#FF8FA3","#F26076","#C9405C"],
-        ["#F78CA0","#DE5A72","#B23A55"],
-        ["#D9778A","#B6505F","#8A3D4E"],
-        ["#9A6B74","#75525C","#54404A"],
-        ["#6E565E","#4A3A42","#2E2429"]
-      ];
-      var TAR = "#241A12", TAR_GLINT = "#4A3520", AIRWAY = "#F4C6CF", AIRWAY_D = "#C98A99";
-      function tissueColor(level, x, y){
-        var r = RAMPS[level], h = hash2(x,y);
-        var tarP = [0, 0.05, 0.16, 0.32, 0.5][level];
-        if(h < tarP) return hash2(y,x) < 0.18 ? TAR_GLINT : TAR;
-        if(h > 0.86) return r[0];
-        if(h < 0.3) return r[2];
-        return r[1];
-      }
-      function buildLungCanvas(level){
-        var c = document.createElement("canvas");
-        c.width = MAP_W * 10; c.height = MAP_H * 10;
-        var g = c.getContext("2d");
-        for(var y=0;y<MAP_H;y++) for(var x=0;x<MAP_W;x++){
-          var cell = cellAt(x,y);
-          if(cell === ".") continue;
-          var col;
-          if(cell === "T" || cell === "B") col = hash2(x,y) < 0.3 ? AIRWAY_D : AIRWAY;
-          else col = tissueColor(level, x, y);
-          g.fillStyle = col;
-          g.fillRect(x*10, y*10, 10, 10);
-          if(cell === "L" && hash2(x+99,y) > 0.93){ g.fillStyle = "#00000030"; g.fillRect(x*10, y*10+7, 10, 3); }
+      /* ================= pulmão por dentro: ilustração frontal detalhada e explorável ================= */
+      function rng(seed){ var s = (seed >>> 0) || 1; return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+      function mxPt(p, mir){ return mir ? [480 - p[0], p[1]] : p; }
+      function smoothPath(pts){
+        if(pts.length < 3) return "M" + pts.map(function(p){ return p[0] + "," + p[1]; }).join(" L");
+        var d = "M" + pts[0][0] + "," + pts[0][1];
+        for(var i = 1; i < pts.length - 1; i++){
+          var mx = ((pts[i][0] + pts[i+1][0]) / 2).toFixed(1), my = ((pts[i][1] + pts[i+1][1]) / 2).toFixed(1);
+          d += " Q" + pts[i][0] + "," + pts[i][1] + " " + mx + "," + my;
         }
-        return c;
+        var l = pts[pts.length - 1];
+        return d + " L" + l[0] + "," + l[1];
       }
-      var lungSprites = [0,1,2,3,4].map(buildLungCanvas);
-
-      function drawMacrophage(g, x, y, s){
-        g.fillStyle = "#C9930A"; g.fillRect(x-s, y-s*0.4, s*0.5, s*0.4); g.fillRect(x+s*0.5, y-s*0.4, s*0.5, s*0.4);
-        g.fillStyle = "#F2B134"; g.fillRect(x-s, y-s, s*2, s*2);
-        g.fillStyle = "#FFD23F"; g.fillRect(x-s, y-s, s*2, s*0.6);
-        g.fillStyle = "#1A0F14";
-        g.fillRect(x-s*0.55, y-s*0.25, s*0.3, s*0.3); g.fillRect(x+s*0.28, y-s*0.25, s*0.3, s*0.3);
-        g.fillRect(x-s*0.3, y+s*0.4, s*0.6, s*0.16);
+      function blobPath(cx, cy, r, seed){
+        var rand = rng(seed), n = 9, pts = [], i, a, rr;
+        for(i = 0; i < n; i++){ a = (i / n) * Math.PI * 2; rr = r * (0.7 + rand() * 0.55); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.85]); }
+        function mid(p, q){ return [((p[0] + q[0]) / 2).toFixed(1), ((p[1] + q[1]) / 2).toFixed(1)]; }
+        var m0 = mid(pts[n-1], pts[0]), d = "M" + m0[0] + "," + m0[1];
+        for(i = 0; i < n; i++){ var m = mid(pts[i], pts[(i+1) % n]); d += " Q" + pts[i][0].toFixed(1) + "," + pts[i][1].toFixed(1) + " " + m[0] + "," + m[1]; }
+        return d + " Z";
       }
-      function drawCell(g, x, y, s, color){
-        g.fillStyle = color; g.fillRect(x-s, y-s*0.7, s*2, s*1.4);
-        g.fillStyle = "#7A0E1E"; g.fillRect(x-s*0.4, y-s*0.3, s*0.8, s*0.6);
+      var LUNG_PAL = [
+        { b1:"#FF8296", b2:"#EE5468", deep:"#BC3852", alve:"#FFACBB", alveD:"#E87A90", air:"#FBDCE2", airD:"#D89AA6", art:"#7183E8", vein:"#F2493F" },
+        { b1:"#F57A8E", b2:"#DE5069", deep:"#A83750", alve:"#F6A3B2", alveD:"#D96C82", air:"#F6CFD6", airD:"#CE8E9C", art:"#6878D8", vein:"#E8443A" },
+        { b1:"#CD6E7C", b2:"#A84A5C", deep:"#7C3247", alve:"#DB9AA4", alveD:"#B26A76", air:"#EDC3C9", airD:"#BE8A93", art:"#5A68BC", vein:"#D23A34" },
+        { b1:"#9C6E76", b2:"#75525C", deep:"#4E3941", alve:"#AC8D93", alveD:"#86696F", air:"#D3B8BA", airD:"#A68E90", art:"#4C5896", vein:"#B03230" },
+        { b1:"#6E565E", b2:"#46363F", deep:"#2A2026", alve:"#7E6C72", alveD:"#5C4C52", air:"#B4A3A4", airD:"#847476", art:"#414C7C", vein:"#93302F" }
+      ];
+      var LUNG_OUT_R = "M190,128 C168,100 128,88 102,104 C70,124 58,180 60,240 C62,310 74,372 104,402 C128,426 176,428 198,404 C214,386 214,340 212,292 C210,232 204,172 190,128 Z";
+      var LUNG_OUT_L = "M290,128 C312,100 352,88 378,104 C410,124 422,180 420,240 C418,308 406,372 376,402 C352,426 306,428 284,405 C274,394 276,372 268,352 C260,332 266,312 267,288 C269,230 276,172 290,128 Z";
+      var TREE_R = [
+        { p:[[186,156],[170,174]], w:11 },
+        { p:[[172,168],[150,146],[132,128],[116,112]], w:6.5 },
+        { p:[[146,142],[122,144],[106,158]], w:4 },
+        { p:[[170,178],[146,182],[122,182],[100,178]], w:6 },
+        { p:[[128,184],[112,196],[100,212],[96,230]], w:3.8 },
+        { p:[[168,180],[158,220],[150,268],[146,316]], w:6.5 },
+        { p:[[154,232],[132,240],[112,254],[98,272]], w:3.8 },
+        { p:[[149,282],[128,292],[110,306],[100,324]], w:3.8 },
+        { p:[[146,316],[138,344],[132,368],[134,392]], w:4.2 },
+        { p:[[152,262],[168,292],[182,330],[188,368]], w:3.8 },
+        { p:[[182,330],[190,352],[194,372],[192,394]], w:3.2 }
+      ];
+      var ART_R = [
+        { p:[[196,172],[172,198],[152,242],[143,300],[140,340],[148,398]], w:5.5 },
+        { p:[[170,206],[142,200],[118,196],[96,202]], w:3.4 },
+        { p:[[180,184],[158,160],[138,142],[120,130]], w:3.4 }
+      ];
+      var VEIN_R = [
+        { p:[[206,192],[188,232],[178,286],[179,340],[184,392],[193,406]], w:5.5 },
+        { p:[[188,242],[162,254],[138,274],[121,297]], w:3.4 },
+        { p:[[194,208],[174,182],[154,162],[133,149]], w:3.4 }
+      ];
+      var TAR_SPOTS = [
+        { p:[150,336], r:21, min:1 }, { p:[118,246], r:13, min:1 },
+        { p:[176,206], r:12, min:2 }, { p:[104,368], r:16, min:2 },
+        { p:[140,286], r:22, min:3 }, { p:[196,300], r:13, min:3 },
+        { p:[120,150], r:15, min:4 }, { p:[168,392], r:17, min:4 }
+      ];
+      var HOTSPOTS = [
+        ["traqueia",240,38],["cilios",225,102],["bronquios",197,128],["bronquiolos",126,182],
+        ["alveolos",100,322],["arteria",150,238],["veia",181,300],["capilares",356,150],
+        ["hemacias",300,314],["macrofagos",134,318],["tecido",166,352]
+      ];
+      var LUNG_INFO = {
+        traqueia:   { t:"TRAQUEIA", d:"O tubo principal do ar. É por aqui que o ar entra e sai, milhares de vezes por dia. Os anéis de cartilagem — essas listras que você vê — mantêm o tubo sempre aberto, como uma mangueira reforçada." },
+        bronquios:  { t:"BRÔNQUIOS", d:"A traqueia se divide em dois brônquios, um para cada pulmão: são as avenidas que levam o ar para dentro. A fumaça quente irrita e inflama essas paredes a cada tragada." },
+        bronquiolos:{ t:"BRONQUÍOLOS", d:"As avenidas viram ruas e becos: tubos cada vez mais finos que espalham o ar por todo o pulmão. Quando eles inflamam e estreitam, o ar passa com dificuldade — é daí que vem o chiado no peito." },
+        alveolos:   { t:"ALVÉOLOS", d:"Mais de 300 milhões de saquinhos microscópicos em cachos, no fim de cada bronquíolo. É aqui que o oxigênio entra no sangue e o gás carbônico sai. A fumaça destrói as paredes deles — e alvéolo destruído não volta." },
+        arteria:    { t:"ARTÉRIA PULMONAR · AZUL", d:"Ela traz do coração o sangue pobre em oxigênio e carregado de gás carbônico, para ser limpo ao passar pelos alvéolos. É a única artéria do corpo que carrega sangue 'sujo'." },
+        veia:       { t:"VEIA PULMONAR · VERMELHA", d:"Ela leva de volta ao coração o sangue já rico em oxigênio, pronto para alimentar o corpo inteiro. Sangue bem oxigenado é vermelho vivo — é essa cor que some quando o pulmão está tomado pela fumaça." },
+        capilares:  { t:"CAPILARES", d:"Uma rede de vasos mais finos que um fio de cabelo, enrolada em volta de cada alvéolo. É atravessando essa parede finíssima que o oxigênio passa para o sangue e o gás carbônico sai." },
+        cilios:     { t:"CÍLIOS", d:"Milhares de vassourinhas microscópicas que revestem as vias aéreas e varrem muco, poeira e alcatrão para fora, sem parar, dia e noite. A fumaça paralisa os cílios — e a sujeira fica presa aí dentro." },
+        macrofagos: { t:"MACRÓFAGOS · OS FAXINEIROS DOURADOS", d:"São as células de limpeza do pulmão: elas engolem e digerem partículas de fumaça e alcatrão. Em quem fuma muito, ficam sobrecarregadas e morrem tentando limpar. Cada dia sem fumar devolve força a essa equipe." },
+        hemacias:   { t:"HEMÁCIAS · CÉLULAS DO SANGUE", d:"As células vermelhas que você vê correndo pelos vasos pegam o oxigênio nos alvéolos e entregam em cada canto do corpo. Em fumantes, parte delas vai ocupada pelo monóxido de carbono da fumaça — e o corpo recebe menos oxigênio do que precisa." },
+        tecido:     { t:"TECIDO PULMONAR", d:"Rosa, elástico e cheio de ar: é assim que o pulmão é por dentro quando está saudável. Ele se enche e esvazia como uma esponja viva — e a cada dia limpo, volta a trabalhar melhor." },
+        alcatrao:   { t:"ALCATRÃO ACUMULADO", d:"Essa mancha escura é alcatrão: a mesma base do asfalto, grudada no tecido do pulmão. Ela sufoca os alvéolos em volta, escurece o tecido e sobrecarrega os macrófagos. Parando de fumar, a limpeza recomeça — e você acompanha ela aqui, dia após dia." }
+      };
+      var LAYER_MAP = { traqueia:["trachea"], bronquios:["bronchi"], bronquiolos:["bronchioles"], alveolos:["alveoli"], arteria:["artery"], veia:["vein"], capilares:["capillaries"], cilios:["cilia"], macrofagos:["macrophages"], hemacias:["artery","vein"], tecido:["tar"] };
+      function clusterSVG(cx, cy, s, pal, level, seed){
+        var rand = rng(seed), out = "", shrink = level >= 3 ? 0.7 : 1;
+        var fill = level >= 4 ? "#8A767C" : pal.alve;
+        var offs = [[0,0],[-1,-0.6],[1,-0.7],[-0.8,0.7],[0.9,0.6],[0.1,-1.1],[-0.2,1.05]];
+        for(var i = 0; i < offs.length; i++){
+          var r = (i === 0 ? 6.6 : 4.4 + rand() * 2.4) * s * shrink;
+          out += '<circle cx="' + (cx + offs[i][0] * 8.6 * s).toFixed(1) + '" cy="' + (cy + offs[i][1] * 8.6 * s).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" stroke="' + pal.alveD + '" stroke-width="1.4"/>';
+        }
+        return out + '<circle cx="' + (cx - 2 * s).toFixed(1) + '" cy="' + (cy - 2.6 * s).toFixed(1) + '" r="' + (2.1 * s * shrink).toFixed(1) + '" fill="#ffffff" opacity="0.32"/>';
       }
-      var smokePool = [], macPool = [], cellPool = [];
-      function initParticles(w, h){
-        smokePool = []; macPool = []; cellPool = [];
-        for(var i=0;i<26;i++) smokePool.push({ x: Math.random()*w, y: Math.random()*h, s: 4+Math.random()*9, v: 0.25+Math.random()*0.6, drift: Math.random()*6.28 });
-        for(var j=0;j<7;j++) macPool.push({ x: 40+Math.random()*(w-80), y: 90+Math.random()*(h-160), s: 5+Math.random()*3, ph: Math.random()*6.28 });
-        for(var k=0;k<16;k++) cellPool.push({ x: Math.random()*w, y: h*0.86 + Math.random()*h*0.12, s: 4+Math.random()*3, v: 0.3+Math.random()*0.8 });
+      function macrophageSVG(x, y, s, dull, delay){
+        var fill = dull ? "#B08A34" : "#F2B134", shade = dull ? "#7A5E22" : "#C9930A";
+        return '<g class="mac" style="animation-delay:' + delay + 's" transform="translate(' + x + ',' + y + ') scale(' + s + ')">'
+          + '<path d="' + blobPath(0, 0, 11, x * 7 + y) + '" fill="' + fill + '" stroke="' + shade + '" stroke-width="1.6"/>'
+          + '<circle cx="-2" cy="1" r="4" fill="' + shade + '" opacity="0.75"/>'
+          + '<circle cx="3.4" cy="-3.4" r="1.7" fill="#FFE9A8" opacity="0.9"/></g>';
       }
-      initParticles(440, 400);
-
-      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var lungAnims = [];
-      function animateLung(canvas, getHealth, getLevel){
-        if(!canvas) return;
-        var g = canvas.getContext("2d");
-        var W = canvas.width, H = canvas.height;
-        var anim = { t: Math.random()*1000, raf: null };
-        function frame(){
-          if(canvas.offsetParent === null && canvas.id !== "loginLung"){ anim.raf = requestAnimationFrame(frame); return; }
-          var health = getHealth(), level = getLevel();
-          anim.t += 1;
-          var t = anim.t / 60;
-          /* breathing: damaged = fast, shallow, with effort jitter; healthy = slow and deep */
-          var period = 4.6 - (100 - health) * 0.032;          /* 1.4s .. 4.6s */
-          var depth  = 0.018 + (health/100) * 0.045;          /* shallow .. deep */
-          var ph = (t % period) / period;
-          var breath = Math.sin(ph * Math.PI * 2 - Math.PI/2) * 0.5 + 0.5; /* 0..1 */
-          var jitter = health < 40 ? (hash2(Math.floor(t*9), 7) - 0.5) * 0.012 * (1 - breath) : 0;
-          var sx = 1 + breath * depth + jitter, sy = 1 + breath * depth * 0.75;
-          g.clearRect(0,0,W,H);
-          /* smoke puffs behind when health is low */
-          var smokeAlpha = Math.max(0, (55 - health) / 55);
-          if(smokeAlpha > 0){
-            smokePool.forEach(function(p){
-              p.y -= p.v * (0.5 + smokeAlpha); p.x += Math.sin(t + p.drift) * 0.3;
-              if(p.y < -14){ p.y = H * 0.55 + Math.random()*40; p.x = W*0.3 + Math.random()*W*0.4; }
-              g.fillStyle = "rgba(107,114,128," + (0.35 * smokeAlpha).toFixed(3) + ")";
-              g.fillRect(Math.round(p.x/4)*4, Math.round(p.y/4)*4, p.s, p.s);
-            });
-          }
-          /* lung sprite, breathing from center */
-          var spr = lungSprites[level];
-          var dw = W * 0.92 * sx, dh = (W * 0.92 * (MAP_H/MAP_W)) * sy;
-          g.imageSmoothingEnabled = false;
-          g.drawImage(spr, (W-dw)/2, H*0.06 + (H*0.78 - dh)/2, dw, dh);
-          /* blood cells flowing at the bottom */
-          cellPool.forEach(function(p){
-            p.x += p.v; if(p.x > W + 10){ p.x = -10; p.y = H*0.86 + Math.random()*H*0.12; }
-            drawCell(g, p.x, p.y, p.s, health > 35 ? "#E63946" : "#8E2434");
+      function vesselLayer(branches, mir, color, deep, flowId){
+        var out = "", i, pts, d;
+        for(i = 0; i < branches.length; i++){
+          pts = branches[i].p.map(function(p){ return mxPt(p, mir); });
+          d = smoothPath(pts);
+          out += '<path d="' + d + '" fill="none" stroke="' + deep + '" stroke-width="' + (branches[i].w + 2.6) + '" stroke-linecap="round" opacity="0.45"/>';
+          out += '<path' + (i === 0 ? ' id="' + flowId + '"' : '') + ' d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + branches[i].w + '" stroke-linecap="round"/>';
+        }
+        return out;
+      }
+      function flowCells(pathId, color, dur, count){
+        var out = "";
+        for(var i = 0; i < count; i++){
+          out += '<circle r="4.1" fill="' + color + '" stroke="#5E0A16" stroke-width="1"><animateMotion dur="' + dur + 's" begin="' + (-i * (dur / count)).toFixed(1) + 's" repeatCount="indefinite"><mpath href="#' + pathId + '"/></animateMotion></circle>';
+        }
+        return out;
+      }
+      function lungSide(mir, pal, level, uid){
+        var side = mir ? "L" : "R", out = "<g>", i;
+        out += '<path d="' + (mir ? LUNG_OUT_L : LUNG_OUT_R) + '" fill="url(#base-' + uid + ')" stroke="' + pal.deep + '" stroke-width="3"/>';
+        out += '<g clip-path="url(#clip' + side + '-' + uid + ')">';
+        var rand = rng(mir ? 777 : 333), tex = "", x, y, r;
+        for(i = 0; i < 44; i++){
+          x = (mir ? 268 : 62) + rand() * 148; y = 96 + rand() * 316; r = 5 + rand() * 11;
+          tex += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r.toFixed(0) + '" fill="' + (rand() > 0.5 ? "#ffffff" : "#7A1020") + '" opacity="' + (0.04 + rand() * 0.05).toFixed(2) + '"/>';
+        }
+        out += '<g class="layer" data-layer="tissue">' + tex + '<ellipse cx="' + (mir ? 345 : 135) + '" cy="180" rx="86" ry="120" fill="#ffffff" opacity="0.07"/></g>';
+        var cap = "", crand = rng(mir ? 4242 : 2424);
+        for(i = 0; i < 13; i++){
+          var cx0 = (mir ? 276 : 70) + crand() * 130, cy0 = 108 + crand() * 290;
+          var c1x = cx0 + (crand() * 36 - 18), c1y = cy0 + 16 + crand() * 22, ex = cx0 + (crand() * 30 - 15), ey = cy0 + 34 + crand() * 26;
+          cap += '<path d="M' + cx0.toFixed(0) + ',' + cy0.toFixed(0) + ' Q' + c1x.toFixed(0) + ',' + c1y.toFixed(0) + ' ' + ex.toFixed(0) + ',' + ey.toFixed(0) + '" fill="none" stroke="' + (i % 2 ? pal.vein : pal.art) + '" stroke-width="1.3" opacity="0.5"/>';
+        }
+        out += '<g class="layer" data-layer="capillaries">' + cap + '</g>';
+        if(level >= 1){
+          var tar = "";
+          TAR_SPOTS.forEach(function(ts, ti){
+            if(level < ts.min) return;
+            var tp = mxPt(ts.p, mir), tr = ts.r * (level >= 4 ? 1.3 : 1);
+            tar += '<path d="' + blobPath(tp[0], tp[1], tr, 90 + ti * 13 + (mir ? 5 : 0)) + '" fill="#211408" opacity="0.94"/>';
+            tar += '<circle cx="' + (tp[0] - tr * 0.3).toFixed(1) + '" cy="' + (tp[1] - tr * 0.25).toFixed(1) + '" r="' + (tr * 0.16).toFixed(1) + '" fill="#4A3520"/>';
           });
-          /* macrophages cleaning when recovering */
-          if(health > 42){
-            var n = Math.min(macPool.length, 2 + Math.floor((health - 42) / 10));
-            for(var i=0;i<n;i++){
-              var m = macPool[i];
-              var mx = m.x + Math.sin(t*0.7 + m.ph) * 16, my = m.y + Math.cos(t*0.5 + m.ph) * 10;
-              drawMacrophage(g, mx, my, m.s);
-            }
+          if(level >= 3){
+            tar += '<ellipse cx="' + (mir ? 340 : 140) + '" cy="282" rx="58" ry="82" fill="url(#infl-' + uid + ')"/>';
+            tar += '<path d="' + blobPath(mir ? 366 : 114, 148, 24, 55) + '" fill="#57464B" opacity="0.6"/>';
           }
-          if(!reducedMotion) anim.raf = requestAnimationFrame(frame);
+          if(level >= 4) tar += '<rect x="40" y="70" width="400" height="370" fill="#120609" opacity="0.34"/>';
+          out += '<g class="layer" data-layer="tar">' + tar + '</g>';
         }
-        frame();
-        lungAnims.push(anim);
+        out += '<g class="layer" data-layer="artery">' + vesselLayer(ART_R, mir, pal.art, pal.deep, "flowA" + side + "-" + uid) + flowCells("flowA" + side + "-" + uid, "#C74B57", 8, 3) + '</g>';
+        out += '<g class="layer" data-layer="vein">' + vesselLayer(VEIN_R, mir, pal.vein, pal.deep, "flowV" + side + "-" + uid) + flowCells("flowV" + side + "-" + uid, "#FF6B6B", 6.5, 3) + '</g>';
+        var big = "", small = "", clusters = "";
+        TREE_R.forEach(function(br, bi){
+          var pts = br.p.map(function(p){ return mxPt(p, mir); });
+          var sp = '<path d="' + smoothPath(pts) + '" fill="none" stroke="' + pal.air + '" stroke-width="' + br.w + '" stroke-linecap="round"/>';
+          if(br.w >= 5.5) big += sp; else small += sp;
+          var end = pts[pts.length - 1];
+          clusters += clusterSVG(end[0], end[1], br.w >= 5.5 ? 1.05 : 0.92, pal, level, 500 + bi * 31 + (mir ? 7 : 0));
+        });
+        out += '<g class="layer" data-layer="bronchi">' + big + '</g>';
+        out += '<g class="layer" data-layer="bronchioles">' + small + '</g>';
+        out += '<g class="layer" data-layer="alveoli">' + clusters + '</g>';
+        var macs = "";
+        [[134,318],[184,352]].forEach(function(mp, mi){
+          var showIt = !mir ? (mi === 0 || level <= 3) : (mi === 0 && level <= 2);
+          if(!showIt) return;
+          var pp = mxPt(mp, mir);
+          macs += macrophageSVG(pp[0], pp[1], 1.05, level >= 3, (mi * 1.3 + (mir ? 0.6 : 0)).toFixed(1));
+        });
+        out += '<g class="layer" data-layer="macrophages">' + macs + '</g>';
+        var fis = mir ? [[[280,196],[316,252],[356,318],[386,370]], [[272,232],[312,240],[348,236],[368,228]]] : [[[200,196],[164,252],[124,318],[94,370]], [[208,232],[168,240],[132,236],[112,228]]];
+        out += '<path d="' + smoothPath(fis[0]) + '" fill="none" stroke="' + pal.deep + '" stroke-width="2" opacity="0.35"/>';
+        out += '<path d="' + smoothPath(fis[1]) + '" fill="none" stroke="' + pal.deep + '" stroke-width="2" opacity="0.3"/>';
+        out += '</g>';
+        out += '<path d="' + (mir ? LUNG_OUT_L : LUNG_OUT_R) + '" fill="none" stroke="' + pal.deep + '" stroke-width="3"/>';
+        return out + '</g>';
+      }
+      function buildLungSVG(level, uid, interactive){
+        var pal = LUNG_PAL[level];
+        var s = '<svg viewBox="0 0 480 470" role="img" aria-label="Pulmão aberto de frente, mostrando por dentro as vias aéreas, os vasos sanguíneos e os alvéolos" xmlns="http://www.w3.org/2000/svg">';
+        s += '<defs>'
+          + '<linearGradient id="base-' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + pal.b1 + '"/><stop offset="0.55" stop-color="' + pal.b2 + '"/><stop offset="1" stop-color="' + pal.deep + '"/></linearGradient>'
+          + '<linearGradient id="air-' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + pal.air + '"/><stop offset="1" stop-color="' + pal.airD + '"/></linearGradient>'
+          + '<radialGradient id="infl-' + uid + '"><stop offset="0" stop-color="#FF5A3C" stop-opacity="0.5"/><stop offset="1" stop-color="#FF5A3C" stop-opacity="0"/></radialGradient>'
+          + '<radialGradient id="glow-' + uid + '"><stop offset="0" stop-color="' + pal.b2 + '" stop-opacity="0.28"/><stop offset="1" stop-color="' + pal.b2 + '" stop-opacity="0"/></radialGradient>'
+          + '<clipPath id="clipR-' + uid + '"><path d="' + LUNG_OUT_R + '"/></clipPath>'
+          + '<clipPath id="clipL-' + uid + '"><path d="' + LUNG_OUT_L + '"/></clipPath>'
+          + '</defs>';
+        s += '<ellipse cx="240" cy="250" rx="225" ry="215" fill="url(#glow-' + uid + ')"/>';
+        s += '<g class="lung-pair">';
+        var rings = "", yy;
+        for(yy = 18; yy <= 88; yy += 14) rings += '<line x1="227.5" y1="' + yy + '" x2="252.5" y2="' + yy + '" stroke="' + pal.airD + '" stroke-width="3" opacity="0.85"/>';
+        s += '<g class="layer" data-layer="trachea"><path d="M226,2 L254,2 L252,94 C252,103 247,109 240,109 C233,109 228,103 228,94 Z" fill="url(#air-' + uid + ')" stroke="' + pal.airD + '" stroke-width="2"/>'
+          + '<rect x="234" y="8" width="12" height="86" fill="#6E3B47" opacity="0.5"/>' + rings + '</g>';
+        var cil = "", cy2;
+        for(cy2 = 26; cy2 <= 88; cy2 += 8){
+          cil += '<line x1="233" y1="' + cy2 + '" x2="229.5" y2="' + (cy2 + 4) + '" stroke="#FFE3EA" stroke-width="1.7"/>';
+          cil += '<line x1="247" y1="' + cy2 + '" x2="250.5" y2="' + (cy2 + 4) + '" stroke="#FFE3EA" stroke-width="1.7"/>';
+        }
+        s += '<g class="layer" data-layer="cilia">' + cil + '</g>';
+        var mbR = smoothPath([[240,100],[214,116],[190,134],[181,152]]);
+        var mbL = smoothPath([[240,100],[266,116],[290,134],[299,152]]);
+        s += '<g class="layer" data-layer="bronchi">'
+          + '<path d="' + mbR + '" fill="none" stroke="' + pal.air + '" stroke-width="15" stroke-linecap="round"/>'
+          + '<path d="' + mbL + '" fill="none" stroke="' + pal.air + '" stroke-width="15" stroke-linecap="round"/>'
+          + '<path d="' + mbR + '" fill="none" stroke="#6E3B47" stroke-width="6" stroke-linecap="round" opacity="0.4"/>'
+          + '<path d="' + mbL + '" fill="none" stroke="#6E3B47" stroke-width="6" stroke-linecap="round" opacity="0.4"/></g>';
+        s += lungSide(false, pal, level, uid);
+        s += lungSide(true, pal, level, uid);
+        s += '</g>';
+        if(interactive){
+          s += '<g class="hotspots">';
+          HOTSPOTS.forEach(function(h){
+            s += '<g class="hotspot" data-part="' + h[0] + '" transform="translate(' + h[1] + ',' + h[2] + ')"><circle class="hs-ring" r="12"/><circle class="hs-core" r="8"/><circle class="hs-dot" r="3.4"/></g>';
+          });
+          s += '</g>';
+        }
+        return s + '</svg>';
+      }
+      function lungInfoHTML(){
+        return '<div class="li-head"><h4 class="li-title">—</h4><button type="button" class="li-close" aria-label="Fechar explicação">✕</button></div><p class="li-body"></p>';
+      }
+      function clearExplore(artEl, infoEl){
+        if(artEl) artEl.classList.remove("focusing");
+        if(infoEl) infoEl.classList.add("hidden");
+      }
+      function setupExplore(artEl, infoEl, level){
+        if(!artEl || !infoEl) return;
+        if(!infoEl.dataset.ready){
+          infoEl.innerHTML = lungInfoHTML();
+          infoEl.dataset.ready = "1";
+          infoEl.querySelector(".li-close").addEventListener("click", function(){
+            infoEl.classList.add("hidden");
+            var owner = infoEl.dataset.owner ? document.getElementById(infoEl.dataset.owner) : null;
+            if(owner){ owner.classList.remove("focusing"); owner.querySelectorAll(".hotspot").forEach(function(o){ o.classList.remove("sel"); }); }
+          });
+        }
+        infoEl.dataset.owner = artEl.id;
+        artEl.querySelectorAll(".hotspot").forEach(function(hs){
+          hs.addEventListener("click", function(){
+            var part = hs.getAttribute("data-part");
+            var info = LUNG_INFO[part], layers = LAYER_MAP[part] || [];
+            if(part === "tecido"){
+              if(level > 0) info = LUNG_INFO.alcatrao;
+              else { info = LUNG_INFO.tecido; layers = ["tissue"]; }
+            }
+            artEl.classList.add("focusing");
+            artEl.querySelectorAll(".layer").forEach(function(el){
+              el.classList.toggle("hl", layers.indexOf(el.getAttribute("data-layer")) >= 0);
+            });
+            artEl.querySelectorAll(".hotspot").forEach(function(o){ o.classList.toggle("sel", o === hs); });
+            infoEl.querySelector(".li-title").textContent = info.t;
+            infoEl.querySelector(".li-body").textContent = info.d;
+            infoEl.classList.remove("hidden");
+            infoEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          });
+        });
       }
 
       /* ================= specialists ================= */
@@ -1016,9 +1159,14 @@
           bar.appendChild(seg);
         }
         $("healthPct").textContent = panelHealth + "%";
-        /* breath label */
+        /* living lung: detailed frontal cutaway, rebuilt with the current state */
         var bl = panelHealth < 30 ? "CURTA · RÁPIDA · COM ESFORÇO" : panelHealth < 55 ? "CURTA · ACELERADA" : panelHealth < 78 ? "MELHORANDO · MAIS FUNDA" : "FUNDA · CALMA · LIVRE";
-        $("breathLabel").innerHTML = "RESPIRAÇÃO<br /><span>" + bl + "</span>";
+        $("breathText").textContent = "RESPIRAÇÃO · " + bl;
+        var art = $("lungArt");
+        art.innerHTML = buildLungSVG(panelLevel, "panel", true);
+        art.className = "lung-art " + (panelHealth < 35 ? "br-fast" : panelHealth < 65 ? "br-mid" : "br-calm");
+        clearExplore(art, $("lungInfo"));
+        setupExplore(art, $("lungInfo"), panelLevel);
         /* notice */
         var nb = $("noticeBox"), today = j.todayLog;
         if(today && today.smoked > 0){
@@ -1156,6 +1304,9 @@
       ];
       function renderMapa(){
         var user = currentUser(); if(!user) return;
+        var ml = $("mapLung");
+        ml.innerHTML = buildLungSVG(user.damage ? user.damage.level : 2, "map", false);
+        ml.className = "lung-art br-calm";
         var j = journey(user);
         var elapsed = j.streak + (j.todayLog && j.todayLog.smoked === 0 ? 1 : 0);
         var trail = $("trail"); trail.innerHTML = "";
@@ -1174,50 +1325,12 @@
       /* ================= analysis ================= */
       function renderAnalysis(){
         var user = currentUser(); if(!user || !user.damage) return;
-        var c = $("analysisCanvas"), g = c.getContext("2d");
-        var W = c.width, H = c.height;
-        g.clearRect(0,0,W,H);
-        g.fillStyle = "#07070e"; g.fillRect(0,0,W,H);
         var level = user.damage.level;
-        var spr = lungSprites[level];
-        var dw = 284, dh = 284 * (MAP_H/MAP_W);
-        g.imageSmoothingEnabled = false;
-        g.drawImage(spr, (W-dw)/2, 26, dw, dh);
-        /* dashed labels: left side anchored left, right side anchored right — never clipped */
-        var labels = [];
-        if(level >= 1) labels.push({ text:"ALCATRÃO", sub:"acumulado", ax: 316, ay: 126, side:"r", ty: 94 });
-        if(level >= 2) labels.push({ text:"CÍLIOS", sub:"danificados", ax: 164, ay: 110, side:"l", ty: 80 });
-        if(level >= 3) labels.push({ text:"TECIDO", sub:"inflamado", ax: 164, ay: 216, side:"l", ty: 238 });
-        if(level >= 4) labels.push({ text:"TROCA DE O₂", sub:"comprometida", ax: 316, ay: 224, side:"r", ty: 250 });
-        if(level === 0) labels.push({ text:"FUMAÇA", sub:"recente", ax: 312, ay: 110, side:"r", ty: 86 });
-        labels.forEach(function(L){
-          var tx = L.side === "l" ? 10 : W - 10;
-          var lineEndX = L.side === "l" ? 112 : W - 112;
-          /* legibility backing */
-          g.font = "10px 'Press Start 2P', monospace";
-          var wT = g.measureText(L.text).width;
-          g.font = "9px 'Press Start 2P', monospace";
-          var wS = g.measureText(L.sub.toUpperCase()).width;
-          var bw = Math.max(wT, wS) + 14;
-          var bx = L.side === "l" ? tx - 5 : tx - bw + 5;
-          g.fillStyle = "rgba(4,4,9,.78)";
-          g.fillRect(bx, L.ty - 15, bw, 40);
-          g.strokeStyle = "#F2B134"; g.lineWidth = 2; g.setLineDash([5,5]);
-          g.beginPath(); g.moveTo(L.ax, L.ay); g.lineTo(lineEndX, L.ty + 4); g.stroke();
-          g.setLineDash([]);
-          g.fillStyle = "#F2B134"; g.fillRect(L.ax-4, L.ay-4, 8, 8);
-          g.textAlign = L.side === "l" ? "left" : "right";
-          g.fillStyle = "#FFFFFF"; g.font = "10px 'Press Start 2P', monospace";
-          g.fillText(L.text, tx, L.ty);
-          g.fillStyle = "#FFD23F"; g.font = "9px 'Press Start 2P', monospace";
-          g.fillText(L.sub.toUpperCase(), tx, L.ty + 19);
-        });
-        g.textAlign = "left";
-        /* macrophage legend */
-        drawMacrophage(g, 34, H - 30, 7);
-        g.fillStyle = "rgba(4,4,9,.78)"; g.fillRect(48, H - 44, 330, 24);
-        g.fillStyle = "#FFD23F"; g.font = "9px 'Press Start 2P', monospace";
-        g.fillText("MACRÓFAGO = FAXINEIRO DO PULMÃO", 54, H - 27);
+        var art = $("analysisArt");
+        art.innerHTML = buildLungSVG(level, "analysis", true);
+        art.className = "lung-art analysis-art br-calm";
+        clearExplore(art, $("analysisInfo"));
+        setupExplore(art, $("analysisInfo"), level);
         var badge = $("damageBadge");
         badge.textContent = DAMAGE_NAMES[level];
         badge.style.background = ["#2fae8c","#C9930A","#FF7B00","#D7263D","#7A0E1E"][level];
@@ -1226,7 +1339,7 @@
           var li = document.createElement("li"); li.textContent = f; fl.appendChild(li);
         });
         var sub = substanceById(user.substance);
-        $("analysisSub").textContent = "Baseado em " + user.damage.unitsPerDay + " " + sub.unit + "/dia × " + (user.quiz.years || 1) + " anos de uso" + (user.damage.symptoms ? ", com " + user.damage.symptoms + (user.damage.symptoms === 1 ? " sintoma relatado" : " sintomas relatados") : "") + ".";
+        $("analysisSub").textContent = "Baseado em " + user.damage.unitsPerDay + " " + sub.unit + "/dia × " + (user.quiz.years || 1) + " anos de uso" + (user.damage.symptoms ? ", com " + user.damage.symptoms + (user.damage.symptoms === 1 ? " sintoma relatado" : " sintomas relatados") : "") + ". Toque nos pontos do pulmão para ver cada parte por dentro.";
       }
       $("toPanelBtn").addEventListener("click", function(){
         show("screen-app"); setTab("panel"); renderPanel(); showSpecialist(specIdx); restartSpecTimer();
@@ -1476,10 +1589,6 @@
         $("admModal").classList.remove("hidden");
       }
       $("admClose").addEventListener("click", function(){ $("admModal").classList.add("hidden"); });
-
-      /* ================= living lungs ================= */
-      animateLung($("lungCanvas"), function(){ var u = currentUser(); return u && u.damage ? journey(u).health : panelHealth; }, function(){ var u = currentUser(); return u && u.damage ? u.damage.level : panelLevel; });
-      animateLung($("mapLung"), function(){ var u = currentUser(); return u && u.damage ? journey(u).health : panelHealth; }, function(){ var u = currentUser(); return u && u.damage ? u.damage.level : panelLevel; });
 
       /* ================= boot ================= */
       var bootUser = currentUser();
