@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261215.13" />
+    <meta name="dante-build" content="20261215.14" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -227,17 +227,22 @@
         border-top:2px solid var(--line);display:flex;justify-content:center;
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
       }
-      .tabbar-in{display:flex;width:100%;max-width:560px;align-items:flex-end;}
-      /* microfone no CENTRO da barra inferior: botão herói da navegação */
-      .tab-mic{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;background:none;border:none;cursor:pointer;padding:0 0 7px;position:relative;}
+      /* Barra em 4 colunas EXATAMENTE iguais (grid), em qualquer largura:
+         nenhum item empurra o outro, nada vaza pra fora e a área segura
+         do aparelho é respeitada pelo padding da própria barra. */
+      .tabbar-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:560px;margin:0 auto;align-items:stretch;}
+      /* microfone no CENTRO da barra inferior: destaque CONTIDO na barra.
+         Sem margem negativa: a esfera cabe inteira na altura da barra,
+         não vaza pra cima nem sobrepõe o conteúdo da tela. */
+      .tab-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:7px 2px 6px;position:relative;min-width:0;min-height:88px;}
       .tab-mic .mic-orb{
-        width:60px;height:60px;border-radius:50%;background:var(--blood);border:3px solid rgba(0,0,0,.35);
-        box-shadow:0 10px 22px rgba(0,0,0,.5), 0 0 0 3px #d7263d44;display:flex;align-items:center;justify-content:center;
-        margin-top:-24px;color:#fff;position:relative;
+        width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--blood);border:3px solid rgba(0,0,0,.35);
+        box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 0 3px #d7263d44;display:flex;align-items:center;justify-content:center;
+        margin:0;color:#fff;position:relative;
       }
       .tab-mic:active .mic-orb{transform:translateY(2px);}
-      .tab-mic svg{width:24px;height:34px;display:block;}
-      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:var(--gold-l);margin-top:5px;}
+      .tab-mic svg{width:20px;height:29px;display:block;}
+      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:var(--gold-l);line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;}
       .tab-mic.rec .mic-orb{background:var(--alert);}
       .tab-mic.rec .mic-orb::before,.tab-mic.rec .mic-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--pink-l);opacity:0;pointer-events:none;animation:micRing 1.6s ease-out infinite;}
       .tab-mic.rec .mic-orb::after{animation-delay:.8s;}
@@ -269,23 +274,36 @@
       .sos-timer{font-family:var(--disp);font-weight:800;color:var(--faint);font-size:13px;margin-top:10px;letter-spacing:.05em;}
       .reh-line{font-family:var(--disp);font-weight:800;font-size:18px;line-height:1.5;text-align:center;min-height:82px;display:flex;align-items:center;justify-content:center;}
       .tab{
-        flex:1;background:none;border:none;color:var(--faint);cursor:pointer;padding:10px 4px 9px;
-        font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.04em;min-height:58px;
-        display:flex;flex-direction:column;align-items:center;gap:4px;
+        background:none;border:none;color:var(--faint);cursor:pointer;padding:7px 2px 6px;
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;min-height:88px;min-width:0;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;
       }
-      .tab .tico{width:22px;height:22px;display:block;}
+      /* caixa do ícone com a MESMA altura da esfera do microfone (48px):
+         o glifo fica centrado nela e todos os ícones alinham na mesma linha */
+      .tab .tico{width:24px;height:48px;flex:0 0 48px;display:block;}
+      .tab .tab-lab{line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;}
       .tab.on{color:var(--gold-l);}
       .tab.on .tico{filter:none;}
       .tab .tico{opacity:.55;}
       .tab.on .tico{opacity:1;}
-      main.app-main{padding-bottom:96px;}
+      /* telas bem estreitas: reduz um passo, sem quebrar nem desalinhar */
+      @media (max-width:380px){
+        .tab,.tab-mic{min-height:82px;}
+        .tab{font-size:11px;}
+        .tab .tico{height:44px;flex-basis:44px;}
+        .tab-mic .mic-orb{width:44px;height:44px;flex-basis:44px;}
+        .tab-mic svg{width:18px;height:26px;}
+      }
+      main.app-main{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
 
       /* ---------- panel (lung) ---------- */
       .day-counter{text-align:center;padding:22px 16px 4px;}
       .day-counter .big{font-family:var(--disp);font-weight:900;font-size:clamp(24px,7vw,32px);color:var(--ink);line-height:1.25;letter-spacing:.02em;}
       .day-counter .big b{color:var(--gold-l);font-weight:900;}
       .phase-line{font-family:var(--disp);font-weight:700;color:var(--mint);font-size:15px;margin-top:6px;letter-spacing:.02em;line-height:1.45;}
-      .lung-stage{margin:4px auto 0;width:min(500px,96vw);}
+      /* pulmão um pouco maior: ocupa toda a largura útil do painel
+         (até 536px), sem cortar bordas e sem apertar os demais elementos */
+      .lung-stage{margin:4px auto 0;width:min(536px,100%);}
       /* O pulmão é o HERÓI do painel: o bloco de abertura (dia, pulmão,
          respiração e barra de saúde) ocupa a área principal inteira e se
          CENTRA no meio dela, em vez de ficar colado no topo da tela. */
@@ -944,11 +962,11 @@
         <div class="tabbar-in">
           <button class="tab on" data-tab="panel" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v6l4 3-1.6 2L12 10.4 8.6 13 7 11l4-3zM5 12c3 0 5 2.4 5 6 0 2.4-1.3 4-3 4S4 20 4 17.4C4 14.6 4.4 12 5 12zm14 0c.6 0 1 2.6 1 5.4 0 2.6-.8 4.6-3 4.6s-3-1.6-3-4c0-3.6 2-6 5-6z"/></svg>
-            PULMÃO
+            <span class="tab-lab">PULMÃO</span>
           </button>
           <button class="tab" data-tab="veja" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 7h13v4H2zM16 7h3v4h-3zM20 7h2v4h-2zM3 15h8v3H3zM12 15h9v3h-9z"/></svg>
-            VEJA VOCÊ HOJE
+            <span class="tab-lab">VEJA VOCÊ HOJE</span>
           </button>
           <button class="tab-mic" id="micBtn" type="button" aria-label="Falar o registro de hoje">
             <span class="mic-orb"><svg viewBox="0 0 30 44" aria-hidden="true"><rect x="10" y="2" width="10" height="24" rx="5" fill="#fff"/><path d="M5 20a10 10 0 0 0 20 0h-3.4A6.6 6.6 0 0 1 15 26.4 6.6 6.6 0 0 1 8.4 20Z" fill="#fff"/><rect x="13" y="27" width="4" height="9" fill="#fff"/><rect x="7" y="36" width="16" height="4" rx="2" fill="#fff"/></svg></span>
@@ -956,7 +974,7 @@
           </button>
           <button class="tab" data-tab="mapa" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h3v7H4zM17 14h3v7h-3zM7 6h7v3h3v2h-3v3H7v-3H5V9h2zM10 17h4v3h-4z"/></svg>
-            MAPA
+            <span class="tab-lab">MAPA</span>
           </button>
         </div>
       </nav>
