@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261215.11" />
+    <meta name="dante-build" content="20261215.13" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -286,6 +286,11 @@
       .day-counter .big b{color:var(--gold-l);font-weight:900;}
       .phase-line{font-family:var(--disp);font-weight:700;color:var(--mint);font-size:15px;margin-top:6px;letter-spacing:.02em;line-height:1.45;}
       .lung-stage{margin:4px auto 0;width:min(500px,96vw);}
+      /* O pulmão é o HERÓI do painel: o bloco de abertura (dia, pulmão,
+         respiração e barra de saúde) ocupa a área principal inteira e se
+         CENTRA no meio dela, em vez de ficar colado no topo da tela. */
+      .panel-hero{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 152px);padding:2px 0 12px;}
+      .panel-hero .day-counter{padding-top:6px;}
       .lung-art svg{width:100%;height:auto;display:block;}
       .lung-art .layer{transition:opacity .35s ease;}
       .lung-art.focusing .layer{opacity:.14;}
@@ -344,16 +349,14 @@
          O estado de dano muda a cena por filtros/overlays sobre a foto, e a
          respiração anima por cima, ritmo segue a saúde, como antes. */
       .front-wrap{background:#000;}
-      /* A foto NÃO balança: fica parada como uma janela. Quem respira e
-         se mexe é o mundo DENTRO dela (canvas .front-life recortado). */
-      .front-wrap img{transition:filter .6s ease;animation:frontBreath 6.4s ease-in-out infinite;transform-origin:50% 46%;will-change:filter;}
-      .front-wrap.front-fast img{animation-duration:4.6s;}
-      .front-wrap.front-mid img{animation-duration:5.4s;}
+      /* A foto NÃO se mexe: NADA de balanço da imagem inteira, nem indo pra
+         frente e pra trás, nem zoom respirando. Ela é a janela parada;
+         quem vive é o mundo desenhado DENTRO dela (canvas .front-life). */
+      .front-wrap img{transition:filter .6s ease;}
       .front-wrap[data-state="danificado"] img{filter:saturate(.88) brightness(.93);}
       .front-wrap[data-state="critico"] img{filter:saturate(.52) brightness(.68) contrast(1.07);}
       .front-wrap[data-state="recuperando"] img{filter:saturate(1.03) brightness(1.01);}
       .front-wrap[data-state="limpo"] img{filter:saturate(1.15) brightness(1.07);}
-      @keyframes frontBreath{0%,100%{transform:scale(1);}50%{transform:scale(1.004);}}
       /* ---------- camada VIVA sobre a foto frontal ----------
          O pulmão não é uma foto parada: um brilho de tecido pulsa sobre
          os dois interiores e a borda em camadas (como um coração batendo
@@ -367,9 +370,10 @@
           radial-gradient(ellipse 38% 33% at 71% 50%, rgba(255,96,110,.28), rgba(255,96,110,0) 70%),
           radial-gradient(ellipse 62% 18% at 50% 88%, rgba(215,38,61,.22), rgba(215,38,61,0) 70%),
           radial-gradient(ellipse 46% 12% at 50% 30%, rgba(255,170,150,.10), rgba(255,170,150,0) 70%);
-        animation:tissuePulse 3.6s ease-in-out infinite;will-change:opacity;
+        animation:tissuePulse 2.6s ease-in-out infinite;will-change:opacity;
       }
-      @keyframes tissuePulse{0%,100%{opacity:.35;}50%{opacity:.8;}}
+      /* batida de coração: dois pulsos por ciclo, como um coração de verdade */
+      @keyframes tissuePulse{0%{opacity:.32;}9%{opacity:.78;}20%{opacity:.46;}31%{opacity:.88;}52%{opacity:.4;}100%{opacity:.32;}}
       .front-life{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;}
       /* toque em qualquer lugar da cena: camada invisível sobre 100% da arte */
       .scene-tap{position:absolute;inset:0;z-index:4;cursor:pointer;}
@@ -802,6 +806,7 @@
       <main class="app-main wrap">
         <!-- PAINEL -->
         <div id="tab-panel">
+          <div class="panel-hero">
           <div class="day-counter">
             <div class="big" id="dayBig">DIA <b>1</b> DE 14</div>
             <div class="phase-line" id="phaseLine">FASE ESSENCIAL: os primeiros 14 dias limpos decidem tudo.</div>
@@ -826,6 +831,7 @@
             </div>
           </div>
           <div id="noticeBox"></div>
+          </div>
 
           <div class="pxbox commit-card hidden" id="commitCard">
             <div class="c-txt"><b>Compromisso de hoje</b><br />Um dia de cada vez. Você escolhe.</div>
@@ -908,15 +914,15 @@
         <!-- VEJA VOCÊ -->
         <div id="tab-veja" class="hidden">
           <div class="vv-head">
-            <h1>VEJA VOCÊ</h1>
-            <p>Sem número frio: é isto que entra no seu corpo, todo dia.</p>
+            <h1>VEJA VOCÊ HOJE</h1>
+            <p>O seu quadro de hoje, com a conta aberta: cada número mostra de onde veio.</p>
           </div>
           <div class="pxbox cig-stage">
             <canvas id="cigCanvas" class="px" width="400" height="220"></canvas>
             <div class="cig-count" id="cigCountLabel"></div>
           </div>
           <div class="stat-grid" id="vvStats"></div>
-          <p class="disclaimer" style="margin-top:16px;">Estimativa ilustrativa: cerca de 11 min de vida por unidade.</p>
+          <p class="disclaimer" style="margin-top:16px;">O dinheiro usa o gasto semanal que você informou no começo. O tempo de vida é média ilustrativa: cerca de 11 min por unidade.</p>
           <div class="foot-space"></div>
         </div>
 
@@ -942,7 +948,7 @@
           </button>
           <button class="tab" data-tab="veja" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 7h13v4H2zM16 7h3v4h-3zM20 7h2v4h-2zM3 15h8v3H3zM12 15h9v3h-9z"/></svg>
-            VEJA VOCÊ
+            VEJA VOCÊ HOJE
           </button>
           <button class="tab-mic" id="micBtn" type="button" aria-label="Falar o registro de hoje">
             <span class="mic-orb"><svg viewBox="0 0 30 44" aria-hidden="true"><rect x="10" y="2" width="10" height="24" rx="5" fill="#fff"/><path d="M5 20a10 10 0 0 0 20 0h-3.4A6.6 6.6 0 0 1 15 26.4 6.6 6.6 0 0 1 8.4 20Z" fill="#fff"/><rect x="13" y="27" width="4" height="9" fill="#fff"/><rect x="7" y="36" width="16" height="4" rx="2" fill="#fff"/></svg></span>
@@ -1205,14 +1211,25 @@
 
       /* ================= substances & quiz ================= */
       var SUBSTANCES = [
-        { id:"cigarro",  name:"Cigarro",            sub:"industrializado", unit:"cigarros",  pricePer:0.60, equiv:1 },
-        { id:"vape",     name:"Vape / Pod",         sub:"cigarro eletrônico", unit:"sessões", pricePer:6.00, equiv:0.8 },
-        { id:"narguile", name:"Narguilé",           sub:"sessões com carvão", unit:"sessões", pricePer:25.00, equiv:6 },
-        { id:"maconha",  name:"Maconha",            sub:"cigarro enrolado", unit:"unidades", pricePer:10.00, equiv:1.4 },
-        { id:"charuto",  name:"Charuto / Cigarrilha", sub:"", unit:"unidades", pricePer:15.00, equiv:3 },
-        { id:"palha",    name:"Cigarro de palha",   sub:"enrolado à mão", unit:"cigarros", pricePer:0.80, equiv:1.2 },
-        { id:"multi",    name:"Uso mais de um",     sub:"combino substâncias", unit:"cigarros", pricePer:0.60, equiv:1 }
+        { id:"cigarro",  name:"Cigarro",            sub:"industrializado", unit:"cigarros",  item:"cigarros",         pricePer:0.60, equiv:1 },
+        { id:"vape",     name:"Vape / Pod",         sub:"cigarro eletrônico", unit:"sessões", item:"sessões de vape",  pricePer:6.00, equiv:0.8 },
+        { id:"narguile", name:"Narguilé",           sub:"sessões com carvão", unit:"sessões", item:"sessões de narguilé", pricePer:25.00, equiv:6 },
+        { id:"maconha",  name:"Maconha",            sub:"cigarro enrolado", unit:"unidades", item:"baseados",         pricePer:10.00, equiv:1.4 },
+        { id:"charuto",  name:"Charuto / Cigarrilha", sub:"", unit:"unidades", item:"charutos",         pricePer:15.00, equiv:3 },
+        { id:"palha",    name:"Cigarro de palha",   sub:"enrolado à mão", unit:"cigarros", item:"cigarros de palha", pricePer:0.80, equiv:1.2 },
+        { id:"multi",    name:"Uso mais de um",     sub:"combino substâncias", unit:"cigarros", item:"unidades",      pricePer:0.60, equiv:1 }
       ];
+      /* Gasto declarado: TODAS as contas de dinheiro do app saem do gasto
+         semanal que a pessoa informa no questionário (faixa + confirmação
+         do valor). Nada de preço genérico por unidade que não fecha. */
+      var SPEND_RANGES = ["Até R$ 35","De R$ 35 a R$ 70","De R$ 70 a R$ 120","De R$ 120 a R$ 200","Mais de R$ 200","Prefiro dizer o valor exato"];
+      var SPEND_MID = { "Até R$ 35":25, "De R$ 35 a R$ 70":52, "De R$ 70 a R$ 120":95, "De R$ 120 a R$ 200":160, "Mais de R$ 200":260 };
+      function weeklySpend(sub, quiz){
+        if(quiz.spendExact && quiz.spendExact > 0) return quiz.spendExact;
+        if(quiz.spendRange && SPEND_MID[quiz.spendRange]) return SPEND_MID[quiz.spendRange];
+        /* contas antigas, sem a pergunta de gasto: estima pelo consumo */
+        return Math.max(5, Math.round(dailyUnits(sub, quiz) * sub.pricePer * 7));
+      }
       function substanceById(id){ for(var i=0;i<SUBSTANCES.length;i++) if(SUBSTANCES[i].id===id) return SUBSTANCES[i]; return SUBSTANCES[0]; }
 
       var SYMPTOMS = ["Tosse frequente","Catarro / pigarro","Falta de ar","Chiado no peito","Cansaço fácil","Paladar fraco","Mau hálito","Dentes amarelados","Nenhum por enquanto"];
@@ -1231,6 +1248,8 @@
         q.push({ key:"years", type:"num", title:"Há quantos anos você fuma?", help:"Desde que virou hábito, não o primeiro trago.", unit:"anos de uso", min:0, max:80, def:5 });
         q.push({ key:"startAge", type:"num", title:"Com que idade você começou?", help:"A idade do primeiro uso frequente.", unit:"anos de idade", min:8, max:90, def:17 });
         q.push({ key:"attempts", type:"opt", title:"Quantas vezes você já tentou parar?", help:"Tentativa de verdade: pelo menos um dia inteiro sem fumar.", options:["Nunca tentei","1 vez","2 ou 3 vezes","4 vezes ou mais"] });
+        q.push({ key:"spendRange", type:"opt", title:"Quanto você gasta por SEMANA com " + sub.name.toLowerCase() + "?", help:"Some tudo que sai do bolso com isso. É deste número que saem todas as contas de dinheiro do DANTE: sem chute e sem preço inventado.", options:SPEND_RANGES });
+        q.push({ key:"spendExact", type:"num", title:"Confirme o seu gasto por semana", help:"Deixamos preenchido o valor médio da faixa que você escolheu. Se o seu gasto real é outro, ajuste nos botões: é este número que vale nas contas.", unit:"R$ por semana", min:5, max:3000, def:70, step:5 });
         q.push({ key:"symptoms", type:"multi", title:"O que você já sente no corpo?", help:"Toque em tudo que for verdade. Pode ser mais de um.", options:SYMPTOMS });
         q.push({ key:"triggers", type:"multi", title:"Quando a vontade bate mais forte?", help:"O DANTE vai te proteger antes desses momentos.", options:["Ao acordar","Com o café","Depois de comer","No estresse","Com bebida alcoólica","À noite"] });
         return q;
@@ -1755,8 +1774,8 @@
          (3) FUMAÇA e partículas escuras subindo do lado danificado
          (some quando o pulmão está limpo).
          (4) Faíscas de oxigênio cintilando no lado saudável.
-         O tecido pulsando é a camada .front-shimmer (CSS) e a respiração
-         do conjunto é o frontBreath da foto; o ritmo geral segue a saúde.
+         O tecido pulsando é a camada .front-shimmer (CSS); a foto em si
+         NÃO se mexe, e o ritmo de tudo lá dentro segue a saúde.
          Canvas leve com sprites prontos, pausa fora da tela e com a aba
          escondida, e não roda com prefers-reduced-motion. */
       var BLOOD_TRAILS = [
@@ -1852,6 +1871,37 @@
             blood.push({ tr:i, d:geom.total * j / n, sp:(6 + Math.random() * 5) * (VESSEL_PATHS[i].side ? 1 : 0.42), sz:1.4 + Math.random() * 1.1, side:VESSEL_PATHS[i].side, ph:Math.random() * 6.28 });
           }
         }
+        /* ============ FICÇÃO CIENTÍFICA: vida visível o tempo todo ============
+           Licença de ficção pedida pelo Thyago: o pulmão real às vezes parece
+           parado, então o interior mostra vida sem parar: correntes de energia
+           luminosa viajando pelos vasos, pulsos de luz varrendo o interior,
+           partículas brilhantes circulando nos dois pulmões, um brilho que
+           bate como coração e oxigênio cintilando subindo. SINCRONIA com a
+           barra de saúde: a cor da energia sai da MESMA função da barra
+           (liquidRGB, no valor de saúde do estado) e o ritmo usa os mesmos
+           healthF/speedF. Saúde baixa: fluxos lentos, escuros, falhando.
+           Saúde alta: rápidos, vermelhos e dourados, intensos. */
+        var healthVal = state === "limpo" ? 90 : state === "recuperando" ? 62 : state === "critico" ? 14 : 34;
+        var ec = liquidRGB(healthVal);
+        var ecLight = liqShade(ec, .3, true);
+        function ecStr(a){ return "rgba(" + ec[0] + "," + ec[1] + "," + ec[2] + "," + a + ")"; }
+        var energySpr = lifeSprite(64, [[0,"rgba(255,255,255,0.95)"],[0.3,"rgba(" + ecLight[0] + "," + ecLight[1] + "," + ecLight[2] + ",0.85)"],[0.65, ecStr(0.38)],[1, ecStr(0)]]);
+        var goldEnergySpr = lifeSprite(64, [[0,"rgba(255,246,200,0.95)"],[0.35,"rgba(255,210,63,0.5)"],[1,"rgba(242,177,52,0)"]]);
+        var o2Spr = lifeSprite(48, [[0,"rgba(235,250,255,0.95)"],[0.4,"rgba(165,226,255,0.5)"],[1,"rgba(140,200,255,0)"]]);
+        /* correntes de energia: pulsos luminosos viajando pelos vasos */
+        var energy = [];
+        for(i = 0; i < geoms.length; i++){
+          var enCount = state === "critico" ? 1 : 2;
+          for(j = 0; j < enCount; j++) energy.push({ tr:i, d:geoms[i].total * Math.random(), sp:(15 + Math.random() * 11) * (VESSEL_PATHS[i].side ? 1 : 0.5), side:VESSEL_PATHS[i].side });
+        }
+        /* partículas brilhantes flutuando e circulando nos dois pulmões */
+        var floaters = [];
+        for(i = 0; i < 26; i++){
+          var fsd = i % 2;
+          floaters.push({ side:fsd, x:(fsd ? 59 : 18) + Math.random() * 23, y:28 + Math.random() * 47, ph:Math.random() * 6.28, orb:0.7 + Math.random() * 1.5, sp:0.35 + Math.random() * 0.75, sz:0.55 + Math.random() * 0.85 });
+        }
+        /* pulsos de luz que varrem o interior + oxigênio cintilando subindo */
+        var rings = [], ringTimer = 1.8, risers = [], riseTimer = 0;
         /* --- alcatrão: desce, gruda e vira comida dos macrófagos --- */
         var tars = [], tarTimer = 0;
         function addTar(x, y, stuck){
@@ -1867,6 +1917,7 @@
           { x:24, y:64, side:0, load:1, target:-1, digest:0, ph:4.0 }, { x:71, y:50, side:1, load:1, target:-1, digest:0, ph:1.2 },
           { x:65, y:59, side:1, load:0, target:-1, digest:0, ph:3.3 }
         ];
+        macs.forEach(function(m0){ m0.trail = []; });
         /* --- muco empurrado pelos cílios --- */
         var mucus = [];
         CILIA_ROWS.forEach(function(rw, ri){ for(var k = 0; k < 2; k++) mucus.push({ row:ri, s:(k * 0.47 + ri * 0.13) % 1, side:rw.side }); });
@@ -1931,8 +1982,67 @@
             ctx.restore();
           }
           ctx.globalAlpha = 1;
+          /* correntes de ENERGIA luminosa viajando pelos vasos, sem parar:
+             brilho aditivo na cor da barra de saúde, rápido no lado
+             saudável, lento e falhando no lado danificado */
+          ctx.globalCompositeOperation = "lighter";
+          for(i = 0; i < energy.length; i++){
+            var enp = energy[i];
+            enp.d += enp.sp * speedF * healthF * dt;
+            var epos = trailPos(geoms[enp.tr], enp.d);
+            var esz = (enp.side ? 5.4 : 3.8) * u;
+            ctx.globalAlpha = enp.side ? 0.8 : 0.42;
+            ctx.drawImage(energySpr, epos[0] * ux - esz / 2, epos[1] * uy - esz / 2, esz, esz);
+          }
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1;
           /* ======== daqui pra baixo, só DENTRO dos pulmões ======== */
           ctx.save(); clipInteriors();
+          /* brilho que bate como CORAÇÃO: dois pulsos por ciclo (tum, tum),
+             na cor da barra, com um halo dourado no lado saudável */
+          var hbPh = (t * (0.7 + 0.5 * healthF)) % 1;
+          var hb = Math.exp(-hbPh * 8) + 0.55 * Math.exp(-(((hbPh - 0.18) + 1) % 1) * 10);
+          ctx.globalCompositeOperation = "lighter";
+          var hgs = (30 + 7 * hb) * u;
+          ctx.globalAlpha = 0.10 + 0.15 * hb;
+          ctx.drawImage(energySpr, 50 * ux - hgs / 2, 46 * uy - hgs / 2, hgs, hgs);
+          if(state === "limpo" || state === "recuperando"){
+            var ggs = (22 + 5 * hb) * u;
+            ctx.globalAlpha = 0.08 + 0.12 * hb;
+            ctx.drawImage(goldEnergySpr, 70 * ux - ggs / 2, 50 * uy - ggs / 2, ggs, ggs);
+          }
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1;
+          /* pulsos de luz varrendo o interior: anéis que nascem no centro
+             da árvore do ar e se expandem até a borda dos pulmões */
+          ringTimer += dt;
+          var ringEvery = state === "critico" ? 4.4 : state === "danificado" ? 3.4 : 2.4;
+          if(ringTimer > ringEvery){ ringTimer = 0; rings.push({ r:2 }); }
+          for(i = rings.length - 1; i >= 0; i--){
+            var rg = rings[i];
+            rg.r += dt * 16 * healthF;
+            if(rg.r > 46){ rings.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(0, 1 - rg.r / 46) * 0.38;
+            ctx.strokeStyle = "rgb(" + ec[0] + "," + ec[1] + "," + ec[2] + ")";
+            ctx.lineWidth = Math.max(1.2, 0.5 * u);
+            ctx.beginPath();
+            ctx.ellipse(50 * ux, 47 * uy, rg.r * ux, rg.r * uy * 1.08, 0, 0, 6.29);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          /* partículas brilhantes flutuando e circulando dentro dos pulmões */
+          ctx.globalCompositeOperation = "lighter";
+          for(i = 0; i < floaters.length; i++){
+            var fl = floaters[i];
+            var fx = fl.x + Math.cos(t * fl.sp + fl.ph) * fl.orb * 2.2;
+            var fy = fl.y + Math.sin(t * fl.sp * 0.8 + fl.ph * 1.7) * fl.orb * 1.8;
+            var ftw = 0.5 + 0.5 * Math.sin(t * (1.2 + fl.sp) + fl.ph * 3);
+            var fsz = fl.sz * u * (2.4 + 1.5 * ftw);
+            ctx.globalAlpha = (fl.side ? 0.16 + 0.3 * ftw : 0.07 + 0.15 * ftw) * (state === "critico" ? 0.5 : 1);
+            ctx.drawImage(energySpr, fx * ux - fsz / 2, fy * uy - fsz / 2, fsz, fsz);
+          }
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1;
           /* alvéolos vivos: cachos inflando em fases diferentes */
           var breathW = t * 1.5 * speedF;
           ALV_CLUSTERS.forEach(function(cl, ci){
@@ -2048,6 +2158,17 @@
               }
             }
             mf.x = Math.max(19, Math.min(84, mf.x)); mf.y = Math.max(27, Math.min(76, mf.y));
+            /* rastro luminoso: por onde o macrófago passa, fica um caminho
+               dourado que apaga devagar, a faxina desenhada no ar */
+            mf.trail.push({ x:mf.x, y:mf.y });
+            if(mf.trail.length > 9) mf.trail.shift();
+            for(var ti = 0; ti < mf.trail.length; ti++){
+              var trp = mf.trail[ti], tf = ti / mf.trail.length;
+              var tsz2 = (1.2 + 1.8 * tf) * u;
+              ctx.globalAlpha = 0.04 + 0.15 * tf;
+              ctx.drawImage(goldSpr, trp.x * ux - tsz2, trp.y * uy - tsz2, tsz2 * 2, tsz2 * 2);
+            }
+            ctx.globalAlpha = 1;
             var mr = (3.1 + 0.35 * Math.sin(t * 2.2 + mi * 1.4)) * u;
             ctx.globalAlpha = 0.3;
             ctx.drawImage(goldSpr, mf.x * ux - mr * 1.9, mf.y * uy - mr * 1.9, mr * 3.8, mr * 3.8);
@@ -2074,6 +2195,24 @@
             ctx.fillRect(sk.x * ux - ss / 2, sk.y * uy - ss * 1.7, ss, ss * 3.4);
             ctx.fillRect(sk.x * ux - ss * 1.7, sk.y * uy - ss / 2, ss * 3.4, ss);
           }
+          /* oxigênio cintilando SUBINDO pelo lado saudável: nasce embaixo,
+             sobe tremulando e some no topo, em fluxo contínuo */
+          riseTimer += dt;
+          var riseEvery = state === "limpo" ? 0.45 : state === "recuperando" ? 0.85 : state === "danificado" ? 1.9 : 3.4;
+          if(riseTimer > riseEvery && risers.length < 22){
+            riseTimer = 0;
+            risers.push({ x:59 + Math.random() * 23, y:68 + Math.random() * 8, vy:3.4 + Math.random() * 2.4, ph:Math.random() * 6.28, life:1 });
+          }
+          ctx.globalCompositeOperation = "lighter";
+          for(i = risers.length - 1; i >= 0; i--){
+            var rs = risers[i];
+            rs.y -= rs.vy * dt * speedF; rs.x += Math.sin(t * 2 + rs.ph) * dt * 1.3; rs.life -= dt * 0.26;
+            if(rs.life <= 0 || rs.y < 26){ risers.splice(i, 1); continue; }
+            var rsz = 2.8 * u;
+            ctx.globalAlpha = 0.55 * rs.life;
+            ctx.drawImage(o2Spr, rs.x * ux - rsz / 2, rs.y * uy - rsz / 2, rsz, rsz);
+          }
+          ctx.globalCompositeOperation = "source-over";
           ctx.globalAlpha = 1;
           ctx.restore();
         }
@@ -2649,32 +2788,115 @@
           g.fillStyle = "#3A3F4A"; g.fillRect(x-4, y, 4, 9);
         }
       }
+      /* ---------- desenhos por substância: o item desenhado é o que a
+         pessoa realmente usa (baseado não é cigarro comum) ---------- */
+      function drawJointUnit(g, x, y, lit){
+        /* baseado: cone enrolado à mão, papel creme afinando pra ponta
+           torcida acesa, piteira de papelão na outra ponta */
+        g.fillStyle = "#E7DFC8";
+        g.beginPath();
+        g.moveTo(x+5, y+4); g.lineTo(x+34, y+1); g.lineTo(x+35, y+10); g.lineTo(x+6, y+12); g.closePath(); g.fill();
+        g.fillStyle = "#CFC39F"; g.fillRect(x+7, y+9, 26, 2);
+        g.fillStyle = "#B08954"; g.fillRect(x+33, y+1, 6, 10);
+        g.fillStyle = "#8A5A28"; g.fillRect(x+33, y+1, 2, 10);
+        g.fillStyle = "#7A9A4D"; g.fillRect(x+9, y+4, 5, 3);
+        if(lit){
+          g.fillStyle = "#FF7B00"; g.fillRect(x, y+3, 5, 6);
+          g.fillStyle = "#FFC300"; g.fillRect(x+1, y+5, 2, 2);
+          g.fillStyle = "rgba(154,163,175,.55)"; g.fillRect(x-3, y-4, 4, 4); g.fillRect(x-6, y-9, 3, 3);
+        } else {
+          g.fillStyle = "#D8CFB2"; g.fillRect(x+1, y+4, 4, 5);
+        }
+      }
+      function drawVapeUnit(g, x, y, lit){
+        /* pod/vape: aparelho deitado, boquilha, visor do líquido e LED */
+        g.fillStyle = "#3E4356"; g.fillRect(x+6, y+2, 30, 11);
+        g.fillStyle = "#59617A"; g.fillRect(x+6, y+2, 30, 4);
+        g.fillStyle = "#23242E"; g.fillRect(x, y+4, 6, 7);
+        g.fillStyle = "#9FD8FF"; g.fillRect(x+22, y+5, 8, 5);
+        g.fillStyle = lit ? "#7FE0C3" : "#565E75"; g.fillRect(x+9, y+9, 3, 3);
+        if(lit){ g.fillStyle = "rgba(200,215,235,.5)"; g.fillRect(x-6, y-2, 6, 6); g.fillRect(x-11, y-6, 5, 5); }
+      }
+      function drawHookahUnit(g, x, y, lit){
+        /* sessão de narguilé: vaso, haste, fornilho com carvão e mangueira */
+        g.fillStyle = "#C1272D"; g.fillRect(x+16, y+6, 10, 9);
+        g.fillStyle = "#8E1620"; g.fillRect(x+16, y+12, 10, 3);
+        g.fillStyle = "#C9C9D4"; g.fillRect(x+20, y-6, 2, 12);
+        g.fillStyle = "#8A5A34"; g.fillRect(x+16, y-10, 10, 4);
+        g.fillStyle = lit ? "#FF7B00" : "#3A3F4A"; g.fillRect(x+18, y-13, 6, 3);
+        if(lit){ g.fillStyle = "#FFC300"; g.fillRect(x+20, y-12, 2, 1); g.fillStyle = "rgba(154,163,175,.55)"; g.fillRect(x+25, y-18, 4, 4); g.fillRect(x+28, y-22, 3, 3); }
+        g.strokeStyle = "#9AA3AF"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x+26, y+8); g.quadraticCurveTo(x+38, y+6, x+36, y-4); g.stroke();
+      }
+      function drawCigarUnit(g, x, y, lit){
+        /* charuto: corpo grosso marrom, anilha dourada, cinza na ponta */
+        g.fillStyle = "#6B4226"; g.fillRect(x+4, y+1, 36, 12);
+        g.fillStyle = "#8A5A34"; g.fillRect(x+4, y+1, 36, 4);
+        g.fillStyle = "#59371F"; g.fillRect(x+4, y+10, 36, 3);
+        g.fillStyle = "#F2B134"; g.fillRect(x+30, y+1, 5, 12);
+        if(lit){
+          g.fillStyle = "#B9BDC9"; g.fillRect(x, y+2, 4, 10);
+          g.fillStyle = "#FF7B00"; g.fillRect(x-3, y+4, 3, 6);
+          g.fillStyle = "rgba(154,163,175,.55)"; g.fillRect(x-7, y-4, 4, 4);
+        } else { g.fillStyle = "#4A2C17"; g.fillRect(x+1, y+3, 3, 8); }
+      }
+      function drawPalhaUnit(g, x, y, lit){
+        /* cigarro de palha: palha amarelada e irregular, amarrado na ponta */
+        g.fillStyle = "#D9BE7E"; g.fillRect(x+4, y+3, 32, 8);
+        g.fillStyle = "#B99B52"; g.fillRect(x+4, y+5, 32, 1); g.fillRect(x+4, y+8, 32, 1);
+        g.fillStyle = "#C8A95E"; g.fillRect(x+4, y+3, 32, 2);
+        g.fillStyle = "#8A6D2F"; g.fillRect(x+33, y+3, 3, 8);
+        if(lit){
+          g.fillStyle = "#FF7B00"; g.fillRect(x, y+4, 4, 6);
+          g.fillStyle = "#FFC300"; g.fillRect(x+1, y+6, 2, 2);
+          g.fillStyle = "rgba(154,163,175,.55)"; g.fillRect(x-4, y-3, 4, 4);
+        } else { g.fillStyle = "#A8894A"; g.fillRect(x+1, y+4, 3, 6); }
+      }
+      function drawUnit(g, id, x, y, lit){
+        if(id === "vape") return drawVapeUnit(g, x, y, lit);
+        if(id === "narguile") return drawHookahUnit(g, x, y, lit);
+        if(id === "maconha") return drawJointUnit(g, x, y, lit);
+        if(id === "charuto") return drawCigarUnit(g, x, y, lit);
+        if(id === "palha") return drawPalhaUnit(g, x, y, lit);
+        return drawCigarette(g, x, y, lit);
+      }
       function renderVeja(){
         var user = currentUser(); if(!user || !user.quiz) return;
         var sub = substanceById(user.substance), quiz = user.quiz;
         var units = Math.max(1, Math.round(dailyUnits(sub, quiz)));
         var years = Math.max(1, quiz.years || 1);
+        var itemName = sub.item || sub.unit;
         var c = $("cigCanvas"), g = c.getContext("2d");
         g.clearRect(0,0,c.width,c.height);
         var perRow = 5, cellW = c.width / perRow, cellH = 40;
         var shown = Math.min(units, 40);
         var rows = Math.ceil(shown / perRow);
-        c.height = Math.max(60, rows * cellH + 14);
+        c.height = Math.max(60, rows * cellH + 22);
+        var topPad = sub.id === "narguile" ? 20 : 12;
         for(var i=0;i<shown;i++){
-          var cx = (i % perRow) * cellW + cellW/2 - 15, cy = 12 + Math.floor(i / perRow) * cellH;
-          drawCigarette(g, cx, cy, i === 0);
+          var cx = (i % perRow) * cellW + cellW/2 - 20, cy = topPad + Math.floor(i / perRow) * cellH;
+          drawUnit(g, sub.id, cx, cy, i === 0);
         }
-        $("cigCountLabel").innerHTML = units + " " + sub.unit.toUpperCase() + " POR DIA" + (units > 40 ? "<br />(mostrando 40 no desenho)" : "") + "<br />é isso que entra em você, todo santo dia.";
+        $("cigCountLabel").innerHTML = units + " " + itemName.toUpperCase() + " POR DIA" + (units > 40 ? "<br />(mostrando 40 no desenho)" : "") + "<br />é isso que entra em você, todo santo dia.";
+        /* ===== contas abertas: TODO o dinheiro sai do gasto semanal que a
+           pessoa informou. Semana × 52 = ano; ano × anos de uso = vida.
+           Mês = ano ÷ 12. Todos os cartões usam os mesmos números. ===== */
+        var week = weeklySpend(sub, quiz);
+        var declared = !!(quiz.spendExact || quiz.spendRange);
+        var baseTxt = declared ? "com base nos " + fmtMoney(week) + " por semana que você informou" : "estimado pelo seu consumo (você ainda não informou o gasto)";
+        var monthMoney = week * 52 / 12;
+        var yearMoney = week * 52;
         var lifeTotal = units * 365 * years;
-        var money = lifeTotal * sub.pricePer;
+        var lifeMoney = yearMoney * years;
         var minutes = lifeTotal * sub.equiv * 11;
         var lifeStr = minutes >= 525600 ? (minutes/525600).toFixed(1).replace(".", ",") + " anos" : minutes >= 1440 ? Math.round(minutes/1440) + " dias" : Math.round(minutes/60) + " horas";
-        var moneyDay = units * sub.pricePer;
+        var anoTxt = years === 1 ? " ano" : " anos";
         $("vvStats").innerHTML =
-          statCard("", "TOTAL NA VIDA", fmtNum(lifeTotal), sub.unit + " em " + years + (years === 1 ? " ano" : " anos") + " de uso") +
-          statCard("gold", "DINHEIRO EM FUMAÇA", fmtMoney(money), "cerca de " + fmtMoney(moneyDay) + " por dia") +
-          statCard("blood wide", "TEMPO DE VIDA ESTIMADO PERDIDO", lifeStr, "~11 min por unidade") +
-          statCard("mint wide", "SE PARAR HOJE, EM 1 ANO VOCÊ ECONOMIZA", fmtMoney(moneyDay * 365), "e deixa de fumar " + fmtNum(units * 365) + " " + sub.unit + " no ano.");
+          statCard("", "TOTAL NA VIDA", fmtNum(lifeTotal), units + " " + itemName + " por dia × 365 dias × " + years + anoTxt + " de uso") +
+          statCard("gold", "DINHEIRO EM FUMAÇA · NA VIDA", fmtMoney(lifeMoney), fmtMoney(yearMoney) + " por ano × " + years + anoTxt + ", " + baseTxt) +
+          statCard("", "SEU GASTO HOJE", fmtMoney(week) + " / semana", "≈ " + fmtMoney(monthMoney) + " por mês e " + fmtMoney(yearMoney) + " por ano, " + baseTxt) +
+          statCard("blood wide", "TEMPO DE VIDA ESTIMADO PERDIDO", lifeStr, "média ilustrativa de ~11 min por unidade (equivalente em cigarros) × " + fmtNum(lifeTotal) + " unidades. Estimativa, não sentença: cada dia limpo devolve tempo pra você") +
+          statCard("mint wide", "SE PARAR HOJE", fmtMoney(yearMoney) + " em 1 ano", "você economiza " + fmtMoney(yearMoney) + " no primeiro ano e " + fmtMoney(yearMoney * 5) + " em 5 anos, e deixa de consumir " + fmtNum(units * 365) + " " + itemName + ". O pulmão do painel mostra o resto.");
       }
       function statCard(cls, label, val, sub){
         return '<div class="pxbox stat-card ' + cls + '"><div class="st-label">' + label + '</div><div class="st-val">' + val + '</div><div class="st-sub">' + sub + '</div></div>';
@@ -2759,10 +2981,14 @@
           g.fillStyle = "#3A3F4A"; g.fillRect(30,6,4,14); g.fillStyle = "#FF7B00"; g.fillRect(28,2,8,4);
           g.strokeStyle = "#9AA3AF"; g.lineWidth = 3; g.beginPath(); g.moveTo(37,30); g.quadraticCurveTo(52,26,50,10); g.stroke();
         } else if(id === "maconha"){
+          /* baseado de verdade: cone de papel creme, piteira de papelão
+             numa ponta, pontinha torcida acesa na outra */
           g.save(); g.translate(10,22); g.rotate(-0.14);
-          g.fillStyle = "#E8E4D8"; g.fillRect(0,0,34,8);
-          g.fillStyle = "#7A9A4D"; g.fillRect(28,0,6,8);
-          g.fillStyle = "#FF7B00"; g.fillRect(-5,1,5,6);
+          g.fillStyle = "#E7DFC8";
+          g.beginPath(); g.moveTo(4,-2); g.lineTo(32,-4); g.lineTo(33,4); g.lineTo(5,5); g.closePath(); g.fill();
+          g.fillStyle = "#B08954"; g.fillRect(31,-4,7,8);
+          g.fillStyle = "#7A9A4D"; g.fillRect(8,-1,5,3);
+          g.fillStyle = "#FF7B00"; g.fillRect(-4,-1,4,5); g.fillStyle = "#FFC300"; g.fillRect(-3,0,2,2);
           g.restore();
         } else if(id === "charuto"){
           g.save(); g.translate(8,20); g.rotate(-0.1);
@@ -2797,6 +3023,13 @@
         var val = quizState.answers[q.key];
         var inner = "<h2>" + q.title + "</h2><p class='q-help'>" + q.help + "</p>";
         if(q.type === "num"){
+          if(val === undefined && q.key === "spendExact"){
+            /* o valor sugerido nasce da faixa escolhida na pergunta anterior;
+               se a pessoa pediu pra dizer o valor, sugere pela conta do consumo */
+            var selRange = quizState.answers.spendRange;
+            if(selRange === "Prefiro dizer o valor exato") val = Math.max(5, Math.round(dailyUnits(pendingSubstance, quizState.answers) * pendingSubstance.pricePer * 7 / 5) * 5);
+            else val = SPEND_MID[selRange] || q.def;
+          }
           if(val === undefined) val = q.def;
           quizState.answers[q.key] = val;
           inner += '<div class="num-row"><button type="button" class="step-btn" id="qMinus">−</button><div class="num-val" id="qNumVal">' + val + '</div><button type="button" class="step-btn" id="qPlus">+</button></div><div class="num-unit">' + q.unit + '</div>';
