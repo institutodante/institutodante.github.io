@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.23" />
+    <meta name="dante-build" content="20261218.24" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -669,10 +669,6 @@
       .notif-row .n-txt b{color:var(--ink);}
       .notif-row .n-time{display:block;font-size:11.5px;color:var(--faint);margin-top:2px;}
       .notif-row .n-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--alert);}
-      /* ---------- troca de ambiente no perfil ---------- */
-      .env-box{margin:14px 14px 0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);}
-      .env-box h4{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.05em;margin:0 0 6px;color:var(--gold-l);}
-      .env-box p{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 10px;}
       /* ---------- +1: somar um cigarro na hora, em todas as abas ----------
          Canto esquerdo, acima da barra inferior e sem tocar no microfone
          central. O conjunto é VIDRO FOSCO TRANSLÚCIDO: o texto da tela
@@ -2023,9 +2019,9 @@
          Quem fuma vive o ambiente do pulmão; quem escolhe AÇÚCAR vive o
          ambiente da glicose: doses no lugar de cigarros, curva de glicose
          no lugar do pulmão, estabilidade no lugar da saúde do pulmão.
-         Os dados de cada ambiente ficam separados no registro da pessoa
-         (o ambiente inativo dorme em user.envAlt) e ela troca quando
-         quiser nas configurações do perfil. */
+         O ambiente é escolhido uma única vez, no cadastro (a pesquisa
+         "Qual é o seu vício?"): quem já fez as métricas não vê nenhuma
+         opção de troca no perfil. */
       function isSugarId(id){ return id === "acucar"; }
       function isSugarUser(u){ return !!u && isSugarId(u.substance); }
       function envFamilyOf(id){ return isSugarId(id) ? "sugar" : "smoke"; }
@@ -5057,12 +5053,8 @@
         var answers = quizState.answers;
         var dmg = computeDamage(pendingSubstance, answers);
         updateUser(function(u){
-          /* montando o ambiente do OUTRO vício: o ambiente atual é
-             guardado inteiro em envAlt antes de ser substituído,
-             para a pessoa trocar de volta sem perder nada */
-          if(u.substance && envFamilyOf(u.substance) !== envFamilyOf(pendingSubstance.id) && !u.envAlt){
-            u.envAlt = { substance:u.substance, quiz:u.quiz, damage:u.damage, logs:u.logs || {}, startDate:u.startDate, commits:u.commits || {} };
-          }
+          /* o ambiente é escolhido uma única vez, aqui no cadastro:
+             depois de definido, não há troca pelo perfil */
           u.substance = pendingSubstance.id;
           u.quiz = answers;
           u.damage = dmg;
@@ -5801,38 +5793,6 @@
         return h;
       }
 
-      /* ---------- troca de ambiente (os dados de cada vício separados) ---------- */
-      function envSnapshot(u){
-        return { substance:u.substance || null, quiz:u.quiz || null, damage:u.damage || null, logs:u.logs || {}, startDate:u.startDate || null, commits:u.commits || {} };
-      }
-      function applyEnvSnap(u, s){
-        u.substance = s.substance; u.quiz = s.quiz; u.damage = s.damage;
-        u.logs = s.logs || {}; u.startDate = s.startDate; u.commits = s.commits || {};
-      }
-      function switchEnv(){
-        var user = currentUser(); if(!user) return;
-        updateUser(function(u){
-          var cur = envSnapshot(u);
-          if(u.envAlt){
-            var alt = u.envAlt;
-            u.envAlt = cur;
-            applyEnvSnap(u, alt);
-          } else {
-            /* primeiro outro ambiente: guarda o atual e abre a
-               escolha do vício para montar o novo do zero */
-            u.envAlt = cur;
-            u.substance = null; u.quiz = null; u.damage = null; u.logs = {}; u.startDate = null;
-          }
-        });
-        closeSocial();
-        var u2 = currentUser();
-        if(u2 && u2.substance && u2.quiz){
-          show("screen-app"); setTab("panel"); renderPanel(); initChat();
-        } else {
-          renderSubstances(); show("screen-substance");
-        }
-      }
-
       /* ---------- perfil no padrão do Instagram ---------- */
       function socHighlightsOf(soc, email){ return soc.highlights[email] || []; }
       function socHighlightCover(soc, hl){
@@ -5874,17 +5834,6 @@
           h += '<div class="ig-prof-btns">'
             + '<button type="button" class="soc-notif-btn" data-act="open-notifs">Notificações' + (myUnread ? '<span class="soc-notif-count">' + myUnread + '</span>' : '') + '</button>'
             + '</div>';
-          var famP = envFamilyOf(u ? u.substance : null);
-          var hasAlt = !!(me.envAlt && me.envAlt.substance);
-          var curAmb = famP === "sugar" ? "da glicose, cortando o açúcar" : "do pulmão, parando de fumar";
-          var otherAmb = famP === "sugar" ? "do pulmão" : "da glicose";
-          h += '<div class="env-box"><h4>AMBIENTE DO DANTE</h4><p>Você está no ambiente ' + curAmb + '. '
-            + (hasAlt
-              ? 'O ambiente ' + otherAmb + ' está salvo com todos os seus dados, registros e dias contados. Troque quando quiser, nada se perde.'
-              : 'Dá para montar o ambiente ' + otherAmb + ' também: os dados de cada vício ficam separados e você troca quando quiser.')
-            + '</p><button type="button" class="btn btn-ghost btn-sm" data-act="switch-env">'
-            + (hasAlt ? (famP === "sugar" ? "TROCAR PARA O AMBIENTE DO PULMÃO" : "TROCAR PARA O AMBIENTE DA GLICOSE") : (famP === "sugar" ? "MONTAR O AMBIENTE DO PULMÃO" : "MONTAR O AMBIENTE DA GLICOSE"))
-            + '</button></div>';
         } else {
           h += '<div class="ig-prof-btns">'
             + '<button type="button" class="follow-main' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "Seguindo" : "Seguir") + '</button>'
@@ -6268,7 +6217,6 @@
           socGoProfile(nActor);
           return;
         }
-        if(act === "switch-env"){ switchEnv(); return; }
         if(act === "ptab"){
           socProfileTab = el.getAttribute("data-tab");
           renderSocProfile(socProfileEmail || me.email);
