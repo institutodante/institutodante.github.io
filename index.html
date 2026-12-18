@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.24" />
+    <meta name="dante-build" content="20261218.25" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1990,6 +1990,113 @@
       function show(id){
         SCREENS.forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
         window.scrollTo(0,0);
+        savePlace();
+      }
+
+      /* ================= onde a pessoa está =================
+         RECARREGAR NUNCA TIRA A PESSOA DA TELA. A cada navegação o
+         app guarda o lugar exato: a tela principal, a aba (painel,
+         veja, mapa), o assistente aberto, o passo do questionário e,
+         dentro da rede social, a subtela (feed, explorar, áudios,
+         perfil, notificações, lista, publicação, destaque, folha de
+         criar) com o perfil visitado. Ao recarregar a página por
+         qualquer meio (puxar para atualizar, botão do navegador,
+         atualização automática de versão), o boot lê esse registro e
+         reabre EXATAMENTE no mesmo lugar, com a sessão intacta. */
+      var LS_PLACE = "dante_place_v1";
+      function visibleScreenId(){
+        for(var i = 0; i < SCREENS.length; i++){
+          if(!$(SCREENS[i]).classList.contains("hidden")) return SCREENS[i];
+        }
+        return "screen-login";
+      }
+      function currentPlace(){
+        var user = currentUser(); if(!user) return null;
+        var p = { email: user.email, screen: visibleScreenId(), tab: "panel", chat: false, flow: null, social: null };
+        ["panel","veja","mapa"].forEach(function(t){
+          var el = $("tab-" + t);
+          if(el && !el.classList.contains("hidden")) p.tab = t;
+        });
+        p.chat = (typeof chatOpen !== "undefined") && !!chatOpen;
+        if(p.screen === "screen-quiz" && typeof quizState !== "undefined" && quizState && typeof pendingSubstance !== "undefined" && pendingSubstance){
+          p.flow = { sub: pendingSubstance.id, idx: quizState.idx, answers: quizState.answers };
+        }
+        var veil = $("socialVeil");
+        if(veil && !veil.classList.contains("hidden") && typeof SOC_VIEWS !== "undefined"){
+          var view = "profile";
+          Object.keys(SOC_VIEWS).forEach(function(k){
+            var v = $(SOC_VIEWS[k]);
+            if(v && !v.classList.contains("hidden")) view = k;
+          });
+          var sheet = $("socCreateSheet");
+          p.social = {
+            view: view,
+            profileEmail: (typeof socProfileEmail !== "undefined" && socProfileEmail) || user.email,
+            profileTab: (typeof socProfileTab !== "undefined" && socProfileTab) || "grid",
+            returnView: (typeof socReturnView !== "undefined" && socReturnView) || "profile",
+            listCtx: (typeof socListCtx !== "undefined") ? socListCtx : null,
+            postId: (typeof socPostCtx !== "undefined") ? socPostCtx : null,
+            create: !!(sheet && !sheet.classList.contains("hidden"))
+          };
+        }
+        return p;
+      }
+      function savePlace(){
+        try {
+          var p = currentPlace();
+          if(p) localStorage.setItem(LS_PLACE, JSON.stringify(p));
+        } catch(e){}
+      }
+      function loadPlace(user){
+        try {
+          var raw = localStorage.getItem(LS_PLACE);
+          if(!raw) return null;
+          var p = JSON.parse(raw);
+          if(!p || !user || p.email !== user.email) return null;
+          return p;
+        } catch(e){ return null; }
+      }
+      function clearPlace(){
+        try { localStorage.removeItem(LS_PLACE); } catch(e){}
+      }
+      /* reabre a rede social na subtela salva: primeiro a vista de
+         fundo (para o VOLTAR funcionar igual), depois a subtela */
+      function restoreSocialPlace(user, sp){
+        $("socialVeil").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        function openBase(){
+          var b = sp.returnView || "profile";
+          if(b === "feed") socGoFeed();
+          else if(b === "explore") socGoExplore();
+          else if(b === "audios") socGoAudios();
+          else socGoProfile(sp.profileEmail || user.email);
+        }
+        if(sp.view === "feed") socGoFeed();
+        else if(sp.view === "explore") socGoExplore();
+        else if(sp.view === "audios") socGoAudios();
+        else if(sp.view === "notif") socGoNotifs();
+        else if(sp.view === "list" && sp.listCtx){ openBase(); openSocList(sp.listCtx.email, sp.listCtx.kind); }
+        else if(sp.view === "post"){
+          openBase();
+          if(sp.postId) openSocPost(sp.postId);
+          else openSocSaved();
+        }
+        else if(sp.view === "hl"){ socGoProfile(user.email); openHighlightEditor(); }
+        else {
+          socGoProfile(sp.profileEmail || user.email);
+          if(sp.profileTab && sp.profileTab !== "grid"){
+            socProfileTab = sp.profileTab;
+            renderSocProfile(socProfileEmail || user.email);
+          }
+        }
+        socRenderNavProfile();
+        if(sp.create) $("socCreateSheet").classList.remove("hidden");
+      }
+      function restoreAppPlace(user, place){
+        setTab(place && place.tab ? place.tab : "panel");
+        if(!place) return;
+        if(place.chat) openChat();
+        if(place.social) restoreSocialPlace(user, place.social);
       }
 
       /* ================= substances & quiz ================= */
@@ -3358,6 +3465,7 @@
         updateUser(function(u){ ensureChat(u); u.chatUnread = 0; });
         renderChat();
         updateChatBadge();
+        savePlace();
         /* SEM foco automático: o teclado do celular NÃO abre junto com o
            chat. Ele só aparece quando a pessoa toca no campo para digitar. */
       }
@@ -3365,6 +3473,7 @@
         chatOpen = false;
         $("chatVeil").classList.add("hidden");
         updateChatBadge();
+        savePlace();
       }
 
       /* ---------- contexto vivo do usuário ---------- */
@@ -3851,6 +3960,7 @@
         if(name === "veja") renderVeja();
         if(name === "mapa") renderMapa();
         window.scrollTo(0,0);
+        savePlace();
       }
       document.querySelectorAll(".tab").forEach(function(el){
         el.addEventListener("click", function(){ setTab(el.getAttribute("data-tab")); });
@@ -4988,6 +5098,7 @@
         });
       }
       function renderQuizStep(){
+        savePlace();
         var qs = quizState.questions, idx = quizState.idx, q = qs[idx];
         var prog = $("quizProgress"); prog.innerHTML = "";
         qs.forEach(function(_, i){ var d = document.createElement("i"); if(i < idx) d.className = "done"; prog.appendChild(d); });
@@ -5079,11 +5190,29 @@
       function authError(msg){
         var e = $("authError"); e.textContent = msg; e.classList.remove("hidden");
       }
-      function afterLogin(user){
+      function afterLogin(user, restoring){
+        var place = restoring ? loadPlace(user) : null;
+        /* recarregou na tela da análise: volta para ela, com as
+           métricas já salvas da pessoa */
+        if(place && place.screen === "screen-analysis" && user.substance && user.quiz && user.damage){
+          show("screen-analysis"); renderAnalysis();
+          return;
+        }
         if(!user.substance || !user.quiz){
-          renderSubstances(); show("screen-substance");
+          renderSubstances();
+          /* recarregou no meio do questionário: volta para a mesma
+             pergunta, com as respostas já dadas */
+          if(place && place.screen === "screen-quiz" && place.flow && place.flow.sub){
+            pendingSubstance = substanceById(place.flow.sub);
+            quizState = { idx: place.flow.idx || 0, answers: place.flow.answers || {}, questions: quizQuestions(pendingSubstance) };
+            show("screen-quiz"); renderQuizStep();
+          } else {
+            show("screen-substance");
+          }
         } else {
-          show("screen-app"); setTab("panel"); renderPanel(); initChat();
+          /* recarregar reabre EXATAMENTE onde a pessoa estava: aba,
+             assistente e rede social com a subtela dela */
+          show("screen-app"); restoreAppPlace(user, place); renderPanel(); initChat();
         }
       }
       $("authForm").addEventListener("submit", function(ev){
@@ -5133,6 +5262,7 @@
       });
       $("logoutBtn").addEventListener("click", function(){
         localStorage.removeItem(LS_SESSION);
+        clearPlace();
         show("screen-login");
       });
 
@@ -5486,6 +5616,7 @@
         $("socNavSearch").classList.toggle("on", navKey === "explore");
         $("socNavAudio").classList.toggle("on", navKey === "audios");
         $("socNavProfile").classList.toggle("on", navKey === "profile");
+        savePlace();
       }
       function socRenderNavProfile(){
         var me = currentUser(); if(!me) return;
@@ -5503,6 +5634,7 @@
         $("socialVeil").classList.remove("hidden");
         document.body.style.overflow = "hidden";
         window.scrollTo(0, 0);
+        savePlace();
       }
       function closeSocial(){
         stopStoryViewer();
@@ -5510,6 +5642,7 @@
         $("socCreateSheet").classList.add("hidden");
         $("socialVeil").classList.add("hidden");
         document.body.style.overflow = "";
+        savePlace();
       }
       function socGoFeed(){ renderSocFeed(); socShowView("feed", "DANTE"); }
       function socGoExplore(){ renderSocExplore(); socShowView("explore", "Explorar"); }
@@ -6220,6 +6353,7 @@
         if(act === "ptab"){
           socProfileTab = el.getAttribute("data-tab");
           renderSocProfile(socProfileEmail || me.email);
+          savePlace();
           return;
         }
         if(act === "cancel-post"){ socPendingPostImg = null; renderSocProfile(me.email); return; }
@@ -6422,12 +6556,14 @@
       });
       $("socNavCreate").addEventListener("click", function(){
         $("socCreateSheet").classList.remove("hidden");
+        savePlace();
       });
       $("socCreateSheet").addEventListener("click", function(ev){
         var b = ev.target && ev.target.closest ? ev.target.closest("[data-create]") : null;
-        if(!b){ if(ev.target === this) this.classList.add("hidden"); return; }
+        if(!b){ if(ev.target === this){ this.classList.add("hidden"); savePlace(); } return; }
         var kind = b.getAttribute("data-create");
         this.classList.add("hidden");
+        savePlace();
         var me = currentUser(); if(!me) return;
         if(kind === "photo") socPickImage("post");
         else if(kind === "story") socPickImage("story");
@@ -6485,9 +6621,18 @@
       window.addEventListener("orientationchange", function(){ setTimeout(fitBottomInset, 60); });
       if(window.visualViewport) window.visualViewport.addEventListener("resize", fitBottomInset);
 
+      /* rede de segurança do lugar: qualquer saída ou recarga da
+         página (puxar para atualizar, botão do navegador, fechar e
+         reabrir) grava o lugar exato uma última vez antes de sair */
+      window.addEventListener("pagehide", savePlace);
+      window.addEventListener("beforeunload", savePlace);
+      document.addEventListener("visibilitychange", function(){
+        if(document.hidden) savePlace();
+      });
+
       /* ================= boot ================= */
       var bootUser = currentUser();
-      if(bootUser){ afterLogin(bootUser); }
+      if(bootUser){ afterLogin(bootUser, true); }
       else { show("screen-login"); }
     })();
     </script>
