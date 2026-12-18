@@ -42,7 +42,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <style>
       :root{
-        --bg:#060d0a; --bg2:#0a1510; --panel:rgba(17,17,30,.78); --panel2:rgba(24,24,42,.82);
+        --bg:#07070d; --bg2:#0B0B12; --panel:rgba(17,17,30,.78); --panel2:rgba(24,24,42,.82);
         --line:#343452; --ink:#efede6; --muted:#aca9bd; --faint:#7b7692;
         --pink:#F26076; --pink-l:#FF8FA3; --tissue:#E88CA0; --tissue-l:#F4C6CF;
         --blood:#D7263D; --blood-d:#7A0E1E;
@@ -66,8 +66,7 @@
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
         background-image:
           radial-gradient(ellipse 95% 42% at 50% -6%, rgba(142,108,200,.10), transparent 70%),
-          radial-gradient(ellipse 70% 34% at 50% 108%, rgba(47,174,140,.20), transparent 70%),
-          radial-gradient(ellipse 90% 30% at 50% 100%, rgba(127,224,195,.10), transparent 70%),
+          radial-gradient(ellipse 70% 34% at 50% 108%, rgba(215,38,61,.05), transparent 70%),
           radial-gradient(1px 1px at 12% 22%, #ffffff22 50%, transparent 51%),
           radial-gradient(1px 1px at 78% 12%, #ffffff1c 50%, transparent 51%),
           radial-gradient(1px 1px at 62% 38%, #ffffff14 50%, transparent 51%),
@@ -223,9 +222,9 @@
 
       /* ---------- tabs ---------- */
       .tabbar{
-        position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(180deg,#e9f8ef,#cdeeda);
+        position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(9,9,17,.85);
         backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-        border-top:2px solid #0e5c40;box-shadow:0 -10px 30px rgba(0,0,0,.35);display:flex;justify-content:center;
+        border-top:2px solid var(--line);display:flex;justify-content:center;
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
       }
       /* Barra em 4 colunas EXATAMENTE iguais (grid), em qualquer largura:
@@ -243,7 +242,7 @@
       }
       .tab-mic:active .mic-orb{transform:translateY(2px);}
       .tab-mic svg{width:20px;height:29px;display:block;}
-      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:#0b3d2c;line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;}
+      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:var(--gold-l);line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;}
       .tab-mic.rec .mic-orb{background:var(--alert);}
       .tab-mic.rec .mic-orb::before,.tab-mic.rec .mic-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--pink-l);opacity:0;pointer-events:none;animation:micRing 1.6s ease-out infinite;}
       .tab-mic.rec .mic-orb::after{animation-delay:.8s;}
@@ -275,7 +274,7 @@
       .sos-timer{font-family:var(--disp);font-weight:800;color:var(--faint);font-size:13px;margin-top:10px;letter-spacing:.05em;}
       .reh-line{font-family:var(--disp);font-weight:800;font-size:18px;line-height:1.5;text-align:center;min-height:82px;display:flex;align-items:center;justify-content:center;}
       .tab{
-        background:none;border:none;color:#33523f;cursor:pointer;padding:7px 2px 6px;
+        background:none;border:none;color:var(--faint);cursor:pointer;padding:7px 2px 6px;
         font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;min-height:88px;min-width:0;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;
       }
@@ -283,7 +282,7 @@
          o glifo fica centrado nela e todos os ícones alinham na mesma linha */
       .tab .tico{width:24px;height:48px;flex:0 0 48px;display:block;}
       .tab .tab-lab{line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;}
-      .tab.on{color:#0b3d2c;background:rgba(11,61,44,.10);border-radius:14px;}
+      .tab.on{color:var(--gold-l);}
       .tab.on .tico{filter:none;}
       .tab .tico{opacity:.55;}
       .tab.on .tico{opacity:1;}
@@ -600,7 +599,7 @@
       }
       .plus-count{
         background:rgba(10,10,18,.88);border:2px solid var(--blood-d);border-radius:999px;color:var(--pink-l);
-        font-family:var(--disp);font-weight:900;font-size:12.5px;letter-spacing:.04em;padding:6px 11px;line-height:1.3;
+        font-family:var(--disp);font-weight:900;font-size:12.5px;letter-spacing:.04em;padding:6px 11px;line-height:1.3;cursor:pointer;min-height:32px;display:flex;align-items:center;
         box-shadow:0 10px 22px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;
       }
       .plus-count b{color:#fff;}
@@ -665,7 +664,20 @@
         flex:0 0 44px;width:44px;height:44px;min-height:44px;background:var(--panel2);
         border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:16px;line-height:1;
       }
-      .chat-msgs{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:9px;}
+      /* papel de parede PRÓPRIO do assistente: distinto do fundo do app,
+         em tom ameixa profundo da identidade DANTE, com brilho dourado no
+         topo, calor de brasa e púrpura embaixo e uma trama fina de pontos.
+         Confortável para ler: as bolhas seguem sólidas por cima dele. */
+      .chat-msgs{
+        flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:9px;
+        background:
+          radial-gradient(ellipse 88% 32% at 50% -6%, rgba(242,177,52,.15), rgba(242,177,52,0) 70%),
+          radial-gradient(ellipse 62% 30% at 14% 108%, rgba(215,38,61,.13), rgba(215,38,61,0) 70%),
+          radial-gradient(ellipse 62% 30% at 86% 108%, rgba(142,108,200,.14), rgba(142,108,200,0) 70%),
+          radial-gradient(rgba(239,237,230,.055) 1px, rgba(239,237,230,0) 1.6px),
+          linear-gradient(180deg,#171128 0%, #110d20 55%, #0d0a18 100%);
+        background-size:auto,auto,auto,22px 22px,auto;
+      }
       .chat-day{align-self:center;font-family:var(--disp);font-weight:700;font-size:11.5px;color:var(--faint);letter-spacing:.05em;padding:4px 0 2px;text-transform:uppercase;}
       .bubble{
         max-width:84%;padding:11px 13px 8px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
@@ -695,6 +707,49 @@
       .chat-send:active{transform:translateY(2px);}
       .chat-send svg{width:24px;height:24px;display:block;}
       .chat-note{flex:0 0 auto;text-align:center;font-size:11.5px;color:var(--faint);padding:0 16px 10px;background:rgba(24,24,42,.6);line-height:1.45;}
+
+      /* ---------- sino de notificações do assistente (barra superior) ----------
+         O sino é o AVISO dentro do app: com mensagem nova do assistente ele
+         acende em dourado, balança de leve e mostra o contador de não lidas.
+         Tocar no sino abre a conversa. O botão flutuante segue sendo a
+         conversa; o sino é só o sinal de que tem mensagem esperando. */
+      .bell-btn{
+        position:relative;flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;
+        background:var(--panel2);border:2px solid var(--line);color:var(--muted);cursor:pointer;
+        display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .bell-btn svg{width:21px;height:21px;display:block;}
+      .bell-btn.has-unread{color:var(--gold-l);border-color:var(--gold);}
+      .bell-btn.has-unread svg{transform-origin:50% 0;animation:bellRing 2.6s ease-in-out infinite;}
+      @keyframes bellRing{0%,100%{transform:rotate(0);}3%{transform:rotate(15deg);}7%{transform:rotate(-12deg);}11%{transform:rotate(8deg);}15%{transform:rotate(-5deg);}19%{transform:rotate(0);}}
+      .bell-badge{
+        position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:999px;
+        background:var(--alert);color:#fff;border:2px solid #06060b;
+        font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
+        display:flex;align-items:center;justify-content:center;padding:0 5px;
+      }
+      button.streak-chip{cursor:pointer;font-family:var(--disp);min-height:38px;}
+      button.streak-chip:active{transform:translateY(1px);}
+      @media (max-width:400px){
+        .topbar-in{gap:7px;padding:8px 12px;}
+        .topbar .logo-dante{letter-spacing:.13em;font-size:17px;}
+        .streak-chip{padding:5px 9px;font-size:12.5px;gap:5px;}
+        .icon-btn{min-width:48px;padding:0 7px;}
+      }
+
+      /* ---------- painel em DUAS colorações ----------
+         Parte de cima (dia, pulmão, barra de saúde e aviso): o fundo do app.
+         Daí para baixo: outra coloração, um ameixa profundo e quente, com
+         entrada suave em degradê, cantos arredondados no topo e uma linha
+         de luz separando as duas zonas. O tom novo vai até o fim da tela. */
+      .panel-lower{
+        margin:20px -16px calc(-118px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        padding:26px 16px calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+        background:linear-gradient(180deg, rgba(26,17,44,.35) 0, #1a112c 58px, #150e26 320px, #120b20 100%);
+        border-top:2px solid rgba(142,108,200,.38);
+        border-radius:26px 26px 0 0;
+        box-shadow:0 -16px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,210,63,.07);
+      }
 
       /* ---------- substance cards ---------- */
       .flow-head{padding:30px 0 6px;text-align:center;}
@@ -872,7 +927,7 @@
       .fade-in{animation:fadeUp .45s ease both;}
       @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
       @media (prefers-reduced-motion: reduce){
-        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.cover-art,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after{animation:none !important;}
+        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.cover-art,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after,.bell-btn.has-unread svg{animation:none !important;}
         .mic-big::before,.mic-big::after{animation:none !important;opacity:0 !important;}
         .cover-smoke{display:none;}
       }
@@ -977,8 +1032,11 @@
       <header class="topbar">
         <div class="topbar-in">
           <button type="button" class="logo-dante logo-btn" id="appLogo" title="DANTE">DANTE</button>
-          <span class="streak-chip"><span class="flame"></span><span id="streakChip">DIA 1</span></span>
-          <button class="icon-btn" id="mute-btn" title="Ligar ou silenciar o som de toque" onclick="danteSetMute(!danteMuted())">SOM ON</button>
+          <button type="button" class="streak-chip" id="streakChipBtn" title="Ver o mapa da sua jornada"><span class="flame"></span><span id="streakChip">DIA 1</span></button>
+          <button type="button" class="bell-btn" id="bellBtn" title="Notificações do Assistente DANTE" aria-label="Notificações do Assistente DANTE">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="bell-badge hidden" id="bellBadge">1</span>
+          </button>
           <button class="icon-btn" id="logoutBtn" title="Sair da conta">SAIR</button>
         </div>
       </header>
@@ -1012,6 +1070,8 @@
           <div id="noticeBox"></div>
           </div>
 
+          <!-- zona inferior do painel: OUTRA coloração de fundo, do aviso para baixo -->
+          <div class="panel-lower">
           <div class="pxbox commit-card hidden" id="commitCard">
             <div class="c-txt"><b>Compromisso de hoje</b><br />Um dia de cada vez. Você escolhe.</div>
             <button class="btn btn-mint btn-sm" id="commitBtn" type="button">EU ESCOLHO NÃO FUMAR HOJE</button>
@@ -1082,6 +1142,7 @@
             </button>
           </div>
           <div class="foot-space"></div>
+          </div>
         </div>
 
         <!-- VEJA VOCÊ -->
@@ -1185,7 +1246,7 @@
       <!-- +1 cigarro: presente em TODAS as abas, soma na hora, sem tela nem formulário.
            Canto esquerdo, oposto ao chat, acima da barra e longe do microfone. -->
       <div class="plus-wrap" id="plusWrap">
-        <div class="plus-count" id="plusCount">HOJE · <b>0</b> FUMADOS</div>
+        <div class="plus-count" id="plusCount" title="Ver os seus números de hoje" role="button" tabindex="0">HOJE · <b>0</b> FUMADOS</div>
         <div class="plus-row">
           <button class="plus-btn" id="plusBtn" type="button" aria-label="Fumei mais um: somar um agora">
             <span class="p-plus">+1</span>
@@ -2598,11 +2659,21 @@
       function updateChatBadge(){
         var user = currentUser(); if(!user) return;
         ensureChat(user);
-        var b = $("chatBadge"); if(!b) return;
-        if(user.chatUnread > 0 && !chatOpen){
-          b.textContent = user.chatUnread > 9 ? "9+" : String(user.chatUnread);
-          b.classList.remove("hidden");
-        } else b.classList.add("hidden");
+        var show = user.chatUnread > 0 && !chatOpen;
+        var label = user.chatUnread > 9 ? "9+" : String(user.chatUnread);
+        var b = $("chatBadge");
+        if(b){
+          if(show){ b.textContent = label; b.classList.remove("hidden"); }
+          else b.classList.add("hidden");
+        }
+        /* o sino da barra superior mostra o MESMO aviso: acende em dourado,
+           balança e carrega o contador de não lidas */
+        var bb = $("bellBadge"), bell = $("bellBtn");
+        if(bb){
+          if(show){ bb.textContent = label; bb.classList.remove("hidden"); }
+          else bb.classList.add("hidden");
+        }
+        if(bell) bell.classList.toggle("has-unread", show);
       }
       function showChatToast(){
         if(chatOpen) return;
@@ -2663,7 +2734,8 @@
         updateUser(function(u){ ensureChat(u); u.chatUnread = 0; });
         renderChat();
         updateChatBadge();
-        setTimeout(function(){ var i = $("chatInput"); if(i) i.focus(); }, 120);
+        /* SEM foco automático: o teclado do celular NÃO abre junto com o
+           chat. Ele só aparece quando a pessoa toca no campo para digitar. */
       }
       function closeChat(){
         chatOpen = false;
@@ -2906,6 +2978,7 @@
 
       $("chatFab").addEventListener("click", openChat);
       $("chatToast").addEventListener("click", openChat);
+      $("bellBtn").addEventListener("click", openChat);
       $("chatClose").addEventListener("click", closeChat);
       $("chatVeil").addEventListener("click", function(ev){ if(ev.target === $("chatVeil")) closeChat(); });
       $("chatForm").addEventListener("submit", function(ev){
@@ -2930,6 +3003,14 @@
         b.addEventListener("click", function(){ sendChatMessage(b.getAttribute("data-suggest")); });
       });
       $("vejaShortcut").addEventListener("click", function(){ setTab("veja"); });
+      /* itens que pareciam tocáveis agora respondem de verdade:
+         o selo de dias abre o Mapa da jornada e o contador de fumados
+         abre o Veja Você Hoje, onde os números moram */
+      $("streakChipBtn").addEventListener("click", function(){ setTab("mapa"); });
+      $("plusCount").addEventListener("click", function(){ setTab("veja"); });
+      $("plusCount").addEventListener("keydown", function(ev){
+        if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); setTab("veja"); }
+      });
 
       /* ================= tabs ================= */
       function setTab(name){
@@ -3993,57 +4074,6 @@
       if(bootUser){ afterLogin(bootUser); }
       else { show("screen-login"); }
     })();
-    </script>
-    <script>
-      /* Som de toque do DANTE: o MESMO toque curto e satisfatório em tudo
-         que a pessoa toca na ferramenta, com opção de silenciar no topo. */
-      (function(){
-        var AC = null;
-        var muted = false;
-        try { muted = localStorage.getItem('dante_mute') === '1'; } catch(e){}
-        function ctx(){
-          if(!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
-          if(AC && AC.state === 'suspended'){ AC.resume(); }
-          return AC;
-        }
-        window.danteTap = function(){
-          if(muted) return;
-          var ac = ctx(); if(!ac) return;
-          var t = ac.currentTime;
-          var o = ac.createOscillator(), g = ac.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(620, t);
-          o.frequency.exponentialRampToValueAtTime(880, t + 0.05);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-          o.connect(g); g.connect(ac.destination);
-          o.start(t); o.stop(t + 0.12);
-          var o2 = ac.createOscillator(), g2 = ac.createGain();
-          o2.type = 'triangle';
-          o2.frequency.setValueAtTime(1320, t);
-          g2.gain.setValueAtTime(0.0001, t);
-          g2.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
-          g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-          o2.connect(g2); g2.connect(ac.destination);
-          o2.start(t); o2.stop(t + 0.08);
-        };
-        function updateBtn(){
-          var b = document.getElementById('mute-btn');
-          if(b){ b.textContent = muted ? 'SOM OFF' : 'SOM ON'; }
-        }
-        window.danteMuted = function(){ return muted; };
-        window.danteSetMute = function(m){
-          muted = !!m;
-          try { localStorage.setItem('dante_mute', muted ? '1' : '0'); } catch(e){}
-          updateBtn();
-          if(!muted){ window.danteTap(); }
-        };
-        document.addEventListener('pointerdown', function(e){
-          if(e.target && e.target.closest && e.target.closest('button, [role="button"], a, select, input, label, .tab, .tab-mic')){ window.danteTap(); }
-        }, true);
-        if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', updateBtn); } else { updateBtn(); }
-      })();
     </script>
   </body>
 </html>
