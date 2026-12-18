@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.18" />
+    <meta name="dante-build" content="20261218.20" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -716,6 +716,184 @@
       .chat-send svg{width:24px;height:24px;display:block;}
       .chat-note{flex:0 0 auto;text-align:center;font-size:11.5px;color:var(--faint);padding:0 16px 10px;background:rgba(24,24,42,.6);line-height:1.45;}
 
+      /* ---------- botão de PERFIL no cabeçalho ---------- */
+      .profile-btn{
+        flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;overflow:hidden;
+        background:var(--panel2);border:2px solid var(--gold);color:var(--gold-l);cursor:pointer;padding:0;
+        display:flex;align-items:center;justify-content:center;
+        font-family:var(--disp);font-weight:900;font-size:17px;line-height:1;
+      }
+      .profile-btn img{width:100%;height:100%;object-fit:cover;display:block;}
+      .profile-btn:active{transform:translateY(1px);}
+
+      /* ---------- mini rede social do DANTE ---------- */
+      .social-veil{
+        position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:96;
+        display:flex;align-items:flex-end;justify-content:center;
+      }
+      @media(min-width:640px){.social-veil{align-items:center;padding:20px;}}
+      .social-panel{
+        background:rgba(12,12,22,.97);border:2px solid var(--line);border-radius:20px;
+        box-shadow:0 28px 64px rgba(0,0,0,.6);width:100%;max-width:480px;
+        height:min(88dvh,780px);display:flex;flex-direction:column;overflow:hidden;
+        backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
+        animation:fadeUp .28s ease both;
+      }
+      @media(max-width:639px){.social-panel{border-radius:20px 20px 0 0;height:92dvh;}}
+      .social-head{
+        display:flex;align-items:center;gap:10px;padding:12px 14px;
+        border-bottom:2px solid var(--line);background:rgba(24,24,42,.6);flex:0 0 auto;
+      }
+      .social-title{flex:1;font-family:var(--disp);font-weight:900;font-size:16px;letter-spacing:.06em;color:var(--ink);text-align:center;}
+      .social-back{
+        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--ink);
+        cursor:pointer;font-family:var(--disp);font-weight:800;font-size:13px;padding:0 12px;height:40px;min-height:40px;
+      }
+      .social-close{
+        flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);
+        border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
+      }
+      .social-body{flex:1;overflow-y:auto;padding:16px 14px 26px;-webkit-overflow-scrolling:touch;}
+      .soc-avatar{
+        border-radius:50%;overflow:hidden;background:var(--panel2);border:2px solid var(--line);
+        display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+        width:46px;height:46px;color:var(--gold-l);font-family:var(--disp);font-weight:900;font-size:18px;
+      }
+      .soc-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+      .soc-avatar.big{width:76px;height:76px;font-size:28px;border-color:var(--gold);}
+      .soc-avatar.sm{width:36px;height:36px;font-size:14px;}
+      .mini-lung{display:inline-block;width:34px;height:34px;flex:0 0 auto;}
+      .mini-lung svg{width:100%;height:100%;display:block;}
+      .dante-badge{
+        display:inline-flex;align-items:center;gap:7px;background:rgba(10,31,26,.7);
+        border:2px solid var(--mint-d);border-radius:999px;padding:3px 11px 3px 4px;
+      }
+      .dante-badge .db-pct{font-family:var(--disp);font-weight:900;font-size:13.5px;color:var(--mint);}
+      .dante-badge .db-lab{font-family:var(--disp);font-weight:700;font-size:10.5px;color:var(--muted);letter-spacing:.05em;line-height:1.25;}
+      .soc-me-head{display:flex;gap:14px;align-items:center;}
+      .soc-me-info{flex:1;min-width:0;}
+      .soc-me-name{font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.3;color:var(--ink);word-break:break-word;}
+      .soc-me-bio{font-size:14px;color:var(--muted);line-height:1.5;margin-top:3px;word-break:break-word;}
+      .soc-counters{display:flex;gap:8px;margin-top:14px;}
+      .soc-counter{
+        flex:1;background:rgba(255,255,255,.03);border:2px solid var(--line);border-radius:12px;
+        padding:9px 4px;text-align:center;cursor:pointer;color:var(--ink);min-height:56px;
+      }
+      .soc-counter .sc-num{font-family:var(--disp);font-weight:900;font-size:18px;line-height:1.2;}
+      .soc-counter .sc-lab{font-family:var(--disp);font-weight:700;font-size:10.5px;color:var(--muted);letter-spacing:.05em;margin-top:2px;}
+      .soc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+      .soc-actions .btn{flex:1;min-width:100px;}
+      .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:22px 0 10px;}
+      .stories-row{display:flex;gap:13px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;}
+      .story-item{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:66px;}
+      .story-ring{
+        width:62px;height:62px;border-radius:50%;padding:3px;flex:0 0 auto;
+        background:conic-gradient(from 210deg, var(--gold), var(--blood), var(--purple), var(--gold));
+      }
+      .story-ring.mine{background:var(--mint-d);}
+      .story-ring .soc-avatar{width:100%;height:100%;border:2px solid #0c0c16;}
+      .story-name{font-family:var(--disp);font-weight:700;font-size:11px;color:var(--muted);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .story-add-badge{
+        position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
+        background:var(--gold);color:#20140a;border:2px solid #0c0c16;
+        font-family:var(--disp);font-weight:900;font-size:14px;line-height:1;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .story-wrap-rel{position:relative;width:62px;height:62px;flex:0 0 auto;}
+      .soc-post{
+        border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);
+        margin-top:14px;overflow:hidden;
+      }
+      .soc-post-head{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;}
+      .soc-post-head .sp-info{flex:1;min-width:0;}
+      .soc-post-head .sp-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .soc-post-head .sp-time{font-size:12px;color:var(--faint);line-height:1.3;}
+      .soc-post-img{width:100%;display:block;max-height:520px;object-fit:cover;background:#000;}
+      .soc-post-cap{padding:11px 13px 2px;font-size:14.5px;line-height:1.55;color:var(--ink);word-break:break-word;}
+      .soc-post-audio{padding:6px 13px 0;}
+      .soc-post-audio audio{width:100%;height:44px;}
+      .soc-reacts{display:flex;gap:7px;padding:11px 13px 4px;flex-wrap:wrap;}
+      .react-btn{
+        display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:2px solid var(--line);
+        border-radius:999px;color:var(--muted);cursor:pointer;padding:6px 11px;min-height:38px;
+        font-family:var(--disp);font-weight:800;font-size:12.5px;
+      }
+      .react-btn svg{width:16px;height:16px;display:block;}
+      .react-btn.on{color:var(--gold-l);border-color:var(--gold);background:#1d1807;}
+      .react-btn.on.heart{color:var(--pink-l);border-color:var(--blood);background:rgba(61,13,20,.6);}
+      .soc-comments{padding:4px 13px 13px;}
+      .soc-comment{display:flex;gap:8px;margin-top:9px;font-size:13.5px;line-height:1.5;}
+      .soc-comment .cm-body{flex:1;min-width:0;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 10px;}
+      .soc-comment .cm-name{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);}
+      .soc-comment .cm-text{color:var(--ink);word-break:break-word;}
+      .soc-comment-form{display:flex;gap:8px;margin-top:11px;}
+      .soc-comment-form input{
+        flex:1;min-width:0;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);
+        font-size:14.5px;padding:9px 12px;border-radius:10px;outline:none;min-height:44px;
+      }
+      .soc-comment-form input:focus{border-color:var(--gold);}
+      .soc-comment-form button{
+        flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
+        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:44px;
+      }
+      .soc-empty{
+        border:2px dashed var(--line);border-radius:14px;padding:20px 16px;text-align:center;
+        color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:14px;
+      }
+      .soc-person{display:flex;align-items:center;gap:11px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:11px 13px;margin-top:10px;}
+      .soc-person .pe-info{flex:1;min-width:0;cursor:pointer;}
+      .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .soc-person .pe-sub{font-size:12.5px;color:var(--faint);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .follow-btn{
+        flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
+        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:42px;
+      }
+      .follow-btn.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
+      .soc-composer{border:2px solid var(--gold);border-radius:16px;background:rgba(29,24,7,.35);padding:14px;margin-top:14px;}
+      .soc-composer h4{font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.04em;margin:0 0 10px;color:var(--gold-l);}
+      .soc-composer img.preview{width:100%;border-radius:12px;display:block;margin-bottom:10px;max-height:340px;object-fit:cover;}
+      .soc-composer textarea{
+        width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);
+        font-size:15px;padding:10px 12px;border-radius:10px;outline:none;resize:vertical;min-height:52px;font-family:inherit;
+      }
+      .soc-composer textarea:focus{border-color:var(--gold);}
+      .soc-composer .cp-actions{display:flex;gap:9px;margin-top:11px;}
+      .soc-composer .cp-actions .btn{flex:1;}
+      .soc-composer .cp-msg{font-size:13px;color:var(--pink-l);line-height:1.45;margin-top:9px;}
+      .rec-btn{
+        display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+        background:var(--blood);color:#fff;border:2px solid rgba(0,0,0,.4);border-radius:12px;cursor:pointer;
+        font-family:var(--disp);font-weight:800;font-size:15px;padding:12px;min-height:52px;
+      }
+      .rec-btn.rec{background:var(--alert);animation:micpulse .8s steps(2) infinite;}
+      .rec-time{font-family:var(--disp);font-weight:800;color:var(--gold-l);font-size:14px;text-align:center;margin-top:9px;min-height:20px;}
+      .soc-edit{border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);padding:14px;margin-top:14px;}
+      .soc-del{
+        background:none;border:none;color:var(--faint);cursor:pointer;font-family:var(--disp);font-weight:700;
+        font-size:12px;text-decoration:underline;padding:8px 4px;min-height:36px;
+      }
+      .soc-adm-user{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:12px 13px;margin-top:10px;}
+      .soc-adm-user .mini-lung{width:52px;height:52px;}
+      .soc-adm-user .ad-info{flex:1;min-width:0;}
+      .soc-adm-user .ad-name{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink);line-height:1.3;word-break:break-word;}
+      .soc-adm-user .ad-mail{font-size:12.5px;color:var(--faint);word-break:break-all;line-height:1.4;}
+      .soc-adm-user .ad-stats{font-size:13px;color:var(--muted);line-height:1.55;margin-top:3px;}
+      .soc-adm-user .ad-health{font-family:var(--disp);font-weight:900;font-size:17px;color:var(--mint);text-align:center;flex:0 0 auto;}
+      .soc-adm-user .ad-health small{display:block;font-size:10px;color:var(--muted);letter-spacing:.05em;font-weight:700;}
+      .story-veil{position:fixed;inset:0;background:#000;z-index:110;display:flex;flex-direction:column;}
+      .story-view-head{
+        display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;color:#fff;
+      }
+      .story-view-head .sv-name{font-family:var(--disp);font-weight:800;font-size:14.5px;flex:1;min-width:0;}
+      .story-view-head .sv-time{font-size:12px;color:#cfcbd8;}
+      .story-progress{height:3px;background:rgba(255,255,255,.25);border-radius:99px;margin:0 14px;overflow:hidden;}
+      .story-progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px;}
+      .story-view-img{flex:1;width:100%;object-fit:contain;min-height:0;}
+      .story-view-cap{padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);color:#fff;font-size:15px;line-height:1.5;text-align:center;}
+      @media (max-width:400px){
+        .profile-btn{width:38px;height:38px;min-height:38px;font-size:15px;}
+      }
+
       /* ---------- sino de notificações do assistente (barra superior) ----------
          O sino é o AVISO dentro do app: com mensagem nova do assistente ele
          acende em dourado, balança de leve e mostra o contador de não lidas.
@@ -737,13 +915,29 @@
         font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
         display:flex;align-items:center;justify-content:center;padding:0 5px;
       }
+      /* ---------- botão de som (barra superior) ----------
+         Área de toque PRÓPRIA, separada da do sino: este botão tem UMA
+         função só, ligar e desligar o som dos toques do DANTE. Não abre
+         o assistente, não abre o chat, não dispara mais nada. O ícone
+         mostra o estado sem ambiguidade: alto falante com ondas quando
+         o som está ligado, alto falante cortado quando está silencioso. */
+      .sound-btn{
+        position:relative;flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;
+        background:var(--panel2);border:2px solid var(--line);color:var(--muted);cursor:pointer;
+        display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .sound-btn svg{width:21px;height:21px;display:block;}
+      .sound-btn.on{color:var(--gold-l);border-color:var(--gold);}
+      .sound-btn.off{color:var(--faint);}
+      .sound-btn:active{transform:translateY(1px);}
       button.streak-chip{cursor:pointer;font-family:var(--disp);min-height:38px;}
       button.streak-chip:active{transform:translateY(1px);}
       @media (max-width:400px){
-        .topbar-in{gap:7px;padding:8px 12px;}
-        .topbar .logo-dante{letter-spacing:.13em;font-size:17px;}
-        .streak-chip{padding:5px 9px;font-size:12.5px;gap:5px;}
-        .icon-btn{min-width:48px;padding:0 7px;}
+        .topbar-in{gap:5px;padding:8px 10px;}
+        .topbar .logo-dante{letter-spacing:.1em;font-size:16px;}
+        .streak-chip{padding:5px 8px;font-size:12px;gap:4px;}
+        .icon-btn{min-width:44px;padding:0 5px;font-size:11.5px;}
+        .sound-btn,.bell-btn{width:38px;height:38px;min-height:38px;}
       }
 
       /* ---------- painel em DUAS colorações ----------
@@ -1042,11 +1236,16 @@
         <div class="topbar-in">
           <button type="button" class="logo-dante logo-btn" id="appLogo" title="DANTE">DANTE</button>
           <button type="button" class="streak-chip" id="streakChipBtn" title="Ver o mapa da sua jornada"><span class="flame"></span><span id="streakChip">DIA 1</span></button>
+          <button type="button" class="sound-btn on" id="soundBtn" title="Som dos toques ligado" aria-label="Silenciar o som dos toques" aria-pressed="true">
+            <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+            <svg class="ic-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+          </button>
           <button type="button" class="bell-btn" id="bellBtn" title="Notificações do Assistente DANTE" aria-label="Notificações do Assistente DANTE">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
             <span class="bell-badge hidden" id="bellBadge">1</span>
           </button>
           <button class="icon-btn" id="logoutBtn" title="Sair da conta">SAIR</button>
+          <button type="button" class="profile-btn" id="profileBtn" title="Seu perfil e sua rede" aria-label="Abrir seu perfil e sua rede"></button>
         </div>
       </header>
 
@@ -1399,6 +1598,36 @@
           <button class="btn btn-ghost" id="admClose" type="button">FECHAR</button>
         </div>
       </div>
+    </div>
+
+    <!-- ================= MINI REDE SOCIAL DO PERFIL ================= -->
+    <div class="social-veil hidden" id="socialVeil">
+      <div class="social-panel" role="dialog" aria-label="Perfil e rede DANTE">
+        <div class="social-head">
+          <button type="button" class="social-back hidden" id="socialBack">‹ VOLTAR</button>
+          <div class="social-title" id="socialTitle">PERFIL</div>
+          <button type="button" class="social-close" id="socialClose" aria-label="Fechar o perfil">✕</button>
+        </div>
+        <div class="social-body" id="socialBody">
+          <div id="socHome"></div>
+          <div id="socUserView" class="hidden"></div>
+          <div id="socListView" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="socFileInput" accept="image/*" class="hidden" aria-hidden="true" />
+
+    <!-- Story em tela cheia -->
+    <div class="story-veil hidden" id="storyVeil">
+      <div class="story-view-head">
+        <span id="storyAuthorAvatar"></span>
+        <span class="sv-name" id="storyAuthorName"></span>
+        <span class="sv-time" id="storyTime"></span>
+        <button type="button" class="social-close" id="storyClose" aria-label="Fechar o story">✕</button>
+      </div>
+      <div class="story-progress"><i id="storyProgressBar"></i></div>
+      <img class="story-view-img" id="storyImg" alt="Story publicado" />
+      <div class="story-view-cap" id="storyCap"></div>
     </div>
 
     <!-- ================= AVISO DE ATUALIZAÇÃO ================= -->
@@ -2966,6 +3195,8 @@
       function initChat(){
         var user = currentUser(); if(!user) return;
         ensureChat(user);
+        syncSoundBtn();
+        syncProfileBtn();
         updateChatBadge();
         runProactiveChecks();
         if(proactiveTimer) clearInterval(proactiveTimer);
@@ -2989,13 +3220,67 @@
       $("chatNavBtn").addEventListener("click", openChat);
       $("chatToast").addEventListener("click", openChat);
       $("bellBtn").addEventListener("click", openChat);
-      /* SOM: nenhum, em toque nenhum e nem ao rolar a tela. O app não tem
-         nenhum código de áudio. A resposta ao toque é só vibração curta,
-         e apenas em toque de verdade sobre item interativo: rolar a tela
-         não dispara clique, então não vibra e não faz barulho. */
+      /* ================= SOM DOS TOQUES =================
+         Regra do som, sem exceção: som NUNCA sai na rolagem da tela nem
+         ao arrastar. O som sai APENAS no clique de verdade sobre item
+         interativo, por UM ouvinte delegado de clique. Rolar a tela não
+         dispara clique, então não toca e não vibra.
+         O botão de som da barra superior tem UMA função só: ligar e
+         desligar esse som. Ele não abre o assistente, não abre o chat e
+         não dispara mais nada. O sino continua sendo só o aviso do
+         assistente, com a área de toque dele separada da do botão de som.
+         O estado fica salvo na conta do usuário e o ícone mostra o
+         estado: alto falante com ondas ligado, alto falante cortado
+         silencioso. A vibração curta ao tocar continua como sempre foi. */
+      function soundOn(){
+        var u = currentUser();
+        if(u && typeof u.soundOn === "boolean") return u.soundOn;
+        return true;
+      }
+      function syncSoundBtn(){
+        var b = $("soundBtn"); if(!b) return;
+        var on = soundOn();
+        b.classList.toggle("on", on);
+        b.classList.toggle("off", !on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.setAttribute("title", on ? "Som dos toques ligado" : "Som dos toques desligado");
+        b.setAttribute("aria-label", on ? "Silenciar o som dos toques" : "Ligar o som dos toques");
+        var icOn = b.querySelector(".ic-on"), icOff = b.querySelector(".ic-off");
+        if(icOn) icOn.classList.toggle("hidden", !on);
+        if(icOff) icOff.classList.toggle("hidden", on);
+      }
+      var tapCtx = null;
+      function playTap(){
+        if(!soundOn()) return;
+        try{
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC) return;
+          if(!tapCtx) tapCtx = new AC();
+          if(tapCtx.state === "suspended") tapCtx.resume();
+          var t0 = tapCtx.currentTime;
+          var osc = tapCtx.createOscillator(), gain = tapCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(620, t0);
+          osc.frequency.exponentialRampToValueAtTime(880, t0 + 0.07);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+          osc.connect(gain); gain.connect(tapCtx.destination);
+          osc.start(t0); osc.stop(t0 + 0.12);
+        }catch(e){ /* aparelho sem áudio: segue só com a vibração */ }
+      }
+      $("soundBtn").addEventListener("click", function(){
+        var next = !soundOn();
+        updateUser(function(u){ u.soundOn = next; });
+        syncSoundBtn();
+        if(next) playTap();
+        if(navigator.vibrate) navigator.vibrate(10);
+      });
       document.addEventListener("click", function(ev){
         var t = ev.target;
         if(t && t.closest && t.closest("button, [role='button'], a, select, .hotspot")){
+          if(t.closest("#soundBtn")) return;
+          playTap();
           if(navigator.vibrate) navigator.vibrate(10);
         }
       });
@@ -4088,6 +4373,661 @@
         $("admModal").classList.remove("hidden");
       }
       $("admClose").addEventListener("click", function(){ $("admModal").classList.add("hidden"); });
+
+      /* ================= MINI REDE SOCIAL DO PERFIL =================
+         Rede local deste aparelho, honesta por desenho: nada de usuário
+         inventado e nada de post de mentira. Quem aparece aqui é quem
+         criou conta neste aparelho, e o conteúdo nasce do uso real de
+         cada pessoa. Stories somem em 24 horas. Fotos são otimizadas
+         antes de salvar, para a rede ficar leve e rápida. */
+      var LS_SOCIAL = "dante_social_v1";
+      var REACTS = [
+        { id:"curtir", lab:"Curtir", cls:"heart", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' },
+        { id:"forca", lab:"Força", cls:"", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>' },
+        { id:"inspira", lab:"Inspira", cls:"", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>' }
+      ];
+      var socFileMode = null;
+      var socPendingPostImg = null;
+      var socAudioOpen = false;
+      var socEditOpen = false;
+      var socOpenComments = {};
+      var socViewEmail = null;
+      var socListCtx = null;
+      var socRec = { mr:null, stream:null, chunks:[], timer:null, secs:0, data:null };
+      var storyQueue = [], storyIdx = 0, storyTimer = null, storyStartedAt = 0;
+
+      function loadSocial(){
+        var s = null;
+        try { s = JSON.parse(localStorage.getItem(LS_SOCIAL)); } catch(e){ s = null; }
+        if(!s || typeof s !== "object") s = {};
+        if(!s.profiles) s.profiles = {};
+        if(!s.follows) s.follows = {};
+        if(!Array.isArray(s.stories)) s.stories = [];
+        if(!Array.isArray(s.posts)) s.posts = [];
+        var limite = Date.now() - 24 * 3600 * 1000;
+        s.stories = s.stories.filter(function(st){ return st.ts > limite; });
+        return s;
+      }
+      function saveSocial(s){
+        try { localStorage.setItem(LS_SOCIAL, JSON.stringify(s)); return true; }
+        catch(e){ return false; }
+      }
+      function socEsc(t){
+        return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){
+          return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+        });
+      }
+      function userByEmail(email){
+        var us = loadUsers();
+        for(var i = 0; i < us.length; i++) if(us[i].email === email) return us[i];
+        return null;
+      }
+      function socName(email){
+        var u = userByEmail(email);
+        return u ? u.name : email;
+      }
+      function socProfile(soc, email){
+        return soc.profiles[email] || { photo:null, bio:"" };
+      }
+      function socAvatarHTML(soc, email, cls){
+        var p = socProfile(soc, email);
+        if(p.photo) return '<span class="soc-avatar ' + (cls || "") + '"><img src="' + p.photo + '" alt="" /></span>';
+        var ini = (socName(email) || "?").trim().charAt(0).toUpperCase() || "?";
+        return '<span class="soc-avatar ' + (cls || "") + '">' + socEsc(ini) + '</span>';
+      }
+      var socLungSeq = 0;
+      function socMiniLungHTML(user){
+        var level = user && user.damage ? user.damage.level : 2;
+        socLungSeq++;
+        return '<span class="mini-lung">' + buildLungSVG(level, "soc" + socLungSeq + "z", false) + '</span>';
+      }
+      function socBadgeHTML(user){
+        if(!user) return "";
+        var j = journey(user);
+        return '<span class="dante-badge">' + socMiniLungHTML(user)
+          + '<span class="db-pct">' + j.health + '%</span>'
+          + '<span class="db-lab">SAÚDE DO<br/>PULMÃO</span></span>';
+      }
+      function socTimeAgo(ts){
+        var s = Math.floor((Date.now() - ts) / 1000);
+        if(s < 60) return "agora";
+        var m = Math.floor(s / 60);
+        if(m < 60) return "há " + m + " min";
+        var h = Math.floor(m / 60);
+        if(h < 24) return "há " + h + " h";
+        var d = Math.floor(h / 24);
+        if(d === 1) return "ontem";
+        if(d < 7) return "há " + d + " dias";
+        return new Date(ts).toLocaleDateString("pt-BR");
+      }
+      function socFollowing(soc, email){ return soc.follows[email] || []; }
+      function socIsFollowing(soc, me, email){ return socFollowing(soc, me).indexOf(email) >= 0; }
+      function socFollowersCount(soc, email){
+        var n = 0;
+        Object.keys(soc.follows).forEach(function(k){ if(soc.follows[k].indexOf(email) >= 0) n++; });
+        return n;
+      }
+      function socPostsOf(soc, email){
+        return soc.posts.filter(function(p){ return p.email === email; });
+      }
+      function syncProfileBtn(){
+        var b = $("profileBtn"); if(!b) return;
+        var me = currentUser(); if(!me){ b.innerHTML = ""; return; }
+        var soc = loadSocial();
+        var p = socProfile(soc, me.email);
+        if(p.photo) b.innerHTML = '<img src="' + p.photo + '" alt="" />';
+        else b.textContent = (me.name || "?").trim().charAt(0).toUpperCase() || "?";
+      }
+
+      /* ---------- navegação interna da rede ---------- */
+      function socShowView(view, title){
+        $("socHome").classList.toggle("hidden", view !== "home");
+        $("socUserView").classList.toggle("hidden", view !== "user");
+        $("socListView").classList.toggle("hidden", view !== "list");
+        $("socialBack").classList.toggle("hidden", view === "home");
+        $("socialTitle").textContent = title;
+        $("socialBody").scrollTop = 0;
+      }
+      function openSocial(){
+        socShowView("home", "PERFIL");
+        renderSocHome();
+        $("socialVeil").classList.remove("hidden");
+      }
+      function closeSocial(){
+        stopStoryViewer();
+        stopRecording(true);
+        $("socialVeil").classList.add("hidden");
+      }
+
+      /* ---------- tela inicial da rede: meu perfil, stories, feed ---------- */
+      function renderSocHome(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var prof = socProfile(soc, me.email);
+        var myPosts = socPostsOf(soc, me.email);
+        var h = "";
+        h += '<div class="soc-me-head">'
+          + '<button type="button" style="background:none;border:none;padding:0;cursor:pointer;" data-act="change-photo" aria-label="Trocar sua foto de perfil">' + socAvatarHTML(soc, me.email, "big") + '</button>'
+          + '<div class="soc-me-info"><div class="soc-me-name">' + socEsc(me.name) + '</div>'
+          + '<div class="soc-me-bio">' + (prof.bio ? socEsc(prof.bio) : "Toque em Editar perfil e conte em uma frase quem você é.") + '</div>'
+          + '<div style="margin-top:9px;">' + socBadgeHTML(me) + '</div></div></div>';
+        h += '<div class="soc-counters">'
+          + '<div class="soc-counter" style="cursor:default;"><div class="sc-num">' + myPosts.length + '</div><div class="sc-lab">POSTS</div></div>'
+          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="followers" data-email="' + socEsc(me.email) + '"><div class="sc-num">' + socFollowersCount(soc, me.email) + '</div><div class="sc-lab">SEGUIDORES</div></button>'
+          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(me.email) + '"><div class="sc-num">' + socFollowing(soc, me.email).length + '</div><div class="sc-lab">SEGUINDO</div></button>'
+          + '</div>';
+        h += '<div class="soc-actions">'
+          + '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-edit">EDITAR PERFIL</button>'
+          + '<button type="button" class="btn btn-sm" data-act="new-photo">NOVA FOTO</button>'
+          + '<button type="button" class="btn btn-blood btn-sm" data-act="new-audio">NOVO ÁUDIO</button>'
+          + '</div>';
+        if(socEditOpen){
+          h += '<div class="soc-edit"><div class="field" style="margin:0;"><label for="socBioInput">Sua apresentação</label>'
+            + '<textarea id="socBioInput" maxlength="120" rows="2" style="width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);font-size:15px;padding:10px 12px;border-radius:10px;outline:none;resize:vertical;font-family:inherit;" placeholder="Uma frase sobre você">' + socEsc(prof.bio || "") + '</textarea></div>'
+            + '<div class="soc-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="change-photo">TROCAR FOTO</button>'
+            + '<button type="button" class="btn btn-mint btn-sm" data-act="save-profile">SALVAR</button></div></div>';
+        }
+        if(socPendingPostImg){
+          h += '<div class="soc-composer"><h4>NOVO POST</h4>'
+            + '<img class="preview" src="' + socPendingPostImg + '" alt="Foto escolhida para o post" />'
+            + '<textarea id="socPostCaption" maxlength="150" rows="2" placeholder="Legenda curta da foto"></textarea>'
+            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-post">CANCELAR</button>'
+            + '<button type="button" class="btn" data-act="publish-post">PUBLICAR</button></div>'
+            + '<div class="cp-msg hidden" id="socPostMsg"></div></div>';
+        }
+        if(socAudioOpen){
+          h += '<div class="soc-composer"><h4>NOVO POST DE ÁUDIO</h4>'
+            + '<button type="button" class="rec-btn" id="socRecBtn" data-act="rec-toggle">'
+            + '<svg viewBox="0 0 24 24" style="width:20px;height:20px;" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 12 3a3.5 3.5 0 0 0-3.5 3.5v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11.5h-2z"/></svg>'
+            + '<span id="socRecLab">GRAVAR ÁUDIO</span></button>'
+            + '<div class="rec-time" id="socRecTime"></div>'
+            + '<div id="socRecPreview"></div>'
+            + '<textarea id="socAudioCaption" maxlength="150" rows="2" placeholder="Um textinho junto do áudio"></textarea>'
+            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-audio">CANCELAR</button>'
+            + '<button type="button" class="btn" data-act="publish-audio">PUBLICAR</button></div>'
+            + '<div class="cp-msg hidden" id="socAudioMsg"></div></div>';
+        }
+        h += '<div class="soc-sec-title">STORIES</div><div class="stories-row" id="socStoriesRow">' + socStoriesRowHTML(soc, me.email) + '</div>';
+        h += '<div class="soc-sec-title">FEED</div><div id="socFeed">' + socFeedHTML(soc, me.email) + '</div>';
+        h += socMeetHTML(soc, me.email);
+        h += socAdmHTML(soc, me);
+        $("socHome").innerHTML = h;
+      }
+      function socStoriesRowHTML(soc, me){
+        var groups = {}, order = [];
+        soc.stories.slice().sort(function(a, b){ return a.ts - b.ts; }).forEach(function(st){
+          if(!groups[st.email]){ groups[st.email] = []; order.push(st.email); }
+          groups[st.email].push(st);
+        });
+        order.sort(function(a, b){
+          if(a === me) return -1;
+          if(b === me) return 1;
+          return 0;
+        });
+        var h = '<button type="button" class="story-item" data-act="new-story"><span class="story-wrap-rel">'
+          + socAvatarHTML(soc, me, "")
+          + '<span class="story-add-badge">+</span></span><span class="story-name">Seu story</span></button>';
+        order.forEach(function(email){
+          if(email === me && !groups[email].length) return;
+          var first = (socName(email) || "").split(" ")[0];
+          h += '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(email) + '">'
+            + '<span class="story-ring' + (email === me ? " mine" : "") + '">' + socAvatarHTML(soc, email, "") + '</span>'
+            + '<span class="story-name">' + socEsc(first) + '</span></button>';
+        });
+        return h;
+      }
+      function socFeedHTML(soc, me){
+        if(!soc.posts.length){
+          return '<div class="soc-empty">Nenhum post por aqui ainda.<br/>Publique a primeira foto e comece a sua rede.</div>';
+        }
+        return soc.posts.slice().sort(function(a, b){ return b.ts - a.ts; }).map(function(p){
+          return socPostHTML(p, soc, me);
+        }).join("");
+      }
+      function socReactsRowHTML(post, me){
+        var counts = {};
+        Object.keys(post.reactions || {}).forEach(function(k){
+          var t = post.reactions[k];
+          counts[t] = (counts[t] || 0) + 1;
+        });
+        var mine = post.reactions ? post.reactions[me] : null;
+        var h = REACTS.map(function(r){
+          return '<button type="button" class="react-btn ' + r.cls + (mine === r.id ? " on" : "") + '" data-act="react" data-type="' + r.id + '" data-post="' + post.id + '" aria-label="' + r.lab + '">'
+            + r.svg + '<span>' + r.lab + (counts[r.id] ? " · " + counts[r.id] : "") + '</span></button>';
+        }).join("");
+        var nCom = (post.comments || []).length;
+        h += '<button type="button" class="react-btn" data-act="toggle-comments" data-post="' + post.id + '">'
+          + '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg>'
+          + '<span>Comentar' + (nCom ? " · " + nCom : "") + '</span></button>';
+        if(post.email === me){
+          h += '<button type="button" class="soc-del" data-act="del-post" data-post="' + post.id + '">Excluir post</button>';
+        }
+        return h;
+      }
+      function socCommentsHTML(post, soc){
+        var h = "";
+        (post.comments || []).forEach(function(c){
+          h += '<div class="soc-comment">' + socAvatarHTML(soc, c.email, "sm")
+            + '<div class="cm-body"><span class="cm-name">' + socEsc(socName(c.email)) + '</span> '
+            + '<span class="cm-text">' + socEsc(c.text) + '</span></div></div>';
+        });
+        h += '<div class="soc-comment-form"><input type="text" maxlength="300" placeholder="Escreva um comentário" data-comment-input="' + post.id + '" aria-label="Escreva um comentário" />'
+          + '<button type="button" data-act="send-comment" data-post="' + post.id + '">ENVIAR</button></div>';
+        return h;
+      }
+      function socPostHTML(post, soc, me){
+        var author = userByEmail(post.email);
+        var h = '<article class="soc-post" data-post-card="' + post.id + '">';
+        h += '<div class="soc-post-head" data-act="open-user" data-email="' + socEsc(post.email) + '">'
+          + socAvatarHTML(soc, post.email, "")
+          + '<span class="sp-info"><span class="sp-name">' + socEsc(socName(post.email)) + '</span><br/><span class="sp-time">' + socTimeAgo(post.ts) + '</span></span>'
+          + (author ? socBadgeHTML(author) : "")
+          + '</div>';
+        if(post.type === "img" && post.img) h += '<img class="soc-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" />';
+        if(post.type === "audio" && post.audio) h += '<div class="soc-post-audio"><audio controls preload="metadata" src="' + post.audio + '"></audio></div>';
+        if(post.caption) h += '<div class="soc-post-cap">' + socEsc(post.caption) + '</div>';
+        h += '<div class="soc-reacts">' + socReactsRowHTML(post, me) + '</div>';
+        h += '<div class="soc-comments" data-comments="' + post.id + '"' + (socOpenComments[post.id] ? "" : ' style="display:none;"') + '>' + socCommentsHTML(post, soc) + '</div>';
+        h += '</article>';
+        return h;
+      }
+      function socMeetHTML(soc, me){
+        var others = loadUsers().filter(function(u){
+          return u.email !== me && !socIsFollowing(soc, me, u.email);
+        });
+        if(!others.length) return "";
+        var h = '<div class="soc-sec-title">PESSOAS PARA CONHECER</div>';
+        others.forEach(function(u){
+          h += socPersonRowHTML(soc, me, u.email, false);
+        });
+        return h;
+      }
+      function socPersonRowHTML(soc, me, email, following){
+        var u = userByEmail(email);
+        var prof = socProfile(soc, email);
+        var sub = prof.bio ? prof.bio : (u ? socTimeAgo(new Date((u.createdAt || todayKey()) + "T12:00:00").getTime()) + " entrou no DANTE" : "");
+        var h = '<div class="soc-person">'
+          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socAvatarHTML(soc, email, "") + '</span>'
+          + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
+          + '<div class="pe-sub">' + socEsc(sub) + '</div></div>';
+        if(u) h += socBadgeHTML(u);
+        if(email !== me){
+          h += '<button type="button" class="follow-btn' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button>';
+        }
+        h += '</div>';
+        return h;
+      }
+      function socAdmHTML(soc, me){
+        if(!me || me.email !== ADMIN_EMAIL) return "";
+        var users = loadUsers();
+        var h = '<div class="soc-sec-title" style="color:var(--gold-l);">ADMINISTRAÇÃO</div>';
+        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa.</p>';
+        users.slice().reverse().forEach(function(u){
+          var j = journey(u);
+          var logs = u.logs || {};
+          var keys = Object.keys(logs);
+          var smoked = 0, resisted = 0;
+          keys.forEach(function(k){ smoked += logs[k].smoked || 0; resisted += logs[k].resisted || 0; });
+          h += '<div class="soc-adm-user">' + socMiniLungHTML(u)
+            + '<div class="ad-info"><div class="ad-name">' + socEsc(u.name) + '</div>'
+            + '<div class="ad-mail">' + socEsc(u.email) + '</div>'
+            + '<div class="ad-stats">' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no app" : " dias no app") + " · " + j.streak + (j.streak === 1 ? " dia limpo seguido" : " dias limpos seguidos") + '<br/>'
+            + keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + " fumados · " + resisted + " vontades vencidas</div></div>"
+            + '<div class="ad-health">' + j.health + '%<small>SAÚDE</small></div></div>';
+        });
+        return h;
+      }
+
+      /* ---------- perfil de outra pessoa ---------- */
+      function openSocUser(email){
+        var me = currentUser(); if(!me) return;
+        if(email === me.email){ socShowView("home", "PERFIL"); renderSocHome(); return; }
+        socViewEmail = email;
+        var soc = loadSocial();
+        var u = userByEmail(email);
+        var prof = socProfile(soc, email);
+        var posts = socPostsOf(soc, email);
+        var following = socIsFollowing(soc, me.email, email);
+        var h = '<div class="soc-me-head">' + socAvatarHTML(soc, email, "big")
+          + '<div class="soc-me-info"><div class="soc-me-name">' + socEsc(socName(email)) + '</div>'
+          + '<div class="soc-me-bio">' + (prof.bio ? socEsc(prof.bio) : "Ainda sem apresentação.") + '</div>'
+          + '<div style="margin-top:9px;">' + (u ? socBadgeHTML(u) : "") + '</div></div></div>';
+        h += '<div class="soc-counters">'
+          + '<div class="soc-counter" style="cursor:default;"><div class="sc-num">' + posts.length + '</div><div class="sc-lab">POSTS</div></div>'
+          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="followers" data-email="' + socEsc(email) + '"><div class="sc-num">' + socFollowersCount(soc, email) + '</div><div class="sc-lab">SEGUIDORES</div></button>'
+          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(email) + '"><div class="sc-num">' + socFollowing(soc, email).length + '</div><div class="sc-lab">SEGUINDO</div></button>'
+          + '</div>';
+        h += '<div class="soc-actions"><button type="button" class="follow-btn' + (following ? " following" : "") + '" style="flex:1;min-height:48px;" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button></div>';
+        h += '<div class="soc-sec-title">POSTS</div>';
+        h += posts.length
+          ? posts.slice().sort(function(a, b){ return b.ts - a.ts; }).map(function(p){ return socPostHTML(p, soc, me.email); }).join("")
+          : '<div class="soc-empty">Nenhum post por aqui ainda.</div>';
+        $("socUserView").innerHTML = h;
+        socShowView("user", "PERFIL");
+      }
+      function openSocList(email, kind){
+        var me = currentUser(); if(!me) return;
+        socListCtx = { email: email, kind: kind };
+        var soc = loadSocial();
+        var emails;
+        if(kind === "followers"){
+          emails = Object.keys(soc.follows).filter(function(k){ return soc.follows[k].indexOf(email) >= 0; });
+        } else {
+          emails = socFollowing(soc, email).slice();
+        }
+        var title = kind === "followers" ? "SEGUIDORES" : "SEGUINDO";
+        var h = '<div class="soc-sec-title" style="margin-top:2px;">' + title + " DE " + socEsc((socName(email) || "").toUpperCase()) + '</div>';
+        if(!emails.length) h += '<div class="soc-empty">Ninguém por aqui ainda.</div>';
+        emails.forEach(function(e2){
+          h += socPersonRowHTML(soc, me.email, e2, socIsFollowing(soc, me.email, e2));
+        });
+        $("socListView").innerHTML = h;
+        socShowView("list", title);
+      }
+
+      /* ---------- stories ---------- */
+      function openStoryViewer(email){
+        var soc = loadSocial();
+        storyQueue = soc.stories.filter(function(st){ return st.email === email; })
+          .sort(function(a, b){ return a.ts - b.ts; });
+        if(!storyQueue.length) return;
+        storyIdx = 0;
+        $("storyVeil").classList.remove("hidden");
+        showStory();
+      }
+      function showStory(){
+        var st = storyQueue[storyIdx];
+        if(!st){ stopStoryViewer(); return; }
+        var soc = loadSocial();
+        $("storyAuthorAvatar").innerHTML = socAvatarHTML(soc, st.email, "sm");
+        $("storyAuthorName").textContent = socName(st.email);
+        $("storyTime").textContent = socTimeAgo(st.ts);
+        $("storyImg").src = st.img;
+        $("storyCap").textContent = st.caption || "";
+        $("storyCap").style.display = st.caption ? "" : "none";
+        var bar = $("storyProgressBar");
+        bar.style.transition = "none"; bar.style.width = "0%";
+        storyStartedAt = Date.now();
+        if(storyTimer) clearInterval(storyTimer);
+        storyTimer = setInterval(function(){
+          var pct = Math.min(100, (Date.now() - storyStartedAt) / 7000 * 100);
+          bar.style.width = pct + "%";
+          if(pct >= 100){
+            storyIdx++;
+            if(storyIdx >= storyQueue.length) stopStoryViewer();
+            else showStory();
+          }
+        }, 50);
+      }
+      function stopStoryViewer(){
+        if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
+        $("storyVeil").classList.add("hidden");
+      }
+
+      /* ---------- fotos: otimização antes de salvar ---------- */
+      function socProcessImage(file, maxDim, square, cb){
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var cw, ch, sx = 0, sy = 0, sw = w, sh = h;
+          if(square){
+            var m = Math.min(w, h);
+            sx = (w - m) / 2; sy = (h - m) / 2; sw = m; sh = m; cw = 420; ch = 420;
+          } else {
+            var scale = Math.min(1, maxDim / Math.max(w, h));
+            cw = Math.max(1, Math.round(w * scale)); ch = Math.max(1, Math.round(h * scale));
+          }
+          var cv = document.createElement("canvas");
+          cv.width = cw; cv.height = ch;
+          cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          cb(cv.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); };
+        img.src = url;
+      }
+      $("socFileInput").addEventListener("change", function(){
+        var file = this.files && this.files[0];
+        this.value = "";
+        if(!file) return;
+        var me = currentUser(); if(!me) return;
+        var mode = socFileMode; socFileMode = null;
+        if(mode === "avatar"){
+          socProcessImage(file, 420, true, function(data){
+            var soc = loadSocial();
+            if(!soc.profiles[me.email]) soc.profiles[me.email] = { photo:null, bio:"" };
+            soc.profiles[me.email].photo = data;
+            if(saveSocial(soc)){ syncProfileBtn(); renderSocHome(); }
+          });
+        } else if(mode === "story"){
+          socProcessImage(file, 1000, false, function(data){
+            var soc = loadSocial();
+            soc.stories.push({ id:"s" + Date.now(), email: me.email, img: data, caption:"", ts: Date.now() });
+            if(saveSocial(soc)) renderSocHome();
+          });
+        } else if(mode === "post"){
+          socProcessImage(file, 1080, false, function(data){
+            socPendingPostImg = data;
+            renderSocHome();
+          });
+        }
+      });
+      function socPickImage(mode){
+        socFileMode = mode;
+        $("socFileInput").click();
+      }
+
+      /* ---------- gravação de áudio ---------- */
+      function socRecMsg(txt){
+        var m = $("socAudioMsg");
+        if(m){ m.textContent = txt || ""; m.classList.toggle("hidden", !txt); }
+      }
+      function stopRecording(discard){
+        if(socRec.timer){ clearInterval(socRec.timer); socRec.timer = null; }
+        if(socRec.mr && socRec.mr.state !== "inactive"){
+          if(discard) socRec.mr.onstop = null;
+          try { socRec.mr.stop(); } catch(e){}
+        }
+        if(socRec.stream){ socRec.stream.getTracks().forEach(function(t){ t.stop(); }); socRec.stream = null; }
+        socRec.mr = null;
+      }
+      function toggleRecording(){
+        if(socRec.mr){
+          stopRecording(false);
+          return;
+        }
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
+          socRecMsg("Este aparelho não liberou o microfone para gravar aqui.");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+          socRec.stream = stream;
+          socRec.chunks = [];
+          socRec.data = null;
+          var prev = $("socRecPreview"); if(prev) prev.innerHTML = "";
+          try { socRec.mr = new MediaRecorder(stream); } catch(e){ socRec.mr = null; }
+          if(!socRec.mr){ socRecMsg("A gravação de áudio não é suportada neste aparelho."); stopRecording(true); return; }
+          socRec.mr.ondataavailable = function(ev){ if(ev.data && ev.data.size) socRec.chunks.push(ev.data); };
+          socRec.mr.onstop = function(){
+            var blob = new Blob(socRec.chunks, { type: socRec.chunks[0] ? socRec.chunks[0].type : "audio/webm" });
+            var rd = new FileReader();
+            rd.onload = function(){
+              socRec.data = rd.result;
+              var pv = $("socRecPreview");
+              if(pv) pv.innerHTML = '<audio controls src="' + socRec.data + '" style="width:100%;height:44px;margin-top:10px;"></audio>';
+            };
+            rd.readAsDataURL(blob);
+            var btn = $("socRecBtn"), lab = $("socRecLab"), tm = $("socRecTime");
+            if(btn) btn.classList.remove("rec");
+            if(lab) lab.textContent = "GRAVAR DE NOVO";
+            if(tm) tm.textContent = "Áudio pronto. Ouça acima e publique quando quiser.";
+            stopRecording(true);
+          };
+          socRec.mr.start();
+          socRec.secs = 0;
+          var btn = $("socRecBtn"), lab = $("socRecLab"), tm = $("socRecTime");
+          if(btn) btn.classList.add("rec");
+          if(lab) lab.textContent = "GRAVANDO, TOQUE PARA PARAR";
+          if(tm) tm.textContent = "0:00";
+          socRec.timer = setInterval(function(){
+            socRec.secs++;
+            var t2 = $("socRecTime");
+            if(t2) t2.textContent = Math.floor(socRec.secs / 60) + ":" + String(socRec.secs % 60).padStart(2, "0");
+            if(socRec.secs >= 60) stopRecording(false);
+          }, 1000);
+        }).catch(function(){
+          socRecMsg("Permita o microfone para gravar seu áudio.");
+        });
+      }
+
+      /* ---------- ações da rede (um ouvinte delegado) ---------- */
+      function socFindPost(soc, id){
+        for(var i = 0; i < soc.posts.length; i++) if(soc.posts[i].id === id) return soc.posts[i];
+        return null;
+      }
+      $("socialBody").addEventListener("click", function(ev){
+        var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+        if(!el) return;
+        var act = el.getAttribute("data-act");
+        var me = currentUser(); if(!me) return;
+        if(act === "change-photo"){ socPickImage("avatar"); return; }
+        if(act === "new-story"){ socPickImage("story"); return; }
+        if(act === "new-photo"){ socPickImage("post"); return; }
+        if(act === "toggle-edit"){ socEditOpen = !socEditOpen; renderSocHome(); return; }
+        if(act === "save-profile"){
+          var bioEl = $("socBioInput");
+          var soc = loadSocial();
+          if(!soc.profiles[me.email]) soc.profiles[me.email] = { photo:null, bio:"" };
+          soc.profiles[me.email].bio = bioEl ? bioEl.value.trim().slice(0, 120) : "";
+          if(saveSocial(soc)){ socEditOpen = false; renderSocHome(); }
+          return;
+        }
+        if(act === "cancel-post"){ socPendingPostImg = null; renderSocHome(); return; }
+        if(act === "publish-post"){
+          if(!socPendingPostImg) return;
+          var capEl = $("socPostCaption");
+          var soc2 = loadSocial();
+          soc2.posts.push({
+            id:"p" + Date.now() + Math.floor(Math.random() * 999),
+            email: me.email, type:"img", img: socPendingPostImg, audio:null,
+            caption: capEl ? capEl.value.trim().slice(0, 150) : "",
+            ts: Date.now(), reactions:{}, comments:[]
+          });
+          if(saveSocial(soc2)){ socPendingPostImg = null; renderSocHome(); }
+          else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague posts antigos e tente de novo."; pm.classList.remove("hidden"); } }
+          return;
+        }
+        if(act === "new-audio"){ socAudioOpen = true; renderSocHome(); return; }
+        if(act === "cancel-audio"){ stopRecording(true); socRec.data = null; socAudioOpen = false; renderSocHome(); return; }
+        if(act === "rec-toggle"){ toggleRecording(); return; }
+        if(act === "publish-audio"){
+          if(!socRec.data){ socRecMsg("Grave o áudio primeiro, depois publique."); return; }
+          var aCapEl = $("socAudioCaption");
+          var soc3 = loadSocial();
+          soc3.posts.push({
+            id:"p" + Date.now() + Math.floor(Math.random() * 999),
+            email: me.email, type:"audio", img:null, audio: socRec.data,
+            caption: aCapEl ? aCapEl.value.trim().slice(0, 150) : "",
+            ts: Date.now(), reactions:{}, comments:[]
+          });
+          if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; renderSocHome(); }
+          else socRecMsg("O espaço deste aparelho encheu. Apague posts antigos e tente de novo.");
+          return;
+        }
+        if(act === "open-story"){ openStoryViewer(el.getAttribute("data-email")); return; }
+        if(act === "open-user"){
+          if(ev.target.closest("[data-act='toggle-follow'],[data-act='react'],[data-act='send-comment']")) return;
+          openSocUser(el.getAttribute("data-email"));
+          return;
+        }
+        if(act === "open-list"){ openSocList(el.getAttribute("data-email"), el.getAttribute("data-kind")); return; }
+        if(act === "toggle-follow"){
+          var target = el.getAttribute("data-email");
+          var soc4 = loadSocial();
+          var list = socFollowing(soc4, me.email).slice();
+          var ix = list.indexOf(target);
+          if(ix >= 0) list.splice(ix, 1); else list.push(target);
+          soc4.follows[me.email] = list;
+          if(saveSocial(soc4)){
+            if(!$("socUserView").classList.contains("hidden") && socViewEmail) openSocUser(socViewEmail);
+            else if(!$("socListView").classList.contains("hidden") && socListCtx) openSocList(socListCtx.email, socListCtx.kind);
+            else renderSocHome();
+          }
+          return;
+        }
+        if(act === "react"){
+          var pid = el.getAttribute("data-post"), type = el.getAttribute("data-type");
+          var soc5 = loadSocial();
+          var post = socFindPost(soc5, pid);
+          if(!post) return;
+          if(!post.reactions) post.reactions = {};
+          if(post.reactions[me.email] === type) delete post.reactions[me.email];
+          else post.reactions[me.email] = type;
+          if(saveSocial(soc5)){
+            var card = document.querySelector('[data-post-card="' + pid + '"] .soc-reacts');
+            if(card) card.innerHTML = socReactsRowHTML(post, me.email);
+          }
+          return;
+        }
+        if(act === "toggle-comments"){
+          var pid2 = el.getAttribute("data-post");
+          socOpenComments[pid2] = !socOpenComments[pid2];
+          var box = document.querySelector('[data-comments="' + pid2 + '"]');
+          if(box) box.style.display = socOpenComments[pid2] ? "" : "none";
+          return;
+        }
+        if(act === "send-comment"){
+          var pid3 = el.getAttribute("data-post");
+          var input = document.querySelector('[data-comment-input="' + pid3 + '"]');
+          var text = input ? input.value.trim() : "";
+          if(!text) return;
+          var soc6 = loadSocial();
+          var post3 = socFindPost(soc6, pid3);
+          if(!post3) return;
+          if(!post3.comments) post3.comments = [];
+          post3.comments.push({ email: me.email, text: text.slice(0, 300), ts: Date.now() });
+          if(saveSocial(soc6)){
+            socOpenComments[pid3] = true;
+            var box3 = document.querySelector('[data-comments="' + pid3 + '"]');
+            if(box3){ box3.style.display = ""; box3.innerHTML = socCommentsHTML(post3, soc6); }
+            var card3 = document.querySelector('[data-post-card="' + pid3 + '"] .soc-reacts');
+            if(card3) card3.innerHTML = socReactsRowHTML(post3, me.email);
+          }
+          return;
+        }
+        if(act === "del-post"){
+          var pid4 = el.getAttribute("data-post");
+          var soc7 = loadSocial();
+          soc7.posts = soc7.posts.filter(function(p){ return !(p.id === pid4 && p.email === me.email); });
+          if(saveSocial(soc7)){
+            if(!$("socUserView").classList.contains("hidden") && socViewEmail) openSocUser(socViewEmail);
+            else renderSocHome();
+          }
+          return;
+        }
+      });
+      $("socialBody").addEventListener("keydown", function(ev){
+        if(ev.key === "Enter" && ev.target && ev.target.getAttribute && ev.target.getAttribute("data-comment-input")){
+          ev.preventDefault();
+          var pid = ev.target.getAttribute("data-comment-input");
+          var btn = document.querySelector('[data-act="send-comment"][data-post="' + pid + '"]');
+          if(btn) btn.click();
+        }
+      });
+      $("profileBtn").addEventListener("click", openSocial);
+      $("socialClose").addEventListener("click", closeSocial);
+      $("socialBack").addEventListener("click", function(){
+        socShowView("home", "PERFIL");
+        renderSocHome();
+      });
+      $("socialVeil").addEventListener("click", function(ev){ if(ev.target === $("socialVeil")) closeSocial(); });
+      $("storyClose").addEventListener("click", stopStoryViewer);
+      $("storyImg").addEventListener("click", function(){
+        storyIdx++;
+        if(storyIdx >= storyQueue.length) stopStoryViewer();
+        else showStory();
+      });
 
       /* ================= boot ================= */
       var bootUser = currentUser();
