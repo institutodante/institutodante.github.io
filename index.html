@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.20" />
+    <meta name="dante-build" content="20261218.21" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -60,6 +60,16 @@
       }
       *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
       html,body{margin:0;padding:0;}
+      /* Trava global de responsividade: NADA vaza pelas laterais, em
+         nenhuma largura. A página nunca rola para os lados e nenhuma
+         mídia (foto, desenho, canvas, vídeo, áudio) passa da largura
+         da tela ou do cartão onde mora. */
+      html{overflow-x:hidden;}
+      img,svg,canvas,video,audio{max-width:100%;}
+      /* Filhos de grade e de linhas flexíveis podem encolher de verdade:
+         sem isto, um texto ou campo longo empurra o cartão para fora. */
+      .stat-grid>*,.edit-grid>*,.sub-grid>*,.soc-counters>*,.tabbar-in>*{min-width:0;}
+      .cc-label{min-width:0;}
       body{
         background:var(--bg); color:var(--ink); font-family:var(--body);
         min-height:100dvh; overflow-x:hidden;
@@ -209,23 +219,36 @@
       .topbar{
         position:sticky;top:0;z-index:40;background:rgba(6,6,11,.8);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
         border-bottom:2px solid var(--line);
+        padding-top:env(safe-area-inset-top,0px);
       }
-      .topbar-in{max-width:560px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;}
-      .topbar .logo-dante{font-size:19px;margin:0;letter-spacing:.22em;text-shadow:none;}
-      .logo-btn{background:none;border:none;padding:8px 6px;min-height:44px;}
+      /* Cabeçalho que CABE em qualquer largura: os itens encolhem de
+         forma coordenada (regras por faixa de largura mais abaixo),
+         o selo de dia nunca quebra em duas linhas e o avatar do perfil,
+         último item da direita, nunca é cortado pela borda da tela. */
+      .topbar-in{max-width:560px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px;width:100%;}
+      .topbar .logo-dante{font-size:18px;margin:0;letter-spacing:.14em;text-shadow:none;flex:0 1 auto;min-width:0;white-space:nowrap;}
+      .logo-btn{background:none;border:none;padding:8px 4px;min-height:44px;}
       .streak-chip{
         margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--panel2);
         border:2px solid var(--gold);border-radius:999px;padding:6px 12px;font-family:var(--disp);font-weight:800;font-size:13.5px;color:var(--gold-l);
+        flex:0 1 auto;min-width:0;white-space:nowrap;
       }
+      .streak-chip span{white-space:nowrap;}
       .streak-chip .flame{width:14px;height:14px;background:var(--ember);box-shadow:0 0 0 2px #000 inset;clip-path:polygon(50% 0,85% 35%,100% 70%,80% 100%,20% 100%,0 70%,15% 35%);}
-      .icon-btn{background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--muted);min-width:56px;height:44px;min-height:44px;cursor:pointer;font-family:var(--disp);font-weight:800;font-size:12.5px;white-space:nowrap;padding:0 10px;letter-spacing:.04em;}
+      .icon-btn{background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--muted);min-width:56px;height:44px;min-height:44px;cursor:pointer;font-family:var(--disp);font-weight:800;font-size:12.5px;white-space:nowrap;padding:0 10px;letter-spacing:.04em;flex:0 0 auto;}
 
       /* ---------- tabs ---------- */
       .tabbar{
-        position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(9,9,17,.85);
+        position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(9,9,17,.92);
         backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
         border-top:2px solid var(--line);display:flex;justify-content:center;
-        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+        /* A barra NUNCA encosta os rótulos na borda de baixo: o respiro
+           inferior é o MAIOR entre a área segura do aparelho, a obstrução
+           real medida pelo app (--bottom-padding, calculada via
+           visualViewport) e um piso fixo de 16px. Assim os rótulos ficam
+           sempre inteiros e visíveis, mesmo em aparelho cuja área segura
+           volta zerada e a barra do sistema cobre o fim da tela. */
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px), 16px);
       }
       /* Barra em 5 colunas EXATAMENTE iguais (grid), em qualquer largura:
          Pulmão, Veja Você Hoje, Falar (microfone central), Assistente e
@@ -235,7 +258,7 @@
       /* microfone no CENTRO da barra inferior: destaque CONTIDO na barra.
          Sem margem negativa: a esfera cabe inteira na altura da barra,
          não vaza pra cima nem sobrepõe o conteúdo da tela. */
-      .tab-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:7px 2px 6px;position:relative;min-width:0;min-height:88px;}
+      .tab-mic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;padding:7px 2px 6px;position:relative;min-width:0;min-height:94px;}
       .tab-mic .mic-orb{
         width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--blood);border:3px solid rgba(0,0,0,.35);
         box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 0 3px #d7263d44;display:flex;align-items:center;justify-content:center;
@@ -243,21 +266,21 @@
       }
       .tab-mic:active .mic-orb{transform:translateY(2px);}
       .tab-mic svg{width:20px;height:29px;display:block;}
-      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:var(--gold-l);line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;}
+      .tab-mic .mic-lab{font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.05em;color:var(--gold-l);line-height:1.25;height:30px;display:flex;align-items:center;justify-content:center;text-align:center;}
       .tab-mic.rec .mic-orb{background:var(--alert);}
       .tab-mic.rec .mic-orb::before,.tab-mic.rec .mic-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--pink-l);opacity:0;pointer-events:none;animation:micRing 1.6s ease-out infinite;}
       .tab-mic.rec .mic-orb::after{animation-delay:.8s;}
       /* ---------- método: cartões curtos e comportamentais ---------- */
-      .method-card{margin:14px auto 0;width:min(430px,94vw);padding:15px 17px;text-align:center;}
+      .method-card{margin:14px auto 0;width:100%;max-width:430px;padding:15px 17px;text-align:center;}
       .method-card .m-phrase{font-family:var(--disp);font-weight:800;font-size:16.5px;line-height:1.45;color:var(--ink);min-height:48px;display:flex;align-items:center;justify-content:center;}
       .method-card .m-src{font-size:11.5px;color:var(--faint);letter-spacing:.06em;font-family:var(--disp);font-weight:700;margin-top:2px;}
       .method-actions{display:flex;gap:9px;margin-top:12px;}
       .method-actions .btn{flex:1;}
-      .commit-card{margin:14px auto 0;width:min(430px,94vw);padding:14px 17px;display:flex;gap:12px;align-items:center;}
+      .commit-card{margin:14px auto 0;width:100%;max-width:430px;padding:14px 17px;display:flex;gap:12px;align-items:center;}
       .commit-card .c-txt{flex:1;font-size:14.5px;line-height:1.45;}
       .commit-card .c-txt b{font-family:var(--disp);}
       .commit-card .btn{flex:0 0 auto;width:auto;}
-      .trigger-card{margin:14px auto 0;width:min(430px,94vw);padding:14px 17px;}
+      .trigger-card{margin:14px auto 0;width:100%;max-width:430px;padding:14px 17px;}
       .trigger-card h4{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.05em;color:var(--muted);margin:0 0 9px;}
       .trig-chips{display:flex;flex-wrap:wrap;gap:7px;}
       .trig-chip{font-family:var(--disp);font-weight:700;font-size:12.5px;border:2px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--muted);line-height:1.3;}
@@ -276,13 +299,13 @@
       .reh-line{font-family:var(--disp);font-weight:800;font-size:18px;line-height:1.5;text-align:center;min-height:82px;display:flex;align-items:center;justify-content:center;}
       .tab{
         background:none;border:none;color:var(--faint);cursor:pointer;padding:7px 2px 6px;
-        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;min-height:88px;min-width:0;
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;min-height:94px;min-width:0;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;
       }
       /* caixa do ícone com a MESMA altura da esfera do microfone (48px):
          o glifo fica centrado nela e todos os ícones alinham na mesma linha */
       .tab .tico{width:24px;height:48px;flex:0 0 48px;display:block;}
-      .tab .tab-lab{line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;}
+      .tab .tab-lab{line-height:1.25;height:30px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
       .tab.on{color:var(--gold-l);}
       .tab.on .tico{filter:none;}
       .tab .tico{opacity:.55;}
@@ -293,28 +316,36 @@
          da tela atual, sem trocar de aba e sem subir o teclado. */
       .tab-chat{
         background:none;border:none;color:var(--faint);cursor:pointer;padding:7px 2px 6px;position:relative;
-        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.02em;min-height:88px;min-width:0;
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.02em;min-height:94px;min-width:0;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;
       }
       .tab-chat .tico{width:24px;height:48px;flex:0 0 48px;display:block;opacity:.55;}
-      .tab-chat .tab-lab{line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;}
+      .tab-chat .tab-lab{line-height:1.25;height:30px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
       .tab-chat .chat-badge{
         position:absolute;top:9px;left:calc(50% + 3px);min-width:22px;height:22px;border-radius:999px;
         background:var(--alert);color:#fff;border:2px solid #090911;
         font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
         display:flex;align-items:center;justify-content:center;padding:0 5px;
       }
-      /* telas bem estreitas: reduz um passo, sem quebrar nem desalinhar */
+      /* telas bem estreitas: reduz um passo, sem quebrar nem desalinhar.
+         Os rótulos ganham caixa de DUAS linhas reservada em todas as
+         larguras, então VEJA VOCÊ HOJE quebra sempre do mesmo jeito e
+         nenhum item fica mais alto ou mais baixo que o vizinho. */
       @media (max-width:380px){
-        .tab,.tab-mic,.tab-chat{min-height:82px;}
+        .tab,.tab-mic,.tab-chat{min-height:90px;}
         .tab,.tab-chat{font-size:11px;}
+        .tab .tab-lab,.tab-chat .tab-lab,.tab-mic .mic-lab{height:28px;}
         .tab .tico,.tab-chat .tico{height:44px;flex-basis:44px;}
         .tab-mic .mic-orb{width:44px;height:44px;flex-basis:44px;}
         .tab-mic svg{width:18px;height:26px;}
       }
+      @media (max-width:340px){
+        .tab,.tab-chat{font-size:10.5px;letter-spacing:0;}
+        .tab-mic .mic-lab{font-size:10.5px;letter-spacing:.02em;}
+      }
       /* Respiro inferior generoso: ao rolar até o fim, nenhum texto fica
          escondido atrás da barra de navegação nem do conjunto do +1. */
-      main.app-main{padding-bottom:calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+      main.app-main{padding-bottom:calc(252px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
 
       /* ---------- panel (lung) ---------- */
       .day-counter{text-align:center;padding:22px 16px 4px;}
@@ -428,7 +459,7 @@
       .lung-hint{text-align:center;color:var(--faint);font-size:13px;line-height:1.5;margin:7px 0 0;}
       .lung-legend{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center;margin-top:8px;font-family:var(--disp);font-weight:600;font-size:12.5px;color:var(--muted);}
       .lung-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
-      .lung-info{margin:12px auto 0;width:min(500px,96vw);padding:16px 18px;}
+      .lung-info{margin:12px auto 0;width:100%;max-width:500px;padding:16px 18px;}
       .li-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
       .li-title{font-family:var(--disp);font-weight:800;font-size:15.5px;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;color:var(--gold-l);margin:2px 0 0;}
       .li-close{flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;}
@@ -439,7 +470,7 @@
          transição suave entre os tons). Ondas fluindo em duas velocidades,
          bolhas subindo, brilho varrendo e a porcentagem GRANDE dentro da
          barra, em fonte empresarial pesada, legível sobre qualquer tom. */
-      .health-meter{margin:16px auto 0;width:min(500px,96vw);}
+      .health-meter{margin:16px auto 0;width:100%;max-width:500px;}
       .health-meter .hm-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--disp);font-weight:800;font-size:13.5px;color:var(--muted);letter-spacing:.05em;margin-bottom:7px;}
       .hm-state{font-size:13px;font-weight:900;letter-spacing:.07em;}
       .hm-bar{
@@ -491,7 +522,7 @@
         text-shadow:0 2px 0 rgba(0,0,0,.6), 0 0 16px rgba(0,0,0,.45), -1px 0 0 rgba(0,0,0,.4), 1px 0 0 rgba(0,0,0,.4), 0 -1px 0 rgba(0,0,0,.4);
       }
       .notice{
-        margin:14px auto 0;width:min(430px,94vw);padding:12px 14px;font-size:15px;line-height:1.5;
+        margin:14px auto 0;width:100%;max-width:430px;padding:12px 14px;font-size:15px;line-height:1.5;
         display:flex;gap:10px;align-items:flex-start;
       }
       .notice.good{border-color:var(--mint-d);background:rgba(10,31,26,.82);}
@@ -501,7 +532,7 @@
       .notice.bad .n-ico{color:var(--pink-l);}
 
       /* daily log */
-      .log-card{margin:18px auto 0;width:min(430px,94vw);padding:19px;}
+      .log-card{margin:18px auto 0;width:100%;max-width:430px;padding:19px;}
       .log-card h3{font-family:var(--disp);font-weight:800;font-size:16.5px;margin:0 0 4px;line-height:1.4;letter-spacing:.03em;color:var(--ink);}
       .log-card p{color:var(--muted);font-size:14.5px;margin:0 0 12px;line-height:1.5;}
       .mic-row{display:flex;gap:12px;align-items:stretch;}
@@ -569,16 +600,16 @@
       /* ---------- inicial limpa: uma coisa de cada vez ---------- */
       .home-phrase{
         text-align:center;color:var(--muted);font-size:14.5px;line-height:1.55;
-        width:min(430px,94vw);margin:16px auto 0;padding:0 10px;
+        width:100%;max-width:430px;margin:16px auto 0;padding:0 10px;
       }
       .home-phrase b{color:var(--ink);font-family:var(--disp);}
-      .home-actions{display:flex;gap:10px;width:min(430px,94vw);margin:12px auto 0;}
+      .home-actions{display:flex;gap:10px;width:100%;max-width:430px;margin:12px auto 0;}
       .home-actions .btn{flex:1;}
       .home-actions .btn-sos{flex:1.35;}
       .home-veja{
-        width:min(430px,94vw);margin:14px auto 0;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;color:var(--ink);width:100%;
+        width:100%;max-width:430px;margin:14px auto 0;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;color:var(--ink);width:100%;
       }
-      .home-veja-wrap{width:min(430px,94vw);margin:0 auto;}
+      .home-veja-wrap{width:100%;max-width:430px;margin:0 auto;}
       .home-veja .hv-txt{flex:1;min-width:0;}
       .home-veja .hv-t{font-family:var(--disp);font-weight:800;font-size:15.5px;letter-spacing:.03em;}
       .home-veja .hv-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45;}
@@ -587,7 +618,7 @@
       /* ---------- Assistente DANTE: conversa (o acesso mora na barra inferior) ---------- */
       .chat-toast{
         position:fixed;left:12px;right:12px;z-index:60;
-        bottom:calc(110px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        bottom:calc(130px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
         background:rgba(14,26,21,.94);border:2px solid var(--mint-d);border-radius:14px;
         box-shadow:0 16px 36px rgba(0,0,0,.5);padding:12px 14px;display:flex;gap:10px;align-items:center;
         backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fadeUp .3s ease both;cursor:pointer;text-align:left;color:var(--ink);
@@ -600,7 +631,7 @@
          continua visível através dele, sem tapar a leitura. */
       .plus-wrap{
         position:fixed;left:14px;z-index:55;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
-        bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        bottom:calc(124px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       }
       .plus-count{
         background:rgba(10,10,18,.66);border:2px solid rgba(122,14,30,.75);border-radius:999px;color:var(--pink-l);
@@ -726,34 +757,41 @@
       .profile-btn img{width:100%;height:100%;object-fit:cover;display:block;}
       .profile-btn:active{transform:translateY(1px);}
 
-      /* ---------- mini rede social do DANTE ---------- */
+      /* ---------- mini rede social do DANTE ----------
+         O Perfil é uma TELA NOVA do app, em tela cheia, e não uma folha
+         que sobe por cima do painel: ocupa a tela inteira, entra com
+         transição de página (da direita para o centro, como quem troca
+         de aba) e tem o botão VOLTAR sempre visível no topo, que leva
+         de volta ao painel. A rolagem é só dela, o fundo não rola
+         atrás e a barra inferior do app fica coberta enquanto ela
+         está aberta, como em qualquer aba de verdade. */
       .social-veil{
-        position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:96;
-        display:flex;align-items:flex-end;justify-content:center;
+        position:fixed;inset:0;background:var(--bg);z-index:96;display:block;
       }
-      @media(min-width:640px){.social-veil{align-items:center;padding:20px;}}
       .social-panel{
-        background:rgba(12,12,22,.97);border:2px solid var(--line);border-radius:20px;
-        box-shadow:0 28px 64px rgba(0,0,0,.6);width:100%;max-width:480px;
-        height:min(88dvh,780px);display:flex;flex-direction:column;overflow:hidden;
-        backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
-        animation:fadeUp .28s ease both;
+        background:#0c0c16;width:100%;max-width:560px;margin:0 auto;
+        height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+        animation:pageIn .26s ease both;
       }
-      @media(max-width:639px){.social-panel{border-radius:20px 20px 0 0;height:92dvh;}}
+      @keyframes pageIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:none;}}
+      @media (prefers-reduced-motion: reduce){ .social-panel{animation:none !important;} }
       .social-head{
-        display:flex;align-items:center;gap:10px;padding:12px 14px;
+        display:flex;align-items:center;gap:10px;
+        padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;
         border-bottom:2px solid var(--line);background:rgba(24,24,42,.6);flex:0 0 auto;
       }
       .social-title{flex:1;font-family:var(--disp);font-weight:900;font-size:16px;letter-spacing:.06em;color:var(--ink);text-align:center;}
       .social-back{
-        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--ink);
-        cursor:pointer;font-family:var(--disp);font-weight:800;font-size:13px;padding:0 12px;height:40px;min-height:40px;
+        flex:0 0 auto;background:var(--gold);border:2px solid rgba(0,0,0,.4);border-radius:10px;color:#20140a;
+        cursor:pointer;font-family:var(--disp);font-weight:900;font-size:13.5px;padding:0 14px;height:44px;min-height:44px;
+        display:flex;align-items:center;gap:2px;white-space:nowrap;
       }
+      .social-back:active{transform:translateY(1px);}
       .social-close{
         flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);
         border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
       }
-      .social-body{flex:1;overflow-y:auto;padding:16px 14px 26px;-webkit-overflow-scrolling:touch;}
+      .social-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
       .soc-avatar{
         border-radius:50%;overflow:hidden;background:var(--panel2);border:2px solid var(--line);
         display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
@@ -782,7 +820,7 @@
       .soc-counter .sc-num{font-family:var(--disp);font-weight:900;font-size:18px;line-height:1.2;}
       .soc-counter .sc-lab{font-family:var(--disp);font-weight:700;font-size:10.5px;color:var(--muted);letter-spacing:.05em;margin-top:2px;}
       .soc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
-      .soc-actions .btn{flex:1;min-width:100px;}
+      .soc-actions .btn{flex:1 1 100px;min-width:0;}
       .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:22px 0 10px;}
       .stories-row{display:flex;gap:13px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;}
       .story-item{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:66px;}
@@ -890,9 +928,8 @@
       .story-progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px;}
       .story-view-img{flex:1;width:100%;object-fit:contain;min-height:0;}
       .story-view-cap{padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);color:#fff;font-size:15px;line-height:1.5;text-align:center;}
-      @media (max-width:400px){
-        .profile-btn{width:38px;height:38px;min-height:38px;font-size:15px;}
-      }
+      /* (o tamanho do avatar do perfil em telas estreitas mora nas
+         faixas do cabeçalho, junto dos demais itens da barra superior) */
 
       /* ---------- sino de notificações do assistente (barra superior) ----------
          O sino é o AVISO dentro do app: com mensagem nova do assistente ele
@@ -932,12 +969,30 @@
       .sound-btn:active{transform:translateY(1px);}
       button.streak-chip{cursor:pointer;font-family:var(--disp);min-height:38px;}
       button.streak-chip:active{transform:translateY(1px);}
-      @media (max-width:400px){
-        .topbar-in{gap:5px;padding:8px 10px;}
-        .topbar .logo-dante{letter-spacing:.1em;font-size:16px;}
-        .streak-chip{padding:5px 8px;font-size:12px;gap:4px;}
-        .icon-btn{min-width:44px;padding:0 5px;font-size:11.5px;}
-        .sound-btn,.bell-btn{width:38px;height:38px;min-height:38px;}
+      /* ---------- cabeçalho por faixa de largura ----------
+         Regra de especialista: conforme a tela estreita, TODOS os itens
+         do cabeçalho encolhem juntos, um passo de cada vez. Nada quebra
+         de linha, nada é cortado e o avatar nunca sai pela direita. */
+      @media (max-width:480px){
+        .topbar-in{gap:6px;padding:8px 10px;}
+        .topbar .logo-dante{font-size:15px;letter-spacing:.06em;}
+        .logo-btn{padding:8px 2px;}
+        .streak-chip{padding:5px 9px;font-size:12px;gap:5px;}
+        .streak-chip .flame{width:12px;height:12px;}
+        .icon-btn{min-width:0;height:40px;min-height:40px;padding:0 8px;font-size:11.5px;}
+        .sound-btn,.bell-btn{width:40px;height:40px;min-height:40px;}
+        .profile-btn{width:40px;height:40px;min-height:40px;font-size:16px;}
+      }
+      @media (max-width:360px){
+        .topbar-in{gap:4px;padding:8px 8px;}
+        .topbar .logo-dante{font-size:13.5px;letter-spacing:.03em;}
+        .streak-chip{padding:4px 7px;font-size:11px;gap:4px;}
+        .streak-chip .flame{display:none;}
+        .icon-btn{height:36px;min-height:36px;padding:0 6px;font-size:10.5px;}
+        .sound-btn,.bell-btn{width:36px;height:36px;min-height:36px;}
+        .sound-btn svg,.bell-btn svg{width:18px;height:18px;}
+        .profile-btn{width:36px;height:36px;min-height:36px;font-size:14px;}
+        .bell-badge{top:-4px;right:-4px;min-width:19px;height:19px;font-size:10.5px;}
       }
 
       /* ---------- painel em DUAS colorações ----------
@@ -946,8 +1001,8 @@
          entrada suave em degradê, cantos arredondados no topo e uma linha
          de luz separando as duas zonas. O tom novo vai até o fim da tela. */
       .panel-lower{
-        margin:20px -16px calc(-224px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        padding:26px 16px calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+        margin:20px -16px calc(-252px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        padding:26px 16px calc(252px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
         background:linear-gradient(180deg, rgba(26,17,44,.35) 0, #1a112c 58px, #150e26 320px, #120b20 100%);
         border-top:2px solid rgba(142,108,200,.38);
         border-radius:26px 26px 0 0;
@@ -1005,8 +1060,8 @@
       .analysis-wrap{padding:26px 0 40px;text-align:center;}
       .analysis-wrap h1{font-family:var(--disp);font-weight:900;font-size:clamp(21px,6vw,27px);line-height:1.35;letter-spacing:.02em;margin:0 0 4px;}
       .analysis-wrap .a-sub{color:var(--muted);font-size:15px;line-height:1.55;max-width:400px;margin:0 auto 14px;}
-      .analysis-art{width:min(480px,96vw);margin:0 auto;}
-      .analysis-wrap .lung-info{width:min(480px,96vw);text-align:left;}
+      .analysis-art{width:100%;max-width:480px;margin:0 auto;}
+      .analysis-wrap .lung-info{width:100%;max-width:480px;text-align:left;}
       .damage-badge{
         display:inline-block;margin:16px auto 0;font-family:var(--disp);font-weight:800;font-size:14.5px;line-height:1.4;letter-spacing:.04em;
         padding:10px 15px;border:2px solid rgba(0,0,0,.35);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.4);color:#fff;background:var(--blood);
@@ -1021,10 +1076,10 @@
       .vv-head{padding:22px 0 4px;text-align:center;}
       .vv-head h1{font-family:var(--disp);font-weight:900;font-size:clamp(22px,6.2vw,28px);margin:0 0 6px;line-height:1.3;letter-spacing:.02em;}
       .vv-head p{color:var(--muted);font-size:15px;margin:0;line-height:1.5;}
-      .cig-stage{margin:16px auto 0;width:min(430px,94vw);padding:16px 14px 10px;text-align:center;}
+      .cig-stage{margin:16px auto 0;width:100%;max-width:430px;padding:16px 14px 10px;text-align:center;}
       #cigCanvas{width:100%;height:auto;}
       .cig-count{font-family:var(--disp);font-weight:800;font-size:15.5px;color:var(--pink-l);margin-top:8px;line-height:1.5;}
-      .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px auto 0;width:min(430px,94vw);}
+      .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px auto 0;width:100%;max-width:430px;}
       .stat-card{padding:15px 14px;}
       .stat-card .st-label{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;line-height:1.5;}
       .stat-card .st-val{font-family:var(--disp);font-weight:900;font-size:clamp(19px,5.6vw,24px);margin-top:9px;line-height:1.3;color:var(--ink);}
@@ -1033,17 +1088,17 @@
       .stat-card.blood .st-val{color:var(--pink-l);}
       .stat-card.mint .st-val{color:var(--mint);}
       .stat-card.wide{grid-column:1 / -1;}
-      .vv-sec{width:min(430px,94vw);margin:22px auto 0;}
+      .vv-sec{width:100%;max-width:430px;margin:22px auto 0;}
       .vv-sec-h{font-family:var(--disp);font-weight:900;font-size:15.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);margin:0 0 4px;line-height:1.4;}
       .vv-sec-h .accent{color:var(--gold-l);}
       .vv-sec-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0;}
-      .pack-stage{margin:14px auto 0;width:min(430px,94vw);padding:16px 14px 10px;text-align:center;}
+      .pack-stage{margin:14px auto 0;width:100%;max-width:430px;padding:16px 14px 10px;text-align:center;}
       #packCanvas{width:100%;height:auto;}
-      .edit-card{margin:14px auto 0;width:min(430px,94vw);padding:16px;}
+      .edit-card{margin:14px auto 0;width:100%;max-width:430px;padding:16px;}
       .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;}
       .edit-grid .field{margin-bottom:0;}
       .edit-note{font-size:12.5px;color:var(--faint);line-height:1.55;margin:12px 0 0;}
-      .pain-list{margin:14px auto 0;width:min(430px,94vw);display:flex;flex-direction:column;gap:10px;}
+      .pain-list{margin:14px auto 0;width:100%;max-width:430px;display:flex;flex-direction:column;gap:10px;}
       .pain-row{display:flex;gap:13px;align-items:flex-start;padding:14px 15px;}
       .pain-ico{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:rgba(255,255,255,.03);}
       .pain-ico svg{width:24px;height:24px;display:block;}
@@ -1061,7 +1116,7 @@
       .map-head p{color:var(--muted);font-size:15px;margin:0;line-height:1.5;}
       .map-lung{margin:12px auto 0;width:min(300px,72vw);text-align:center;}
       #mapLung{width:100%;height:auto;}
-      .trail{position:relative;margin:20px auto 10px;width:min(430px,94vw);padding:6px 0 6px 8px;}
+      .trail{position:relative;margin:20px auto 10px;width:100%;max-width:430px;padding:6px 0 6px 8px;}
       .trail::before{content:"";position:absolute;left:34px;top:20px;bottom:20px;width:4px;border-radius:2px;background:repeating-linear-gradient(#3a3a5c 0 10px,transparent 10px 20px);}
       .mile{position:relative;display:flex;gap:14px;align-items:flex-start;padding:11px 0;}
       .mile-dot{
@@ -1600,13 +1655,15 @@
       </div>
     </div>
 
-    <!-- ================= MINI REDE SOCIAL DO PERFIL ================= -->
+    <!-- ================= PERFIL: TELA NOVA DO APP (rede social) =================
+         Não é folha sobreposta: é uma tela cheia própria, com o botão
+         VOLTAR sempre visível no topo levando de volta ao painel. -->
     <div class="social-veil hidden" id="socialVeil">
       <div class="social-panel" role="dialog" aria-label="Perfil e rede DANTE">
         <div class="social-head">
-          <button type="button" class="social-back hidden" id="socialBack">‹ VOLTAR</button>
+          <button type="button" class="social-back" id="socialBack">‹ VOLTAR</button>
           <div class="social-title" id="socialTitle">PERFIL</div>
-          <button type="button" class="social-close" id="socialClose" aria-label="Fechar o perfil">✕</button>
+          <span style="flex:0 0 92px;" aria-hidden="true"></span>
         </div>
         <div class="social-body" id="socialBody">
           <div id="socHome"></div>
@@ -4393,6 +4450,7 @@
       var socOpenComments = {};
       var socViewEmail = null;
       var socListCtx = null;
+      var socCurrentView = "home";
       var socRec = { mr:null, stream:null, chunks:[], timer:null, secs:0, data:null };
       var storyQueue = [], storyIdx = 0, storyTimer = null, storyStartedAt = 0;
 
@@ -4481,22 +4539,28 @@
 
       /* ---------- navegação interna da rede ---------- */
       function socShowView(view, title){
+        socCurrentView = view;
         $("socHome").classList.toggle("hidden", view !== "home");
         $("socUserView").classList.toggle("hidden", view !== "user");
         $("socListView").classList.toggle("hidden", view !== "list");
-        $("socialBack").classList.toggle("hidden", view === "home");
         $("socialTitle").textContent = title;
         $("socialBody").scrollTop = 0;
       }
+      /* O Perfil abre como uma ABA NOVA em tela cheia: o painel fica
+         para trás (sem rolar junto) e o botão VOLTAR do topo traz a
+         pessoa de volta. Nada de folha subindo por cima. */
       function openSocial(){
         socShowView("home", "PERFIL");
         renderSocHome();
         $("socialVeil").classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        window.scrollTo(0, 0);
       }
       function closeSocial(){
         stopStoryViewer();
         stopRecording(true);
         $("socialVeil").classList.add("hidden");
+        document.body.style.overflow = "";
       }
 
       /* ---------- tela inicial da rede: meu perfil, stories, feed ---------- */
@@ -5016,18 +5080,44 @@
         }
       });
       $("profileBtn").addEventListener("click", openSocial);
-      $("socialClose").addEventListener("click", closeSocial);
+      /* VOLTAR tem um comportamento só e evidente: dentro de um perfil
+         ou de uma lista, volta para a tela inicial do Perfil; na tela
+         inicial do Perfil, volta para o painel do app. */
       $("socialBack").addEventListener("click", function(){
+        if(socCurrentView === "home"){ closeSocial(); return; }
         socShowView("home", "PERFIL");
         renderSocHome();
       });
-      $("socialVeil").addEventListener("click", function(ev){ if(ev.target === $("socialVeil")) closeSocial(); });
       $("storyClose").addEventListener("click", stopStoryViewer);
       $("storyImg").addEventListener("click", function(){
         storyIdx++;
         if(storyIdx >= storyQueue.length) stopStoryViewer();
         else showStory();
       });
+
+      /* ================= área segura real do aparelho =================
+         A barra inferior, o conjunto do +1, os cartões de conversa e as
+         telas cheias leem a variável --bottom-padding. Quem alimenta
+         ela é esta medição: a diferença entre a altura total da janela
+         e a parte realmente VISÍVEL dela (visualViewport) é exatamente
+         o pedaço que a barra de botões do sistema cobre em aparelhos
+         onde a área segura volta zerada. Medimos ao abrir e a cada
+         mudança de tamanho ou de orientação, com teto de segurança
+         para nunca empurrar a interface além do razoável. */
+      function fitBottomInset(){
+        var obscured = 0;
+        if(window.visualViewport){
+          var vv = window.visualViewport;
+          obscured = Math.round(window.innerHeight - (vv.height + vv.offsetTop));
+          if(!(obscured > 0)) obscured = 0;
+          if(obscured > 140) obscured = 140;
+        }
+        document.documentElement.style.setProperty("--bottom-padding", obscured + "px");
+      }
+      fitBottomInset();
+      window.addEventListener("resize", fitBottomInset);
+      window.addEventListener("orientationchange", function(){ setTimeout(fitBottomInset, 60); });
+      if(window.visualViewport) window.visualViewport.addEventListener("resize", fitBottomInset);
 
       /* ================= boot ================= */
       var bootUser = currentUser();
