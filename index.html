@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.21" />
+    <meta name="dante-build" content="20261218.22" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -757,19 +757,17 @@
       .profile-btn img{width:100%;height:100%;object-fit:cover;display:block;}
       .profile-btn:active{transform:translateY(1px);}
 
-      /* ---------- mini rede social do DANTE ----------
-         O Perfil é uma TELA NOVA do app, em tela cheia, e não uma folha
-         que sobe por cima do painel: ocupa a tela inteira, entra com
-         transição de página (da direita para o centro, como quem troca
-         de aba) e tem o botão VOLTAR sempre visível no topo, que leva
-         de volta ao painel. A rolagem é só dela, o fundo não rola
-         atrás e a barra inferior do app fica coberta enquanto ela
-         está aberta, como em qualquer aba de verdade. */
+      /* ---------- rede social do DANTE no padrão do Instagram ----------
+         Mesma estrutura e mesmo funcionamento do Instagram: perfil com
+         foto e anel de story, contadores ao lado, nome, bio, botões,
+         destaques, abas de grade, feed com fileira de ações e barra de
+         navegação interna com cinco itens. A identidade é a do DANTE:
+         fundo escuro, dourado, vermelho e o selo do pulmão. */
       .social-veil{
         position:fixed;inset:0;background:var(--bg);z-index:96;display:block;
       }
       .social-panel{
-        background:#0c0c16;width:100%;max-width:560px;margin:0 auto;
+        position:relative;background:#0a0a13;width:100%;max-width:560px;margin:0 auto;
         height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
         animation:pageIn .26s ease both;
       }
@@ -777,29 +775,49 @@
       @media (prefers-reduced-motion: reduce){ .social-panel{animation:none !important;} }
       .social-head{
         display:flex;align-items:center;gap:10px;
-        padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;
-        border-bottom:2px solid var(--line);background:rgba(24,24,42,.6);flex:0 0 auto;
+        padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+        border-bottom:1px solid var(--line);background:rgba(10,10,19,.96);flex:0 0 auto;
       }
-      .social-title{flex:1;font-family:var(--disp);font-weight:900;font-size:16px;letter-spacing:.06em;color:var(--ink);text-align:center;}
+      .social-title{flex:1;font-family:var(--disp);font-weight:900;font-size:16.5px;letter-spacing:.02em;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .social-back{
-        flex:0 0 auto;background:var(--gold);border:2px solid rgba(0,0,0,.4);border-radius:10px;color:#20140a;
-        cursor:pointer;font-family:var(--disp);font-weight:900;font-size:13.5px;padding:0 14px;height:44px;min-height:44px;
-        display:flex;align-items:center;gap:2px;white-space:nowrap;
+        flex:0 0 auto;background:none;border:none;color:var(--ink);
+        cursor:pointer;font-family:var(--disp);font-weight:900;font-size:22px;padding:0 6px 0 0;height:44px;min-height:44px;
+        display:flex;align-items:center;gap:2px;white-space:nowrap;line-height:1;
       }
-      .social-back:active{transform:translateY(1px);}
+      .social-back span{font-size:12.5px;letter-spacing:.05em;color:var(--gold-l);}
       .social-close{
         flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);
         border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
       }
-      .social-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
+      .social-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
+      /* ---------- navegação interna da rede, padrão Instagram ---------- */
+      .ig-nav{
+        flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+        border-top:1px solid var(--line);background:rgba(10,10,19,.98);
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      .ig-nav button{
+        background:none;border:none;cursor:pointer;color:var(--muted);min-height:52px;padding:8px 0 6px;
+        display:flex;align-items:center;justify-content:center;position:relative;
+      }
+      .ig-nav button svg{width:26px;height:26px;display:block;}
+      .ig-nav button.on{color:var(--ink);}
+      .ig-nav button.on svg{filter:drop-shadow(0 0 6px rgba(255,210,63,.35));}
+      .ig-nav .nav-avatar{width:27px;height:27px;border-radius:50%;overflow:hidden;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--gold-l);font-family:var(--disp);font-weight:900;font-size:12px;}
+      .ig-nav button.on .nav-avatar{border-color:var(--gold);}
+      .ig-nav .nav-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+      /* ---------- avatares e anéis de story ---------- */
       .soc-avatar{
         border-radius:50%;overflow:hidden;background:var(--panel2);border:2px solid var(--line);
         display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
         width:46px;height:46px;color:var(--gold-l);font-family:var(--disp);font-weight:900;font-size:18px;
       }
       .soc-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
-      .soc-avatar.big{width:76px;height:76px;font-size:28px;border-color:var(--gold);}
-      .soc-avatar.sm{width:36px;height:36px;font-size:14px;}
+      .soc-avatar.big{width:80px;height:80px;font-size:28px;}
+      .soc-avatar.sm{width:34px;height:34px;font-size:13px;}
+      .ring-wrap{border-radius:50%;padding:3px;background:conic-gradient(from 210deg, var(--gold), var(--blood), var(--purple), var(--gold));display:inline-block;line-height:0;flex:0 0 auto;}
+      .ring-wrap.seen{background:var(--line);}
+      .ring-wrap .soc-avatar{border:3px solid #0a0a13;}
       .mini-lung{display:inline-block;width:34px;height:34px;flex:0 0 auto;}
       .mini-lung svg{width:100%;height:100%;display:block;}
       .dante-badge{
@@ -808,58 +826,46 @@
       }
       .dante-badge .db-pct{font-family:var(--disp);font-weight:900;font-size:13.5px;color:var(--mint);}
       .dante-badge .db-lab{font-family:var(--disp);font-weight:700;font-size:10.5px;color:var(--muted);letter-spacing:.05em;line-height:1.25;}
-      .soc-me-head{display:flex;gap:14px;align-items:center;}
-      .soc-me-info{flex:1;min-width:0;}
-      .soc-me-name{font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.3;color:var(--ink);word-break:break-word;}
-      .soc-me-bio{font-size:14px;color:var(--muted);line-height:1.5;margin-top:3px;word-break:break-word;}
-      .soc-counters{display:flex;gap:8px;margin-top:14px;}
-      .soc-counter{
-        flex:1;background:rgba(255,255,255,.03);border:2px solid var(--line);border-radius:12px;
-        padding:9px 4px;text-align:center;cursor:pointer;color:var(--ink);min-height:56px;
-      }
-      .soc-counter .sc-num{font-family:var(--disp);font-weight:900;font-size:18px;line-height:1.2;}
-      .soc-counter .sc-lab{font-family:var(--disp);font-weight:700;font-size:10.5px;color:var(--muted);letter-spacing:.05em;margin-top:2px;}
-      .soc-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
-      .soc-actions .btn{flex:1 1 100px;min-width:0;}
-      .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:22px 0 10px;}
-      .stories-row{display:flex;gap:13px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;}
-      .story-item{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:66px;}
-      .story-ring{
-        width:62px;height:62px;border-radius:50%;padding:3px;flex:0 0 auto;
-        background:conic-gradient(from 210deg, var(--gold), var(--blood), var(--purple), var(--gold));
-      }
-      .story-ring.mine{background:var(--mint-d);}
-      .story-ring .soc-avatar{width:100%;height:100%;border:2px solid #0c0c16;}
-      .story-name{font-family:var(--disp);font-weight:700;font-size:11px;color:var(--muted);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      /* ---------- stories do feed ---------- */
+      .ig-stories{display:flex;gap:14px;overflow-x:auto;padding:14px 14px 10px;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--line);}
+      .story-item{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:68px;position:relative;}
+      .story-item .soc-avatar{width:60px;height:60px;font-size:21px;}
+      .story-name{font-family:var(--body);font-weight:600;font-size:11.5px;color:var(--muted);max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
       .story-add-badge{
-        position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
-        background:var(--gold);color:#20140a;border:2px solid #0c0c16;
+        position:absolute;right:2px;top:42px;width:21px;height:21px;border-radius:50%;
+        background:var(--gold);color:#20140a;border:2px solid #0a0a13;
         font-family:var(--disp);font-weight:900;font-size:14px;line-height:1;
         display:flex;align-items:center;justify-content:center;
       }
-      .story-wrap-rel{position:relative;width:62px;height:62px;flex:0 0 auto;}
-      .soc-post{
-        border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);
-        margin-top:14px;overflow:hidden;
-      }
-      .soc-post-head{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer;}
-      .soc-post-head .sp-info{flex:1;min-width:0;}
-      .soc-post-head .sp-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .soc-post-head .sp-time{font-size:12px;color:var(--faint);line-height:1.3;}
-      .soc-post-img{width:100%;display:block;max-height:520px;object-fit:cover;background:#000;}
-      .soc-post-cap{padding:11px 13px 2px;font-size:14.5px;line-height:1.55;color:var(--ink);word-break:break-word;}
-      .soc-post-audio{padding:6px 13px 0;}
-      .soc-post-audio audio{width:100%;height:44px;}
-      .soc-reacts{display:flex;gap:7px;padding:11px 13px 4px;flex-wrap:wrap;}
-      .react-btn{
-        display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:2px solid var(--line);
-        border-radius:999px;color:var(--muted);cursor:pointer;padding:6px 11px;min-height:38px;
-        font-family:var(--disp);font-weight:800;font-size:12.5px;
-      }
-      .react-btn svg{width:16px;height:16px;display:block;}
-      .react-btn.on{color:var(--gold-l);border-color:var(--gold);background:#1d1807;}
-      .react-btn.on.heart{color:var(--pink-l);border-color:var(--blood);background:rgba(61,13,20,.6);}
-      .soc-comments{padding:4px 13px 13px;}
+      /* ---------- post do feed, padrão Instagram ---------- */
+      .ig-post{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:4px;}
+      .ig-post-head{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;}
+      .ig-post-head .soc-avatar{width:36px;height:36px;font-size:14px;}
+      .ig-post-head .ring-wrap .soc-avatar{width:34px;height:34px;}
+      .ig-post-head .sp-info{flex:1;min-width:0;}
+      .ig-post-head .sp-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .ig-post-head .sp-time{font-size:12px;color:var(--faint);line-height:1.3;}
+      .ig-post-img{width:100%;display:block;max-height:560px;object-fit:cover;background:#000;cursor:pointer;}
+      .ig-post-audio{margin:2px 12px 0;border:2px solid var(--line);border-radius:14px;padding:13px;background:rgba(255,255,255,.03);}
+      .ig-post-audio audio{width:100%;height:44px;}
+      .ig-actions{display:flex;align-items:center;gap:4px;padding:6px 8px 0;}
+      .ig-act{background:none;border:none;cursor:pointer;color:var(--ink);width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;}
+      .ig-act svg{width:25px;height:25px;display:block;}
+      .ig-act.liked{color:var(--pink);}
+      .ig-act.saved{color:var(--gold-l);}
+      .ig-act:active{transform:scale(1.12);}
+      .ig-actions .spacer{flex:1;}
+      .ig-likes{padding:2px 12px 0;font-family:var(--disp);font-weight:800;font-size:14px;color:var(--ink);}
+      .ig-extra{display:flex;gap:14px;padding:5px 12px 0;flex-wrap:wrap;}
+      .ig-extra button{background:none;border:none;cursor:pointer;padding:4px 0;min-height:32px;font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--muted);display:inline-flex;gap:5px;align-items:center;}
+      .ig-extra button svg{width:15px;height:15px;}
+      .ig-extra button.on{color:var(--gold-l);}
+      .ig-cap{padding:4px 12px 0;font-size:14.5px;line-height:1.5;color:var(--ink);word-break:break-word;}
+      .ig-cap b{font-family:var(--disp);font-weight:800;}
+      .ig-comments-link{display:block;background:none;border:none;cursor:pointer;color:var(--faint);font-size:14px;padding:5px 12px 0;min-height:32px;text-align:left;font-family:var(--body);}
+      .ig-time{padding:3px 12px 0;font-size:11px;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;font-family:var(--disp);font-weight:700;}
+      .ig-del{display:block;background:none;border:none;color:var(--faint);cursor:pointer;font-family:var(--disp);font-weight:700;font-size:12px;text-decoration:underline;padding:6px 12px;min-height:32px;}
+      .soc-comments{padding:2px 12px 4px;}
       .soc-comment{display:flex;gap:8px;margin-top:9px;font-size:13.5px;line-height:1.5;}
       .soc-comment .cm-body{flex:1;min-width:0;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 10px;}
       .soc-comment .cm-name{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);}
@@ -875,29 +881,101 @@
         font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:44px;
       }
       .soc-empty{
-        border:2px dashed var(--line);border-radius:14px;padding:20px 16px;text-align:center;
-        color:var(--muted);font-size:14.5px;line-height:1.55;margin-top:14px;
+        border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;
+        color:var(--muted);font-size:14.5px;line-height:1.55;margin:16px 14px 0;
       }
-      .soc-person{display:flex;align-items:center;gap:11px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:11px 13px;margin-top:10px;}
+      .soc-empty.flat{border:none;margin:0;padding:34px 20px;}
+      /* ---------- perfil, padrão Instagram ---------- */
+      .ig-prof{padding:16px 16px 0;}
+      .ig-prof-top{display:flex;align-items:center;gap:18px;}
+      .ig-avatar-btn{background:none;border:none;padding:0;cursor:pointer;position:relative;line-height:0;}
+      .ig-avatar-btn .soc-avatar.big{width:82px;height:82px;}
+      .ig-counters{flex:1;display:flex;justify-content:space-around;gap:4px;min-width:0;}
+      .ig-counter{background:none;border:none;cursor:pointer;color:var(--ink);text-align:center;padding:6px 2px;min-height:52px;min-width:0;}
+      .ig-counter .sc-num{display:block;font-family:var(--disp);font-weight:900;font-size:18.5px;line-height:1.2;}
+      .ig-counter .sc-lab{display:block;font-size:13px;color:var(--muted);margin-top:1px;}
+      .ig-counter.static{cursor:default;}
+      .ig-name{font-family:var(--disp);font-weight:900;font-size:15.5px;color:var(--ink);margin-top:13px;line-height:1.35;word-break:break-word;}
+      .ig-bio{font-size:14.5px;color:var(--ink);line-height:1.5;margin-top:2px;word-break:break-word;white-space:pre-line;}
+      .ig-bio .bio-hint{color:var(--faint);}
+      .ig-badge-row{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+      .ig-badge-note{font-size:12.5px;color:var(--muted);font-family:var(--disp);font-weight:700;}
+      .ig-prof-btns{display:flex;gap:8px;margin-top:14px;}
+      .ig-prof-btns button{
+        flex:1;background:var(--panel2);border:2px solid var(--line);border-radius:11px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:14px;cursor:pointer;min-height:42px;padding:8px 6px;
+      }
+      .ig-prof-btns button:active{transform:translateY(1px);}
+      .ig-prof-btns button.follow-main{background:var(--gold);color:#14100c;border-color:rgba(0,0,0,.4);}
+      .ig-prof-btns button.following{background:var(--panel2);color:var(--muted);}
+      /* destaques */
+      .ig-highs{display:flex;gap:15px;overflow-x:auto;padding:16px 16px 4px;-webkit-overflow-scrolling:touch;}
+      .ig-high{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:66px;}
+      .ig-high .h-ring{width:62px;height:62px;border-radius:50%;border:2px solid var(--line);padding:3px;line-height:0;}
+      .ig-high .h-ring img,.ig-high .h-ring .h-ph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--gold-l);font-family:var(--disp);font-weight:900;font-size:19px;}
+      .ig-high .h-name{font-size:11.5px;color:var(--muted);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+      .ig-high.new .h-ring{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:26px;font-weight:400;}
+      /* abas do perfil */
+      .ig-tabs{display:flex;border-top:1px solid var(--line);margin-top:14px;}
+      .ig-tabs button{flex:1;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--faint);min-height:46px;display:flex;align-items:center;justify-content:center;padding:8px 0;}
+      .ig-tabs button svg{width:24px;height:24px;display:block;}
+      .ig-tabs button.on{color:var(--ink);border-bottom-color:var(--ink);}
+      .ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-top:2px;}
+      .ig-grid button{padding:0;border:none;background:#11111e;cursor:pointer;aspect-ratio:1;overflow:hidden;position:relative;min-height:0;}
+      .ig-grid button img{width:100%;height:100%;object-fit:cover;display:block;}
+      .ig-grid .tile-audio{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--gold-l);background:radial-gradient(circle at 50% 35%, rgba(215,38,61,.35), rgba(17,17,30,.9));}
+      .ig-grid .tile-audio svg{width:30px;height:30px;}
+      .ig-grid .tile-audio span{font-family:var(--disp);font-weight:800;font-size:10.5px;letter-spacing:.05em;color:var(--muted);padding:0 6px;text-align:center;}
+      .ig-grid .tile-pin{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));}
+      .ig-grid .tile-pin svg{width:16px;height:16px;display:block;}
+      /* explorar */
+      .ig-search{padding:12px 14px 10px;position:sticky;top:0;background:rgba(10,10,19,.97);z-index:3;}
+      .ig-search input{
+        width:100%;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);
+        font-size:15px;padding:10px 14px;border-radius:11px;outline:none;min-height:46px;
+      }
+      .ig-search input:focus{border-color:var(--gold);}
+      .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:20px 14px 8px;}
+      .soc-person{display:flex;align-items:center;gap:11px;padding:9px 14px;}
       .soc-person .pe-info{flex:1;min-width:0;cursor:pointer;}
-      .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .soc-person .pe-sub{font-size:12.5px;color:var(--faint);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .follow-btn{
         flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
-        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:42px;
+        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
       }
       .follow-btn.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
-      .soc-composer{border:2px solid var(--gold);border-radius:16px;background:rgba(29,24,7,.35);padding:14px;margin-top:14px;}
+      /* criar: folha de opções */
+      .create-veil{position:absolute;inset:0;background:rgba(0,0,0,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center;}
+      .create-sheet{
+        background:#141422;border:2px solid var(--line);border-bottom:none;border-radius:20px 20px 0 0;width:100%;
+        padding:10px 16px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        animation:fadeUp .24s ease both;
+      }
+      .create-sheet .cs-grip{width:42px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 12px;}
+      .create-sheet h4{font-family:var(--disp);font-weight:900;font-size:15px;letter-spacing:.04em;margin:0 0 6px;text-align:center;}
+      .create-opt{
+        display:flex;align-items:center;gap:13px;width:100%;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.06);
+        color:var(--ink);cursor:pointer;padding:13px 4px;min-height:58px;text-align:left;
+        font-family:var(--disp);font-weight:800;font-size:15.5px;
+      }
+      .create-opt:last-of-type{border-bottom:none;}
+      .create-opt svg{width:25px;height:25px;color:var(--gold-l);flex:0 0 auto;}
+      .create-opt small{display:block;font-family:var(--body);font-weight:600;font-size:12.5px;color:var(--faint);margin-top:1px;}
+      .create-opt .co-txt{flex:1;min-width:0;}
+      /* composers */
+      .soc-composer{border:2px solid var(--gold);border-radius:16px;background:rgba(29,24,7,.35);padding:14px;margin:14px 14px 0;}
       .soc-composer h4{font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.04em;margin:0 0 10px;color:var(--gold-l);}
       .soc-composer img.preview{width:100%;border-radius:12px;display:block;margin-bottom:10px;max-height:340px;object-fit:cover;}
-      .soc-composer textarea{
+      .soc-composer textarea,.soc-edit textarea{
         width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);
         font-size:15px;padding:10px 12px;border-radius:10px;outline:none;resize:vertical;min-height:52px;font-family:inherit;
       }
-      .soc-composer textarea:focus{border-color:var(--gold);}
+      .soc-composer textarea:focus,.soc-edit textarea:focus{border-color:var(--gold);}
       .soc-composer .cp-actions{display:flex;gap:9px;margin-top:11px;}
       .soc-composer .cp-actions .btn{flex:1;}
       .soc-composer .cp-msg{font-size:13px;color:var(--pink-l);line-height:1.45;margin-top:9px;}
+      .soc-edit{border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);padding:14px;margin:14px 14px 0;}
       .rec-btn{
         display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
         background:var(--blood);color:#fff;border:2px solid rgba(0,0,0,.4);border-radius:12px;cursor:pointer;
@@ -905,12 +983,25 @@
       }
       .rec-btn.rec{background:var(--alert);animation:micpulse .8s steps(2) infinite;}
       .rec-time{font-family:var(--disp);font-weight:800;color:var(--gold-l);font-size:14px;text-align:center;margin-top:9px;min-height:20px;}
-      .soc-edit{border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);padding:14px;margin-top:14px;}
-      .soc-del{
-        background:none;border:none;color:var(--faint);cursor:pointer;font-family:var(--disp);font-weight:700;
-        font-size:12px;text-decoration:underline;padding:8px 4px;min-height:36px;
+      /* editor de destaque */
+      .hl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 14px;}
+      .hl-pick{padding:0;border:3px solid transparent;border-radius:12px;background:none;cursor:pointer;overflow:hidden;position:relative;aspect-ratio:3/4;min-height:0;}
+      .hl-pick img{width:100%;height:100%;object-fit:cover;display:block;}
+      .hl-pick.sel{border-color:var(--gold);}
+      .hl-pick .hl-check{
+        position:absolute;top:6px;right:6px;width:23px;height:23px;border-radius:50%;
+        background:var(--gold);color:#14100c;font-family:var(--disp);font-weight:900;font-size:13px;
+        display:flex;align-items:center;justify-content:center;
       }
-      .soc-adm-user{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:12px 13px;margin-top:10px;}
+      .hl-field{margin:14px 14px 0;}
+      .hl-field label{display:block;font-family:var(--disp);font-weight:800;font-size:12.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px;}
+      .hl-field input{
+        width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);
+        font-size:15.5px;padding:10px 12px;border-radius:10px;outline:none;min-height:48px;
+      }
+      .hl-field input:focus{border-color:var(--gold);}
+      /* administração dentro do perfil do administrador */
+      .soc-adm-user{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:12px 13px;margin:10px 14px 0;}
       .soc-adm-user .mini-lung{width:52px;height:52px;}
       .soc-adm-user .ad-info{flex:1;min-width:0;}
       .soc-adm-user .ad-name{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink);line-height:1.3;word-break:break-word;}
@@ -918,6 +1009,15 @@
       .soc-adm-user .ad-stats{font-size:13px;color:var(--muted);line-height:1.55;margin-top:3px;}
       .soc-adm-user .ad-health{font-family:var(--disp);font-weight:900;font-size:17px;color:var(--mint);text-align:center;flex:0 0 auto;}
       .soc-adm-user .ad-health small{display:block;font-size:10px;color:var(--muted);letter-spacing:.05em;font-weight:700;}
+      /* aviso curto dentro da rede */
+      .soc-toast{
+        position:absolute;left:16px;right:16px;z-index:30;
+        bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        background:rgba(16,30,24,.96);border:2px solid var(--mint-d);border-radius:12px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:14px;text-align:center;padding:12px 14px;
+        box-shadow:0 14px 30px rgba(0,0,0,.5);animation:fadeUp .25s ease both;
+      }
+      /* story em tela cheia */
       .story-veil{position:fixed;inset:0;background:#000;z-index:110;display:flex;flex-direction:column;}
       .story-view-head{
         display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;color:#fff;
@@ -928,8 +1028,6 @@
       .story-progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px;}
       .story-view-img{flex:1;width:100%;object-fit:contain;min-height:0;}
       .story-view-cap{padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);color:#fff;font-size:15px;line-height:1.5;text-align:center;}
-      /* (o tamanho do avatar do perfil em telas estreitas mora nas
-         faixas do cabeçalho, junto dos demais itens da barra superior) */
 
       /* ---------- sino de notificações do assistente (barra superior) ----------
          O sino é o AVISO dentro do app: com mensagem nova do assistente ele
@@ -1655,21 +1753,44 @@
       </div>
     </div>
 
-    <!-- ================= PERFIL: TELA NOVA DO APP (rede social) =================
-         Não é folha sobreposta: é uma tela cheia própria, com o botão
-         VOLTAR sempre visível no topo levando de volta ao painel. -->
+    <!-- ================= REDE SOCIAL: TELA NOVA DO APP =================
+         Estrutura e funcionamento do Instagram com a dinâmica do DANTE:
+         feed com stories, explorar, criar, áudios e perfil com bio,
+         destaques e abas. Não é folha sobreposta: é uma tela cheia
+         própria, e o botão VOLTAR do topo leva de volta ao painel. -->
     <div class="social-veil hidden" id="socialVeil">
-      <div class="social-panel" role="dialog" aria-label="Perfil e rede DANTE">
+      <div class="social-panel" role="dialog" aria-label="Rede social DANTE">
         <div class="social-head">
-          <button type="button" class="social-back" id="socialBack">‹ VOLTAR</button>
-          <div class="social-title" id="socialTitle">PERFIL</div>
-          <span style="flex:0 0 92px;" aria-hidden="true"></span>
+          <button type="button" class="social-back" id="socialBack" aria-label="Voltar">‹ <span>VOLTAR</span></button>
+          <div class="social-title" id="socialTitle">DANTE</div>
         </div>
         <div class="social-body" id="socialBody">
-          <div id="socHome"></div>
-          <div id="socUserView" class="hidden"></div>
+          <div id="socFeedView"></div>
+          <div id="socExploreView" class="hidden"></div>
+          <div id="socAudiosView" class="hidden"></div>
+          <div id="socProfileView" class="hidden"></div>
           <div id="socListView" class="hidden"></div>
+          <div id="socPostView" class="hidden"></div>
+          <div id="socHlView" class="hidden"></div>
         </div>
+        <nav class="ig-nav" id="socNav" aria-label="Navegação da rede">
+          <button type="button" id="socNavHome" aria-label="Início"></button>
+          <button type="button" id="socNavSearch" aria-label="Pesquisar e explorar"></button>
+          <button type="button" id="socNavCreate" aria-label="Criar"></button>
+          <button type="button" id="socNavAudio" aria-label="Áudios"></button>
+          <button type="button" id="socNavProfile" aria-label="Seu perfil"></button>
+        </nav>
+        <div class="create-veil hidden" id="socCreateSheet">
+          <div class="create-sheet" role="dialog" aria-label="Criar">
+            <div class="cs-grip"></div>
+            <h4>CRIAR</h4>
+            <button type="button" class="create-opt" data-create="photo"><span class="co-txt">Foto no feed<small>Publica uma foto com legenda curta</small></span></button>
+            <button type="button" class="create-opt" data-create="story"><span class="co-txt">Story<small>Some em 24 horas e pode virar destaque</small></span></button>
+            <button type="button" class="create-opt" data-create="audio"><span class="co-txt">Áudio<small>Grava até 60 segundos com um textinho</small></span></button>
+            <button type="button" class="create-opt" data-create="cancel"><span class="co-txt">Cancelar</span></button>
+          </div>
+        </div>
+        <div class="soc-toast hidden" id="socToast" role="status"></div>
       </div>
     </div>
     <input type="file" id="socFileInput" accept="image/*" class="hidden" aria-hidden="true" />
@@ -4431,28 +4552,64 @@
       }
       $("admClose").addEventListener("click", function(){ $("admModal").classList.add("hidden"); });
 
-      /* ================= MINI REDE SOCIAL DO PERFIL =================
-         Rede local deste aparelho, honesta por desenho: nada de usuário
-         inventado e nada de post de mentira. Quem aparece aqui é quem
-         criou conta neste aparelho, e o conteúdo nasce do uso real de
-         cada pessoa. Stories somem em 24 horas. Fotos são otimizadas
-         antes de salvar, para a rede ficar leve e rápida. */
+      /* ================= REDE SOCIAL DO DANTE =================
+         Estrutura e funcionamento do Instagram, com a dinâmica do
+         DANTE: a jornada de parar de fumar. Perfil com foto e anel de
+         story, contadores, nome, bio editável, destaques criados dos
+         stories, abas de grade, áudios e marcados, feed com fileira de
+         ações e navegação interna de cinco itens. Nada de usuário
+         inventado: quem aparece aqui criou conta neste aparelho.
+
+         ALGORITMO DE APRENDIZADO: cada conta tem pontuações de
+         afinidade com cada pessoa, salvas e permanentes. Curtir,
+         comentar, reagir, salvar, seguir, visitar perfil e assistir
+         story sobem a afinidade com pesos próprios. O feed, o explorar
+         e as sugestões usam essas pontuações junto com recência e
+         engajamento, então quanto mais contas e interações, mais o
+         algoritmo conhece o gosto de cada pessoa. As sugestões também
+         olham a jornada: mesma substância e dias limpos próximos
+         aproximam pessoas. */
       var LS_SOCIAL = "dante_social_v1";
-      var REACTS = [
-        { id:"curtir", lab:"Curtir", cls:"heart", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' },
-        { id:"forca", lab:"Força", cls:"", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>' },
-        { id:"inspira", lab:"Inspira", cls:"", svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>' }
+      var IG = {
+        home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>',
+        create: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
+        audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4L15.5 12z" fill="currentColor" stroke="none"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.4.9 4.3 2.3C12.9 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>',
+        heartFull: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.4.9 4.3 2.3C12.9 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>',
+        comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.6-.3-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+        send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 3 10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9z"/></svg>',
+        save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>',
+        saveFull: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>',
+        grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>',
+        tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 19.4c1.2-2.6 3.3-3.9 5.8-3.9s4.6 1.3 5.8 3.9"/></svg>',
+        flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>',
+        star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+        mic: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 12 3a3.5 3.5 0 0 0-3.5 3.5v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11.5h-2z"/></svg>',
+        photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="9" cy="9.5" r="1.8"/><path d="m5 19 5.2-5.2 3.3 3.3 2.7-2.7L21 19"/></svg>',
+        playSm: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+      };
+      var REACT_EXTRA = [
+        { id:"forca", lab:"Força", svg:IG.flame },
+        { id:"inspira", lab:"Inspira", svg:IG.star }
       ];
       var socFileMode = null;
       var socPendingPostImg = null;
       var socAudioOpen = false;
       var socEditOpen = false;
       var socOpenComments = {};
-      var socViewEmail = null;
+      var socNav = "profile";
+      var socProfileEmail = null;
+      var socProfileTab = "grid";
       var socListCtx = null;
-      var socCurrentView = "home";
+      var socPostCtx = null;
+      var socReturnView = "profile";
+      var socSearch = "";
+      var socHlSel = [];
+      var socHlEditId = null;
+      var socToastTimer = null;
       var socRec = { mr:null, stream:null, chunks:[], timer:null, secs:0, data:null };
-      var storyQueue = [], storyIdx = 0, storyTimer = null, storyStartedAt = 0;
+      var storyQueue = [], storyIdx = 0, storyTimer = null, storyStartedAt = 0, storyOwner = null;
 
       function loadSocial(){
         var s = null;
@@ -4462,8 +4619,10 @@
         if(!s.follows) s.follows = {};
         if(!Array.isArray(s.stories)) s.stories = [];
         if(!Array.isArray(s.posts)) s.posts = [];
-        var limite = Date.now() - 24 * 3600 * 1000;
-        s.stories = s.stories.filter(function(st){ return st.ts > limite; });
+        if(!s.highlights) s.highlights = {};
+        if(!s.saves) s.saves = {};
+        if(!s.seen) s.seen = {};
+        if(!s.affinity) s.affinity = {};
         return s;
       }
       function saveSocial(s){
@@ -4492,6 +4651,13 @@
         if(p.photo) return '<span class="soc-avatar ' + (cls || "") + '"><img src="' + p.photo + '" alt="" /></span>';
         var ini = (socName(email) || "?").trim().charAt(0).toUpperCase() || "?";
         return '<span class="soc-avatar ' + (cls || "") + '">' + socEsc(ini) + '</span>';
+      }
+      function socRingAvatarHTML(soc, email, cls){
+        var active = socActiveStories(soc, email);
+        if(!active.length) return socAvatarHTML(soc, email, cls);
+        var seen = socSeenSet(soc, currentUser() ? currentUser().email : "");
+        var allSeen = active.every(function(st){ return seen[st.id]; });
+        return '<span class="ring-wrap' + (allSeen ? " seen" : "") + '">' + socAvatarHTML(soc, email, cls) + '</span>';
       }
       var socLungSeq = 0;
       function socMiniLungHTML(user){
@@ -4525,8 +4691,26 @@
         Object.keys(soc.follows).forEach(function(k){ if(soc.follows[k].indexOf(email) >= 0) n++; });
         return n;
       }
+      function socFollowersOf(soc, email){
+        return Object.keys(soc.follows).filter(function(k){ return soc.follows[k].indexOf(email) >= 0; });
+      }
       function socPostsOf(soc, email){
         return soc.posts.filter(function(p){ return p.email === email; });
+      }
+      function socActiveStories(soc, email){
+        var limite = Date.now() - 24 * 3600 * 1000;
+        return soc.stories.filter(function(st){ return st.email === email && st.ts > limite; })
+          .sort(function(a, b){ return a.ts - b.ts; });
+      }
+      function socSeenSet(soc, me){
+        var set = {};
+        (soc.seen[me] || []).forEach(function(id){ set[id] = true; });
+        return set;
+      }
+      function socSavedSet(soc, me){
+        var set = {};
+        (soc.saves[me] || []).forEach(function(id){ set[id] = true; });
+        return set;
       }
       function syncProfileBtn(){
         var b = $("profileBtn"); if(!b) return;
@@ -4536,22 +4720,105 @@
         if(p.photo) b.innerHTML = '<img src="' + p.photo + '" alt="" />';
         else b.textContent = (me.name || "?").trim().charAt(0).toUpperCase() || "?";
       }
+      function socToast(msg){
+        var t = $("socToast"); if(!t) return;
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        if(socToastTimer) clearTimeout(socToastTimer);
+        socToastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 2600);
+      }
+
+      /* ---------- algoritmo de aprendizado ---------- */
+      var AFF_WEIGHTS = { visita:1, story:1, curtir:2, reacao:3, salvar:4, comentar:5, seguir:8 };
+      function socAffGet(soc, me, other){
+        if(!me || !other || me === other) return 0;
+        var mine = soc.affinity[me] || {};
+        return mine[other] || 0;
+      }
+      function socLearn(soc, me, other, action){
+        if(!me || !other || me === other) return;
+        var w = AFF_WEIGHTS[action] || 0;
+        if(!w) return;
+        if(!soc.affinity[me]) soc.affinity[me] = {};
+        soc.affinity[me][other] = Math.min(400, (soc.affinity[me][other] || 0) + w);
+      }
+      function socLearnAndSave(me, other, action){
+        var soc = loadSocial();
+        socLearn(soc, me, other, action);
+        saveSocial(soc);
+      }
+      function socEngagement(post){
+        var r = 0;
+        Object.keys(post.reactions || {}).forEach(function(){ r++; });
+        return r + (post.comments || []).length * 2;
+      }
+      function socPostScore(soc, me, post){
+        var ageH = Math.max(0, (Date.now() - post.ts) / 3600000);
+        var recency = Math.max(0, 72 - ageH) * 0.6;
+        var aff = socAffGet(soc, me, post.email) * 2.4;
+        var followBoost = socIsFollowing(soc, me, post.email) ? 14 : 0;
+        var eng = Math.min(30, socEngagement(post) * 2);
+        var minePenalty = post.email === me ? 4 : 0;
+        return recency + aff + followBoost + eng - minePenalty;
+      }
+      function socFeedPosts(soc, me){
+        return soc.posts.slice().sort(function(a, b){
+          var d = socPostScore(soc, me, b) - socPostScore(soc, me, a);
+          return d !== 0 ? d : b.ts - a.ts;
+        });
+      }
+      function socSuggestionScore(soc, me, cand){
+        var u = userByEmail(cand), m = userByEmail(me);
+        var score = socAffGet(soc, me, cand) * 2;
+        socFollowing(soc, me).forEach(function(f){
+          if(socIsFollowing(soc, f, cand)) score += 4;
+        });
+        score += Math.min(6, socFollowersCount(soc, cand));
+        score += Math.min(8, socPostsOf(soc, cand).length);
+        if(u && m){
+          if(u.substance && m.substance && u.substance === m.substance) score += 7;
+          var ju = journey(u), jm = journey(m);
+          var diff = Math.abs(ju.streak - jm.streak);
+          if(diff <= 2) score += 5; else if(diff <= 7) score += 2;
+          score += Math.min(5, ju.health / 25);
+        }
+        return score;
+      }
+      function socSuggestions(soc, me, limit){
+        return loadUsers().map(function(u){ return u.email; })
+          .filter(function(e){ return e !== me && !socIsFollowing(soc, me, e); })
+          .sort(function(a, b){ return socSuggestionScore(soc, me, b) - socSuggestionScore(soc, me, a); })
+          .slice(0, limit || 6);
+      }
 
       /* ---------- navegação interna da rede ---------- */
+      var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView" };
       function socShowView(view, title){
-        socCurrentView = view;
-        $("socHome").classList.toggle("hidden", view !== "home");
-        $("socUserView").classList.toggle("hidden", view !== "user");
-        $("socListView").classList.toggle("hidden", view !== "list");
-        $("socialTitle").textContent = title;
+        Object.keys(SOC_VIEWS).forEach(function(k){
+          $(SOC_VIEWS[k]).classList.toggle("hidden", k !== view);
+        });
+        if(title) $("socialTitle").textContent = title;
         $("socialBody").scrollTop = 0;
+        var navKey = view === "post" || view === "list" || view === "hl" ? "profile" : view;
+        socNav = navKey;
+        $("socNavHome").classList.toggle("on", navKey === "feed");
+        $("socNavSearch").classList.toggle("on", navKey === "explore");
+        $("socNavAudio").classList.toggle("on", navKey === "audios");
+        $("socNavProfile").classList.toggle("on", navKey === "profile");
       }
-      /* O Perfil abre como uma ABA NOVA em tela cheia: o painel fica
-         para trás (sem rolar junto) e o botão VOLTAR do topo traz a
-         pessoa de volta. Nada de folha subindo por cima. */
+      function socRenderNavProfile(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var p = socProfile(soc, me.email);
+        $("socNavProfile").innerHTML = '<span class="nav-avatar">' + (p.photo ? '<img src="' + p.photo + '" alt="" />' : socEsc((me.name || "?").trim().charAt(0).toUpperCase())) + '</span>';
+      }
       function openSocial(){
-        socShowView("home", "PERFIL");
-        renderSocHome();
+        var me = currentUser(); if(!me) return;
+        socProfileEmail = me.email;
+        socProfileTab = "grid";
+        renderSocProfile(me.email);
+        socShowView("profile", "Perfil");
+        socRenderNavProfile();
         $("socialVeil").classList.remove("hidden");
         document.body.style.overflow = "hidden";
         window.scrollTo(0, 0);
@@ -4559,114 +4826,72 @@
       function closeSocial(){
         stopStoryViewer();
         stopRecording(true);
+        $("socCreateSheet").classList.add("hidden");
         $("socialVeil").classList.add("hidden");
         document.body.style.overflow = "";
       }
-
-      /* ---------- tela inicial da rede: meu perfil, stories, feed ---------- */
-      function renderSocHome(){
+      function socGoFeed(){ renderSocFeed(); socShowView("feed", "DANTE"); }
+      function socGoExplore(){ renderSocExplore(); socShowView("explore", "Explorar"); }
+      function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios"); }
+      function socGoProfile(email){
         var me = currentUser(); if(!me) return;
-        var soc = loadSocial();
-        var prof = socProfile(soc, me.email);
-        var myPosts = socPostsOf(soc, me.email);
-        var h = "";
-        h += '<div class="soc-me-head">'
-          + '<button type="button" style="background:none;border:none;padding:0;cursor:pointer;" data-act="change-photo" aria-label="Trocar sua foto de perfil">' + socAvatarHTML(soc, me.email, "big") + '</button>'
-          + '<div class="soc-me-info"><div class="soc-me-name">' + socEsc(me.name) + '</div>'
-          + '<div class="soc-me-bio">' + (prof.bio ? socEsc(prof.bio) : "Toque em Editar perfil e conte em uma frase quem você é.") + '</div>'
-          + '<div style="margin-top:9px;">' + socBadgeHTML(me) + '</div></div></div>';
-        h += '<div class="soc-counters">'
-          + '<div class="soc-counter" style="cursor:default;"><div class="sc-num">' + myPosts.length + '</div><div class="sc-lab">POSTS</div></div>'
-          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="followers" data-email="' + socEsc(me.email) + '"><div class="sc-num">' + socFollowersCount(soc, me.email) + '</div><div class="sc-lab">SEGUIDORES</div></button>'
-          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(me.email) + '"><div class="sc-num">' + socFollowing(soc, me.email).length + '</div><div class="sc-lab">SEGUINDO</div></button>'
-          + '</div>';
-        h += '<div class="soc-actions">'
-          + '<button type="button" class="btn btn-ghost btn-sm" data-act="toggle-edit">EDITAR PERFIL</button>'
-          + '<button type="button" class="btn btn-sm" data-act="new-photo">NOVA FOTO</button>'
-          + '<button type="button" class="btn btn-blood btn-sm" data-act="new-audio">NOVO ÁUDIO</button>'
-          + '</div>';
-        if(socEditOpen){
-          h += '<div class="soc-edit"><div class="field" style="margin:0;"><label for="socBioInput">Sua apresentação</label>'
-            + '<textarea id="socBioInput" maxlength="120" rows="2" style="width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);font-size:15px;padding:10px 12px;border-radius:10px;outline:none;resize:vertical;font-family:inherit;" placeholder="Uma frase sobre você">' + socEsc(prof.bio || "") + '</textarea></div>'
-            + '<div class="soc-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="change-photo">TROCAR FOTO</button>'
-            + '<button type="button" class="btn btn-mint btn-sm" data-act="save-profile">SALVAR</button></div></div>';
-        }
-        if(socPendingPostImg){
-          h += '<div class="soc-composer"><h4>NOVO POST</h4>'
-            + '<img class="preview" src="' + socPendingPostImg + '" alt="Foto escolhida para o post" />'
-            + '<textarea id="socPostCaption" maxlength="150" rows="2" placeholder="Legenda curta da foto"></textarea>'
-            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-post">CANCELAR</button>'
-            + '<button type="button" class="btn" data-act="publish-post">PUBLICAR</button></div>'
-            + '<div class="cp-msg hidden" id="socPostMsg"></div></div>';
-        }
-        if(socAudioOpen){
-          h += '<div class="soc-composer"><h4>NOVO POST DE ÁUDIO</h4>'
-            + '<button type="button" class="rec-btn" id="socRecBtn" data-act="rec-toggle">'
-            + '<svg viewBox="0 0 24 24" style="width:20px;height:20px;" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 12 3a3.5 3.5 0 0 0-3.5 3.5v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11.5h-2z"/></svg>'
-            + '<span id="socRecLab">GRAVAR ÁUDIO</span></button>'
-            + '<div class="rec-time" id="socRecTime"></div>'
-            + '<div id="socRecPreview"></div>'
-            + '<textarea id="socAudioCaption" maxlength="150" rows="2" placeholder="Um textinho junto do áudio"></textarea>'
-            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-audio">CANCELAR</button>'
-            + '<button type="button" class="btn" data-act="publish-audio">PUBLICAR</button></div>'
-            + '<div class="cp-msg hidden" id="socAudioMsg"></div></div>';
-        }
-        h += '<div class="soc-sec-title">STORIES</div><div class="stories-row" id="socStoriesRow">' + socStoriesRowHTML(soc, me.email) + '</div>';
-        h += '<div class="soc-sec-title">FEED</div><div id="socFeed">' + socFeedHTML(soc, me.email) + '</div>';
-        h += socMeetHTML(soc, me.email);
-        h += socAdmHTML(soc, me);
-        $("socHome").innerHTML = h;
+        socProfileEmail = email || me.email;
+        socProfileTab = "grid";
+        renderSocProfile(socProfileEmail);
+        socShowView("profile", socProfileEmail === me.email ? "Perfil" : socName(socProfileEmail));
       }
-      function socStoriesRowHTML(soc, me){
-        var groups = {}, order = [];
-        soc.stories.slice().sort(function(a, b){ return a.ts - b.ts; }).forEach(function(st){
-          if(!groups[st.email]){ groups[st.email] = []; order.push(st.email); }
-          groups[st.email].push(st);
-        });
-        order.sort(function(a, b){
-          if(a === me) return -1;
-          if(b === me) return 1;
-          return 0;
-        });
-        var h = '<button type="button" class="story-item" data-act="new-story"><span class="story-wrap-rel">'
-          + socAvatarHTML(soc, me, "")
-          + '<span class="story-add-badge">+</span></span><span class="story-name">Seu story</span></button>';
-        order.forEach(function(email){
-          if(email === me && !groups[email].length) return;
-          var first = (socName(email) || "").split(" ")[0];
-          h += '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(email) + '">'
-            + '<span class="story-ring' + (email === me ? " mine" : "") + '">' + socAvatarHTML(soc, email, "") + '</span>'
-            + '<span class="story-name">' + socEsc(first) + '</span></button>';
-        });
-        return h;
+
+      /* ---------- post no padrão do Instagram ---------- */
+      function socReactCount(post, type){
+        var n = 0;
+        Object.keys(post.reactions || {}).forEach(function(k){ if(post.reactions[k] === type) n++; });
+        return n;
       }
-      function socFeedHTML(soc, me){
-        if(!soc.posts.length){
-          return '<div class="soc-empty">Nenhum post por aqui ainda.<br/>Publique a primeira foto e comece a sua rede.</div>';
-        }
-        return soc.posts.slice().sort(function(a, b){ return b.ts - a.ts; }).map(function(p){
-          return socPostHTML(p, soc, me);
-        }).join("");
-      }
-      function socReactsRowHTML(post, me){
-        var counts = {};
-        Object.keys(post.reactions || {}).forEach(function(k){
-          var t = post.reactions[k];
-          counts[t] = (counts[t] || 0) + 1;
-        });
-        var mine = post.reactions ? post.reactions[me] : null;
-        var h = REACTS.map(function(r){
-          return '<button type="button" class="react-btn ' + r.cls + (mine === r.id ? " on" : "") + '" data-act="react" data-type="' + r.id + '" data-post="' + post.id + '" aria-label="' + r.lab + '">'
-            + r.svg + '<span>' + r.lab + (counts[r.id] ? " · " + counts[r.id] : "") + '</span></button>';
-        }).join("");
+      function socPostHTML(post, soc, me){
+        var author = userByEmail(post.email);
+        var liked = post.reactions && post.reactions[me] === "curtir";
+        var saved = socSavedSet(soc, me)[post.id];
+        var likes = socReactCount(post, "curtir");
         var nCom = (post.comments || []).length;
-        h += '<button type="button" class="react-btn" data-act="toggle-comments" data-post="' + post.id + '">'
-          + '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg>'
-          + '<span>Comentar' + (nCom ? " · " + nCom : "") + '</span></button>';
-        if(post.email === me){
-          h += '<button type="button" class="soc-del" data-act="del-post" data-post="' + post.id + '">Excluir post</button>';
-        }
+        var h = '<article class="ig-post" data-post-card="' + post.id + '">';
+        h += '<div class="ig-post-head" data-act="open-user" data-email="' + socEsc(post.email) + '">'
+          + socRingAvatarHTML(soc, post.email, "")
+          + '<span class="sp-info"><span class="sp-name">' + socEsc(socName(post.email)) + '</span><br/><span class="sp-time">' + socTimeAgo(post.ts) + '</span></span>'
+          + (author ? socBadgeHTML(author) : "")
+          + '</div>';
+        if(post.type === "img" && post.img) h += '<img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '" />';
+        if(post.type === "audio" && post.audio) h += '<div class="ig-post-audio"><audio controls preload="metadata" src="' + post.audio + '"></audio></div>';
+        h += '<div class="ig-actions">'
+          + '<button type="button" class="ig-act' + (liked ? " liked" : "") + '" data-act="react" data-type="curtir" data-post="' + post.id + '" aria-label="Curtir">' + (liked ? IG.heartFull : IG.heart) + '</button>'
+          + '<button type="button" class="ig-act" data-act="toggle-comments" data-post="' + post.id + '" aria-label="Comentar">' + IG.comment + '</button>'
+          + '<button type="button" class="ig-act" data-act="send-post" data-post="' + post.id + '" aria-label="Enviar">' + IG.send + '</button>'
+          + '<span class="spacer"></span>'
+          + '<button type="button" class="ig-act' + (saved ? " saved" : "") + '" data-act="save-post" data-post="' + post.id + '" aria-label="Salvar">' + (saved ? IG.saveFull : IG.save) + '</button>'
+          + '</div>';
+        h += '<div data-likes="' + post.id + '">' + socLikesHTML(post) + '</div>';
+        h += '<div class="ig-extra" data-extra="' + post.id + '">' + socExtraHTML(post, me) + '</div>';
+        if(post.caption) h += '<div class="ig-cap"><b>' + socEsc(socName(post.email)) + '</b> ' + socEsc(post.caption) + '</div>';
+        if(nCom) h += '<button type="button" class="ig-comments-link" data-act="toggle-comments" data-post="' + post.id + '">Ver todos os ' + nCom + (nCom === 1 ? " comentário" : " comentários") + '</button>';
+        h += '<div class="soc-comments" data-comments="' + post.id + '"' + (socOpenComments[post.id] ? "" : ' style="display:none;"') + '>' + socCommentsHTML(post, soc) + '</div>';
+        h += '<div class="ig-time">' + socTimeAgo(post.ts) + '</div>';
+        if(post.email === me) h += '<button type="button" class="ig-del" data-act="del-post" data-post="' + post.id + '">Excluir publicação</button>';
+        h += '</article>';
         return h;
+      }
+      function socLikesHTML(post){
+        var likes = socReactCount(post, "curtir");
+        if(!likes) return "";
+        var first = null;
+        Object.keys(post.reactions || {}).forEach(function(k){ if(post.reactions[k] === "curtir" && !first) first = k; });
+        if(likes === 1) return '<div class="ig-likes">Curtido por ' + socEsc(socName(first)) + '</div>';
+        return '<div class="ig-likes">' + likes + ' curtidas</div>';
+      }
+      function socExtraHTML(post, me){
+        var mine = post.reactions ? post.reactions[me] : null;
+        return REACT_EXTRA.map(function(r){
+          var n = socReactCount(post, r.id);
+          return '<button type="button" class="' + (mine === r.id ? "on" : "") + '" data-act="react" data-type="' + r.id + '" data-post="' + post.id + '">' + r.svg + '<span>' + r.lab + (n ? " · " + n : "") + '</span></button>';
+        }).join("");
       }
       function socCommentsHTML(post, soc){
         var h = "";
@@ -4679,39 +4904,138 @@
           + '<button type="button" data-act="send-comment" data-post="' + post.id + '">ENVIAR</button></div>';
         return h;
       }
-      function socPostHTML(post, soc, me){
-        var author = userByEmail(post.email);
-        var h = '<article class="soc-post" data-post-card="' + post.id + '">';
-        h += '<div class="soc-post-head" data-act="open-user" data-email="' + socEsc(post.email) + '">'
-          + socAvatarHTML(soc, post.email, "")
-          + '<span class="sp-info"><span class="sp-name">' + socEsc(socName(post.email)) + '</span><br/><span class="sp-time">' + socTimeAgo(post.ts) + '</span></span>'
-          + (author ? socBadgeHTML(author) : "")
-          + '</div>';
-        if(post.type === "img" && post.img) h += '<img class="soc-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" />';
-        if(post.type === "audio" && post.audio) h += '<div class="soc-post-audio"><audio controls preload="metadata" src="' + post.audio + '"></audio></div>';
-        if(post.caption) h += '<div class="soc-post-cap">' + socEsc(post.caption) + '</div>';
-        h += '<div class="soc-reacts">' + socReactsRowHTML(post, me) + '</div>';
-        h += '<div class="soc-comments" data-comments="' + post.id + '"' + (socOpenComments[post.id] ? "" : ' style="display:none;"') + '>' + socCommentsHTML(post, soc) + '</div>';
-        h += '</article>';
+      function socRefreshPost(pid){
+        var soc = loadSocial();
+        var me = currentUser(); if(!me) return;
+        var post = socFindPost(soc, pid);
+        var card = document.querySelector('[data-post-card="' + pid + '"]');
+        if(post && card){
+          var tmp = document.createElement("div");
+          tmp.innerHTML = socPostHTML(post, soc, me.email);
+          card.replaceWith(tmp.firstChild);
+        }
+      }
+
+      /* ---------- feed ---------- */
+      function socStoriesRowHTML(soc, me){
+        var groups = [], seen = {};
+        soc.stories.slice().sort(function(a, b){ return b.ts - a.ts; }).forEach(function(st){
+          if(socActiveStories(soc, st.email).length && !seen[st.email]){ seen[st.email] = true; groups.push(st.email); }
+        });
+        groups.sort(function(a, b){
+          if(a === me) return -1;
+          if(b === me) return 1;
+          var sa = socSeenSet(soc, me), d = 0;
+          var aSeen = socActiveStories(soc, a).every(function(st){ return sa[st.id]; }) ? 1 : 0;
+          var bSeen = socActiveStories(soc, b).every(function(st){ return sa[st.id]; }) ? 1 : 0;
+          if(aSeen !== bSeen) return aSeen - bSeen;
+          d = socAffGet(soc, me, b) - socAffGet(soc, me, a);
+          return d;
+        });
+        var h = '<button type="button" class="story-item" data-act="new-story">'
+          + socAvatarHTML(soc, me, "")
+          + '<span class="story-add-badge">+</span><span class="story-name">Seu story</span></button>';
+        groups.forEach(function(email){
+          if(email === me) return;
+          var first = (socName(email) || "").split(" ")[0];
+          h += '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(email) + '">'
+            + socRingAvatarHTML(soc, email, "")
+            + '<span class="story-name">' + socEsc(first) + '</span></button>';
+        });
         return h;
       }
-      function socMeetHTML(soc, me){
-        var others = loadUsers().filter(function(u){
-          return u.email !== me && !socIsFollowing(soc, me, u.email);
-        });
-        if(!others.length) return "";
-        var h = '<div class="soc-sec-title">PESSOAS PARA CONHECER</div>';
-        others.forEach(function(u){
-          h += socPersonRowHTML(soc, me, u.email, false);
-        });
-        return h;
+      function renderSocFeed(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var h = '<div class="ig-stories">' + socStoriesRowHTML(soc, me.email) + '</div>';
+        if(socAudioOpen) h += socAudioComposerHTML();
+        var posts = socFeedPosts(soc, me.email);
+        if(!posts.length){
+          h += '<div class="soc-empty">Nenhuma publicação por aqui ainda.<br/>Toque no botão de criar no meio da barra e publique a primeira foto.</div>';
+        } else {
+          h += posts.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        }
+        var sugg = socSuggestions(soc, me.email, 3);
+        if(sugg.length){
+          h += '<div class="soc-sec-title">SUGESTÕES PARA VOCÊ</div>';
+          sugg.forEach(function(e){ h += socPersonRowHTML(soc, me.email, e); });
+          h += '<div style="height:8px;"></div>';
+        }
+        $("socFeedView").innerHTML = h;
       }
-      function socPersonRowHTML(soc, me, email, following){
+
+      /* ---------- explorar ---------- */
+      function renderSocExplore(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var q = socSearch.trim().toLowerCase();
+        var h = '<div class="ig-search"><input type="text" id="socSearchInput" placeholder="Pesquisar pessoas" value="' + socEsc(socSearch) + '" aria-label="Pesquisar pessoas" /></div>';
+        if(q){
+          var people = loadUsers().filter(function(u){
+            var prof = socProfile(soc, u.email);
+            return u.email !== me.email && (u.name.toLowerCase().indexOf(q) >= 0 || (prof.bio || "").toLowerCase().indexOf(q) >= 0);
+          });
+          h += '<div class="soc-sec-title">PESSOAS</div>';
+          if(!people.length) h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
+          people.forEach(function(u){ h += socPersonRowHTML(soc, me.email, u.email); });
+        } else {
+          var sugg = socSuggestions(soc, me.email, 4);
+          if(sugg.length){
+            h += '<div class="soc-sec-title">SUGESTÕES PARA VOCÊ</div>';
+            sugg.forEach(function(e){ h += socPersonRowHTML(soc, me.email, e); });
+          }
+          var imgs = socFeedPosts(soc, me.email).filter(function(p){ return p.type === "img" && p.img; });
+          h += '<div class="soc-sec-title">EXPLORAR</div>';
+          if(!imgs.length) h += '<div class="soc-empty flat">Nenhuma foto publicada ainda.<br/>As fotos da rede aparecem aqui.</div>';
+          else h += '<div class="ig-grid">' + imgs.map(function(p){
+            return '<button type="button" data-act="open-post" data-post="' + p.id + '" aria-label="Abrir publicação de ' + socEsc(socName(p.email)) + '"><img src="' + p.img + '" alt="" loading="lazy" /></button>';
+          }).join("") + '</div>';
+        }
+        $("socExploreView").innerHTML = h;
+        var inp = $("socSearchInput");
+        if(inp){
+          inp.addEventListener("input", function(){
+            socSearch = inp.value;
+            var pos = inp.selectionStart;
+            renderSocExplore();
+            var n = $("socSearchInput");
+            if(n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+          });
+        }
+      }
+
+      /* ---------- áudios ---------- */
+      function renderSocAudios(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var audios = socFeedPosts(soc, me.email).filter(function(p){ return p.type === "audio"; });
+        var h = "";
+        if(socAudioOpen) h += socAudioComposerHTML();
+        if(!audios.length) h += '<div class="soc-empty">Nenhum áudio publicado ainda.<br/>Toque no botão de criar e grave o primeiro.</div>';
+        else h += audios.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        $("socAudiosView").innerHTML = h;
+      }
+      function socAudioComposerHTML(){
+        return '<div class="soc-composer"><h4>NOVO ÁUDIO</h4>'
+          + '<button type="button" class="rec-btn" id="socRecBtn" data-act="rec-toggle">'
+          + '<span style="width:20px;height:20px;display:inline-block;">' + IG.mic + '</span>'
+          + '<span id="socRecLab">GRAVAR ÁUDIO</span></button>'
+          + '<div class="rec-time" id="socRecTime"></div>'
+          + '<div id="socRecPreview"></div>'
+          + '<textarea id="socAudioCaption" maxlength="150" rows="2" placeholder="Um textinho junto do áudio"></textarea>'
+          + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-audio">CANCELAR</button>'
+          + '<button type="button" class="btn" data-act="publish-audio">PUBLICAR</button></div>'
+          + '<div class="cp-msg hidden" id="socAudioMsg"></div></div>';
+      }
+
+      /* ---------- linhas de pessoas e administração ---------- */
+      function socPersonRowHTML(soc, me, email){
         var u = userByEmail(email);
         var prof = socProfile(soc, email);
-        var sub = prof.bio ? prof.bio : (u ? socTimeAgo(new Date((u.createdAt || todayKey()) + "T12:00:00").getTime()) + " entrou no DANTE" : "");
+        var following = socIsFollowing(soc, me, email);
+        var sub = prof.bio ? prof.bio : (u ? "Entrou no DANTE " + socTimeAgo(new Date((u.createdAt || todayKey()) + "T12:00:00").getTime()) : "");
         var h = '<div class="soc-person">'
-          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socAvatarHTML(soc, email, "") + '</span>'
+          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
           + '<div class="pe-sub">' + socEsc(sub) + '</div></div>';
         if(u) h += socBadgeHTML(u);
@@ -4725,7 +5049,7 @@
         if(!me || me.email !== ADMIN_EMAIL) return "";
         var users = loadUsers();
         var h = '<div class="soc-sec-title" style="color:var(--gold-l);">ADMINISTRAÇÃO</div>';
-        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa.</p>';
+        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa.</p>';
         users.slice().reverse().forEach(function(u){
           var j = journey(u);
           var logs = u.logs || {};
@@ -4742,60 +5066,208 @@
         return h;
       }
 
-      /* ---------- perfil de outra pessoa ---------- */
-      function openSocUser(email){
+      /* ---------- perfil no padrão do Instagram ---------- */
+      function socHighlightsOf(soc, email){ return soc.highlights[email] || []; }
+      function socHighlightCover(soc, hl){
+        for(var i = 0; i < hl.items.length; i++){
+          for(var j = 0; j < soc.stories.length; j++){
+            if(soc.stories[j].id === hl.items[i]) return soc.stories[j].img;
+          }
+        }
+        return null;
+      }
+      function renderSocProfile(email){
         var me = currentUser(); if(!me) return;
-        if(email === me.email){ socShowView("home", "PERFIL"); renderSocHome(); return; }
-        socViewEmail = email;
         var soc = loadSocial();
         var u = userByEmail(email);
         var prof = socProfile(soc, email);
-        var posts = socPostsOf(soc, email);
+        var mine = email === me.email;
+        var posts = socPostsOf(soc, email).slice().sort(function(a, b){ return b.ts - a.ts; });
         var following = socIsFollowing(soc, me.email, email);
-        var h = '<div class="soc-me-head">' + socAvatarHTML(soc, email, "big")
-          + '<div class="soc-me-info"><div class="soc-me-name">' + socEsc(socName(email)) + '</div>'
-          + '<div class="soc-me-bio">' + (prof.bio ? socEsc(prof.bio) : "Ainda sem apresentação.") + '</div>'
-          + '<div style="margin-top:9px;">' + (u ? socBadgeHTML(u) : "") + '</div></div></div>';
-        h += '<div class="soc-counters">'
-          + '<div class="soc-counter" style="cursor:default;"><div class="sc-num">' + posts.length + '</div><div class="sc-lab">POSTS</div></div>'
-          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="followers" data-email="' + socEsc(email) + '"><div class="sc-num">' + socFollowersCount(soc, email) + '</div><div class="sc-lab">SEGUIDORES</div></button>'
-          + '<button type="button" class="soc-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(email) + '"><div class="sc-num">' + socFollowing(soc, email).length + '</div><div class="sc-lab">SEGUINDO</div></button>'
+        var j = u ? journey(u) : null;
+        var h = '<div class="ig-prof">';
+        h += '<div class="ig-prof-top">'
+          + '<button type="button" class="ig-avatar-btn" data-act="' + (socActiveStories(soc, email).length ? "open-story" : (mine ? "change-photo" : "open-story")) + '" data-email="' + socEsc(email) + '" aria-label="' + (socActiveStories(soc, email).length ? "Assistir ao story de " : "Foto de ") + socEsc(socName(email)) + '">'
+          + socRingAvatarHTML(soc, email, "big") + '</button>'
+          + '<div class="ig-counters">'
+          + '<span class="ig-counter static"><span class="sc-num">' + posts.length + '</span><span class="sc-lab">publicações</span></span>'
+          + '<button type="button" class="ig-counter" data-act="open-list" data-kind="followers" data-email="' + socEsc(email) + '"><span class="sc-num">' + socFollowersCount(soc, email) + '</span><span class="sc-lab">seguidores</span></button>'
+          + '<button type="button" class="ig-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(email) + '"><span class="sc-num">' + socFollowing(soc, email).length + '</span><span class="sc-lab">seguindo</span></button>'
+          + '</div></div>';
+        h += '<div class="ig-name">' + socEsc(socName(email)) + '</div>';
+        h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : (mine ? '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>' : '<span class="bio-hint">Ainda sem apresentação.</span>')) + '</div>';
+        if(u && j) h += '<div class="ig-badge-row">' + socBadgeHTML(u) + '<span class="ig-badge-note">' + j.streak + (j.streak === 1 ? " dia limpo" : " dias limpos") + ' · ' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE") + '</span></div>';
+        if(mine){
+          h += '<div class="ig-prof-btns">'
+            + '<button type="button" data-act="toggle-edit">Editar perfil</button>'
+            + '<button type="button" data-act="share-profile">Compartilhar perfil</button>'
+            + '<button type="button" data-act="open-saved">Salvos</button>'
+            + '</div>';
+        } else {
+          h += '<div class="ig-prof-btns">'
+            + '<button type="button" class="follow-main' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "Seguindo" : "Seguir") + '</button>'
+            + '<button type="button" data-act="share-profile" data-email="' + socEsc(email) + '">Compartilhar perfil</button>'
+            + '</div>';
+        }
+        h += '</div>';
+        if(socEditOpen && mine){
+          h += '<div class="soc-edit"><div class="field" style="margin:0 0 10px;"><label for="socNameInput">Nome</label>'
+            + '<input type="text" id="socNameInput" maxlength="40" value="' + socEsc(me.name) + '" style="width:100%;background:rgba(7,7,14,.65);border:2px solid var(--line);color:var(--ink);font-size:15px;padding:10px 12px;border-radius:10px;outline:none;min-height:48px;" /></div>'
+            + '<div class="field" style="margin:0;"><label for="socBioInput">Bio</label>'
+            + '<textarea id="socBioInput" maxlength="150" rows="3" placeholder="Conte quem você é e onde está na jornada">' + socEsc(prof.bio || "") + '</textarea></div>'
+            + '<div class="soc-actions" style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-ghost btn-sm" style="flex:1;" data-act="change-photo">TROCAR FOTO</button>'
+            + '<button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="save-profile">SALVAR</button></div></div>';
+        }
+        if(socPendingPostImg && mine){
+          h += '<div class="soc-composer"><h4>NOVA PUBLICAÇÃO</h4>'
+            + '<img class="preview" src="' + socPendingPostImg + '" alt="Foto escolhida para publicar" />'
+            + '<textarea id="socPostCaption" maxlength="150" rows="2" placeholder="Escreva uma legenda curta"></textarea>'
+            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-post">CANCELAR</button>'
+            + '<button type="button" class="btn" data-act="publish-post">PUBLICAR</button></div>'
+            + '<div class="cp-msg hidden" id="socPostMsg"></div></div>';
+        }
+        if(socAudioOpen && mine) h += socAudioComposerHTML();
+        /* destaques */
+        var hls = socHighlightsOf(soc, email);
+        h += '<div class="ig-highs">';
+        if(mine) h += '<button type="button" class="ig-high new" data-act="new-highlight"><span class="h-ring">+</span><span class="h-name">Novo</span></button>';
+        hls.forEach(function(hl){
+          var cover = socHighlightCover(soc, hl);
+          h += '<button type="button" class="ig-high" data-act="open-highlight" data-hl="' + hl.id + '" data-email="' + socEsc(email) + '"><span class="h-ring">'
+            + (cover ? '<img src="' + cover + '" alt="" />' : '<span class="h-ph">' + socEsc((hl.name || "?").charAt(0).toUpperCase()) + '</span>')
+            + '</span><span class="h-name">' + socEsc(hl.name) + '</span></button>';
+        });
+        h += '</div>';
+        /* abas do perfil */
+        h += '<div class="ig-tabs" role="tablist">'
+          + '<button type="button" class="' + (socProfileTab === "grid" ? "on" : "") + '" data-act="ptab" data-tab="grid" aria-label="Grade de publicações">' + IG.grid + '</button>'
+          + '<button type="button" class="' + (socProfileTab === "audios" ? "on" : "") + '" data-act="ptab" data-tab="audios" aria-label="Áudios">' + IG.audio + '</button>'
+          + '<button type="button" class="' + (socProfileTab === "tagged" ? "on" : "") + '" data-act="ptab" data-tab="tagged" aria-label="Marcados">' + IG.tag + '</button>'
           + '</div>';
-        h += '<div class="soc-actions"><button type="button" class="follow-btn' + (following ? " following" : "") + '" style="flex:1;min-height:48px;" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button></div>';
-        h += '<div class="soc-sec-title">POSTS</div>';
-        h += posts.length
-          ? posts.slice().sort(function(a, b){ return b.ts - a.ts; }).map(function(p){ return socPostHTML(p, soc, me.email); }).join("")
-          : '<div class="soc-empty">Nenhum post por aqui ainda.</div>';
-        $("socUserView").innerHTML = h;
-        socShowView("user", "PERFIL");
+        if(socProfileTab === "grid"){
+          var imgs = posts.filter(function(p){ return p.type === "img" && p.img; });
+          if(!imgs.length) h += '<div class="soc-empty flat">Nenhuma foto publicada ainda.' + (mine ? '<br/>Toque no botão de criar e publique a primeira.' : '') + '</div>';
+          else h += '<div class="ig-grid">' + imgs.map(function(p){
+            return '<button type="button" data-act="open-post" data-post="' + p.id + '" aria-label="Abrir publicação"><img src="' + p.img + '" alt="" loading="lazy" /></button>';
+          }).join("") + '</div>';
+        } else if(socProfileTab === "audios"){
+          var auds = posts.filter(function(p){ return p.type === "audio"; });
+          if(!auds.length) h += '<div class="soc-empty flat">Nenhum áudio publicado ainda.' + (mine ? '<br/>Toque no botão de criar e grave o primeiro.' : '') + '</div>';
+          else h += auds.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        } else {
+          var tagged = soc.posts.filter(function(p){ return (p.tagged || []).indexOf(email) >= 0; })
+            .sort(function(a, b){ return b.ts - a.ts; });
+          if(!tagged.length) h += '<div class="soc-empty flat">Quando alguém marcar ' + (mine ? "você" : "esta pessoa") + ' em uma publicação, ela aparece aqui.</div>';
+          else h += tagged.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        }
+        if(mine) h += socAdmHTML(soc, me);
+        $("socProfileView").innerHTML = h;
       }
+
+      /* ---------- lista de seguidores e seguindo ---------- */
       function openSocList(email, kind){
         var me = currentUser(); if(!me) return;
+        socReturnView = socCurrentMainView();
         socListCtx = { email: email, kind: kind };
         var soc = loadSocial();
-        var emails;
-        if(kind === "followers"){
-          emails = Object.keys(soc.follows).filter(function(k){ return soc.follows[k].indexOf(email) >= 0; });
-        } else {
-          emails = socFollowing(soc, email).slice();
-        }
-        var title = kind === "followers" ? "SEGUIDORES" : "SEGUINDO";
-        var h = '<div class="soc-sec-title" style="margin-top:2px;">' + title + " DE " + socEsc((socName(email) || "").toUpperCase()) + '</div>';
-        if(!emails.length) h += '<div class="soc-empty">Ninguém por aqui ainda.</div>';
-        emails.forEach(function(e2){
-          h += socPersonRowHTML(soc, me.email, e2, socIsFollowing(soc, me.email, e2));
-        });
+        var emails = kind === "followers" ? socFollowersOf(soc, email) : socFollowing(soc, email).slice();
+        var title = kind === "followers" ? "Seguidores" : "Seguindo";
+        var h = '<div class="soc-sec-title" style="margin-top:16px;">' + title.toUpperCase() + ' DE ' + socEsc((socName(email) || "").toUpperCase()) + '</div>';
+        if(!emails.length) h += '<div class="soc-empty flat">Ninguém por aqui ainda.</div>';
+        emails.slice().sort(function(a, b){ return socAffGet(soc, me.email, b) - socAffGet(soc, me.email, a); })
+          .forEach(function(e2){ h += socPersonRowHTML(soc, me.email, e2); });
         $("socListView").innerHTML = h;
         socShowView("list", title);
+      }
+
+      /* ---------- publicação aberta ---------- */
+      function socCurrentMainView(){
+        if(!$("socFeedView").classList.contains("hidden")) return "feed";
+        if(!$("socExploreView").classList.contains("hidden")) return "explore";
+        if(!$("socAudiosView").classList.contains("hidden")) return "audios";
+        return "profile";
+      }
+      function socGoReturn(){
+        var me = currentUser(); if(!me) return;
+        if(socReturnView === "feed") socGoFeed();
+        else if(socReturnView === "explore") socGoExplore();
+        else if(socReturnView === "audios") socGoAudios();
+        else socGoProfile(socProfileEmail || me.email);
+      }
+      function openSocPost(pid){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var post = socFindPost(soc, pid);
+        if(!post) return;
+        socReturnView = socCurrentMainView();
+        socPostCtx = pid;
+        socOpenComments[pid] = true;
+        socLearn(soc, me.email, post.email, "visita");
+        saveSocial(soc);
+        $("socPostView").innerHTML = socPostHTML(post, soc, me.email);
+        socShowView("post", "Publicação");
+      }
+      function openSocSaved(){
+        var me = currentUser(); if(!me) return;
+        socReturnView = "profile";
+        var soc = loadSocial();
+        var saved = socFeedPosts(soc, me.email).filter(function(p){ return socSavedSet(soc, me.email)[p.id]; });
+        var h = '<div class="soc-sec-title" style="margin-top:16px;">PUBLICAÇÕES SALVAS</div>';
+        if(!saved.length) h += '<div class="soc-empty flat">Nada salvo ainda.<br/>Toque no marcador de uma publicação para guardar aqui.</div>';
+        else h += saved.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        $("socPostView").innerHTML = h;
+        socPostCtx = null;
+        socShowView("post", "Salvos");
+      }
+
+      /* ---------- destaques: criar e assistir ---------- */
+      function openHighlightEditor(){
+        var me = currentUser(); if(!me) return;
+        socReturnView = "profile";
+        var soc = loadSocial();
+        socHlSel = [];
+        socHlEditId = null;
+        var mine = soc.stories.filter(function(st){ return st.email === me.email; })
+          .sort(function(a, b){ return b.ts - a.ts; });
+        var h = '<div class="soc-sec-title" style="margin-top:16px;">CRIAR DESTAQUE</div>';
+        if(!mine.length){
+          h += '<div class="soc-empty flat">Você ainda não tem stories.<br/>Publique um story e ele fica guardado aqui para virar destaque.</div>';
+        } else {
+          h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 12px;">Escolha os stories, dê um nome ao destaque e salve. Quem visitar seu perfil toca na capinha e assiste.</p>';
+          h += '<div class="hl-grid">' + mine.map(function(st){
+            return '<button type="button" class="hl-pick" data-act="hl-pick" data-story="' + st.id + '" aria-label="Escolher story"><img src="' + st.img + '" alt="" loading="lazy" /></button>';
+          }).join("") + '</div>';
+          h += '<div class="hl-field"><label for="socHlName">Nome do destaque</label><input type="text" id="socHlName" maxlength="20" placeholder="Exemplo: Minha jornada" /></div>';
+          h += '<div style="display:flex;gap:9px;margin:14px 14px 0;"><button type="button" class="btn btn-ghost" data-act="hl-cancel">CANCELAR</button>'
+            + '<button type="button" class="btn" data-act="hl-save">SALVAR DESTAQUE</button></div>';
+          h += '<div class="cp-msg hidden" id="socHlMsg" style="font-size:13px;color:var(--pink-l);margin:10px 14px 0;"></div>';
+        }
+        $("socHlView").innerHTML = h;
+        socShowView("hl", "Novo destaque");
+      }
+      function openHighlight(email, hlId){
+        var soc = loadSocial();
+        var hl = socHighlightsOf(soc, email).filter(function(x){ return x.id === hlId; })[0];
+        if(!hl) return;
+        var byId = {};
+        soc.stories.forEach(function(st){ byId[st.id] = st; });
+        storyQueue = hl.items.map(function(id){ return byId[id]; }).filter(Boolean);
+        if(!storyQueue.length){ socToast("Este destaque não tem stories guardados."); return; }
+        var me = currentUser();
+        if(me) socLearnAndSave(me.email, email, "story");
+        storyIdx = 0;
+        storyOwner = email;
+        $("storyVeil").classList.remove("hidden");
+        showStory();
       }
 
       /* ---------- stories ---------- */
       function openStoryViewer(email){
         var soc = loadSocial();
-        storyQueue = soc.stories.filter(function(st){ return st.email === email; })
-          .sort(function(a, b){ return a.ts - b.ts; });
+        storyQueue = socActiveStories(soc, email);
         if(!storyQueue.length) return;
         storyIdx = 0;
+        storyOwner = email;
         $("storyVeil").classList.remove("hidden");
         showStory();
       }
@@ -4803,6 +5275,13 @@
         var st = storyQueue[storyIdx];
         if(!st){ stopStoryViewer(); return; }
         var soc = loadSocial();
+        var me = currentUser();
+        if(me && me.email !== st.email){
+          var seen = soc.seen[me.email] || [];
+          if(seen.indexOf(st.id) < 0){ seen.push(st.id); soc.seen[me.email] = seen; }
+          socLearn(soc, me.email, st.email, "story");
+          saveSocial(soc);
+        }
         $("storyAuthorAvatar").innerHTML = socAvatarHTML(soc, st.email, "sm");
         $("storyAuthorName").textContent = socName(st.email);
         $("storyTime").textContent = socTimeAgo(st.ts);
@@ -4826,6 +5305,7 @@
       function stopStoryViewer(){
         if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
         $("storyVeil").classList.add("hidden");
+        storyOwner = null;
       }
 
       /* ---------- fotos: otimização antes de salvar ---------- */
@@ -4862,18 +5342,18 @@
             var soc = loadSocial();
             if(!soc.profiles[me.email]) soc.profiles[me.email] = { photo:null, bio:"" };
             soc.profiles[me.email].photo = data;
-            if(saveSocial(soc)){ syncProfileBtn(); renderSocHome(); }
+            if(saveSocial(soc)){ syncProfileBtn(); socRenderNavProfile(); renderSocProfile(me.email); socShowView("profile", "Perfil"); }
           });
         } else if(mode === "story"){
           socProcessImage(file, 1000, false, function(data){
             var soc = loadSocial();
             soc.stories.push({ id:"s" + Date.now(), email: me.email, img: data, caption:"", ts: Date.now() });
-            if(saveSocial(soc)) renderSocHome();
+            if(saveSocial(soc)){ socGoFeed(); socToast("Story publicado. Ele some em 24 horas e fica guardado para os destaques."); }
           });
         } else if(mode === "post"){
           socProcessImage(file, 1080, false, function(data){
             socPendingPostImg = data;
-            renderSocHome();
+            socGoProfile(me.email);
           });
         }
       });
@@ -4897,10 +5377,7 @@
         socRec.mr = null;
       }
       function toggleRecording(){
-        if(socRec.mr){
-          stopRecording(false);
-          return;
-        }
+        if(socRec.mr){ stopRecording(false); return; }
         if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
           socRecMsg("Este aparelho não liberou o microfone para gravar aqui.");
           return;
@@ -4950,6 +5427,14 @@
         for(var i = 0; i < soc.posts.length; i++) if(soc.posts[i].id === id) return soc.posts[i];
         return null;
       }
+      function socRerender(){
+        if(!$("socProfileView").classList.contains("hidden")) renderSocProfile(socProfileEmail || currentUser().email);
+        else if(!$("socFeedView").classList.contains("hidden")) renderSocFeed();
+        else if(!$("socAudiosView").classList.contains("hidden")) renderSocAudios();
+        else if(!$("socExploreView").classList.contains("hidden")) renderSocExplore();
+        else if(!$("socListView").classList.contains("hidden") && socListCtx) openSocList(socListCtx.email, socListCtx.kind);
+        else if(!$("socPostView").classList.contains("hidden") && socPostCtx) openSocPost(socPostCtx);
+      }
       $("socialBody").addEventListener("click", function(ev){
         var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
         if(!el) return;
@@ -4957,17 +5442,46 @@
         var me = currentUser(); if(!me) return;
         if(act === "change-photo"){ socPickImage("avatar"); return; }
         if(act === "new-story"){ socPickImage("story"); return; }
-        if(act === "new-photo"){ socPickImage("post"); return; }
-        if(act === "toggle-edit"){ socEditOpen = !socEditOpen; renderSocHome(); return; }
+        if(act === "toggle-edit"){ socEditOpen = !socEditOpen; renderSocProfile(me.email); return; }
         if(act === "save-profile"){
-          var bioEl = $("socBioInput");
+          var bioEl = $("socBioInput"), nameEl = $("socNameInput");
           var soc = loadSocial();
           if(!soc.profiles[me.email]) soc.profiles[me.email] = { photo:null, bio:"" };
-          soc.profiles[me.email].bio = bioEl ? bioEl.value.trim().slice(0, 120) : "";
-          if(saveSocial(soc)){ socEditOpen = false; renderSocHome(); }
+          soc.profiles[me.email].bio = bioEl ? bioEl.value.trim().slice(0, 150) : "";
+          var ok = saveSocial(soc);
+          var newName = nameEl ? nameEl.value.trim().slice(0, 40) : "";
+          if(newName && newName !== me.name){
+            var users = loadUsers();
+            for(var i = 0; i < users.length; i++) if(users[i].email === me.email) users[i].name = newName;
+            saveUsers(users);
+            try {
+              var sess = JSON.parse(localStorage.getItem(LS_SESSION));
+              if(sess && sess.email === me.email){ sess.name = newName; localStorage.setItem(LS_SESSION, JSON.stringify(sess)); }
+            } catch(e){}
+          }
+          if(ok){ socEditOpen = false; syncProfileBtn(); renderSocProfile(me.email); socToast("Perfil salvo."); }
           return;
         }
-        if(act === "cancel-post"){ socPendingPostImg = null; renderSocHome(); return; }
+        if(act === "share-profile"){
+          var target = el.getAttribute("data-email") || me.email;
+          var socS = loadSocial();
+          var profS = socProfile(socS, target);
+          var uS = userByEmail(target);
+          var jS = uS ? journey(uS) : null;
+          var txt = socName(target) + " no DANTE" + (profS.bio ? "\n" + profS.bio : "")
+            + (jS ? "\nSaúde do pulmão em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia limpo." : " dias limpos.") : "");
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(txt).then(function(){ socToast("Perfil copiado. Cole onde quiser compartilhar."); }, function(){ socToast(txt); });
+          } else socToast(txt);
+          return;
+        }
+        if(act === "open-saved"){ openSocSaved(); return; }
+        if(act === "ptab"){
+          socProfileTab = el.getAttribute("data-tab");
+          renderSocProfile(socProfileEmail || me.email);
+          return;
+        }
+        if(act === "cancel-post"){ socPendingPostImg = null; renderSocProfile(me.email); return; }
         if(act === "publish-post"){
           if(!socPendingPostImg) return;
           var capEl = $("socPostCaption");
@@ -4976,14 +5490,13 @@
             id:"p" + Date.now() + Math.floor(Math.random() * 999),
             email: me.email, type:"img", img: socPendingPostImg, audio:null,
             caption: capEl ? capEl.value.trim().slice(0, 150) : "",
-            ts: Date.now(), reactions:{}, comments:[]
+            ts: Date.now(), reactions:{}, comments:[], tagged:[]
           });
-          if(saveSocial(soc2)){ socPendingPostImg = null; renderSocHome(); }
-          else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague posts antigos e tente de novo."; pm.classList.remove("hidden"); } }
+          if(saveSocial(soc2)){ socPendingPostImg = null; socProfileTab = "grid"; renderSocProfile(me.email); socToast("Publicação feita."); }
+          else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
           return;
         }
-        if(act === "new-audio"){ socAudioOpen = true; renderSocHome(); return; }
-        if(act === "cancel-audio"){ stopRecording(true); socRec.data = null; socAudioOpen = false; renderSocHome(); return; }
+        if(act === "cancel-audio"){ stopRecording(true); socRec.data = null; socAudioOpen = false; socRerender(); return; }
         if(act === "rec-toggle"){ toggleRecording(); return; }
         if(act === "publish-audio"){
           if(!socRec.data){ socRecMsg("Grave o áudio primeiro, depois publique."); return; }
@@ -4993,31 +5506,53 @@
             id:"p" + Date.now() + Math.floor(Math.random() * 999),
             email: me.email, type:"audio", img:null, audio: socRec.data,
             caption: aCapEl ? aCapEl.value.trim().slice(0, 150) : "",
-            ts: Date.now(), reactions:{}, comments:[]
+            ts: Date.now(), reactions:{}, comments:[], tagged:[]
           });
-          if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; renderSocHome(); }
-          else socRecMsg("O espaço deste aparelho encheu. Apague posts antigos e tente de novo.");
+          if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; socGoAudios(); socToast("Áudio publicado."); }
+          else socRecMsg("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
           return;
         }
         if(act === "open-story"){ openStoryViewer(el.getAttribute("data-email")); return; }
+        if(act === "open-highlight"){ openHighlight(el.getAttribute("data-email"), el.getAttribute("data-hl")); return; }
+        if(act === "new-highlight"){ openHighlightEditor(); return; }
+        if(act === "hl-pick"){
+          var sid = el.getAttribute("data-story");
+          var ix = socHlSel.indexOf(sid);
+          if(ix >= 0){ socHlSel.splice(ix, 1); el.classList.remove("sel"); var ck = el.querySelector(".hl-check"); if(ck) ck.remove(); }
+          else { socHlSel.push(sid); el.classList.add("sel"); el.insertAdjacentHTML("beforeend", '<span class="hl-check">✓</span>'); }
+          return;
+        }
+        if(act === "hl-cancel"){ socGoProfile(me.email); return; }
+        if(act === "hl-save"){
+          var nameEl2 = $("socHlName");
+          var nm = nameEl2 ? nameEl2.value.trim().slice(0, 20) : "";
+          var msg = $("socHlMsg");
+          if(!socHlSel.length){ if(msg){ msg.textContent = "Escolha pelo menos um story."; msg.classList.remove("hidden"); } return; }
+          if(!nm){ if(msg){ msg.textContent = "Dê um nome ao destaque."; msg.classList.remove("hidden"); } return; }
+          var socH = loadSocial();
+          if(!socH.highlights[me.email]) socH.highlights[me.email] = [];
+          socH.highlights[me.email].push({ id:"h" + Date.now(), name: nm, items: socHlSel.slice(), ts: Date.now() });
+          if(saveSocial(socH)){ socGoProfile(me.email); socToast("Destaque criado no seu perfil."); }
+          return;
+        }
+        if(act === "open-post"){ openSocPost(el.getAttribute("data-post")); return; }
         if(act === "open-user"){
-          if(ev.target.closest("[data-act='toggle-follow'],[data-act='react'],[data-act='send-comment']")) return;
-          openSocUser(el.getAttribute("data-email"));
+          if(ev.target.closest("[data-act='toggle-follow'],[data-act='react'],[data-act='send-comment'],[data-act='save-post'],[data-act='send-post']")) return;
+          var target2 = el.getAttribute("data-email");
+          socLearnAndSave(me.email, target2, "visita");
+          socGoProfile(target2);
           return;
         }
         if(act === "open-list"){ openSocList(el.getAttribute("data-email"), el.getAttribute("data-kind")); return; }
         if(act === "toggle-follow"){
-          var target = el.getAttribute("data-email");
+          var target3 = el.getAttribute("data-email");
           var soc4 = loadSocial();
           var list = socFollowing(soc4, me.email).slice();
-          var ix = list.indexOf(target);
-          if(ix >= 0) list.splice(ix, 1); else list.push(target);
+          var ix3 = list.indexOf(target3);
+          if(ix3 >= 0) list.splice(ix3, 1);
+          else { list.push(target3); socLearn(soc4, me.email, target3, "seguir"); }
           soc4.follows[me.email] = list;
-          if(saveSocial(soc4)){
-            if(!$("socUserView").classList.contains("hidden") && socViewEmail) openSocUser(socViewEmail);
-            else if(!$("socListView").classList.contains("hidden") && socListCtx) openSocList(socListCtx.email, socListCtx.kind);
-            else renderSocHome();
-          }
+          if(saveSocial(soc4)) socRerender();
           return;
         }
         if(act === "react"){
@@ -5026,19 +5561,48 @@
           var post = socFindPost(soc5, pid);
           if(!post) return;
           if(!post.reactions) post.reactions = {};
-          if(post.reactions[me.email] === type) delete post.reactions[me.email];
-          else post.reactions[me.email] = type;
-          if(saveSocial(soc5)){
-            var card = document.querySelector('[data-post-card="' + pid + '"] .soc-reacts');
-            if(card) card.innerHTML = socReactsRowHTML(post, me.email);
-          }
+          var adding = post.reactions[me.email] !== type;
+          if(adding){
+            post.reactions[me.email] = type;
+            socLearn(soc5, me.email, post.email, type === "curtir" ? "curtir" : "reacao");
+          } else delete post.reactions[me.email];
+          if(saveSocial(soc5)) socRefreshPost(pid);
+          return;
+        }
+        if(act === "save-post"){
+          var pidS = el.getAttribute("data-post");
+          var soc6 = loadSocial();
+          var arr = (soc6.saves[me.email] || []).slice();
+          var ixS = arr.indexOf(pidS);
+          var postS = socFindPost(soc6, pidS);
+          if(ixS >= 0) arr.splice(ixS, 1);
+          else { arr.push(pidS); if(postS) socLearn(soc6, me.email, postS.email, "salvar"); }
+          soc6.saves[me.email] = arr;
+          if(saveSocial(soc6)){ socRefreshPost(pidS); if(ixS < 0) socToast("Publicação salva."); }
+          return;
+        }
+        if(act === "send-post"){
+          var pidE = el.getAttribute("data-post");
+          var soc7 = loadSocial();
+          var postE = socFindPost(soc7, pidE);
+          if(!postE) return;
+          var txtE = socName(postE.email) + " no DANTE" + (postE.caption ? ": " + postE.caption : "") + (postE.type === "audio" ? " (áudio)" : " (foto)");
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(txtE).then(function(){ socToast("Publicação copiada para enviar onde quiser."); }, function(){ socToast(txtE); });
+          } else socToast(txtE);
           return;
         }
         if(act === "toggle-comments"){
           var pid2 = el.getAttribute("data-post");
           socOpenComments[pid2] = !socOpenComments[pid2];
           var box = document.querySelector('[data-comments="' + pid2 + '"]');
-          if(box) box.style.display = socOpenComments[pid2] ? "" : "none";
+          if(box){
+            box.style.display = socOpenComments[pid2] ? "" : "none";
+            if(socOpenComments[pid2]){
+              var inp2 = box.querySelector("input");
+              if(inp2) inp2.focus({ preventScroll:true });
+            }
+          }
           return;
         }
         if(act === "send-comment"){
@@ -5046,27 +5610,28 @@
           var input = document.querySelector('[data-comment-input="' + pid3 + '"]');
           var text = input ? input.value.trim() : "";
           if(!text) return;
-          var soc6 = loadSocial();
-          var post3 = socFindPost(soc6, pid3);
+          var soc8 = loadSocial();
+          var post3 = socFindPost(soc8, pid3);
           if(!post3) return;
           if(!post3.comments) post3.comments = [];
           post3.comments.push({ email: me.email, text: text.slice(0, 300), ts: Date.now() });
-          if(saveSocial(soc6)){
+          socLearn(soc8, me.email, post3.email, "comentar");
+          if(saveSocial(soc8)){
             socOpenComments[pid3] = true;
-            var box3 = document.querySelector('[data-comments="' + pid3 + '"]');
-            if(box3){ box3.style.display = ""; box3.innerHTML = socCommentsHTML(post3, soc6); }
-            var card3 = document.querySelector('[data-post-card="' + pid3 + '"] .soc-reacts');
-            if(card3) card3.innerHTML = socReactsRowHTML(post3, me.email);
+            socRefreshPost(pid3);
           }
           return;
         }
         if(act === "del-post"){
           var pid4 = el.getAttribute("data-post");
-          var soc7 = loadSocial();
-          soc7.posts = soc7.posts.filter(function(p){ return !(p.id === pid4 && p.email === me.email); });
-          if(saveSocial(soc7)){
-            if(!$("socUserView").classList.contains("hidden") && socViewEmail) openSocUser(socViewEmail);
-            else renderSocHome();
+          var soc9 = loadSocial();
+          soc9.posts = soc9.posts.filter(function(p){ return !(p.id === pid4 && p.email === me.email); });
+          Object.keys(soc9.saves).forEach(function(k){
+            soc9.saves[k] = soc9.saves[k].filter(function(id){ return id !== pid4; });
+          });
+          if(saveSocial(soc9)){
+            if(socPostCtx === pid4){ socPostCtx = null; socGoProfile(me.email); }
+            else socRerender();
           }
           return;
         }
@@ -5079,14 +5644,56 @@
           if(btn) btn.click();
         }
       });
+
+      /* ---------- barra interna e criar ---------- */
+      $("socNavHome").innerHTML = IG.home;
+      $("socNavSearch").innerHTML = IG.search;
+      $("socNavCreate").innerHTML = IG.create;
+      $("socNavAudio").innerHTML = IG.audio;
+      document.querySelectorAll(".create-opt").forEach(function(b){
+        var kind = b.getAttribute("data-create");
+        var icon = kind === "photo" ? IG.photo : kind === "story" ? IG.create : kind === "audio" ? IG.mic : IG.comment;
+        if(kind !== "cancel") b.insertAdjacentHTML("afterbegin", icon);
+      });
+      $("socNavHome").addEventListener("click", socGoFeed);
+      $("socNavSearch").addEventListener("click", socGoExplore);
+      $("socNavAudio").addEventListener("click", socGoAudios);
+      $("socNavProfile").addEventListener("click", function(){
+        var me = currentUser(); if(me) socGoProfile(me.email);
+      });
+      $("socNavCreate").addEventListener("click", function(){
+        $("socCreateSheet").classList.remove("hidden");
+      });
+      $("socCreateSheet").addEventListener("click", function(ev){
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-create]") : null;
+        if(!b){ if(ev.target === this) this.classList.add("hidden"); return; }
+        var kind = b.getAttribute("data-create");
+        this.classList.add("hidden");
+        var me = currentUser(); if(!me) return;
+        if(kind === "photo") socPickImage("post");
+        else if(kind === "story") socPickImage("story");
+        else if(kind === "audio"){
+          socAudioOpen = true;
+          if(!$("socFeedView").classList.contains("hidden")) renderSocFeed();
+          else if(!$("socAudiosView").classList.contains("hidden")) renderSocAudios();
+          else { socGoProfile(me.email); }
+        }
+      });
       $("profileBtn").addEventListener("click", openSocial);
-      /* VOLTAR tem um comportamento só e evidente: dentro de um perfil
-         ou de uma lista, volta para a tela inicial do Perfil; na tela
-         inicial do Perfil, volta para o painel do app. */
+      /* VOLTAR: dentro de publicação, lista, destaque ou outro perfil,
+         volta um passo. No seu perfil, no feed, no explorar e nos
+         áudios, volta para o painel do app. */
       $("socialBack").addEventListener("click", function(){
-        if(socCurrentView === "home"){ closeSocial(); return; }
-        socShowView("home", "PERFIL");
-        renderSocHome();
+        var me = currentUser();
+        if(!$("socPostView").classList.contains("hidden") || !$("socListView").classList.contains("hidden") || !$("socHlView").classList.contains("hidden")){
+          socGoReturn();
+          return;
+        }
+        if(!$("socProfileView").classList.contains("hidden") && me && socProfileEmail && socProfileEmail !== me.email){
+          socGoFeed();
+          return;
+        }
+        closeSocial();
       });
       $("storyClose").addEventListener("click", stopStoryViewer);
       $("storyImg").addEventListener("click", function(){
