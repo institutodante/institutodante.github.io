@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.15" />
+    <meta name="dante-build" content="20261218.16" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -590,6 +590,51 @@
       }
       .chat-toast .ct-t{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.35;}
       .chat-toast .ct-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px;}
+      /* ---------- +1: somar um cigarro na hora, em todas as abas ----------
+         Canto esquerdo, espelhado com o botão do chat (canto direito),
+         acima da barra inferior e sem tocar no microfone central. */
+      .plus-wrap{
+        position:fixed;left:14px;z-index:55;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+        bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      }
+      .plus-count{
+        background:rgba(10,10,18,.88);border:2px solid var(--blood-d);border-radius:999px;color:var(--pink-l);
+        font-family:var(--disp);font-weight:900;font-size:12.5px;letter-spacing:.04em;padding:6px 11px;line-height:1.3;
+        box-shadow:0 10px 22px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;
+      }
+      .plus-count b{color:#fff;}
+      .plus-count.pop{animation:plusPop .3s ease;}
+      .plus-row{display:flex;align-items:flex-end;gap:8px;position:relative;}
+      .plus-btn{
+        width:66px;height:66px;min-height:66px;border-radius:50%;cursor:pointer;padding:0;
+        background:radial-gradient(circle at 32% 28%, #F0566E, var(--blood) 58%, var(--blood-d));
+        border:3px solid rgba(0,0,0,.4);color:#fff;
+        box-shadow:0 14px 30px rgba(0,0,0,.5), 0 0 0 3px #d7263d33;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+      }
+      .plus-btn:active{transform:translateY(2px);}
+      .plus-btn .p-plus{font-family:var(--disp);font-weight:900;font-size:25px;}
+      .plus-btn .p-lab{font-family:var(--disp);font-weight:800;font-size:9.5px;letter-spacing:.14em;margin-top:3px;}
+      .plus-btn.pulse{animation:plusPulse .28s ease;}
+      .plus-minus{
+        width:40px;height:40px;min-height:40px;border-radius:50%;cursor:pointer;padding:0;
+        background:var(--panel2);border:2px solid var(--line);color:var(--muted);
+        font-family:var(--disp);font-weight:900;font-size:20px;line-height:1;
+        display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.4);
+      }
+      .plus-minus:active{transform:translateY(2px);color:var(--ink);border-color:var(--gold);}
+      .plus-float{
+        position:absolute;left:33px;top:-8px;transform:translateX(-50%);pointer-events:none;z-index:2;
+        font-family:var(--disp);font-weight:900;font-size:21px;color:var(--pink-l);
+        text-shadow:0 2px 10px rgba(0,0,0,.75);animation:plusFloat .8s ease-out forwards;
+      }
+      @keyframes plusPop{0%{transform:scale(1);}40%{transform:scale(1.13);}100%{transform:scale(1);}}
+      @keyframes plusPulse{0%{transform:scale(1);}40%{transform:scale(1.1);}100%{transform:scale(1);}}
+      @keyframes plusFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.8);}18%{opacity:1;}100%{opacity:0;transform:translate(-50%,-46px) scale(1.15);}}
+      @media (prefers-reduced-motion: reduce){
+        .plus-count.pop,.plus-btn.pulse{animation:none !important;}
+        .plus-float{display:none;}
+      }
       .chat-veil{
         position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:95;
         display:flex;align-items:flex-end;justify-content:center;
@@ -729,6 +774,27 @@
       .stat-card.blood .st-val{color:var(--pink-l);}
       .stat-card.mint .st-val{color:var(--mint);}
       .stat-card.wide{grid-column:1 / -1;}
+      .vv-sec{width:min(430px,94vw);margin:22px auto 0;}
+      .vv-sec-h{font-family:var(--disp);font-weight:900;font-size:15.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);margin:0 0 4px;line-height:1.4;}
+      .vv-sec-h .accent{color:var(--gold-l);}
+      .vv-sec-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0;}
+      .pack-stage{margin:14px auto 0;width:min(430px,94vw);padding:16px 14px 10px;text-align:center;}
+      #packCanvas{width:100%;height:auto;}
+      .edit-card{margin:14px auto 0;width:min(430px,94vw);padding:16px;}
+      .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;}
+      .edit-grid .field{margin-bottom:0;}
+      .edit-note{font-size:12.5px;color:var(--faint);line-height:1.55;margin:12px 0 0;}
+      .pain-list{margin:14px auto 0;width:min(430px,94vw);display:flex;flex-direction:column;gap:10px;}
+      .pain-row{display:flex;gap:13px;align-items:flex-start;padding:14px 15px;}
+      .pain-ico{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:rgba(255,255,255,.03);}
+      .pain-ico svg{width:24px;height:24px;display:block;}
+      .pain-ico.lung{color:var(--pink-l);border-color:#7c3247;}
+      .pain-ico.heart{color:var(--pink);border-color:#7c3247;}
+      .pain-ico.clock{color:var(--gold-l);border-color:var(--gold);}
+      .pain-ico.wallet{color:var(--gold-l);border-color:var(--gold);}
+      .pain-ico.cal{color:var(--purple-l);border-color:var(--purple);}
+      .pain-txt{flex:1;min-width:0;font-size:14px;line-height:1.55;color:var(--muted);}
+      .pain-txt .pain-big{font-family:var(--disp);font-weight:900;font-size:19px;color:var(--ink);display:block;line-height:1.3;margin-bottom:3px;}
 
       /* ---------- mapa ---------- */
       .map-head{padding:22px 16px 2px;text-align:center;}
@@ -1020,14 +1086,50 @@
         <div id="tab-veja" class="hidden">
           <div class="vv-head">
             <h1>VEJA VOCÊ HOJE</h1>
-            <p>O seu quadro de hoje, com a conta aberta: cada número mostra de onde veio.</p>
+            <p>Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.</p>
           </div>
           <div class="pxbox cig-stage">
             <canvas id="cigCanvas" class="px" width="400" height="220"></canvas>
             <div class="cig-count" id="cigCountLabel"></div>
           </div>
+          <div class="pxbox pack-stage hidden" id="packStage">
+            <canvas id="packCanvas" class="px" width="400" height="120"></canvas>
+            <div class="cig-count" id="packCountLabel" style="color:var(--gold-l);"></div>
+          </div>
+
+          <div class="vv-sec">
+            <h2 class="vv-sec-h">O dinheiro, <span class="accent">aberto</span></h2>
+            <p class="vv-sec-sub">De hoje até a vida inteira, sempre com a mesma conta.</p>
+          </div>
           <div class="stat-grid" id="vvStats"></div>
-          <p class="disclaimer" style="margin-top:16px;">O dinheiro usa o gasto semanal que você informou no começo. O tempo de vida é média ilustrativa: cerca de 11 min por unidade.</p>
+
+          <div class="pxbox edit-card">
+            <h2 class="vv-sec-h" style="margin:0;">Seus números, <span class="accent">suas contas</span></h2>
+            <p class="vv-sec-sub" style="margin-top:4px;">Preço, gasto e quantidade são seus. Ajuste quando quiser e tudo recalcula na hora.</p>
+            <div class="edit-grid" id="vvEditGrid"></div>
+            <button class="btn" id="vvSaveBtn" type="button" style="background:var(--gold);margin-top:14px;">ATUALIZAR MINHAS CONTAS</button>
+            <p class="edit-note" id="vvEditNote"></p>
+          </div>
+
+          <div class="vv-sec">
+            <h2 class="vv-sec-h">Desde que você entrou no <span class="accent">DANTE</span></h2>
+            <p class="vv-sec-sub">Isto não é estimativa: é a soma dos seus registros, dia a dia, toque a toque.</p>
+          </div>
+          <div class="stat-grid" id="vvReal"></div>
+
+          <div class="vv-sec">
+            <h2 class="vv-sec-h">Se continuar <span class="accent">assim</span></h2>
+            <p class="vv-sec-sub">A projeção do caminho atual, sem enfeite: é para onde os números de hoje apontam.</p>
+          </div>
+          <div class="stat-grid" id="vvFuture"></div>
+
+          <div class="vv-sec">
+            <h2 class="vv-sec-h">O que isso <span class="accent">significa</span></h2>
+            <p class="vv-sec-sub">Os números viram corpo, tempo e vida. Presta atenção neles.</p>
+          </div>
+          <div class="pain-list" id="vvPain"></div>
+
+          <p class="disclaimer" style="margin-top:16px;">O passado usa a estimativa do seu perfil e o presente usa os seus registros. O tempo de vida é média ilustrativa, cerca de 11 min por unidade, e serve para enxergar o tamanho do hábito: não é sentença nem diagnóstico.</p>
           <div class="foot-space"></div>
         </div>
 
@@ -1077,6 +1179,19 @@
           <span class="ct-s" style="display:block;">Toque para abrir a conversa.</span>
         </span>
       </button>
+
+      <!-- +1 cigarro: presente em TODAS as abas, soma na hora, sem tela nem formulário.
+           Canto esquerdo, oposto ao chat, acima da barra e longe do microfone. -->
+      <div class="plus-wrap" id="plusWrap">
+        <div class="plus-count" id="plusCount">HOJE · <b>0</b> FUMADOS</div>
+        <div class="plus-row">
+          <button class="plus-btn" id="plusBtn" type="button" aria-label="Fumei mais um: somar um agora">
+            <span class="p-plus">+1</span>
+            <span class="p-lab">FUMEI</span>
+          </button>
+          <button class="plus-minus" id="plusMinus" type="button" aria-label="Corrigir: tirar um dos fumados de hoje">−</button>
+        </div>
+      </div>
 
       <!-- Chat do Assistente DANTE: conversa livre, salva por usuário neste aparelho -->
       <div class="chat-veil hidden" id="chatVeil">
@@ -1329,6 +1444,7 @@
       function dayDiff(a, b){ return Math.round((b - a) / 86400000); }
       function fmtNum(n){ return Math.round(n).toLocaleString("pt-BR"); }
       function fmtMoney(n){ return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}); }
+      function fmtMoney2(n){ return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2}); }
 
       /* password hash (SHA-256 when available) */
       function hashStr(str){
@@ -2886,6 +3002,7 @@
           $("inSmoked").value = ""; $("inResisted").value = ""; $("logDoneBox").innerHTML = "";
         }
         $("voiceStatus").textContent = "";
+        updatePlusUI();
       }
 
       /* ============ registro do dia: salvar + recompensa imediata ============ */
@@ -2916,6 +3033,64 @@
         var box = $("manualBox"), open = box.classList.toggle("hidden") === false;
         $("manualToggle").textContent = open ? "Fechar digitação" : "Prefiro digitar os números";
       });
+
+      /* ============ +1: somar um a um, na hora, em qualquer aba ============
+         Cada toque grava direto no registro de hoje, sem formulário e sem
+         cartão de confirmação: a contagem não tem teto prático (vai muito
+         além de um maço) e tudo no app reage na hora, pulmão, saúde,
+         contadores e o Veja Você Hoje. O botão de menos corrige um toque
+         errado. O assistente recebe o total alguns segundos depois da
+         última batida e acolhe sem culpa, uma vez por sequência. */
+      var plusMsgTimer = null;
+      function todayLogOf(user){
+        var logs = (user && user.logs) || {};
+        return logs[todayKey()] || { smoked: 0, resisted: 0 };
+      }
+      function updatePlusUI(){
+        var user = currentUser(); if(!user) return;
+        var el = $("plusCount"); if(!el) return;
+        var t = todayLogOf(user);
+        el.innerHTML = "HOJE · <b>" + t.smoked + "</b> " + (t.smoked === 1 ? "FUMADO" : "FUMADOS");
+      }
+      function refreshAfterQuick(){
+        renderPanel();
+        if(!$("tab-veja").classList.contains("hidden")) renderVeja();
+        if(!$("tab-mapa").classList.contains("hidden")) renderMapa();
+        updatePlusUI();
+      }
+      function quickSmoke(delta){
+        var user = currentUser(); if(!user) return;
+        var key = todayKey();
+        var cur = todayLogOf(user);
+        var next = Math.max(0, Math.min(999, (cur.smoked || 0) + delta));
+        if(delta < 0 && next === (cur.smoked || 0)) return;
+        updateUser(function(u){
+          if(!u.logs) u.logs = {};
+          var l = u.logs[key] || { smoked: 0, resisted: 0 };
+          l.smoked = next;
+          u.logs[key] = l;
+        });
+        refreshAfterQuick();
+        if(delta > 0){
+          var btn = $("plusBtn");
+          btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+          var pc = $("plusCount");
+          pc.classList.remove("pop"); void pc.offsetWidth; pc.classList.add("pop");
+          var fl = document.createElement("span");
+          fl.className = "plus-float"; fl.textContent = "+1";
+          $("plusWrap").querySelector(".plus-row").appendChild(fl);
+          setTimeout(function(){ fl.remove(); }, 850);
+          if(navigator.vibrate) navigator.vibrate(12);
+          if(plusMsgTimer) clearTimeout(plusMsgTimer);
+          plusMsgTimer = setTimeout(function(){
+            var u2 = currentUser(); if(!u2) return;
+            var t2 = todayLogOf(u2);
+            if(t2.smoked > 0) assistantOnLog(t2.smoked, t2.resisted || 0);
+          }, 4000);
+        }
+      }
+      $("plusBtn").addEventListener("click", function(){ quickSmoke(1); });
+      $("plusMinus").addEventListener("click", function(){ quickSmoke(-1); });
 
       /* ============ microfone central: fala -> entende -> confirma -> contabiliza ============ */
       var NUM_WORDS = { "nenhum":0,"nenhuma":0,"zero":0,"um":1,"uma":1,"dois":2,"duas":2,"tres":3,"três":3,"quatro":4,"cinco":5,"seis":6,"sete":7,"oito":8,"nove":9,"dez":10,"onze":11,"doze":12,"treze":13,"quatorze":14,"catorze":14,"quinze":15,"dezesseis":16,"dezessete":17,"dezoito":18,"dezenove":19,"vinte":20,"trinta":30,"quarenta":40,"cinquenta":50 };
@@ -3304,6 +3479,102 @@
         if(id === "palha") return drawPalhaUnit(g, x, y, lit);
         return drawCigarette(g, x, y, lit);
       }
+      /* Preço por unidade que vale nas contas: o que a pessoa informou
+         (unidade ou maço) ou, sem preço informado, o derivado do próprio
+         gasto semanal declarado. Nunca um preço genérico inventado. */
+      function unitPriceOf(sub, quiz){
+        if(quiz.unitPrice && quiz.unitPrice > 0) return quiz.unitPrice;
+        if(quiz.packPrice && quiz.packPrice > 0 && (sub.id === "cigarro" || sub.id === "palha")) return quiz.packPrice / 20;
+        var week = weeklySpend(sub, quiz);
+        if(sub.id === "narguile") return week / Math.max(1, quiz.perWeek || 3);
+        var du = dailyUnits(sub, quiz); if(du <= 0) du = 1;
+        return week / (du * 7);
+      }
+      function decStr(n){ return n.toFixed(2).replace(".", ","); }
+      function parseDec(v){
+        v = String(v == null ? "" : v).trim();
+        if(v.indexOf(",") >= 0) v = v.replace(/\./g, "").replace(",", ".");
+        var n = parseFloat(v);
+        return isNaN(n) ? 0 : n;
+      }
+      function drawPack(g, x, y){
+        g.fillStyle = "#EDEDF2"; g.fillRect(x, y, 34, 46);
+        g.fillStyle = "#D7263D"; g.fillRect(x, y, 34, 12);
+        g.fillStyle = "#F2B134"; g.fillRect(x, y + 12, 34, 3);
+        g.fillStyle = "#9AA3AF"; g.fillRect(x + 5, y + 23, 24, 3); g.fillRect(x + 5, y + 30, 24, 3); g.fillRect(x + 5, y + 37, 15, 3);
+        g.strokeStyle = "#343452"; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, 33, 45);
+      }
+      var PAIN_ICONS = {
+        lung: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v6l4 3-1.6 2L12 10.4 8.6 13 7 11l4-3zM5 12c3 0 5 2.4 5 6 0 2.4-1.3 4-3 4S4 20 4 17.4C4 14.6 4.4 12 5 12zm14 0c.6 0 1 2.6 1 5.4 0 2.6-.8 4.6-3 4.6s-3-1.6-3-4c0-3.6 2-6 5-6z"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>',
+        wallet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a1 1 0 0 0 1-1v-5h-5a2 2 0 0 1 0-4h5V5a1 1 0 0 0-1-1zm-3 11.75a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5z"/></svg>',
+        cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3h-1v2h-2V3H8v2H6V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V9h14v10z"/></svg>'
+      };
+      function painRow(icon, big, txt){
+        return '<div class="pxbox pain-row"><div class="pain-ico ' + icon + '">' + PAIN_ICONS[icon] + '</div><div class="pain-txt"><span class="pain-big">' + big + '</span>' + txt + '</div></div>';
+      }
+      function editField(id, label, mode, val){
+        return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="text" inputmode="' + mode + '" value="' + val + '" /></div>';
+      }
+      /* Quadro de dados da própria pessoa: preço do maço, preço da unidade,
+         quantidade e gasto semanal se ajustam entre si ao digitar, e ao
+         salvar TODAS as contas do app passam a usar os valores novos. */
+      function buildEditForm(sub, quiz, week, unitPrice){
+        var grid = $("vvEditGrid"); if(!grid) return;
+        var isPack = sub.id === "cigarro" || sub.id === "palha";
+        var isHookah = sub.id === "narguile";
+        var html = "";
+        if(isPack) html += editField("edPack", "Preço do maço · 20 un", "decimal", decStr(unitPrice * 20));
+        html += editField("edUnit", isHookah ? "Preço de cada sessão" : "Preço de cada unidade", "decimal", decStr(unitPrice));
+        if(isHookah) html += editField("edPer", "Sessões por semana", "numeric", String(quiz.perWeek || 3));
+        else html += editField("edPer", "Quantidade por dia", "numeric", String(Math.max(1, Math.round(dailyUnits(sub, quiz)))));
+        html += editField("edWeek", "Gasto por semana", "decimal", String(Math.round(week)));
+        grid.innerHTML = html;
+        $("vvEditNote").textContent = "O DANTE não inventa preço: ou você informa o seu, ou ele deriva do gasto semanal que você declarou. Mexeu em um campo, os outros se ajustam sozinhos.";
+        function perVal(){ return Math.max(1, Math.round(parseDec($("edPer").value)) || 1); }
+        function syncFromUnit(){
+          var u = parseDec($("edUnit").value); if(u <= 0) return;
+          if(isPack) $("edPack").value = decStr(u * 20);
+          $("edWeek").value = String(Math.round(isHookah ? u * perVal() : u * perVal() * 7));
+        }
+        function syncFromWeek(){
+          var w = parseDec($("edWeek").value); if(w <= 0) return;
+          var u = isHookah ? w / perVal() : w / (perVal() * 7);
+          $("edUnit").value = decStr(u);
+          if(isPack) $("edPack").value = decStr(u * 20);
+        }
+        $("edUnit").addEventListener("input", syncFromUnit);
+        $("edPer").addEventListener("input", syncFromUnit);
+        $("edWeek").addEventListener("input", syncFromWeek);
+        if(isPack) $("edPack").addEventListener("input", function(){
+          var p = parseDec($("edPack").value); if(p <= 0) return;
+          $("edUnit").value = decStr(p / 20);
+          syncFromUnit();
+        });
+      }
+      $("vvSaveBtn").addEventListener("click", function(){
+        var user = currentUser(); if(!user || !user.quiz) return;
+        var sub = substanceById(user.substance), quiz = user.quiz;
+        var isHookah = sub.id === "narguile";
+        var per = Math.max(1, Math.round(parseDec($("edPer").value)) || 1);
+        var weekIn = parseDec($("edWeek").value);
+        var unitIn = parseDec($("edUnit").value);
+        var week = weekIn > 0 ? weekIn : (isHookah ? unitIn * per : unitIn * per * 7);
+        if(!(week > 0)) week = weeklySpend(sub, quiz);
+        var unit = isHookah ? week / per : week / (per * 7);
+        updateUser(function(u){
+          if(isHookah) u.quiz.perWeek = per; else u.quiz.perDay = per;
+          u.quiz.unitPrice = Math.round(unit * 100) / 100;
+          if(sub.id === "cigarro" || sub.id === "palha") u.quiz.packPrice = Math.round(unit * 2000) / 100;
+          u.quiz.spendExact = Math.max(1, Math.round(week));
+          u.damage = computeDamage(sub, u.quiz);
+        });
+        renderVeja();
+        renderPanel();
+        $("vvEditNote").textContent = "Pronto: suas contas foram atualizadas e todos os números desta tela já usam os valores novos.";
+      });
+
       function renderVeja(){
         var user = currentUser(); if(!user || !user.quiz) return;
         var sub = substanceById(user.substance), quiz = user.quiz;
@@ -3322,12 +3593,13 @@
           drawUnit(g, sub.id, cx, cy, i === 0);
         }
         $("cigCountLabel").innerHTML = units + " " + itemName.toUpperCase() + " POR DIA" + (units > 40 ? "<br />(mostrando 40 no desenho)" : "") + "<br />é isso que entra em você, todo santo dia.";
-        /* ===== contas abertas: TODO o dinheiro sai do gasto semanal que a
-           pessoa informou. Semana × 52 = ano; ano × anos de uso = vida.
-           Mês = ano ÷ 12. Todos os cartões usam os mesmos números. ===== */
+        /* ===== contas mestras: gasto semanal e preço por unidade contam a
+           mesma história. Semana × 52 = ano; ano × anos de uso = vida;
+           mês = ano ÷ 12. Passado estimado pelo perfil, presente somado
+           dos registros reais, futuro projetado do ritmo atual. ===== */
         var week = weeklySpend(sub, quiz);
-        var declared = !!(quiz.spendExact || quiz.spendRange);
-        var baseTxt = declared ? "com base nos " + fmtMoney(week) + " por semana que você informou" : "estimado pelo seu consumo (você ainda não informou o gasto)";
+        var unitPrice = unitPriceOf(sub, quiz);
+        var dayMoney = week / 7;
         var monthMoney = week * 52 / 12;
         var yearMoney = week * 52;
         var lifeTotal = units * 365 * years;
@@ -3335,12 +3607,67 @@
         var minutes = lifeTotal * sub.equiv * 11;
         var lifeStr = minutes >= 525600 ? (minutes/525600).toFixed(1).replace(".", ",") + " anos" : minutes >= 1440 ? Math.round(minutes/1440) + " dias" : Math.round(minutes/60) + " horas";
         var anoTxt = years === 1 ? " ano" : " anos";
+
+        /* maços acumulados desenhados: só faz sentido para cigarro e palha */
+        var isPack = sub.id === "cigarro" || sub.id === "palha";
+        $("packStage").classList.toggle("hidden", !isPack);
+        if(isPack){
+          var packs = lifeTotal / 20;
+          var pc2 = $("packCanvas"), pg = pc2.getContext("2d");
+          var pRowN = 8, pCellW = pc2.width / pRowN, pCellH = 58;
+          var pShown = Math.min(Math.ceil(packs), 48);
+          var pRows = Math.ceil(pShown / pRowN);
+          pc2.height = Math.max(58, pRows * pCellH + 8);
+          pg.clearRect(0, 0, pc2.width, pc2.height);
+          for(var pi = 0; pi < pShown; pi++){
+            drawPack(pg, (pi % pRowN) * pCellW + pCellW / 2 - 17, 6 + Math.floor(pi / pRowN) * pCellH);
+          }
+          $("packCountLabel").innerHTML = fmtNum(Math.floor(packs)) + " MAÇOS NA VIDA" + (packs > 48 ? "<br />(desenhando 48 deles)" : "") + "<br />vinte por maço, um atrás do outro, por " + years + anoTxt + ".";
+        }
+
+        /* dinheiro aberto: hoje, semana, mês, ano e vida na mesma conta */
         $("vvStats").innerHTML =
-          statCard("", "TOTAL NA VIDA", fmtNum(lifeTotal), units + " " + itemName + " por dia × 365 dias × " + years + anoTxt + " de uso") +
-          statCard("gold", "DINHEIRO EM FUMAÇA · NA VIDA", fmtMoney(lifeMoney), fmtMoney(yearMoney) + " por ano × " + years + anoTxt + ", " + baseTxt) +
-          statCard("", "SEU GASTO HOJE", fmtMoney(week) + " / semana", "≈ " + fmtMoney(monthMoney) + " por mês e " + fmtMoney(yearMoney) + " por ano, " + baseTxt) +
-          statCard("blood wide", "TEMPO DE VIDA ESTIMADO PERDIDO", lifeStr, "média ilustrativa de ~11 min por unidade (equivalente em cigarros) × " + fmtNum(lifeTotal) + " unidades. Estimativa, não sentença: cada dia limpo devolve tempo pra você") +
-          statCard("mint wide", "SE PARAR HOJE", fmtMoney(yearMoney) + " em 1 ano", "você economiza " + fmtMoney(yearMoney) + " no primeiro ano e " + fmtMoney(yearMoney * 5) + " em 5 anos, e deixa de consumir " + fmtNum(units * 365) + " " + itemName + ". O pulmão do painel mostra o resto.");
+          statCard("", "DINHEIRO DE HOJE", fmtMoney(dayMoney), "preço de " + fmtMoney2(unitPrice) + " por unidade × " + units + " " + itemName + " no dia") +
+          statCard("", "DINHEIRO DA SEMANA", fmtMoney(week), "o gasto semanal das suas contas, confirmado por você no quadro abaixo") +
+          statCard("", "DINHEIRO DO MÊS", fmtMoney(monthMoney), fmtMoney(yearMoney) + " por ano ÷ 12 meses") +
+          statCard("", "DINHEIRO DO ANO", fmtMoney(yearMoney), fmtMoney(week) + " por semana × 52 semanas") +
+          statCard("gold wide", "DINHEIRO EM FUMAÇA · NA VIDA", fmtMoney(lifeMoney), fmtMoney(yearMoney) + " por ano × " + years + anoTxt + " de uso, na estimativa do seu perfil");
+
+        buildEditForm(sub, quiz, week, unitPrice);
+
+        /* presente real: a soma dos registros dia a dia dentro do app */
+        var totSmoked = 0, totResisted = 0, logDays = 0, cleanDays = 0;
+        Object.keys(user.logs || {}).forEach(function(k){
+          var l = user.logs[k]; logDays++;
+          totSmoked += (l.smoked || 0);
+          totResisted += (l.resisted || 0);
+          if((l.smoked || 0) === 0) cleanDays++;
+        });
+        var realSpent = totSmoked * unitPrice;
+        var realSaved = cleanDays * dayMoney;
+        var startTxt = user.startDate ? "desde " + user.startDate.split("-").reverse().join("/") : "desde o primeiro registro";
+        $("vvReal").innerHTML =
+          statCard("blood", "FUMADOS REGISTRADOS", fmtNum(totSmoked), "soma de todos os seus registros, " + startTxt) +
+          statCard("mint", "VONTADES VENCIDAS", fmtNum(totResisted), "cada vontade vencida enfraquece a próxima") +
+          statCard("", "GASTO DE VERDADE NO APP", fmtMoney(realSpent), fmtNum(totSmoked) + " registrados × " + fmtMoney2(unitPrice) + " por unidade") +
+          statCard("mint", "ECONOMIA DOS DIAS LIMPOS", fmtMoney(realSaved), cleanDays + (cleanDays === 1 ? " dia limpo registrado" : " dias limpos registrados") + " de " + logDays + (logDays === 1 ? " dia registrado" : " dias registrados"));
+
+        /* futuro: projeção do ritmo atual e o que volta se parar hoje */
+        var futMin = units * 365 * 10 * sub.equiv * 11;
+        var futLife = futMin >= 525600 ? (futMin/525600).toFixed(1).replace(".", ",") + " anos" : Math.round(futMin/1440) + " dias";
+        $("vvFuture").innerHTML =
+          statCard("", "EM 1 ANO", fmtMoney(yearMoney), "mais " + fmtNum(units * 365) + " " + itemName + " se nada mudar") +
+          statCard("", "EM 5 ANOS", fmtMoney(yearMoney * 5), "mais " + fmtNum(units * 365 * 5) + " " + itemName + " se nada mudar") +
+          statCard("blood wide", "EM 10 ANOS", fmtMoney(yearMoney * 10), "mais " + fmtNum(units * 365 * 10) + " " + itemName + " e cerca de " + futLife + " de vida em fumaça, na média ilustrativa") +
+          statCard("mint wide", "SE PARAR HOJE", fmtMoney(yearMoney) + " de volta em 1 ano", "e " + fmtMoney(yearMoney * 5) + " em 5 anos, deixando de consumir " + fmtNum(units * 365) + " " + itemName + " por ano. O pulmão do painel mostra o resto.");
+
+        /* dores e impactos: os números viram corpo, tempo e vida */
+        $("vvPain").innerHTML =
+          painRow("lung", fmtNum(lifeTotal) + " " + itemName, "já passaram pelo seu pulmão em " + years + anoTxt + ". Cada unidade deixa partículas para as células faxineiras limparem, e elas seguem trabalhando sem folga enquanto o hábito dura.") +
+          painRow("heart", years + anoTxt + " de coração em esforço", "A cada uso, o coração trabalha mais rápido para compensar o que a fumaça tira do sangue. Ele sentiu cada um dos " + fmtNum(lifeTotal) + ", um por um.") +
+          painRow("clock", lifeStr + " de vida", "é a estimativa do tempo que já virou fumaça, na média ilustrativa de 11 min por unidade. Tempo não volta, mas cada dia limpo para de aumentar esta conta.") +
+          painRow("wallet", fmtMoney(lifeMoney) + " que não volta", "saiu do seu bolso para sempre. Só neste mês são " + fmtMoney(monthMoney) + " indo embora no mesmo ritmo, enquanto você lê isto.") +
+          painRow("cal", fmtNum(years * 365) + " dias de ritual", "acordando com o mesmo primeiro pensamento há " + years + anoTxt + ". A partir de agora o DANTE conta os dias ao contrário: cada dia limpo é um dia seu de volta.");
       }
       function statCard(cls, label, val, sub){
         return '<div class="pxbox stat-card ' + cls + '"><div class="st-label">' + label + '</div><div class="st-val">' + val + '</div><div class="st-sub">' + sub + '</div></div>';
