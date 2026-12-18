@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.17" />
+    <meta name="dante-build" content="20261218.18" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -227,10 +227,11 @@
         border-top:2px solid var(--line);display:flex;justify-content:center;
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
       }
-      /* Barra em 4 colunas EXATAMENTE iguais (grid), em qualquer largura:
-         nenhum item empurra o outro, nada vaza pra fora e a área segura
-         do aparelho é respeitada pelo padding da própria barra. */
-      .tabbar-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:560px;margin:0 auto;align-items:stretch;}
+      /* Barra em 5 colunas EXATAMENTE iguais (grid), em qualquer largura:
+         Pulmão, Veja Você Hoje, Falar (microfone central), Assistente e
+         Mapa. Nenhum item empurra o outro, nada vaza pra fora e a área
+         segura do aparelho é respeitada pelo padding da própria barra. */
+      .tabbar-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:560px;margin:0 auto;align-items:stretch;}
       /* microfone no CENTRO da barra inferior: destaque CONTIDO na barra.
          Sem margem negativa: a esfera cabe inteira na altura da barra,
          não vaza pra cima nem sobrepõe o conteúdo da tela. */
@@ -286,15 +287,34 @@
       .tab.on .tico{filter:none;}
       .tab .tico{opacity:.55;}
       .tab.on .tico{opacity:1;}
+      /* Item do Assistente DENTRO da barra inferior: mesma coluna, mesma
+         caixa de ícone e mesmo rótulo dos demais itens, com o contador de
+         não lidas sobre o ícone. Não é aba: tocar abre a conversa por cima
+         da tela atual, sem trocar de aba e sem subir o teclado. */
+      .tab-chat{
+        background:none;border:none;color:var(--faint);cursor:pointer;padding:7px 2px 6px;position:relative;
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.02em;min-height:88px;min-width:0;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;
+      }
+      .tab-chat .tico{width:24px;height:48px;flex:0 0 48px;display:block;opacity:.55;}
+      .tab-chat .tab-lab{line-height:1.25;min-height:26px;display:flex;align-items:center;justify-content:center;}
+      .tab-chat .chat-badge{
+        position:absolute;top:9px;left:calc(50% + 3px);min-width:22px;height:22px;border-radius:999px;
+        background:var(--alert);color:#fff;border:2px solid #090911;
+        font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
+        display:flex;align-items:center;justify-content:center;padding:0 5px;
+      }
       /* telas bem estreitas: reduz um passo, sem quebrar nem desalinhar */
       @media (max-width:380px){
-        .tab,.tab-mic{min-height:82px;}
-        .tab{font-size:11px;}
-        .tab .tico{height:44px;flex-basis:44px;}
+        .tab,.tab-mic,.tab-chat{min-height:82px;}
+        .tab,.tab-chat{font-size:11px;}
+        .tab .tico,.tab-chat .tico{height:44px;flex-basis:44px;}
         .tab-mic .mic-orb{width:44px;height:44px;flex-basis:44px;}
         .tab-mic svg{width:18px;height:26px;}
       }
-      main.app-main{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+      /* Respiro inferior generoso: ao rolar até o fim, nenhum texto fica
+         escondido atrás da barra de navegação nem do conjunto do +1. */
+      main.app-main{padding-bottom:calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
 
       /* ---------- panel (lung) ---------- */
       .day-counter{text-align:center;padding:22px 16px 4px;}
@@ -564,25 +584,9 @@
       .home-veja .hv-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45;}
       .home-veja .hv-arrow{font-family:var(--disp);font-weight:900;font-size:20px;color:var(--gold-l);flex:0 0 auto;}
 
-      /* ---------- Assistente DANTE: botão flutuante e chat ---------- */
-      .chat-fab{
-        position:fixed;right:16px;z-index:60;
-        bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        width:62px;height:62px;min-height:62px;border-radius:50%;cursor:pointer;
-        background:var(--gold);border:3px solid rgba(0,0,0,.35);color:#20140a;
-        box-shadow:0 14px 30px rgba(0,0,0,.5), 0 0 0 3px #f2b13433;
-        display:flex;align-items:center;justify-content:center;padding:0;
-      }
-      .chat-fab:active{transform:translateY(2px);}
-      .chat-fab svg{width:30px;height:30px;display:block;}
-      .chat-fab .chat-badge{
-        position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;border-radius:999px;
-        background:var(--alert);color:#fff;border:2px solid #0b0b12;
-        font-family:var(--disp);font-weight:900;font-size:13px;line-height:1;
-        display:flex;align-items:center;justify-content:center;padding:0 6px;
-      }
+      /* ---------- Assistente DANTE: conversa (o acesso mora na barra inferior) ---------- */
       .chat-toast{
-        position:fixed;left:12px;right:86px;z-index:60;
+        position:fixed;left:12px;right:12px;z-index:60;
         bottom:calc(110px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
         background:rgba(14,26,21,.94);border:2px solid var(--mint-d);border-radius:14px;
         box-shadow:0 16px 36px rgba(0,0,0,.5);padding:12px 14px;display:flex;gap:10px;align-items:center;
@@ -591,14 +595,15 @@
       .chat-toast .ct-t{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.35;}
       .chat-toast .ct-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px;}
       /* ---------- +1: somar um cigarro na hora, em todas as abas ----------
-         Canto esquerdo, espelhado com o botão do chat (canto direito),
-         acima da barra inferior e sem tocar no microfone central. */
+         Canto esquerdo, acima da barra inferior e sem tocar no microfone
+         central. O conjunto é VIDRO FOSCO TRANSLÚCIDO: o texto da tela
+         continua visível através dele, sem tapar a leitura. */
       .plus-wrap{
         position:fixed;left:14px;z-index:55;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
         bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       }
       .plus-count{
-        background:rgba(10,10,18,.88);border:2px solid var(--blood-d);border-radius:999px;color:var(--pink-l);
+        background:rgba(10,10,18,.66);border:2px solid rgba(122,14,30,.75);border-radius:999px;color:var(--pink-l);
         font-family:var(--disp);font-weight:900;font-size:12.5px;letter-spacing:.04em;padding:6px 11px;line-height:1.3;cursor:pointer;min-height:32px;display:flex;align-items:center;
         box-shadow:0 10px 22px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;
       }
@@ -607,9 +612,11 @@
       .plus-row{display:flex;align-items:flex-end;gap:8px;position:relative;}
       .plus-btn{
         width:66px;height:66px;min-height:66px;border-radius:50%;cursor:pointer;padding:0;
-        background:radial-gradient(circle at 32% 28%, #F0566E, var(--blood) 58%, var(--blood-d));
-        border:3px solid rgba(0,0,0,.4);color:#fff;
-        box-shadow:0 14px 30px rgba(0,0,0,.5), 0 0 0 3px #d7263d33;
+        background:radial-gradient(circle at 32% 28%, rgba(240,86,110,.55), rgba(215,38,61,.42) 58%, rgba(122,14,30,.5));
+        border:2px solid rgba(255,143,163,.55);color:#fff;
+        box-shadow:0 12px 26px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -8px 16px rgba(122,14,30,.32);
+        backdrop-filter:blur(10px) saturate(1.35);-webkit-backdrop-filter:blur(10px) saturate(1.35);
+        text-shadow:0 1px 6px rgba(60,0,10,.6);
         display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
       }
       .plus-btn:active{transform:translateY(2px);}
@@ -618,7 +625,8 @@
       .plus-btn.pulse{animation:plusPulse .28s ease;}
       .plus-minus{
         width:40px;height:40px;min-height:40px;border-radius:50%;cursor:pointer;padding:0;
-        background:var(--panel2);border:2px solid var(--line);color:var(--muted);
+        background:rgba(24,24,42,.55);border:2px solid var(--line);color:var(--muted);
+        backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
         font-family:var(--disp);font-weight:900;font-size:20px;line-height:1;
         display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.4);
       }
@@ -711,8 +719,9 @@
       /* ---------- sino de notificações do assistente (barra superior) ----------
          O sino é o AVISO dentro do app: com mensagem nova do assistente ele
          acende em dourado, balança de leve e mostra o contador de não lidas.
-         Tocar no sino abre a conversa. O botão flutuante segue sendo a
-         conversa; o sino é só o sinal de que tem mensagem esperando. */
+         Tocar no sino abre a conversa. Quem abre a conversa no dia a dia é o
+         item Assistente na barra inferior; o sino é só o sinal de que tem
+         mensagem esperando. */
       .bell-btn{
         position:relative;flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;
         background:var(--panel2);border:2px solid var(--line);color:var(--muted);cursor:pointer;
@@ -743,8 +752,8 @@
          entrada suave em degradê, cantos arredondados no topo e uma linha
          de luz separando as duas zonas. O tom novo vai até o fim da tela. */
       .panel-lower{
-        margin:20px -16px calc(-118px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        padding:26px 16px calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+        margin:20px -16px calc(-224px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        padding:26px 16px calc(224px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
         background:linear-gradient(180deg, rgba(26,17,44,.35) 0, #1a112c 58px, #150e26 320px, #120b20 100%);
         border-top:2px solid rgba(142,108,200,.38);
         border-radius:26px 26px 0 0;
@@ -1224,6 +1233,11 @@
             <span class="mic-orb"><svg viewBox="0 0 30 44" aria-hidden="true"><rect x="10" y="2" width="10" height="24" rx="5" fill="#fff"/><path d="M5 20a10 10 0 0 0 20 0h-3.4A6.6 6.6 0 0 1 15 26.4 6.6 6.6 0 0 1 8.4 20Z" fill="#fff"/><rect x="13" y="27" width="4" height="9" fill="#fff"/><rect x="7" y="36" width="16" height="4" rx="2" fill="#fff"/></svg></span>
             <span class="mic-lab">FALAR</span>
           </button>
+          <button class="tab-chat" id="chatNavBtn" type="button" aria-label="Conversar com o Assistente DANTE">
+            <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg>
+            <span class="tab-lab">ASSISTENTE</span>
+            <span class="chat-badge hidden" id="chatBadge">1</span>
+          </button>
           <button class="tab" data-tab="mapa" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h3v7H4zM17 14h3v7h-3zM7 6h7v3h3v2h-3v3H7v-3H5V9h2zM10 17h4v3h-4z"/></svg>
             <span class="tab-lab">MAPA</span>
@@ -1231,11 +1245,6 @@
         </div>
       </nav>
 
-      <!-- Assistente DANTE: botão flutuante, acima da barra inferior e longe do microfone central -->
-      <button class="chat-fab" id="chatFab" type="button" aria-label="Conversar com o Assistente DANTE">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg>
-        <span class="chat-badge hidden" id="chatBadge">1</span>
-      </button>
       <button class="chat-toast hidden" id="chatToast" type="button">
         <span>
           <span class="ct-t" style="display:block;">Nova mensagem do Assistente DANTE</span>
@@ -1244,7 +1253,8 @@
       </button>
 
       <!-- +1 cigarro: presente em TODAS as abas, soma na hora, sem tela nem formulário.
-           Canto esquerdo, oposto ao chat, acima da barra e longe do microfone. -->
+           Canto esquerdo, acima da barra, em vidro fosco translúcido para
+           não tapar o texto que passa atrás dele. -->
       <div class="plus-wrap" id="plusWrap">
         <div class="plus-count" id="plusCount" title="Ver os seus números de hoje" role="button" tabindex="0">HOJE · <b>0</b> FUMADOS</div>
         <div class="plus-row">
@@ -2976,9 +2986,19 @@
         pushAssistant("Vontade vencida e anotada por mim. Você sentiu o pico, atravessou e ele desceu: é exatamente assim que a próxima fica mais fraca. Identidade se constrói assim, uma escolha por vez.", "sos");
       }
 
-      $("chatFab").addEventListener("click", openChat);
+      $("chatNavBtn").addEventListener("click", openChat);
       $("chatToast").addEventListener("click", openChat);
       $("bellBtn").addEventListener("click", openChat);
+      /* SOM: nenhum, em toque nenhum e nem ao rolar a tela. O app não tem
+         nenhum código de áudio. A resposta ao toque é só vibração curta,
+         e apenas em toque de verdade sobre item interativo: rolar a tela
+         não dispara clique, então não vibra e não faz barulho. */
+      document.addEventListener("click", function(ev){
+        var t = ev.target;
+        if(t && t.closest && t.closest("button, [role='button'], a, select, .hotspot")){
+          if(navigator.vibrate) navigator.vibrate(10);
+        }
+      });
       $("chatClose").addEventListener("click", closeChat);
       $("chatVeil").addEventListener("click", function(ev){ if(ev.target === $("chatVeil")) closeChat(); });
       $("chatForm").addEventListener("submit", function(ev){
