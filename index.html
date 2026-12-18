@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.22" />
+    <meta name="dante-build" content="20261218.23" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -625,6 +625,54 @@
       }
       .chat-toast .ct-t{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.35;}
       .chat-toast .ct-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px;}
+      /* ---------- ambiente AÇÚCAR: a glicose viva ----------
+         No lugar do pulmão, uma curva de glicose animada e tocável:
+         a linha se desenha sozinha, o ponto do agora percorre a curva,
+         as moléculas de glicose flutuam por dentro e o medidor mostra o
+         nível estimado. Quanto mais instável o perfil, mais picos a
+         curva tem; conforme os dias sem açúcar passam, ela acalma. */
+      .glucose-art svg{width:100%;height:auto;display:block;}
+      .glu-draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:gluDraw 2.6s ease forwards;}
+      @keyframes gluDraw{to{stroke-dashoffset:0;}}
+      .glu-mol{animation:gluFloat 5s ease-in-out infinite;}
+      .glu-mol.m2{animation-duration:6.5s;animation-delay:-2s;}
+      .glu-mol.m3{animation-duration:7.5s;animation-delay:-4s;}
+      @keyframes gluFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+      .glu-pulse{animation:gluPulse 2.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box;}
+      @keyframes gluPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.22);}}
+      .glu-tap{cursor:pointer;}
+      .glu-read{font-family:var(--disp);font-weight:900;fill:#fff;}
+      .mini-glu{display:inline-block;width:34px;height:34px;flex:0 0 auto;}
+      .mini-glu svg{width:100%;height:100%;display:block;}
+      .soc-adm-user .mini-glu{width:52px;height:52px;}
+      /* ---------- reação EU APOIO na rede ---------- */
+      .ig-act.support{min-width:44px;width:auto;padding:0 8px;gap:5px;}
+      .ig-act.support svg{width:23px;height:23px;}
+      .ig-act.support .sup-lab{font-family:var(--disp);font-weight:800;font-size:11px;letter-spacing:.04em;}
+      .ig-act.support.on{color:var(--mint);}
+      .ig-act.support.on .sup-lab{color:var(--mint);}
+      /* ---------- notificações da rede ---------- */
+      .soc-notif-btn{position:relative;}
+      .soc-notif-count{
+        position:absolute;top:-6px;right:-6px;min-width:21px;height:21px;border-radius:999px;
+        background:var(--alert);color:#fff;border:2px solid #06060b;padding:0 5px;
+        font-family:var(--disp);font-weight:900;font-size:11px;line-height:1;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .notif-row{
+        display:flex;gap:11px;align-items:center;width:100%;text-align:left;cursor:pointer;
+        background:var(--panel);border:2px solid var(--line);border-radius:14px;
+        padding:11px 12px;margin:0 0 9px;color:var(--ink);min-height:60px;
+      }
+      .notif-row.unread{border-color:var(--gold);}
+      .notif-row .n-txt{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--muted);}
+      .notif-row .n-txt b{color:var(--ink);}
+      .notif-row .n-time{display:block;font-size:11.5px;color:var(--faint);margin-top:2px;}
+      .notif-row .n-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--alert);}
+      /* ---------- troca de ambiente no perfil ---------- */
+      .env-box{margin:14px 14px 0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);}
+      .env-box h4{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.05em;margin:0 0 6px;color:var(--gold-l);}
+      .env-box p{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 10px;}
       /* ---------- +1: somar um cigarro na hora, em todas as abas ----------
          Canto esquerdo, acima da barra inferior e sem tocar no microfone
          central. O conjunto é VIDRO FOSCO TRANSLÚCIDO: o texto da tela
@@ -1345,8 +1393,8 @@
     <section id="screen-substance" class="hidden">
       <div class="wrap">
         <div class="flow-head fade-in">
-          <h1>O QUE VOCÊ FUMA?</h1>
-          <p>Seja honesto. É a partir daqui que o DANTE monta o seu pulmão e o seu plano.</p>
+          <h1>QUAL É O SEU VÍCIO?</h1>
+          <p>Seja honesto. É a partir daqui que o DANTE monta o seu ambiente e o seu plano: pulmão vivo para quem fuma, glicose viva para quem quer cortar o açúcar.</p>
         </div>
         <div class="sub-grid" id="subGrid"></div>
         <div class="foot-space"></div>
@@ -1367,7 +1415,7 @@
     <section id="screen-analysis" class="hidden">
       <div class="wrap analysis-wrap">
         <p class="pxlabel" style="color:var(--purple-l);font-size:13px;">ANÁLISE DO DANTE</p>
-        <h1>É ASSIM QUE O SEU<br />PULMÃO PODE ESTAR</h1>
+        <h1 id="analysisTitle">É ASSIM QUE O SEU<br />PULMÃO PODE ESTAR</h1>
         <p class="a-sub" id="analysisSub">Gerado das suas respostas: tempo de uso, quantidade por dia e sintomas.</p>
         <div id="analysisArt" class="lung-art analysis-art br-calm"></div>
         <div id="analysisInfo" class="lung-info pxbox hidden"></div>
@@ -1377,7 +1425,7 @@
           <h3>O QUE FOI OBSERVADO</h3>
           <ul id="findingsList"></ul>
         </div>
-        <p class="disclaimer">Imagem ilustrativa das suas respostas. Não é diagnóstico médico.</p>
+        <p class="disclaimer" id="analysisDisclaimer">Imagem ilustrativa das suas respostas. Não é diagnóstico médico.</p>
         <button class="btn btn-mint" id="toPanelBtn" style="margin-top:20px;">VER MEU PULMÃO VIVO</button>
         <div class="foot-space"></div>
       </div>
@@ -1393,7 +1441,7 @@
             <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
             <svg class="ic-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
           </button>
-          <button type="button" class="bell-btn" id="bellBtn" title="Notificações do Assistente DANTE" aria-label="Notificações do Assistente DANTE">
+          <button type="button" class="bell-btn" id="bellBtn" title="Notificações: assistente e rede social" aria-label="Notificações: assistente e rede social">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
             <span class="bell-badge hidden" id="bellBadge">1</span>
           </button>
@@ -1413,11 +1461,11 @@
           <div class="lung-stage">
             <div id="lungArt" class="lung-art br-calm"></div>
             <div class="lung-status"><span class="ls-dot"></span><span id="breathText">RESPIRAÇÃO</span></div>
-            <p class="lung-hint">Ele está vivo por dentro. Toque nele para explorar.</p>
+            <p class="lung-hint" id="lungHint">Ele está vivo por dentro. Toque nele para explorar.</p>
           </div>
           <div id="lungInfo" class="lung-info pxbox hidden"></div>
           <div class="health-meter">
-            <div class="hm-top"><span>SAÚDE DO PULMÃO</span><span class="hm-state" id="healthState"></span></div>
+            <div class="hm-top"><span id="hmLabel">SAÚDE DO PULMÃO</span><span class="hm-state" id="healthState"></span></div>
             <div class="hm-bar" id="hmBar" role="img" aria-label="Saúde do pulmão">
               <div class="hm-liquid" id="hmLiquid">
                 <div class="hm-wave w1"></div>
@@ -1451,12 +1499,12 @@
 
           <div class="pxbox log-card">
             <h3 style="text-align:center;">REGISTRO DE HOJE</h3>
-            <p style="text-align:center;">Toque no <b>microfone da barra de baixo</b> e fale: “fumei 3 e resisti a 5”.</p>
+            <p style="text-align:center;" id="logVoiceHint">Toque no <b>microfone da barra de baixo</b> e fale: “fumei 3 e resisti a 5”.</p>
             <div class="voice-status" id="voiceStatus" style="text-align:center;"></div>
             <div class="confirm-card hidden" id="confirmCard">
               <div class="cc-heard" id="ccHeard"></div>
               <div class="cc-row">
-                <div class="cc-label">FUMEI HOJE<small>cigarros fumados</small></div>
+                <div class="cc-label"><span id="ccSmokedLab">FUMEI HOJE</span><small id="ccSmokedSub">cigarros fumados</small></div>
                 <div class="cc-step">
                   <button type="button" class="step-btn" data-cc="smoked" data-dir="-1" aria-label="Diminuir fumados">−</button>
                   <span class="cc-num" id="ccSmoked">0</span>
@@ -1464,7 +1512,7 @@
                 </div>
               </div>
               <div class="cc-row">
-                <div class="cc-label">RESISTI HOJE<small>vontades vencidas</small></div>
+                <div class="cc-label"><span id="ccResistedLab">RESISTI HOJE</span><small id="ccResistedSub">vontades vencidas</small></div>
                 <div class="cc-step">
                   <button type="button" class="step-btn" data-cc="resisted" data-dir="-1" aria-label="Diminuir resistidos">−</button>
                   <span class="cc-num" id="ccResisted">0</span>
@@ -1480,11 +1528,11 @@
             <div class="manual-box hidden" id="manualBox">
               <div class="log-fields">
                 <div class="field">
-                  <label for="inSmoked">Fumei hoje</label>
+                  <label for="inSmoked" id="inSmokedLab">Fumei hoje</label>
                   <input id="inSmoked" type="number" inputmode="numeric" min="0" max="300" placeholder="0" />
                 </div>
                 <div class="field">
-                  <label for="inResisted">Resisti hoje</label>
+                  <label for="inResisted" id="inResistedLab">Resisti hoje</label>
                   <input id="inResisted" type="number" inputmode="numeric" min="0" max="300" placeholder="0" />
                 </div>
               </div>
@@ -1497,7 +1545,7 @@
             <button class="pxbox home-veja" id="vejaShortcut" type="button">
               <span class="hv-txt">
                 <span class="hv-t">VEJA VOCÊ HOJE</span>
-                <span class="hv-s" style="display:block;">Seus números do dia, a economia e o tempo de vida de volta.</span>
+                <span class="hv-s" style="display:block;" id="vejaShortcutSub">Seus números do dia, a economia e o tempo de vida de volta.</span>
               </span>
               <span class="hv-arrow" aria-hidden="true">›</span>
             </button>
@@ -1509,8 +1557,8 @@
         <!-- VEJA VOCÊ -->
         <div id="tab-veja" class="hidden">
           <div class="vv-head">
-            <h1>VEJA VOCÊ HOJE</h1>
-            <p>Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.</p>
+            <h1 id="vvTitle">VEJA VOCÊ HOJE</h1>
+            <p id="vvSub">Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.</p>
           </div>
           <div class="pxbox cig-stage">
             <canvas id="cigCanvas" class="px" width="400" height="220"></canvas>
@@ -1553,15 +1601,15 @@
           </div>
           <div class="pain-list" id="vvPain"></div>
 
-          <p class="disclaimer" style="margin-top:16px;">O passado usa a estimativa do seu perfil e o presente usa os seus registros. O tempo de vida é média ilustrativa, cerca de 11 min por unidade, e serve para enxergar o tamanho do hábito: não é sentença nem diagnóstico.</p>
+          <p class="disclaimer" id="vvDisclaimer" style="margin-top:16px;">O passado usa a estimativa do seu perfil e o presente usa os seus registros. O tempo de vida é média ilustrativa, cerca de 11 min por unidade, e serve para enxergar o tamanho do hábito: não é sentença nem diagnóstico.</p>
           <div class="foot-space"></div>
         </div>
 
         <!-- MAPA -->
         <div id="tab-mapa" class="hidden">
           <div class="map-head">
-            <h1>MAPA DA JORNADA</h1>
-            <p>Sua vida como não fumante, fase a fase.</p>
+            <h1 id="mapTitle">MAPA DA JORNADA</h1>
+            <p id="mapSub">Sua vida como não fumante, fase a fase.</p>
           </div>
           <div class="map-lung">
             <div id="mapLung" class="lung-art br-calm"></div>
@@ -1575,7 +1623,7 @@
         <div class="tabbar-in">
           <button class="tab on" data-tab="panel" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v6l4 3-1.6 2L12 10.4 8.6 13 7 11l4-3zM5 12c3 0 5 2.4 5 6 0 2.4-1.3 4-3 4S4 20 4 17.4C4 14.6 4.4 12 5 12zm14 0c.6 0 1 2.6 1 5.4 0 2.6-.8 4.6-3 4.6s-3-1.6-3-4c0-3.6 2-6 5-6z"/></svg>
-            <span class="tab-lab">PULMÃO</span>
+            <span class="tab-lab" id="panelTabLab">PULMÃO</span>
           </button>
           <button class="tab" data-tab="veja" type="button">
             <svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 7h13v4H2zM16 7h3v4h-3zM20 7h2v4h-2zM3 15h8v3H3zM12 15h9v3h-9z"/></svg>
@@ -1612,7 +1660,7 @@
         <div class="plus-row">
           <button class="plus-btn" id="plusBtn" type="button" aria-label="Fumei mais um: somar um agora">
             <span class="p-plus">+1</span>
-            <span class="p-lab">FUMEI</span>
+            <span class="p-lab" id="plusLab">FUMEI</span>
           </button>
           <button class="plus-minus" id="plusMinus" type="button" aria-label="Corrigir: tirar um dos fumados de hoje">−</button>
         </div>
@@ -1633,7 +1681,7 @@
           <div class="chat-suggest hidden" id="chatSuggest">
             <button type="button" class="chip-btn" data-suggest="Estou com vontade agora">Estou com vontade agora</button>
             <button type="button" class="chip-btn" data-suggest="Quanto já economizei?">Quanto já economizei?</button>
-            <button type="button" class="chip-btn" data-suggest="Como está meu pulmão?">Como está meu pulmão?</button>
+            <button type="button" class="chip-btn" id="chipHealth" data-suggest="Como está meu pulmão?">Como está meu pulmão?</button>
           </div>
           <form class="chat-form" id="chatForm">
             <textarea id="chatInput" rows="1" placeholder="Escreva como você está…" aria-label="Escreva sua mensagem"></textarea>
@@ -1772,6 +1820,7 @@
           <div id="socListView" class="hidden"></div>
           <div id="socPostView" class="hidden"></div>
           <div id="socHlView" class="hidden"></div>
+          <div id="socNotifView" class="hidden"></div>
         </div>
         <nav class="ig-nav" id="socNav" aria-label="Navegação da rede">
           <button type="button" id="socNavHome" aria-label="Início"></button>
@@ -1955,7 +2004,8 @@
         { id:"maconha",  name:"Maconha",            sub:"cigarro enrolado", unit:"unidades", item:"baseados",         pricePer:10.00, equiv:1.4 },
         { id:"charuto",  name:"Charuto / Cigarrilha", sub:"", unit:"unidades", item:"charutos",         pricePer:15.00, equiv:3 },
         { id:"palha",    name:"Cigarro de palha",   sub:"enrolado à mão", unit:"cigarros", item:"cigarros de palha", pricePer:0.80, equiv:1.2 },
-        { id:"multi",    name:"Uso mais de um",     sub:"combino substâncias", unit:"cigarros", item:"unidades",      pricePer:0.60, equiv:1 }
+        { id:"multi",    name:"Uso mais de um",     sub:"combino substâncias", unit:"cigarros", item:"unidades",      pricePer:0.60, equiv:1 },
+        { id:"acucar",   name:"Açúcar",             sub:"doces, refrigerante e sobremesa", unit:"doses", item:"doses de açúcar", pricePer:2.50, equiv:1, sugar:true }
       ];
       /* Gasto declarado: TODAS as contas de dinheiro do app saem do gasto
          semanal que a pessoa informa no questionário (faixa + confirmação
@@ -1969,10 +2019,37 @@
         return Math.max(5, Math.round(dailyUnits(sub, quiz) * sub.pricePer * 7));
       }
       function substanceById(id){ for(var i=0;i<SUBSTANCES.length;i++) if(SUBSTANCES[i].id===id) return SUBSTANCES[i]; return SUBSTANCES[0]; }
+      /* ============ dois ambientes, um DANTE só ============
+         Quem fuma vive o ambiente do pulmão; quem escolhe AÇÚCAR vive o
+         ambiente da glicose: doses no lugar de cigarros, curva de glicose
+         no lugar do pulmão, estabilidade no lugar da saúde do pulmão.
+         Os dados de cada ambiente ficam separados no registro da pessoa
+         (o ambiente inativo dorme em user.envAlt) e ela troca quando
+         quiser nas configurações do perfil. */
+      function isSugarId(id){ return id === "acucar"; }
+      function isSugarUser(u){ return !!u && isSugarId(u.substance); }
+      function envFamilyOf(id){ return isSugarId(id) ? "sugar" : "smoke"; }
 
       var SYMPTOMS = ["Tosse frequente","Catarro / pigarro","Falta de ar","Chiado no peito","Cansaço fácil","Paladar fraco","Mau hálito","Dentes amarelados","Nenhum por enquanto"];
 
+      var SUGAR_SYMPTOMS = ["Cansaço depois de comer","Picos e quedas de energia","Barriga aumentando","Vontade de doce o dia todo","Sono ruim","Pele com acne","Nenhum por enquanto"];
+      var SUGAR_FORMS = ["Doces e chocolate","Refrigerante","Sobremesa","Açúcar no café","Suco e bebidas doces","Biscoitos e bolos"];
+      function sugarQuizQuestions(){
+        var q = [];
+        q.push({ key:"perDay", type:"num", title:"Quantas doses de açúcar você consome por dia?", help:"Conte tudo: o doce, o refrigerante, a sobremesa, o açúcar do café. Uma dose é cada vez que o açúcar entra.", unit:"doses por dia", min:1, max:60, def:6 });
+        q.push({ key:"forms", type:"multi", title:"De onde vem o seu açúcar?", help:"Toque em tudo que faz parte da sua rotina.", options:SUGAR_FORMS });
+        q.push({ key:"years", type:"num", title:"Há quantos anos o açúcar virou hábito diário?", help:"Desde que passou a ser todo dia, não o primeiro doce da vida.", unit:"anos de hábito", min:0, max:80, def:5 });
+        q.push({ key:"startAge", type:"num", title:"Com que idade esse hábito começou?", help:"A idade em que o doce virou rotina.", unit:"anos de idade", min:5, max:90, def:15 });
+        q.push({ key:"attempts", type:"opt", title:"Quantas vezes você já tentou cortar o açúcar?", help:"Tentativa de verdade: pelo menos uma semana reduzindo de verdade.", options:["Nunca tentei","1 vez","2 ou 3 vezes","4 vezes ou mais"] });
+        q.push({ key:"diabetes", type:"opt", title:"Você acompanha diabetes ou pré diabetes com um médico?", help:"O DANTE é apoio de hábito e estimativa ilustrativa. Ele nunca substitui o seu médico, os seus exames e as suas orientações.", options:["Sim, acompanho com médico","Tenho pré diabetes","Não acompanho","Prefiro não dizer"] });
+        q.push({ key:"spendRange", type:"opt", title:"Quanto você gasta por SEMANA com doces, refrigerante e sobremesa?", help:"Some tudo que sai do bolso com açúcar: mercado, padaria, delivery. É deste número que saem todas as contas de dinheiro do DANTE.", options:SPEND_RANGES });
+        q.push({ key:"spendExact", type:"num", title:"Confirme o seu gasto por semana", help:"Deixamos preenchido o valor médio da faixa que você escolheu. Se o seu gasto real é outro, ajuste nos botões: é este número que vale nas contas.", unit:"R$ por semana", min:5, max:3000, def:70, step:5 });
+        q.push({ key:"symptoms", type:"multi", title:"O que você já sente no corpo?", help:"Toque em tudo que for verdade. Pode ser mais de um.", options:SUGAR_SYMPTOMS });
+        q.push({ key:"triggers", type:"multi", title:"Quando a vontade de doce bate mais forte?", help:"O DANTE vai te proteger antes desses momentos.", options:["Depois do almoço","Café da tarde","Sobremesa do jantar","No estresse","No mercado","À noite na TV"] });
+        return q;
+      }
       function quizQuestions(sub){
+        if(sub.id === "acucar") return sugarQuizQuestions();
         var q = [];
         if(sub.id === "narguile"){
           q.push({ key:"perWeek", type:"num", title:"Quantas sessões de narguilé por semana?", help:"Conte uma média honesta das últimas semanas.", unit:"sessões por semana", min:1, max:60, def:3 });
@@ -3031,6 +3108,132 @@
         return ["FORTE", "#FF4D5E"];
       }
 
+      /* ================= GLICOSE VIVA (ambiente do açúcar) =================
+         O herói do ambiente açúcar: uma curva de glicose viva e tocável.
+         O nível estimado reage ao perfil (anos de hábito, doses por dia e
+         sintomas viram instabilidade), às doses registradas hoje (picos)
+         e aos dias limpos (a curva acalma e estabiliza). Tudo é
+         estimativa ilustrativa de hábito: nunca é medição, diagnóstico
+         nem orientação médica. Quem acompanha diabetes segue o próprio
+         médico, os próprios exames e o próprio tratamento. */
+      function glucoseNow(user, j){
+        var level = user && user.damage ? user.damage.level : 2;
+        var today = j && j.todayLog ? (j.todayLog.smoked || 0) : 0;
+        var v = 94 + level * 12 + today * 4 - Math.min(16, (j ? j.streak : 0) * 1.5);
+        return Math.round(Math.max(76, Math.min(214, v)));
+      }
+      function glucoseStateWord(health){
+        if(health >= 78) return ["ESTÁVEL", "#7FE0C3"];
+        if(health >= 58) return ["QUASE ESTÁVEL", "#FFD23F"];
+        if(health >= 38) return ["OSCILANDO", "#FF7B00"];
+        return ["PICOS FREQUENTES", "#FF4D5E"];
+      }
+      function glucoseCurvePts(level, seed){
+        var r = rng(seed || 7);
+        var amp = [9, 20, 36, 55, 78][Math.max(0, Math.min(4, level))];
+        var pts = [], peak = null;
+        for(var h = 0; h <= 24; h += 1.5){
+          var v = 92 - (h < 6 ? (6 - h) * 1.6 : 0);
+          [8, 13, 20].forEach(function(mh){
+            var d = (h - mh) / 2.1;
+            v += amp * Math.exp(-d * d) * (0.82 + r() * 0.36);
+          });
+          v += (r() - 0.5) * (3 + level * 2.4);
+          v = Math.max(70, Math.min(228, v));
+          var x = 38 + (h / 24) * 418;
+          var y = 252 - ((v - 60) / 170) * 208;
+          var p = [Math.round(x * 10) / 10, Math.round(y * 10) / 10, v];
+          pts.push(p);
+          if(!peak || v > peak[2]) peak = p;
+        }
+        return { pts: pts, peak: peak };
+      }
+      function gluY(v){ return 252 - ((v - 60) / 170) * 208; }
+      function buildGlucoseSVG(level, health, nowVal, streak, interactive){
+        var seed = 31 + level * 17 + Math.round(health);
+        var cp = glucoseCurvePts(level, seed);
+        var col = level <= 1 ? "#7FE0C3" : level === 2 ? "#FFD23F" : level === 3 ? "#FF7B00" : "#FF4D5E";
+        var d = smoothPath(cp.pts.map(function(p){ return [p[0], p[1]]; }));
+        var r = rng(seed * 3 + 5);
+        var mols = "";
+        var nMol = 5 + level * 3;
+        for(var i = 0; i < nMol; i++){
+          var mx = 52 + r() * 388, my = 58 + r() * 178, ms = 3 + r() * 4.5;
+          var hex = "";
+          for(var k = 0; k < 6; k++){
+            var a = Math.PI / 3 * k + 0.5;
+            hex += (mx + ms * Math.cos(a)).toFixed(1) + "," + (my + ms * Math.sin(a)).toFixed(1) + " ";
+          }
+          mols += '<polygon class="glu-mol m' + (1 + (i % 3)) + '" points="' + hex + '" fill="' + (i % 3 === 0 ? "#F2B134" : "#FF8FA3") + '" opacity="' + (0.28 + r() * 0.4).toFixed(2) + '"/>';
+        }
+        var sw = glucoseStateWord(health);
+        var s = '<svg viewBox="0 0 480 360" role="img" aria-label="Curva de glicose estimada do dia">';
+        s += '<rect x="2" y="2" width="476" height="356" rx="18" fill="#0A0A15" stroke="#343452" stroke-width="2"/>';
+        s += '<text x="38" y="30" font-family="Nunito,sans-serif" font-weight="800" font-size="12.5" letter-spacing="1.5" fill="#ACA9BD">CURVA DA GLICOSE · SEU DIA ESTIMADO</text>';
+        [80, 140].forEach(function(v){
+          s += '<line x1="38" x2="456" y1="' + gluY(v) + '" y2="' + gluY(v) + '" stroke="#7FE0C3" stroke-width="1.4" stroke-dasharray="5 6" opacity="0.55"/>';
+        });
+        s += '<rect x="38" y="' + gluY(140) + '" width="418" height="' + (gluY(80) - gluY(140)) + '" fill="#7FE0C3" opacity="0.07"/>';
+        s += '<text x="448" y="' + (gluY(140) - 8) + '" text-anchor="end" font-family="Nunito,sans-serif" font-weight="800" font-size="11" letter-spacing="1" fill="#7FE0C3">ZONA ESTÁVEL</text>';
+        [110, 170, 220].forEach(function(v){
+          s += '<line x1="38" x2="456" y1="' + gluY(v) + '" y2="' + gluY(v) + '" stroke="#343452" stroke-width="1" opacity="0.5"/>';
+          s += '<text x="30" y="' + (gluY(v) + 4) + '" text-anchor="end" font-family="Nunito,sans-serif" font-size="10" fill="#7B7692">' + v + '</text>';
+        });
+        s += mols;
+        s += '<path d="' + d + ' L456 252 L38 252 Z" fill="' + col + '" opacity="0.10"/>';
+        s += '<path class="glu-draw" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="4.5" stroke-linecap="round"/>';
+        s += '<circle r="10" fill="' + col + '" opacity="0.3"><animateMotion dur="11s" repeatCount="indefinite" path="' + d + '"/></circle>';
+        s += '<circle class="glu-pulse" r="5.5" fill="#FFFFFF" stroke="' + col + '" stroke-width="3"><animateMotion dur="11s" repeatCount="indefinite" path="' + d + '"/></circle>';
+        s += '<text x="38" y="292" font-family="Nunito,sans-serif" font-weight="700" font-size="11.5" letter-spacing="1.2" fill="#ACA9BD">NÍVEL ESTIMADO AGORA</text>';
+        s += '<text class="glu-read" x="38" y="334" font-size="46">' + nowVal + '<tspan font-size="19" font-weight="800" fill="#ACA9BD"> mg/dL</tspan></text>';
+        s += '<rect x="330" y="298" width="118" height="34" rx="17" fill="none" stroke="' + sw[1] + '" stroke-width="2"/>';
+        s += '<text x="389" y="320" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="12.5" letter-spacing="0.6" fill="' + sw[1] + '">' + sw[0] + '</text>';
+        s += '<text x="448" y="292" text-anchor="end" font-family="Nunito,sans-serif" font-weight="700" font-size="11.5" fill="#ACA9BD">' + streak + (streak === 1 ? " DIA SEM AÇÚCAR" : " DIAS SEM AÇÚCAR") + '</text>';
+        if(interactive){
+          s += '<g class="glu-taps">'
+            + '<rect class="glu-tap" data-glu="curva" x="38" y="40" width="418" height="120" fill="transparent"/>'
+            + '<rect class="glu-tap" data-glu="pico" x="' + Math.max(38, cp.peak[0] - 62) + '" y="40" width="124" height="130" fill="transparent"/>'
+            + '<rect class="glu-tap" data-glu="zona" x="330" y="' + gluY(150) + '" width="126" height="' + (gluY(70) - gluY(150)) + '" fill="transparent"/>'
+            + '<rect class="glu-tap" data-glu="medidor" x="30" y="266" width="420" height="86" fill="transparent"/>'
+            + '</g>';
+        }
+        return s + '</svg>';
+      }
+      var GLU_INFO = {
+        curva:  { t:"A curva do seu dia", d:"Esta linha é a estimativa de como a sua glicose sobe e desce ao longo do dia com o seu hábito atual. Ela nasce do seu perfil: doses por dia, anos de hábito e sintomas. Não é medição de aparelho: é um espelho ilustrativo do hábito, para você enxergar o tamanho dele." },
+        pico:   { t:"O pico depois da dose", d:"Cada dose de açúcar empurra a glicose para cima de uma vez. O corpo responde com insulina, a glicose despenca em seguida, e a queda é o que você sente como cansaço e vontade de mais doce. É esse sobe e desce que desgasta a energia e alimenta a fissura." },
+        zona:   { t:"A zona estável", d:"É onde a glicose fica quando o açúcar para de mandar no dia: sobe pouco nas refeições e desce devagar, sem tombo. Energia firme, cabeça clara e fissura fraca moram aqui. Cada dia sem açúcar aproxima a sua curva desta faixa." },
+        medidor:{ t:"O medidor de estabilidade", d:"O número é o nível estimado neste momento, calculado do seu perfil, das doses de hoje e dos seus dias limpos. Dose registrada empurra para cima na hora; dia limpo puxa de volta para a zona estável. Estimativa ilustrativa de hábito: quem acompanha diabetes segue o próprio médico e os próprios exames." }
+      };
+      function setupGlucoseExplore(artEl, infoEl){
+        if(!artEl || !infoEl) return;
+        if(!infoEl.dataset.ready){
+          infoEl.innerHTML = lungInfoHTML();
+          infoEl.dataset.ready = "1";
+          infoEl.querySelector(".li-close").addEventListener("click", function(){ infoEl.classList.add("hidden"); });
+        }
+        infoEl.dataset.owner = artEl.id;
+        artEl.querySelectorAll("[data-glu]").forEach(function(z){
+          z.addEventListener("click", function(){
+            var info = GLU_INFO[z.getAttribute("data-glu")] || GLU_INFO.curva;
+            infoEl.querySelector(".li-title").textContent = info.t;
+            infoEl.querySelector(".li-body").textContent = info.d;
+            infoEl.classList.remove("hidden");
+            infoEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          });
+        });
+      }
+      function buildGlucoseMiniSVG(level){
+        var cp = glucoseCurvePts(level, 91 + level * 13);
+        var col = level <= 1 ? "#7FE0C3" : level === 2 ? "#FFD23F" : level === 3 ? "#FF7B00" : "#FF4D5E";
+        var pts = cp.pts.filter(function(_, i){ return i % 2 === 0; }).map(function(p){
+          return (4 + (p[0] - 38) / 418 * 40).toFixed(1) + "," + (40 - ((p[2] - 60) / 170) * 30).toFixed(1);
+        }).join(" ");
+        return '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="#0A0A15" stroke="#343452" stroke-width="2"/>'
+          + '<rect x="4" y="' + (40 - ((140 - 60) / 170) * 30) + '" width="40" height="' + (((140 - 80) / 170) * 30) + '" fill="#7FE0C3" opacity="0.13"/>'
+          + '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+
       /* ================= Assistente DANTE: chat único, sem personas =================
          Um só assistente, sem nome de pessoa e sem profissão. Ele conhece o
          perfil de quem está usando: substância, tempo de uso, quantidade por
@@ -3083,14 +3286,22 @@
           if(show){ b.textContent = label; b.classList.remove("hidden"); }
           else b.classList.add("hidden");
         }
-        /* o sino da barra superior mostra o MESMO aviso: acende em dourado,
-           balança e carrega o contador de não lidas */
+        /* o sino da barra superior é o contador ÚNICO de notificações:
+           soma as mensagens não lidas do assistente com as notificações
+           não lidas da rede social (apoios, comentários, marcações,
+           novos seguidores e posts de quem a pessoa segue). Não importa
+           a origem: tudo soma na mesma bolinha vermelha. */
+        var socUnread = 0;
+        try { socUnread = socUnreadNotifCount(loadSocial(), user.email); } catch(e){ socUnread = 0; }
+        var total = (user.chatUnread || 0) + socUnread;
+        var bellShow = total > 0 && !chatOpen;
+        var bellLabel = total > 99 ? "99+" : String(total);
         var bb = $("bellBadge"), bell = $("bellBtn");
         if(bb){
-          if(show){ bb.textContent = label; bb.classList.remove("hidden"); }
+          if(bellShow){ bb.textContent = bellLabel; bb.classList.remove("hidden"); }
           else bb.classList.add("hidden");
         }
-        if(bell) bell.classList.toggle("has-unread", show);
+        if(bell) bell.classList.toggle("has-unread", bellShow);
       }
       function showChatToast(){
         if(chatOpen) return;
@@ -3184,6 +3395,117 @@
         };
       }
 
+      /* ---------- cérebro do açúcar ----------
+         O mesmo método em comportamento, na linguagem do Good Sugar
+         Bad Sugar (Carr): o alívio do doce é só o fim da queda que a
+         dose anterior causou; a fissura é temporária e passa em
+         minutos; identidade de pessoa sem açúcar, nunca guerra de
+         força de vontade; registro sem culpa; “só um docinho” reinicia
+         o ciclo; gatilho previsto fica fraco. Sobre diabetes, o
+         assistente é apoio de hábito e estimativa ilustrativa: nunca
+         diagnóstico, nunca ajuste de remédio ou de insulina, sempre
+         devolve a pessoa para o próprio médico. */
+      function sugarAssistantReply(user, c, t, seed){
+        var ola = c.name ? c.name + ", " : "";
+        var diaTxt = c.daysClean <= 0 ? "seu primeiro dia sem açúcar" : c.daysClean === 1 ? "1 dia sem açúcar" : c.daysClean + " dias sem açúcar";
+        var j = c.j;
+        var stabWord = glucoseStateWord(j.health)[0].toLowerCase();
+        if(/remedio|remédio|insulina|metformina|dose do remedio|parar o remedio|trocar o remedio/.test(t)){
+          return "Nisso eu não mexo, " + ola.replace(", ", "") + "e é de propósito: remédio e insulina são decisão do médico que te acompanha, com os seus exames na mão. O meu papel aqui é o hábito: cortar o açúcar do dia a dia, registrar e estabilizar a rotina, que é exatamente a parte que conversa com o seu tratamento. Se algo no remédio te incomoda, leva isso para a sua próxima consulta. Quer que eu te ajude a montar as perguntas para levar?";
+        }
+        if(/tontura forte|suor frio|tremedeira|passando mal|confusao|confusão|visao turva|visão turva/.test(t)){
+          return "Se você está passando mal agora, cuida disso primeiro: se você acompanha diabetes, segue a orientação que o SEU médico te deu para esses momentos. Se estiver forte ou não melhorar, procura atendimento de urgência ou liga 192. Depois que estiver bem, me conta: eu sigo aqui com você e a gente ajusta o plano do dia.";
+        }
+        if(/vontade|fissura|quero um doce|doce agora|sobremesa|socorro|aperto|nao aguento|não aguento/.test(t)){
+          var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
+          var plano = act ? " Seu gatilho de agora costuma ser " + act.t.curto + ". O plano para ele é este: " + act.t.plan : " Levanta, bebe água gelada, escova os dentes e muda de lugar por três minutos.";
+          return chatPick([
+            "Estou aqui, " + ola.replace(", ", "") + ". Respira comigo: quatro tempos para dentro e seis para fora, três vezes." + plano + " Essa vontade é a queda da última dose pedindo reposição: ela faz pico e desce, comendo ou não. Em poucos minutos ela perde a força.",
+            "Segura firme nesses minutos, porque é só disso que se trata: minutos. A fissura por doce é mental e temporária, e cada uma que passa deixa a próxima mais fraca. " + plano.trim() + " Você já está em " + diaTxt + ". Não troca isso por um alívio que só cobraria a próxima queda.",
+            "Vamos atravessar essa juntos. Água gelada na boca, mãos ocupadas e o corpo em movimento por três minutos." + plano + " Lembra do fato: esse doce não te daria energia, ele só acabaria com a queda que o anterior causou. Isso é cobrança, não recompensa."
+          ], seed);
+        }
+        if(/comi|escorreg|reca|so um docinho|só um docinho|um doce|chocolate|refrigerante|sobremesa/.test(t)){
+          return chatPick([
+            "Obrigado por me contar, " + ola.replace(", ", "") + ". Sem culpa aqui: culpa só alimenta o ciclo. Vamos ao fato: o que esse doce entregou de verdade? Provavelmente só acabou com a queda que a dose anterior causou. Ele não te deu energia nenhuma. O recomeço é agora, neste minuto, e a sua glicose volta a estabilizar a partir dele. Registra no microfone para a conta ficar honesta e segue sem açúcar.",
+            "Registrado na nossa conversa, sem julgamento. Escuta o ponto importante: um docinho religa o ciclo inteiro, é assim que a armadilha funciona, e ela se desarma recomeçando agora. Você não voltou para a estaca zero, você aprendeu onde o gatilho mora. Me conta: qual foi o momento que te pegou?",
+            "Sem culpa e sem esconder: é assim que se vence. A dose comida não apaga " + (c.totalResisted > 0 ? "as " + c.totalResisted + " vontades que você já venceu" : "o que você já construiu") + ". Ela só tentou reiniciar a cobrança. A resposta é simples e imediata: a próxima é não. Eu escolho ficar sem açúcar, de novo, a partir de agora."
+          ], seed);
+        }
+        if(/resisti|venci|consegui|nao comi|dia limpo|sem acucar hoje|sem açúcar hoje/.test(t)){
+          return chatPick([
+            "Isso é enorme, " + ola.replace(", ", "") + ". Cada vontade vencida enfraquece a próxima, é treino de verdade acontecendo dentro de você. " + (c.totalResisted > 0 ? "No total você já venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade" : " vontades") + " registradas. " : "") + "Segue: " + diaTxt + " e a glicose estável no painel.",
+            "Comemora, porque isso é identidade se formando: você não é alguém resistindo a um doce, você é uma pessoa sem açúcar vivendo um dia comum. " + diaTxt + ", e contando. Que tal registrar pelo microfone para esse dia entrar na conta?",
+            "Vontade vencida é prova, não sorte. Você sentiu o pico, atravessou e ele desceu, exatamente como sempre acontece. Guarda essa cena na memória: na próxima fissura, você já sabe o final dela."
+          ], seed);
+        }
+        if(/desist|nao consigo|não consigo|dificil|difícil|desanim|cansad|fraco|vergonha|culpa|triste/.test(t)){
+          return chatPick([
+            "Escuta, " + ola.replace(", ", "") + ": cortar o açúcar não é uma guerra de força de vontade. Se está pesado, não é você que é fraco, é a percepção que precisa ajustar. O doce não te dá nada real, então você não está abrindo mão de nada: está ganhando energia estável de volta. Um dia de cada vez, e hoje basta este dia. Quer me contar o que pesou mais hoje?",
+            "Dias pesados fazem parte das primeiras semanas e não apagam " + diaTxt + ". A vontade de desistir também é uma onda: sobe, faz pico e desce. Fica comigo nesses minutos. Bebe água, respira devagar e me diz qual gatilho está falando mais alto agora.",
+            "Você não precisa vencer o resto da vida hoje. Precisa só deste dia, e deste dia você já venceu uma parte. Identidade muda assim, uma escolha repetida por vez. Eu sigo aqui, sem pressa e sem julgamento."
+          ], seed);
+        }
+        if(/dinheiro|econom|gasto|quanto|custa|caro|preco|preço|sobrando/.test(t)){
+          if(c.week > 0){
+            return "Vamos às suas contas, com os números que você mesmo informou. Você gastava " + fmtMoney(c.week) + " por semana com doces, refrigerante e sobremesa. Com " + diaTxt + ", a economia estimada já é de " + fmtMoney(c.saved) + ". Em um ano limpo, seriam " + fmtMoney(c.week * 52) + " de volta no seu bolso. Na aba Veja Você Hoje a conta aparece aberta, item por item, junto com os quilos de açúcar que ficaram fora do corpo. Já pensou no que vai fazer com esse dinheiro?";
+          }
+          return "Assim que você registra os dias sem açúcar, eu calculo a economia pelo gasto semanal que você informou no começo. Cada dia limpo devolve a sua parte desse dinheiro. Abre a aba Veja Você Hoje para ver a conta completa e aberta.";
+        }
+        if(/glicose|diabet|acucar no sangue|açúcar no sangue|saude|saúde|peso|gordura|barriga|energia|cansaço|cansaco|pele|sintoma|corpo|exame|hemoglobina|glicada/.test(t)){
+          var sintomasS = (c.quiz.symptoms || []).filter(function(s){ return s !== "Nenhum por enquanto"; });
+          var diab = c.quiz.diabetes && c.quiz.diabetes !== "Não acompanho" && c.quiz.diabetes !== "Prefiro não dizer"
+            ? " Você me contou que acompanha isso com um médico: continua sendo ele quem lê os seus exames e decide o seu tratamento. Eu cuido da parte do hábito, que é onde o açúcar do dia a dia mora." : "";
+          return chatPick([
+            "Pelo seu perfil, sua estabilidade estimada da glicose está em " + j.health + "% hoje, " + stabWord + ", e sobe a cada dia sem açúcar. Você consumia " + c.unitsDay + " doses por dia" + (c.years ? " por cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (sintomasS.length ? ", e relatou " + sintomasS.join(", ").toLowerCase() : "") + ". Nos primeiros dias a fissura aperta e depois espaça: é a curva saindo da montanha russa. Toque na glicose do painel para explorar cada parte. Isto é estimativa ilustrativa de hábito, não medição nem diagnóstico." + diab,
+            "O que eu acompanho de você é isto: " + c.unitsDay + " doses por dia ficaram para trás, e o corpo responde rápido quando o açúcar para. Energia mais firme depois de comer, menos fome fora de hora e sono melhor são os sinais clássicos das primeiras semanas. Sua estabilidade estimada está em " + j.health + "%. Se algum sintoma fugir do comum ou apertar, procura um profissional de saúde." + diab,
+            "Sua glicose estimada agora está perto de " + glucoseNow(user, j) + " mg/dL na curva do painel, uma estimativa do hábito, nunca uma medição. O caminho é o de sempre: menos pico, menos queda, mais tempo na zona estável. Cada dia sem açúcar aparece na barra de estabilidade do painel." + diab
+          ], seed);
+        }
+        if(/sono|dormir|ansiedade|ansioso|estresse|estressado|nervoso|irritad/.test(t)){
+          return chatPick([
+            "Sono bagunçado e ansiedade andam junto do sobe e desce da glicose: o pico agita, a queda pede mais açúcar e o ciclo recomeça. Ajuda muito manter o mesmo horário para deitar e fechar a cozinha depois do jantar. E lembra: essa ansiedade faz pico e cai, o doce só criaria a próxima onda dela.",
+            "O estresse é um dos gatilhos mais fortes, e ele mente: promete que o doce acalma, quando na verdade o doce só encerra a queda que ele mesmo criou. Respira em quatro tempos para dentro e seis para fora por um minuto. É fisiologia, funciona. Quer ensaiar a cena do seu próximo momento de estresse comigo pelo botão de ensaio?",
+            "Ansiedade de abstinência tem hora para acabar, ela não é você. Água, uma caminhada curta e respiração lenta derrubam o pico. Se a noite for o problema, fecha o dia com o compromisso registrado: cérebro gosta de dia encerrado com decisão tomada."
+          ], seed);
+        }
+        if(/almoco|almoço|jantar|cafe|café|mercado|tv|televisao|televisão|festa|aniversario|aniversário|restaurante/.test(t)){
+          var trigTxtS = c.triggers.length ? " Seus gatilhos mapeados são: " + c.triggers.join(", ").toLowerCase() + ". Gatilho previsto é gatilho fraco, porque você chega nele com plano." : "";
+          return chatPick([
+            "Momento de gatilho se vence antes dele chegar." + trigTxtS + " Para a cena de agora, três movimentos: escova os dentes logo depois de comer, mantém água gelada na mão e troca uma peça do ritual, como o lugar onde você toma o café. A vontade passa enquanto você se move.",
+            "O costume é forte porque é automático, e automático se quebra trocando uma peça do ritual." + trigTxtS + " Depois do almoço, levanta na hora e anda três minutos. No mercado, lista na mão e longe do corredor dos doces. À noite, chá gelado na mão e cozinha fechada.",
+            "Anota o plano para esse momento: chegar nele já decidido. Você vive sem açúcar, e quem vive sem açúcar não negocia com o ritual antigo, ele troca o ritual." + trigTxtS + " Se a vontade apertar no meio, abre o SOS do painel: ele atravessa o pico com você em poucos minutos."
+          ], seed);
+        }
+        if(/como funciona|microfone|registr|veja voce|mapa|notifica|lembrete|conversa|salva|apaga|historico|histórico/.test(t)){
+          return "Funciona assim, bem simples. A glicose do painel é o centro: ela vive, sobe e desce com o seu hábito e mostra sua estabilidade na barra líquida. Todo dia, toca no microfone da barra de baixo e fala quantas doses comeu e quantas resistiu, que eu e o painel cuidamos das contas. A aba Veja Você Hoje abre seus números, doses, quilos de açúcar e dinheiro, e o Mapa mostra sua jornada fase a fase. E esta conversa aqui fica salva neste aparelho, só para você, para sempre: ela nunca apaga sozinha e reabre de onde parou. Eu também te escrevo sozinho nos seus horários de gatilho, de manhã e à noite.";
+        }
+        if(/quem e voce|quem é você|seu nome|o que voce faz|o que você faz|assistente|robô|robo|ia\b/.test(t)){
+          return "Eu sou o Assistente DANTE. Não sou uma pessoa e não tenho uma profissão: sou o companheiro da sua jornada dentro do app, especializado em cortar o açúcar e estabilizar a rotina. Conheço o seu perfil, seus gatilhos, seus dias sem açúcar e seus registros, e uso isso para te responder e te lembrar na hora certa. O que eu não faço é substituir médico: diagnóstico e tratamento são de quem te acompanha com exames. Pode me chamar a qualquer hora: a fissura não tem horário, e eu também não.";
+        }
+        if(/obrigad|valeu|brigado/.test(t)){
+          return chatPick([
+            "Estou aqui para isso, " + ola.replace(", ", "") + ". Quem está fazendo o trabalho de verdade é você: " + diaTxt + ". Segue, um dia de cada vez.",
+            "Imagina. Eu só lembro e acompanho: quem vence cada vontade é você. Quando precisar, é só chamar.",
+            "Conte comigo. E registra o dia de hoje pelo microfone, para a sua evolução ficar completa no painel."
+          ], seed);
+        }
+        if(/quanto tempo|quando melhora|beneficio|benefício|o que muda|vantagem|por que parar|porque parar|por que cortar/.test(t)){
+          return "O corpo responde rápido. Em poucas horas o pico da última dose desce. Em dias, a fissura espaça e a energia para de despencar depois de comer. Em uma ou duas semanas o paladar muda, e o que era normal começa a parecer doce demais. Em um mês, a glicose do dia a dia vive muito mais tempo na zona estável. No Mapa da jornada você vê cada marco com a sua curva. Você está em " + diaTxt + ": o próximo marco está logo ali.";
+        }
+        if(/^(oi|ola|olá|bom dia|boa tarde|boa noite|e ai|e aí|opa)\b/.test(t.trim())){
+          var hrS = new Date().getHours();
+          var saudS = hrS < 12 ? "Bom dia" : hrS < 18 ? "Boa tarde" : "Boa noite";
+          return saudS + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com a glicose " + stabWord + " em " + j.health + "% de estabilidade estimada" + (j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade de doce, dúvida ou só passando para conversar?";
+        }
+        return chatPick([
+          "Te escutei, " + ola.replace(", ", "") + ". Me conta um pouco mais para eu te ajudar do jeito certo. Se for vontade de doce, a gente atravessa o pico juntos agora. Se for dúvida sobre a glicose ou sobre suas contas, eu te mostro com os seus números: hoje você está em " + diaTxt + " e " + j.health + "% de estabilidade estimada.",
+          "Estou aqui e levo a sério o que você escreveu. Enquanto isso, guarda o essencial: o doce não entrega nada real, a vontade passa em minutos e você vive sem açúcar por escolha, não por sacrifício. O que está pesando mais neste momento?",
+          "Pode falar sem rodeio comigo, nada aqui te julga. Se quiser, eu te ajudo com três coisas agora: atravessar uma vontade, entender como sua glicose está ou ver quanto você já economizou. É só me dizer qual delas, ou me contar o que aconteceu.",
+          "Recebido. Vamos organizar isso juntos: hoje é " + diaTxt + (c.triggers.length ? ", seus gatilhos conhecidos são " + c.triggers.join(", ").toLowerCase() : "") + " e cada registro seu me ajuda a te proteger melhor. Me diz o que você quer resolver primeiro."
+        ], seed);
+      }
+
       /* ---------- cérebro conversacional ----------
          Método dos três livros em comportamento: a fissura é mental,
          temporária e passa em minutos; o cigarro não entrega nada real, o
@@ -3201,6 +3523,7 @@
         if(/dor no peito|falta de ar forte|nao consigo respirar|desmaio|desmai/.test(t)){
           return "Isso merece cuidado de verdade e agora. Se a dor no peito ou a falta de ar estiverem fortes neste momento, procure atendimento de urgência ou ligue 192. Não espera passar sozinho. Depois me conta como você ficou, eu sigo aqui com você.";
         }
+        if(isSugarUser(user)) return sugarAssistantReply(user, c, t, seed);
         if(/vontade|fissura|quero fumar|fumar agora|socorro|aperto|segura|nao aguento|não aguento/.test(t)){
           var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
           var plano = act ? " Seu gatilho de agora costuma ser " + act.t.curto + ". O plano para ele é este: " + act.t.plan : " Levanta, bebe água gelada e muda de lugar por três minutos.";
@@ -3314,6 +3637,9 @@
       /* ---------- mensagens proativas: ele escreve sozinho ---------- */
       function proactiveWelcome(user){
         var c = chatContext(user);
+        if(isSugarUser(user)){
+          return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o Assistente DANTE, o seu companheiro nesta jornada de cortar o açúcar. Conheço o seu perfil: " + c.unitsDay + " doses de açúcar por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana em doces e refrigerante" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a fissura por doce bater, me chama aqui a qualquer hora. Um aviso importante: eu sou apoio de hábito e estimativa ilustrativa, nunca substituo o seu médico. Esta conversa fica salva para você, para sempre.";
+        }
         return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o Assistente DANTE, o seu companheiro nesta jornada. Conheço o seu perfil: " + c.sub.name.toLowerCase() + ", " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a vontade bater, me chama aqui a qualquer hora. Esta conversa fica salva para você, para sempre.";
       }
       function runProactiveChecks(){
@@ -3324,6 +3650,7 @@
         var today = todayKey();
         var hr = new Date().getHours();
         var c = chatContext(user);
+        var sugarP = isSugarUser(user);
         var due = null;
 
         if(!flags.welcome){
@@ -3333,21 +3660,29 @@
           var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
           if(act && !act.now && flags["trig_" + today] !== act.name){
             due = { key: "trig_" + today, val: act.name, kind: "trigger",
-              text: "Passando para te proteger: seu gatilho " + act.t.curto + " está chegando. O plano é simples: " + act.t.plan + " Chega nele já decidido, como não fumante. Se apertar, abre o SOS ou me chama aqui." };
+              text: "Passando para te proteger: seu gatilho " + act.t.curto + " está chegando. O plano é simples: " + act.t.plan + (sugarP ? " Chega nele já decidido, como pessoa sem açúcar. Se apertar, abre o SOS ou me chama aqui." : " Chega nele já decidido, como não fumante. Se apertar, abre o SOS ou me chama aqui.") };
           }
         }
         if(!due){
           var miles = [1, 2, 3, 7, 14, 21, 30, 60, 90, 180, 365];
           if(miles.indexOf(c.daysClean) >= 0 && !flags["mile_" + c.daysClean]){
             due = { key: "mile_" + c.daysClean, val: "1", kind: "milestone",
-              text: c.daysClean === 14
-                ? "Marco enorme, " + (c.name || "você") + ": você completou a fase essencial, os primeiros 14 dias limpos, que são os que decidem tudo. Seu pulmão já respira outro ar e a economia estimada chegou a " + fmtMoney(c.saved) + ". Daqui em diante é liberdade mantida, um dia de cada vez. Orgulho de você."
-                : "Marco alcançado: " + c.daysClean + (c.daysClean === 1 ? " dia" : " dias") + " como não fumante. Saúde do pulmão em " + c.j.health + "% e " + fmtMoney(c.saved) + " que não viraram fumaça. Cada marco desses começou com um único dia. Segue." };
+              text: sugarP
+                ? (c.daysClean === 14
+                  ? "Marco enorme, " + (c.name || "você") + ": você completou a fase essencial, os primeiros 14 dias sem açúcar, que são os que decidem tudo. Sua glicose já vive outro ritmo e a economia estimada chegou a " + fmtMoney(c.saved) + ". Daqui em diante é estabilidade mantida, um dia de cada vez. Orgulho de você."
+                  : "Marco alcançado: " + c.daysClean + (c.daysClean === 1 ? " dia" : " dias") + " sem açúcar. Estabilidade da glicose em " + c.j.health + "% e " + fmtMoney(c.saved) + " que não viraram doce. Cada marco desses começou com um único dia. Segue.")
+                : (c.daysClean === 14
+                  ? "Marco enorme, " + (c.name || "você") + ": você completou a fase essencial, os primeiros 14 dias limpos, que são os que decidem tudo. Seu pulmão já respira outro ar e a economia estimada chegou a " + fmtMoney(c.saved) + ". Daqui em diante é liberdade mantida, um dia de cada vez. Orgulho de você."
+                  : "Marco alcançado: " + c.daysClean + (c.daysClean === 1 ? " dia" : " dias") + " como não fumante. Saúde do pulmão em " + c.j.health + "% e " + fmtMoney(c.saved) + " que não viraram fumaça. Cada marco desses começou com um único dia. Segue.") };
           }
         }
         if(!due && hr >= 6 && hr < 12 && flags.morning !== today){
           due = { key: "morning", val: today, kind: "morning",
-            text: chatPick([
+            text: sugarP ? chatPick([
+              "Bom dia" + (c.name ? ", " + c.name : "") + ". Hoje é " + (c.daysClean + 1) + "º dia da sua jornada sem açúcar. Antes de tudo, fecha o compromisso do dia no painel: eu escolho ficar sem açúcar hoje. Um dia de cada vez, e o de hoje já começa decidido.",
+              "Bom dia. Sua glicose acordou " + glucoseStateWord(c.j.health)[0].toLowerCase() + ", em " + c.j.health + "% de estabilidade estimada. O compromisso de hoje leva dez segundos no painel e muda o dia inteiro: escolha feita cedo, gatilho fraco depois. Estou por aqui quando precisar.",
+              "Bom dia" + (c.name ? ", " + c.name : "") + ". Lembra do fato que sustenta tudo: o doce não te dá nada, ele só cobra a próxima queda. Hoje você não deve nada a ele. Registra o compromisso e segue livre."
+            ], c.daysClean + hr) : chatPick([
               "Bom dia" + (c.name ? ", " + c.name : "") + ". Hoje é " + (c.daysClean + 1) + "º dia da sua jornada como não fumante. Antes de tudo, fecha o compromisso do dia no painel: eu escolho não fumar hoje. Um dia de cada vez, e o de hoje já começa decidido.",
               "Bom dia. Seu pulmão acordou em " + c.j.health + "% e limpando. O compromisso de hoje leva dez segundos no painel e muda o dia inteiro: escolha feita cedo, gatilho fraco depois. Estou por aqui quando precisar.",
               "Bom dia" + (c.name ? ", " + c.name : "") + ". Lembra do fato que sustenta tudo: o cigarro não te dá nada, ele só cobra a próxima vontade. Hoje você não deve nada a ele. Registra o compromisso e segue livre."
@@ -3356,11 +3691,17 @@
         if(!due && hr >= 19 && flags.evening !== today){
           var lg = c.j.todayLog;
           due = { key: "evening", val: today, kind: "evening",
-            text: lg
-              ? (lg.smoked > 0
-                ? "Fechando o dia com você, sem culpa: hoje foram " + lg.smoked + " fumados e " + (lg.resisted || 0) + " vontades vencidas. O fato continua o mesmo: ele não te deu nada real. Amanhã o recomeço é limpo e eu estou aqui desde cedo."
-                : "Balanço da noite: dia limpo, " + (lg.resisted || 0) + (lg.resisted === 1 ? " vontade vencida" : " vontades vencidas") + " e o pulmão em " + c.j.health + "%. Você já soma " + fmtMoney(c.saved) + " economizados. Dorme como não fumante: amanhã a gente repete a escolha.")
-              : "A noite chegou e o registro de hoje ainda está em aberto. Toca no microfone da barra de baixo e me conta o dia em uma frase: quantos fumou e quantos resistiu. Dia registrado é dia que conta na sua evolução." };
+            text: sugarP
+              ? (lg
+                ? (lg.smoked > 0
+                  ? "Fechando o dia com você, sem culpa: hoje foram " + lg.smoked + (lg.smoked === 1 ? " dose de açúcar" : " doses de açúcar") + " e " + (lg.resisted || 0) + " vontades vencidas. O fato continua o mesmo: ela não te deu energia real. Amanhã o recomeço é limpo e eu estou aqui desde cedo."
+                  : "Balanço da noite: dia sem açúcar, " + (lg.resisted || 0) + (lg.resisted === 1 ? " vontade vencida" : " vontades vencidas") + " e a glicose estável em " + c.j.health + "%. Você já soma " + fmtMoney(c.saved) + " economizados. Dorme sem açúcar: amanhã a gente repete a escolha.")
+                : "A noite chegou e o registro de hoje ainda está em aberto. Toca no microfone da barra de baixo e me conta o dia em uma frase: quantas doses comeu e quantas resistiu. Dia registrado é dia que conta na sua evolução.")
+              : (lg
+                ? (lg.smoked > 0
+                  ? "Fechando o dia com você, sem culpa: hoje foram " + lg.smoked + " fumados e " + (lg.resisted || 0) + " vontades vencidas. O fato continua o mesmo: ele não te deu nada real. Amanhã o recomeço é limpo e eu estou aqui desde cedo."
+                  : "Balanço da noite: dia limpo, " + (lg.resisted || 0) + (lg.resisted === 1 ? " vontade vencida" : " vontades vencidas") + " e o pulmão em " + c.j.health + "%. Você já soma " + fmtMoney(c.saved) + " economizados. Dorme como não fumante: amanhã a gente repete a escolha.")
+                : "A noite chegou e o registro de hoje ainda está em aberto. Toca no microfone da barra de baixo e me conta o dia em uma frase: quantos fumou e quantos resistiu. Dia registrado é dia que conta na sua evolução.") };
         }
         if(!due) { updateChatBadge(); return; }
         var d = due;
@@ -3385,6 +3726,14 @@
       function assistantOnLog(smoked, resisted){
         var user = currentUser(); if(!user || !user.quiz) return;
         var c = chatContext(user);
+        if(isSugarUser(user)){
+          if(smoked > 0){
+            pushAssistant("Vi seu registro de hoje, sem culpa nenhuma. " + smoked + (smoked === 1 ? " dose de açúcar" : " doses de açúcar") + " e " + (resisted || 0) + " vontades vencidas. Vamos ao fato: essa dose só acabou com a queda que a anterior criou, ela não te deu energia nenhuma. A armadilha da próxima é achar que um docinho religa pouco: ele religa o ciclo inteiro. O recomeço é agora, e eu sigo com você.", "log");
+          } else {
+            pushAssistant("Dia sem açúcar registrado" + (c.name ? ", " + c.name : "") + ". " + (resisted > 0 ? "E com " + resisted + (resisted === 1 ? " vontade vencida" : " vontades vencidas") + ", que é treino de verdade. " : "") + "Você soma " + (c.daysClean) + (c.daysClean === 1 ? " dia" : " dias") + " sem açúcar e " + fmtMoney(c.saved) + " economizados. É assim, um dia honesto de cada vez.", "log");
+          }
+          return;
+        }
         if(smoked > 0){
           pushAssistant("Vi seu registro de hoje, sem culpa nenhuma. " + smoked + (smoked === 1 ? " cigarro fumado" : " cigarros fumados") + " e " + (resisted || 0) + " vontades vencidas. Vamos ao fato: esse cigarro só acabou com a vontade que o anterior criou, ele não te deu nada. A armadilha do próximo é achar que um religa pouco: ele religa o ciclo inteiro. O recomeço é agora, e eu sigo com você.", "log");
         } else {
@@ -3515,10 +3864,19 @@
       var panelHealth = 50, panelLevel = 2;
       function renderPanel(){
         var user = currentUser(); if(!user) return;
+        var sugar = isSugarUser(user);
         var j = journey(user);
         panelHealth = j.health; panelLevel = user.damage ? user.damage.level : 2;
         var dayShown = j.streak + 1;
-        if(dayShown <= 14){
+        if(sugar){
+          $("dayBig").innerHTML = "DIA <b>" + dayShown + "</b> SEM AÇÚCAR";
+          if(dayShown <= 14){
+            $("phaseLine").textContent = "Fase essencial: os primeiros 14 dias estabilizam a glicose.";
+          } else {
+            $("phaseLine").textContent = "Glicose estável, um dia de cada vez.";
+            $("phaseLine").style.color = "var(--gold-l)";
+          }
+        } else if(dayShown <= 14){
           $("dayBig").innerHTML = "DIA <b>" + dayShown + "</b> COMO NÃO FUMANTE";
           $("phaseLine").textContent = "Fase essencial: os primeiros 14 dias.";
         } else {
@@ -3526,39 +3884,76 @@
           $("phaseLine").textContent = "Liberdade mantida, um dia de cada vez.";
           $("phaseLine").style.color = "var(--gold-l)";
         }
+        /* rótulos do ambiente ativo: o mesmo painel, duas linguagens */
+        $("panelTabLab").textContent = sugar ? "GLICOSE" : "PULMÃO";
+        $("hmLabel").textContent = sugar ? "ESTABILIDADE DA GLICOSE" : "SAÚDE DO PULMÃO";
+        $("lungHint").textContent = sugar ? "Ela está viva por dentro. Toque na curva para explorar." : "Ele está vivo por dentro. Toque nele para explorar.";
+        $("logVoiceHint").innerHTML = sugar
+          ? 'Toque no <b>microfone da barra de baixo</b> e fale: “comi 3 doses e resisti a 5”.'
+          : 'Toque no <b>microfone da barra de baixo</b> e fale: “fumei 3 e resisti a 5”.';
+        $("ccSmokedLab").textContent = sugar ? "DOSES HOJE" : "FUMEI HOJE";
+        $("ccSmokedSub").textContent = sugar ? "doses de açúcar" : "cigarros fumados";
+        $("inSmokedLab").textContent = sugar ? "Doses de açúcar hoje" : "Fumei hoje";
+        $("vejaShortcutSub").textContent = sugar ? "Suas doses, os quilos de açúcar, o dinheiro e a energia de volta." : "Seus números do dia, a economia e o tempo de vida de volta.";
+        var chipH = $("chipHealth");
+        if(chipH){
+          chipH.textContent = sugar ? "Como está minha glicose?" : "Como está meu pulmão?";
+          chipH.setAttribute("data-suggest", sugar ? "Como está minha glicose?" : "Como está meu pulmão?");
+        }
+        activePhrases = sugar ? SUGAR_PHRASES : METHOD_PHRASES;
+        $("methodPhrase").textContent = activePhrases[0];
         renderCommit(user);
         renderTriggers(user);
         $("streakChip").textContent = "DIA " + dayShown;
         /* health meter: barra grossa de LÍQUIDO animado, a porcentagem
            mora DENTRO da barra; a cor do líquido vai do preto/cinza
-           (grave) ao vermelho vivo (saudável), com transição suave */
+           (grave) ao vermelho vivo (saudável), com transição suave.
+           No açúcar, a mesma barra vira a ESTABILIDADE da glicose. */
         var liq = $("hmLiquid");
         liq.style.width = panelHealth + "%";
         liq.style.background = liquidGradient(panelHealth);
         $("healthPct").textContent = panelHealth + "%";
-        var hsw = healthStateWord(panelHealth), hsEl = $("healthState");
+        var hsw = sugar ? glucoseStateWord(panelHealth) : healthStateWord(panelHealth), hsEl = $("healthState");
         hsEl.textContent = hsw[0]; hsEl.style.color = hsw[1];
-        $("hmBar").setAttribute("aria-label", "Saúde do pulmão: " + panelHealth + "%, " + hsw[0].toLowerCase());
-        /* living lung: detailed frontal cutaway, rebuilt with the current state */
-        var bl = panelHealth < 30 ? "CURTA · RÁPIDA · COM ESFORÇO" : panelHealth < 55 ? "CURTA · ACELERADA" : panelHealth < 78 ? "MELHORANDO · MAIS FUNDA" : "FUNDA · CALMA · LIVRE";
-        $("breathText").textContent = "RESPIRAÇÃO · " + bl;
+        $("hmBar").setAttribute("aria-label", (sugar ? "Estabilidade da glicose: " : "Saúde do pulmão: ") + panelHealth + "%, " + hsw[0].toLowerCase());
         var art = $("lungArt");
-        art.innerHTML = buildFrontHTML(sceneStateForLevel(panelLevel), panelHealth < 30 ? "front-fast" : panelHealth < 55 ? "front-mid" : "front-calm");
-        art.className = "lung-art";
         clearExplore(art, $("lungInfo"));
-        setupFrontExplore(art, $("lungInfo"));
+        if(sugar){
+          /* herói do açúcar: a glicose viva, curva animada e tocável */
+          var gNow = glucoseNow(user, j);
+          var gWord = panelHealth < 35 ? "PICOS ALTOS · QUEDA LOGO DEPOIS" : panelHealth < 58 ? "OSCILANDO · SOBE E DESCE" : panelHealth < 80 ? "ACALMANDO · QUASE ESTÁVEL" : "ESTÁVEL · CURVA CALMA";
+          $("breathText").textContent = "GLICOSE · " + gWord;
+          art.innerHTML = buildGlucoseSVG(panelLevel, panelHealth, gNow, j.streak, true);
+          art.className = "lung-art glucose-art";
+          setupGlucoseExplore(art, $("lungInfo"));
+        } else {
+          /* living lung: detailed frontal cutaway, rebuilt with the current state */
+          var bl = panelHealth < 30 ? "CURTA · RÁPIDA · COM ESFORÇO" : panelHealth < 55 ? "CURTA · ACELERADA" : panelHealth < 78 ? "MELHORANDO · MAIS FUNDA" : "FUNDA · CALMA · LIVRE";
+          $("breathText").textContent = "RESPIRAÇÃO · " + bl;
+          art.innerHTML = buildFrontHTML(sceneStateForLevel(panelLevel), panelHealth < 30 ? "front-fast" : panelHealth < 55 ? "front-mid" : "front-calm");
+          art.className = "lung-art";
+          setupFrontExplore(art, $("lungInfo"));
+        }
         /* notice: antecipa o gatilho antes de falar do resto (Marks) */
         var nb = $("noticeBox"), today = j.todayLog, actT = activeTrigger(user);
         if(today && today.smoked > 0){
-          nb.innerHTML = '<div class="notice bad pxbox"><span class="n-ico">!</span><span>Hoje: <b>' + today.smoked + '</b> fumados. Sem culpa: veja abaixo o que ele te deu de verdade.</span></div>';
+          nb.innerHTML = sugar
+            ? '<div class="notice bad pxbox"><span class="n-ico">!</span><span>Hoje: <b>' + today.smoked + '</b> ' + (today.smoked === 1 ? "dose" : "doses") + ' de açúcar. Sem culpa: veja abaixo o que ela te deu de verdade.</span></div>'
+            : '<div class="notice bad pxbox"><span class="n-ico">!</span><span>Hoje: <b>' + today.smoked + '</b> fumados. Sem culpa: veja abaixo o que ele te deu de verdade.</span></div>';
         } else if(actT){
           nb.innerHTML = '<div class="notice good pxbox"><span class="n-ico">◐</span><span><b>Gatilho ' + (actT.now ? "agora" : "chegando") + ': ' + actT.t.curto + '.</b> ' + actT.t.plan + '</span></div>';
         } else if(today && today.smoked === 0){
-          nb.innerHTML = '<div class="notice good pxbox"><span class="n-ico">✓</span><span>Dia limpo' + (today.resisted ? ", <b>" + today.resisted + "</b> vontades vencidas" : "") + '. Seu pulmão limpou mais um nível.</span></div>';
+          nb.innerHTML = sugar
+            ? '<div class="notice good pxbox"><span class="n-ico">✓</span><span>Dia sem açúcar' + (today.resisted ? ", <b>" + today.resisted + "</b> vontades vencidas" : "") + '. Sua glicose passou o dia na zona estável.</span></div>'
+            : '<div class="notice good pxbox"><span class="n-ico">✓</span><span>Dia limpo' + (today.resisted ? ", <b>" + today.resisted + "</b> vontades vencidas" : "") + '. Seu pulmão limpou mais um nível.</span></div>';
         } else if(j.streak >= 2){
-          nb.innerHTML = '<div class="notice good pxbox"><span class="n-ico">↑</span><span><b>' + j.streak + ' dias como não fumante.</b> Registre hoje pelo microfone.</span></div>';
+          nb.innerHTML = sugar
+            ? '<div class="notice good pxbox"><span class="n-ico">↑</span><span><b>' + j.streak + ' dias sem açúcar.</b> Registre hoje pelo microfone.</span></div>'
+            : '<div class="notice good pxbox"><span class="n-ico">↑</span><span><b>' + j.streak + ' dias como não fumante.</b> Registre hoje pelo microfone.</span></div>';
         } else {
-          nb.innerHTML = '<div class="notice good pxbox"><span class="n-ico">●</span><span>Seu pulmão, vivo. Registre o dia pelo microfone, ele reage.</span></div>';
+          nb.innerHTML = sugar
+            ? '<div class="notice good pxbox"><span class="n-ico">●</span><span>Sua glicose, viva. Registre o dia pelo microfone, ela reage.</span></div>'
+            : '<div class="notice good pxbox"><span class="n-ico">●</span><span>Seu pulmão, vivo. Registre o dia pelo microfone, ele reage.</span></div>';
         }
         /* prefill today's log */
         if(today){
@@ -3581,8 +3976,9 @@
         renderPanel();
         var jNow = journey(currentUser());
         var review = new Date().getHours() >= 18 ? " Revisão da noite: suas escolhas de hoje já estão contadas." : "";
+        var sugarDay = isSugarUser(currentUser());
         $("logDoneBox").innerHTML = '<div class="log-done">✓ Registrado. ' + (smoked === 0
-          ? "Dias como não fumante: <b>" + Math.max(1, jNow.streak + 1) + "</b>." + (resisted ? " " + resisted + (resisted === 1 ? " vontade vencida" : " vontades vencidas") + "." : "")
+          ? (sugarDay ? "Dias sem açúcar: " : "Dias como não fumante: ") + "<b>" + Math.max(1, jNow.streak + 1) + "</b>." + (resisted ? " " + resisted + (resisted === 1 ? " vontade vencida" : " vontades vencidas") + "." : "")
           : "Sem culpa. Um registro honesto vale mais que um dia escondido.") + review + "</div>";
         assistantOnLog(smoked, resisted);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3616,7 +4012,15 @@
         var user = currentUser(); if(!user) return;
         var el = $("plusCount"); if(!el) return;
         var t = todayLogOf(user);
-        el.innerHTML = "HOJE · <b>" + t.smoked + "</b> " + (t.smoked === 1 ? "FUMADO" : "FUMADOS");
+        if(isSugarUser(user)){
+          el.innerHTML = "HOJE · <b>" + t.smoked + "</b> " + (t.smoked === 1 ? "DOSE" : "DOSES");
+          $("plusLab").textContent = "DOSE";
+          $("plusBtn").setAttribute("aria-label", "Comi mais uma dose de açúcar: somar uma agora");
+        } else {
+          el.innerHTML = "HOJE · <b>" + t.smoked + "</b> " + (t.smoked === 1 ? "FUMADO" : "FUMADOS");
+          $("plusLab").textContent = "FUMEI";
+          $("plusBtn").setAttribute("aria-label", "Fumei mais um: somar um agora");
+        }
       }
       function refreshAfterQuick(){
         renderPanel();
@@ -3667,6 +4071,11 @@
         var text = wordsToNums(" " + raw.toLowerCase() + " ");
         var smoked = null, resisted = null, m;
         m = text.match(/fumei[^0-9]{0,14}(\d+)/); if(m) smoked = parseInt(m[1], 10);
+        if(isSugarUser(currentUser())){
+          m = text.match(/comi[^0-9]{0,16}(\d+)/); if(m) smoked = parseInt(m[1], 10);
+          if(smoked === null){ m = text.match(/(\d+)\s*(?:doses?|doces?)/); if(m) smoked = parseInt(m[1], 10); }
+          if(smoked === null && /(nao|não) comi|nenhum doce|zero acucar|sem acucar/.test(text)) smoked = 0;
+        }
         m = text.match(/(?:resisti|evitei|segurei|venci|aguentei)[^0-9]{0,14}(\d+)/); if(m) resisted = parseInt(m[1], 10);
         if(smoked === null && /(nao|não) fumei|nenhum|zero cigarro/.test(raw.toLowerCase())) smoked = 0;
         if(smoked === null && resisted === null){
@@ -3718,7 +4127,9 @@
         recognition.lang = "pt-BR"; recognition.interimResults = false; recognition.maxAlternatives = 1;
         $("micBtn").classList.add("rec");
         $("confirmCard").classList.add("hidden");
-        $("voiceStatus").textContent = "Ouvindo… fale com calma: “hoje fumei X e resisti a Y”.";
+        $("voiceStatus").textContent = isSugarUser(currentUser())
+          ? "Ouvindo… fale com calma: “hoje comi X doses e resisti a Y”."
+          : "Ouvindo… fale com calma: “hoje fumei X e resisti a Y”.";
         recognition.onresult = function(ev){
           var text = ev.results[0][0].transcript;
           showConfirm(parseSpeech(text), text);
@@ -3747,7 +4158,12 @@
         "Depois de comer":     { h:[12,14], curto:"depois de comer", plan:"Levante da mesa na hora e ande 3 minutos." },
         "No estresse":         { h:[15,18], curto:"no estresse",   plan:"Respire 4 tempos dentro, 6 fora. Passa em minutos." },
         "Com bebida alcoólica":{ h:[19,23], curto:"com bebida",    plan:"Primeiro copo sem nada na mão. Alterne com água." },
-        "À noite":             { h:[20,23], curto:"à noite",       plan:"Banho, chá e dia fechado como não fumante." }
+        "À noite":             { h:[20,23], curto:"à noite",       plan:"Banho, chá e dia fechado como não fumante." },
+        "Depois do almoço":    { h:[12,14], curto:"depois do almoço", plan:"Escove os dentes na hora e ande 3 minutos: a sobremesa perde a vez." },
+        "Café da tarde":       { h:[15,17], curto:"no café da tarde", plan:"Café sem açúcar e algo salgado por perto. A vontade passa em minutos." },
+        "Sobremesa do jantar": { h:[19,21], curto:"na sobremesa do jantar", plan:"Feche a refeição com chá ou fruta e levante da mesa." },
+        "No mercado":          { h:[17,20], curto:"no mercado",    plan:"Lista na mão e longe do corredor dos doces. Coma algo antes de sair." },
+        "À noite na TV":       { h:[20,23], curto:"à noite na TV", plan:"Chá gelado ou pipoca sem açúcar na mão e a cozinha fechada depois do jantar." }
       };
       function userTriggers(user){
         var list = (user && user.quiz && user.quiz.triggers) || [];
@@ -3784,13 +4200,17 @@
       /* compromisso da manhã e identidade (Riley) */
       function renderCommit(user){
         var card = $("commitCard"); if(!card) return;
+        var sugar = isSugarUser(user);
         var done = user.commits && user.commits[todayKey()];
         card.classList.remove("hidden");
         if(done){
-          card.querySelector(".c-txt").innerHTML = "<b>✓ Escolha feita.</b><br />Hoje você é não fumante. Por escolha sua.";
+          card.querySelector(".c-txt").innerHTML = sugar
+            ? "<b>✓ Escolha feita.</b><br />Hoje você vive sem açúcar. Por escolha sua."
+            : "<b>✓ Escolha feita.</b><br />Hoje você é não fumante. Por escolha sua.";
           $("commitBtn").classList.add("hidden");
         } else {
           card.querySelector(".c-txt").innerHTML = "<b>Compromisso de hoje</b><br />Um dia de cada vez. Você escolhe.";
+          $("commitBtn").textContent = sugar ? "EU ESCOLHO FICAR SEM AÇÚCAR HOJE" : "EU ESCOLHO NÃO FUMAR HOJE";
           $("commitBtn").classList.remove("hidden");
         }
       }
@@ -3810,12 +4230,27 @@
         "Você é livre para fumar. E livre para não fumar. Escolha.",
         "Gatilho previsto é gatilho fraco. Ensaie antes dele chegar."
       ];
+      /* frases do método do açúcar (Good Sugar Bad Sugar, Carr):
+         o alívio do doce é só o fim da queda que o açúcar anterior
+         causou; a fissura é temporária; identidade de pessoa sem
+         açúcar; nada de guerra de força de vontade. */
+      var SUGAR_PHRASES = [
+        "O doce não te dá energia. Ele só cobra a próxima queda.",
+        "A fissura por doce dura minutos. E passa, comendo ou não.",
+        "Você não está resistindo. Você vive sem açúcar.",
+        "Cortar o açúcar não é perder. É ganhar energia estável de volta.",
+        "“Só um docinho” reinicia o ciclo inteiro. Não existe só um.",
+        "O alívio do doce é só o fim da queda que o anterior causou.",
+        "Você é livre para comer. E livre para não comer. Escolha.",
+        "Gatilho previsto é gatilho fraco. Ensaie antes dele chegar."
+      ];
+      var activePhrases = METHOD_PHRASES;
       var methodIdx = 0;
       setInterval(function(){
         var el = $("methodPhrase");
         if(!el || $("screen-app").classList.contains("hidden")) return;
-        methodIdx = (methodIdx + 1) % METHOD_PHRASES.length;
-        el.textContent = METHOD_PHRASES[methodIdx];
+        methodIdx = (methodIdx + 1) % activePhrases.length;
+        el.textContent = activePhrases[methodIdx];
       }, 14000);
 
       /* ================= SOS: protocolo do pico de vontade (~3 min, ao vivo) ================= */
@@ -3829,6 +4264,7 @@
       function closeSOS(){ sosCleanup(); $("sosModal").classList.add("hidden"); }
       function renderSOSStep(){
         sosCleanup(); sosElapsed = 0;
+        var sugarSOS = isSugarUser(currentUser());
         var body = $("sosBody"), next = $("sosNext"), phase = $("sosPhase"), timer = $("sosTimer");
         timer.textContent = "";
         if(sosStep === 0){
@@ -3859,23 +4295,31 @@
           }, 100);
         } else if(sosStep === 2){
           phase.textContent = "PASSO 3 DE 5 · DESMONTAR A ILUSÃO";
-          body.innerHTML = '<div class="sos-big">O que esse cigarro te daria de verdade?</div><div class="sos-opts"><button type="button" class="opt-btn" data-sos="prazer">Prazer de verdade</button><button type="button" class="opt-btn" data-sos="alivio">Só acabar com esta vontade</button></div><p class="sos-sub" id="sosTruth"></p>';
+          body.innerHTML = '<div class="sos-big">O que esse ' + (sugarSOS ? "doce" : "cigarro") + ' te daria de verdade?</div><div class="sos-opts"><button type="button" class="opt-btn" data-sos="prazer">Prazer de verdade</button><button type="button" class="opt-btn" data-sos="alivio">Só acabar com esta vontade</button></div><p class="sos-sub" id="sosTruth"></p>';
           next.textContent = "ENTENDI"; next.classList.add("hidden");
           body.querySelectorAll("[data-sos]").forEach(function(b){
             b.addEventListener("click", function(){
-              $("sosTruth").innerHTML = b.getAttribute("data-sos") === "alivio"
-                ? "<b>Exato.</b> Ele só acabaria com a abstinência que o cigarro anterior criou. Não é prazer: é cobrança."
-                : "<b>Teste a memória:</b> o último cigarro foi mesmo prazer? Ele só acabou com a vontade que o anterior criou. Não é prazer: é cobrança.";
+              $("sosTruth").innerHTML = sugarSOS
+                ? (b.getAttribute("data-sos") === "alivio"
+                  ? "<b>Exato.</b> Ele só acabaria com a queda que a dose anterior causou. Não é energia: é cobrança, e a próxima queda vem junto."
+                  : "<b>Teste a memória:</b> o último doce foi mesmo prazer? Ele só acabou com a queda que o anterior causou. Não é prazer: é cobrança.")
+                : (b.getAttribute("data-sos") === "alivio"
+                  ? "<b>Exato.</b> Ele só acabaria com a abstinência que o cigarro anterior criou. Não é prazer: é cobrança."
+                  : "<b>Teste a memória:</b> o último cigarro foi mesmo prazer? Ele só acabou com a vontade que o anterior criou. Não é prazer: é cobrança.");
               next.classList.remove("hidden");
             });
           });
         } else if(sosStep === 3){
           phase.textContent = "PASSO 4 DE 5 · IDENTIDADE";
-          body.innerHTML = '<div class="sos-big" style="font-size:24px;">EU SOU NÃO FUMANTE.</div><p class="sos-sub">Não é um fumante resistindo. É quem você é agora.</p>';
+          body.innerHTML = sugarSOS
+            ? '<div class="sos-big" style="font-size:24px;">EU VIVO SEM AÇÚCAR.</div><p class="sos-sub">Não é alguém resistindo a um doce. É quem você é agora.</p>'
+            : '<div class="sos-big" style="font-size:24px;">EU SOU NÃO FUMANTE.</div><p class="sos-sub">Não é um fumante resistindo. É quem você é agora.</p>';
           next.textContent = "SOU EU";
         } else {
           phase.textContent = "PASSO 5 DE 5 · A SUA ESCOLHA";
-          body.innerHTML = '<div class="sos-big">Você é livre para fumar.<br />E livre para não fumar.</div><p class="sos-sub">Ninguém te proíbe. A escolha é sua, e ela vale.</p><div class="sos-opts"><button type="button" class="opt-btn" id="sosChooseFree" style="border-color:var(--mint-d);">ESCOLHO NÃO FUMAR</button><button type="button" class="opt-btn" id="sosChooseSmoke">ESCOLHO FUMAR</button></div>';
+          body.innerHTML = sugarSOS
+            ? '<div class="sos-big">Você é livre para comer.<br />E livre para não comer.</div><p class="sos-sub">Ninguém te proíbe. A escolha é sua, e ela vale.</p><div class="sos-opts"><button type="button" class="opt-btn" id="sosChooseFree" style="border-color:var(--mint-d);">ESCOLHO FICAR SEM AÇÚCAR</button><button type="button" class="opt-btn" id="sosChooseSmoke">ESCOLHO COMER O DOCE</button></div>'
+            : '<div class="sos-big">Você é livre para fumar.<br />E livre para não fumar.</div><p class="sos-sub">Ninguém te proíbe. A escolha é sua, e ela vale.</p><div class="sos-opts"><button type="button" class="opt-btn" id="sosChooseFree" style="border-color:var(--mint-d);">ESCOLHO NÃO FUMAR</button><button type="button" class="opt-btn" id="sosChooseSmoke">ESCOLHO FUMAR</button></div>';
           next.classList.add("hidden");
           $("sosChooseFree").addEventListener("click", function(){
             closeSOS();
@@ -3901,8 +4345,18 @@
       var rehIdx = 0;
       function rehearsalLines(){
         var user = currentUser();
-        var trig = user ? userTriggers(user)[0] : "Com o café";
+        var sugar = isSugarUser(user);
+        var trig = user ? userTriggers(user)[0] : (sugar ? "Depois do almoço" : "Com o café");
         var t = TRIGGERS[trig];
+        if(sugar){
+          return [
+            "Feche os olhos. Respire fundo, devagar.",
+            "Veja a cena: " + t.curto + ". A vontade de doce aparece.",
+            "Veja você, calmo, dizendo: “Não, obrigado. Eu vivo sem açúcar.”",
+            "Veja sua glicose por dentro: a curva calma, firme, na zona estável.",
+            "Ensaio feito. Quando a hora chegar, você já viveu essa cena."
+          ];
+        }
         return [
           "Feche os olhos. Respire fundo, devagar.",
           "Veja a cena: " + t.curto + ". A vontade aparece.",
@@ -3931,6 +4385,7 @@
       var depStreakBefore = 0;
       function openDeprogram(streakBefore){
         depStreakBefore = streakBefore || 0;
+        $("depQ").textContent = isSugarUser(currentUser()) ? "O que esse doce te deu de verdade?" : "O que esse cigarro te deu de verdade?";
         $("deprogramModal").classList.remove("hidden");
         $("depOpts").classList.remove("hidden");
         $("depAnswer").classList.add("hidden");
@@ -3938,12 +4393,19 @@
       document.querySelectorAll("[data-dep]").forEach(function(b){
         b.addEventListener("click", function(){
           var kind = b.getAttribute("data-dep");
-          $("depText").textContent = kind === "nada"
-            ? "Você já sabe: ele não deu nada. O ciclo só se mantém fingindo que dá."
-            : "Esse " + (kind === "prazer" ? "“prazer”" : "alívio") + " foi só o fim da vontade que o cigarro anterior criou. Ele não te deu nada: só cobrou a próxima vontade.";
+          var sugarDep = isSugarUser(currentUser());
+          $("depText").textContent = sugarDep
+            ? (kind === "nada"
+              ? "Você já sabe: ele não deu nada. O ciclo só se mantém fingindo que dá."
+              : "Esse " + (kind === "prazer" ? "“prazer”" : "alívio") + " foi só o fim da queda que a dose anterior causou. Ele não te deu nada: só cobrou a próxima vontade.")
+            : (kind === "nada"
+              ? "Você já sabe: ele não deu nada. O ciclo só se mantém fingindo que dá."
+              : "Esse " + (kind === "prazer" ? "“prazer”" : "alívio") + " foi só o fim da vontade que o cigarro anterior criou. Ele não te deu nada: só cobrou a próxima vontade.");
           var trap = $("depTrap");
           if(depStreakBefore >= 2){
-            trap.textContent = "A armadilha do “só um”: um cigarro religa o ciclo inteiro. Não é fracasso, é a armadilha funcionando. Ela se desarma recomeçando agora.";
+            trap.textContent = sugarDep
+              ? "A armadilha do “só um docinho”: uma dose religa o ciclo inteiro. Não é fracasso, é a armadilha funcionando. Ela se desarma recomeçando agora."
+              : "A armadilha do “só um”: um cigarro religa o ciclo inteiro. Não é fracasso, é a armadilha funcionando. Ela se desarma recomeçando agora.";
             trap.classList.remove("hidden");
           } else trap.classList.add("hidden");
           $("depOpts").classList.add("hidden");
@@ -3954,7 +4416,9 @@
       $("depRecommit").addEventListener("click", function(){
         updateUser(function(u){ u.recommit = todayKey(); });
         $("deprogramModal").classList.add("hidden");
-        $("logDoneBox").innerHTML = '<div class="log-done">✓ Recomeço registrado. Sem culpa, sem espiral: você é não fumante, e o próximo dia limpo já conta.</div>';
+        $("logDoneBox").innerHTML = isSugarUser(currentUser())
+          ? '<div class="log-done">✓ Recomeço registrado. Sem culpa, sem espiral: você vive sem açúcar, e o próximo dia limpo já conta.</div>'
+          : '<div class="log-done">✓ Recomeço registrado. Sem culpa, sem espiral: você é não fumante, e o próximo dia limpo já conta.</div>';
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -4071,6 +4535,9 @@
         g.strokeStyle = "#343452"; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, 33, 45);
       }
       var PAIN_ICONS = {
+        onda: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 13c2.5 0 2.5-4 5-4s2.5 8 5 8 2.5-12 5-12 2.5 6 5 6v3c-2.5 0-2.5-4-5-4s-2.5 8-5 8-2.5-8-5-8-2.5 4-5 4z"/></svg>',
+        bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>',
+        peso: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a5 5 0 0 1 5 5c2.8.6 5 3.4 5 7a10 5.5 0 0 1-20 0c0-3.6 2.2-6.4 5-7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3z"/></svg>',
         lung: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v6l4 3-1.6 2L12 10.4 8.6 13 7 11l4-3zM5 12c3 0 5 2.4 5 6 0 2.4-1.3 4-3 4S4 20 4 17.4C4 14.6 4.4 12 5 12zm14 0c.6 0 1 2.6 1 5.4 0 2.6-.8 4.6-3 4.6s-3-1.6-3-4c0-3.6 2-6 5-6z"/></svg>',
         heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
         clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>',
@@ -4092,9 +4559,9 @@
         var isHookah = sub.id === "narguile";
         var html = "";
         if(isPack) html += editField("edPack", "Preço do maço · 20 un", "decimal", decStr(unitPrice * 20));
-        html += editField("edUnit", isHookah ? "Preço de cada sessão" : "Preço de cada unidade", "decimal", decStr(unitPrice));
+        html += editField("edUnit", sub.sugar ? "Preço médio de cada dose" : (isHookah ? "Preço de cada sessão" : "Preço de cada unidade"), "decimal", decStr(unitPrice));
         if(isHookah) html += editField("edPer", "Sessões por semana", "numeric", String(quiz.perWeek || 3));
-        else html += editField("edPer", "Quantidade por dia", "numeric", String(Math.max(1, Math.round(dailyUnits(sub, quiz)))));
+        else html += editField("edPer", sub.sugar ? "Doses por dia" : "Quantidade por dia", "numeric", String(Math.max(1, Math.round(dailyUnits(sub, quiz)))));
         html += editField("edWeek", "Gasto por semana", "decimal", String(Math.round(week)));
         grid.innerHTML = html;
         $("vvEditNote").textContent = "O DANTE não inventa preço: ou você informa o seu, ou ele deriva do gasto semanal que você declarou. Mexeu em um campo, os outros se ajustam sozinhos.";
@@ -4141,9 +4608,123 @@
         $("vvEditNote").textContent = "Pronto: suas contas foram atualizadas e todos os números desta tela já usam os valores novos.";
       });
 
+      /* ---------- doses de açúcar desenhadas, por tipo ---------- */
+      function drawDoseUnit(g, form, x, y){
+        if(form === "Refrigerante"){
+          g.fillStyle = "#D7263D"; g.fillRect(x + 8, y + 2, 22, 34);
+          g.fillStyle = "#C9C9D4"; g.fillRect(x + 8, y + 2, 22, 5);
+          g.fillStyle = "#FF8FA3"; g.fillRect(x + 8, y + 16, 22, 8);
+          g.fillStyle = "#7A0E1E"; g.fillRect(x + 17, y + 4, 4, 2);
+        } else if(form === "Sobremesa"){
+          g.fillStyle = "#F4C6CF"; g.beginPath(); g.moveTo(x + 4, y + 34); g.lineTo(x + 19, y + 8); g.lineTo(x + 34, y + 34); g.closePath(); g.fill();
+          g.fillStyle = "#FFF3F6"; g.beginPath(); g.moveTo(x + 10, y + 24); g.lineTo(x + 19, y + 8); g.lineTo(x + 28, y + 24); g.closePath(); g.fill();
+          g.fillStyle = "#D7263D"; g.beginPath(); g.arc(x + 19, y + 6, 4, 0, 7); g.fill();
+          g.fillStyle = "#8A5A34"; g.fillRect(x + 4, y + 34, 30, 4);
+        } else if(form === "Açúcar no café"){
+          g.fillStyle = "#EDEDF2"; g.fillRect(x + 5, y + 12, 24, 18);
+          g.fillStyle = "#6B4226"; g.fillRect(x + 5, y + 12, 24, 6);
+          g.strokeStyle = "#EDEDF2"; g.lineWidth = 3; g.beginPath(); g.arc(x + 32, y + 21, 5, -1.2, 1.2); g.stroke();
+          g.fillStyle = "#F4F6FF"; g.fillRect(x + 24, y + 2, 10, 10);
+          g.strokeStyle = "#9FB2D8"; g.lineWidth = 1.4; g.strokeRect(x + 24.5, y + 2.5, 9, 9);
+          g.fillStyle = "#C9C9D4"; g.fillRect(x + 3, y + 32, 30, 3);
+        } else if(form === "Suco e bebidas doces"){
+          g.fillStyle = "#FF7B00"; g.fillRect(x + 9, y + 10, 20, 26);
+          g.fillStyle = "#F2B134"; g.fillRect(x + 9, y + 10, 20, 7);
+          g.strokeStyle = "#FF4D5E"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 22, y + 10); g.lineTo(x + 28, y + 1); g.stroke();
+          g.fillStyle = "#FFF"; g.beginPath(); g.arc(x + 19, y + 26, 4.5, 0, 7); g.fill();
+        } else if(form === "Biscoitos e bolos"){
+          g.fillStyle = "#C98B4E"; g.beginPath(); g.arc(x + 19, y + 20, 15, 0, 7); g.fill();
+          g.fillStyle = "#8A5A28";
+          [[13,14],[24,12],[19,21],[12,26],[26,27],[20,30]].forEach(function(p){ g.fillRect(x + p[0], y + p[1], 3.4, 3.4); });
+          g.fillStyle = "#E8B877"; g.beginPath(); g.arc(x + 14, y + 14, 4, 0, 7); g.fill();
+        } else {
+          /* doces e chocolate: barra de chocolate com mordida */
+          g.fillStyle = "#5B3421"; g.fillRect(x + 5, y + 8, 30, 24);
+          g.fillStyle = "#7A4A2C";
+          for(var r1 = 0; r1 < 3; r1++) for(var c1 = 0; c1 < 3; c1++) g.fillRect(x + 8 + c1 * 9, y + 11 + r1 * 7, 7, 5);
+          g.fillStyle = "#0B0B12"; g.beginPath(); g.arc(x + 35, y + 8, 6, 0, 7); g.fill();
+        }
+      }
+      /* ================= VEJA VOCÊ HOJE do açúcar =================
+         A mesma arquitetura de contas do ambiente de fumaça, com a
+         simbologia do açúcar: doses desenhadas por tipo, colheres que
+         viram gramas e QUILOS no mês, no ano e na vida, calorias,
+         dinheiro aberto e editável, projeção e o bloco de dores.
+         Uma dose média ≈ 24 g de açúcar ≈ 6 colheres de chá ≈ 96 kcal:
+         médias ilustrativas para enxergar o tamanho do hábito. */
+      function renderVejaSugar(user, sub, quiz){
+        $("vvTitle").textContent = "VEJA VOCÊ HOJE";
+        $("vvSub").textContent = "Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.";
+        $("vvDisclaimer").textContent = "O passado usa a estimativa do seu perfil e o presente usa os seus registros. Gramas, colheres e calorias são médias ilustrativas por dose e servem para enxergar o tamanho do hábito: não é medição, sentença nem diagnóstico. Quem acompanha diabetes segue o próprio médico e os próprios exames.";
+        var units = Math.max(1, Math.round(dailyUnits(sub, quiz)));
+        var years = Math.max(1, quiz.years || 1);
+        var anoTxt = years === 1 ? " ano" : " anos";
+        var forms = (quiz.forms && quiz.forms.length) ? quiz.forms : SUGAR_FORMS;
+        var c = $("cigCanvas"), g = c.getContext("2d");
+        g.clearRect(0, 0, c.width, c.height);
+        var perRow = 5, cellW = c.width / perRow, cellH = 44;
+        var shown = Math.min(units, 40);
+        var rows = Math.ceil(shown / perRow);
+        c.height = Math.max(60, rows * cellH + 22);
+        for(var i = 0; i < shown; i++){
+          var cx = (i % perRow) * cellW + cellW / 2 - 20, cy = 10 + Math.floor(i / perRow) * cellH;
+          drawDoseUnit(g, forms[i % forms.length], cx, cy);
+        }
+        $("cigCountLabel").innerHTML = units + " DOSES DE AÇÚCAR POR DIA" + (units > 40 ? "<br />(mostrando 40 no desenho)" : "") + "<br />é isso que entra em você, todo santo dia.";
+        $("packStage").classList.add("hidden");
+        var week = weeklySpend(sub, quiz);
+        var unitPrice = unitPriceOf(sub, quiz);
+        var dayMoney = week / 7;
+        var monthMoney = week * 52 / 12;
+        var yearMoney = week * 52;
+        var lifeMoney = yearMoney * years;
+        var gramsDay = units * 24, spoonsDay = units * 6, kcalDay = units * 96;
+        var kgMonth = gramsDay * 30 / 1000, kgYear = gramsDay * 365 / 1000, kgLife = kgYear * years;
+        var lifeDoses = units * 365 * years;
+        function kgStr(v){ return v >= 100 ? fmtNum(v) : v.toFixed(1).replace(".", ","); }
+        $("vvStats").innerHTML =
+          statCard("", "DINHEIRO DE HOJE", fmtMoney(dayMoney), "preço médio de " + fmtMoney2(unitPrice) + " por dose × " + units + " doses no dia") +
+          statCard("", "DINHEIRO DA SEMANA", fmtMoney(week), "o gasto semanal das suas contas, confirmado por você no quadro abaixo") +
+          statCard("", "DINHEIRO DO MÊS", fmtMoney(monthMoney), fmtMoney(yearMoney) + " por ano ÷ 12 meses") +
+          statCard("", "DINHEIRO DO ANO", fmtMoney(yearMoney), fmtMoney(week) + " por semana × 52 semanas") +
+          statCard("gold", "AÇÚCAR NO MÊS", kgStr(kgMonth) + " kg", fmtNum(gramsDay) + " g por dia × 30 dias, cerca de " + fmtNum(spoonsDay * 30) + " colheres de chá") +
+          statCard("gold", "AÇÚCAR NO ANO", kgStr(kgYear) + " kg", fmtNum(spoonsDay) + " colheres de chá por dia virando peso de verdade em 12 meses") +
+          statCard("blood wide", "AÇÚCAR NA VIDA · " + kgStr(kgLife) + " kg", fmtMoney(lifeMoney) + " em doces", kgStr(kgYear) + " kg por ano × " + years + anoTxt + " de hábito, e " + fmtNum(kcalDay * 365) + " kcal de açúcar por ano, na estimativa do seu perfil");
+        buildEditForm(sub, quiz, week, unitPrice);
+        var totDoses = 0, totResisted = 0, logDays = 0, cleanDays = 0;
+        Object.keys(user.logs || {}).forEach(function(k){
+          var l = user.logs[k]; logDays++;
+          totDoses += (l.smoked || 0);
+          totResisted += (l.resisted || 0);
+          if((l.smoked || 0) === 0) cleanDays++;
+        });
+        var realSpent = totDoses * unitPrice;
+        var realSaved = cleanDays * dayMoney;
+        var startTxt = user.startDate ? "desde " + user.startDate.split("-").reverse().join("/") : "desde o primeiro registro";
+        $("vvReal").innerHTML =
+          statCard("blood", "DOSES REGISTRADAS", fmtNum(totDoses), "soma de todos os seus registros, " + startTxt) +
+          statCard("mint", "VONTADES VENCIDAS", fmtNum(totResisted), "cada vontade vencida enfraquece a próxima") +
+          statCard("", "GASTO DE VERDADE NO APP", fmtMoney(realSpent), fmtNum(totDoses) + " registradas × " + fmtMoney2(unitPrice) + " por dose") +
+          statCard("mint", "ECONOMIA DOS DIAS SEM AÇÚCAR", fmtMoney(realSaved), cleanDays + (cleanDays === 1 ? " dia sem açúcar registrado" : " dias sem açúcar registrados") + " de " + logDays + (logDays === 1 ? " dia registrado" : " dias registrados"));
+        $("vvFuture").innerHTML =
+          statCard("", "EM 1 ANO", fmtMoney(yearMoney), "mais " + fmtNum(units * 365) + " doses e " + kgStr(kgYear) + " kg de açúcar se nada mudar") +
+          statCard("", "EM 5 ANOS", fmtMoney(yearMoney * 5), "mais " + kgStr(kgYear * 5) + " kg de açúcar se nada mudar") +
+          statCard("blood wide", "EM 10 ANOS", fmtMoney(yearMoney * 10), "mais " + kgStr(kgYear * 10) + " kg de açúcar e " + fmtNum(kcalDay * 365 * 10) + " kcal só de doce, na média ilustrativa") +
+          statCard("mint wide", "SE PARAR HOJE", fmtMoney(yearMoney) + " de volta em 1 ano", "e " + kgStr(kgYear) + " kg de açúcar a menos no corpo por ano, deixando de consumir " + fmtNum(units * 365) + " doses por ano. A glicose do painel mostra o resto.");
+        $("vvPain").innerHTML =
+          painRow("onda", fmtNum(lifeDoses) + " doses de açúcar", "já passaram pelo seu corpo em " + years + anoTxt + ". Cada uma empurra a glicose para cima de uma vez e cobra a queda logo depois: é esse sobe e desce que cansa, inflama e alimenta a próxima vontade.") +
+          painRow("peso", kgStr(kgLife) + " kg de açúcar", "é o peso estimado do que já entrou em " + years + anoTxt + ". O que o corpo não queima na hora vira estoque, gordura, principalmente na barriga. Cada dia sem açúcar para de aumentar esta conta.") +
+          painRow("bolt", fmtNum(kcalDay) + " kcal por dia", "só de açúcar, na média ilustrativa. É energia que sobe rápido e some rápido: pico, queda, cansaço e fome de novo. Energia estável vem do outro caminho, e ele começa hoje.") +
+          painRow("wallet", fmtMoney(lifeMoney) + " que não volta", "saiu do seu bolso para sempre com doces, refrigerante e sobremesa. Só neste mês são " + fmtMoney(monthMoney) + " indo embora no mesmo ritmo, enquanto você lê isto.") +
+          painRow("cal", fmtNum(years * 365) + " dias de ritual", "acordando com o mesmo primeiro doce há " + years + anoTxt + ". A partir de agora o DANTE conta os dias ao contrário: cada dia sem açúcar é um dia seu de volta.");
+      }
       function renderVeja(){
         var user = currentUser(); if(!user || !user.quiz) return;
         var sub = substanceById(user.substance), quiz = user.quiz;
+        if(sub.id === "acucar"){ renderVejaSugar(user, sub, quiz); return; }
+        $("vvTitle").textContent = "VEJA VOCÊ HOJE";
+        $("vvSub").textContent = "Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.";
+        $("vvDisclaimer").textContent = "O passado usa a estimativa do seu perfil e o presente usa os seus registros. O tempo de vida é média ilustrativa, cerca de 11 min por unidade, e serve para enxergar o tamanho do hábito: não é sentença nem diagnóstico.";
         var units = Math.max(1, Math.round(dailyUnits(sub, quiz)));
         var years = Math.max(1, quiz.years || 1);
         var itemName = sub.item || sub.unit;
@@ -4253,16 +4834,38 @@
         { tag:"6 MESES", days:180, t:"6 meses limpos", d:"O pulmão já eliminou boa parte do alcatrão acumulado. Respiração funda e calma." },
         { tag:"1 ANO", days:365, t:"1 ano como não fumante", d:"O risco de doença cardíaca cai para cerca de metade do de um fumante." }
       ];
+      var SUGAR_MILESTONES = [
+        { tag:"2 H", days:0, t:"2 horas sem açúcar", d:"O pico da última dose já desceu. A próxima vontade é só a queda pedindo reposição." },
+        { tag:"24 H", days:1, t:"24 horas sem açúcar", d:"Um dia inteiro sem pico forçado: a glicose passa o dia mais perto da zona estável." },
+        { tag:"72 H", days:3, t:"72 horas sem açúcar", d:"A fissura costuma fazer seu pico aqui. Depois deste ponto, ela desce e espaça." },
+        { tag:"7 DIAS", days:7, t:"1 semana sem açúcar", d:"O paladar muda: o que era normal começa a parecer doce demais. Energia mais firme ao longo do dia." },
+        { tag:"14 DIAS", days:14, t:"14 dias sem açúcar: FASE ESSENCIAL COMPLETA", d:"Você venceu a fase que decide tudo. A curva já mora perto da zona estável." },
+        { tag:"21 DIAS", days:21, t:"3 semanas sem açúcar", d:"Sono e disposição costumam responder: menos queda depois das refeições, menos fome fora de hora." },
+        { tag:"1 MÊS", days:30, t:"1 mês sem açúcar", d:"Um mês de glicose estável: o corpo trabalha sem o sobe e desce diário das doses." },
+        { tag:"3 MESES", days:90, t:"3 meses sem açúcar", d:"O ritual antigo perdeu a força. Doce virou exceção escolhida, não piloto automático." },
+        { tag:"6 MESES", days:180, t:"6 meses sem açúcar", d:"Metade de um ano de energia estável e de quilos de açúcar que não entraram." },
+        { tag:"1 ANO", days:365, t:"1 ano sem açúcar", d:"Um ano inteiro vivendo sem o ciclo do pico e da queda. Liberdade mantida, um dia de cada vez." }
+      ];
       function renderMapa(){
         var user = currentUser(); if(!user) return;
+        var sugar = isSugarUser(user);
         var ml = $("mapLung");
-        ml.innerHTML = buildLungSVG(user.damage ? user.damage.level : 2, "map", false);
-        ml.className = "lung-art br-calm";
         var j = journey(user);
+        if(sugar){
+          $("mapTitle").textContent = "MAPA DA JORNADA";
+          $("mapSub").textContent = "Sua vida sem açúcar, fase a fase: da curva em picos à glicose estável.";
+          ml.innerHTML = buildGlucoseSVG(user.damage ? user.damage.level : 2, j.health, glucoseNow(user, j), j.streak, false);
+          ml.className = "lung-art glucose-art";
+        } else {
+          $("mapTitle").textContent = "MAPA DA JORNADA";
+          $("mapSub").textContent = "Sua vida como não fumante, fase a fase.";
+          ml.innerHTML = buildLungSVG(user.damage ? user.damage.level : 2, "map", false);
+          ml.className = "lung-art br-calm";
+        }
         var elapsed = j.streak + (j.todayLog && j.todayLog.smoked === 0 ? 1 : 0);
         var trail = $("trail"); trail.innerHTML = "";
         var nowSet = false;
-        MILESTONES.forEach(function(m){
+        (sugar ? SUGAR_MILESTONES : MILESTONES).forEach(function(m){
           var done = elapsed > m.days || (m.days === 0 && j.totalDays >= 0 && elapsed >= 1);
           if(m.days === 0) done = elapsed >= 1;
           var isNow = !done && !nowSet; if(isNow) nowSet = true;
@@ -4274,23 +4877,49 @@
       }
 
       /* ================= analysis ================= */
+      var SUGAR_DAMAGE_NAMES = ["INSTABILIDADE LEVE","INSTABILIDADE MODERADA","INSTABILIDADE ALTA","INSTABILIDADE SEVERA","INSTABILIDADE CRÍTICA"];
+      var SUGAR_FINDINGS = [
+        ["Picos pequenos depois das refeições, com descida rápida de volta à zona estável.","A fissura ainda é fraca e espaçada: é o melhor momento possível para cortar.","A energia do dia ainda rende bem entre uma refeição e outra."],
+        ["Picos claros depois das doses, com a queda cobrando cansaço em seguida.","A vontade de doce já aparece em horários previsíveis do dia.","O corpo já trabalha com insulina em ritmo acelerado para compensar."],
+        ["Curva em sobe e desce o dia inteiro: pico, queda, fissura, nova dose.","Cansaço depois de comer e fome fora de hora já fazem parte da rotina.","O açúcar acumulado vira estoque: a barriga é o primeiro lugar onde ele aparece."],
+        ["Picos altos e frequentes, com quedas que derrubam energia e humor.","A fissura manda no dia: os horários dela viraram os seus horários.","Sono, pele e disposição já pagam a conta do ciclo todos os dias."],
+        ["Glicose em montanha russa do acordar ao deitar, quase sem passar pela zona estável.","O corpo vive entre o pico e a queda: energia, peso e humor reféns do próximo doce.","É o retrato estimado de um hábito que pede acompanhamento de saúde de verdade, além do hábito."]
+      ];
       function renderAnalysis(){
         var user = currentUser(); if(!user || !user.damage) return;
         var level = user.damage.level;
         var art = $("analysisArt");
-        art.innerHTML = buildSceneHTML(sceneStateForLevel(level));
-        art.className = "lung-art analysis-art";
-        clearExplore(art, $("analysisInfo"));
-        setupSceneExplore(art, $("analysisInfo"));
         var badge = $("damageBadge");
-        badge.textContent = DAMAGE_NAMES[level];
         badge.style.background = ["#2fae8c","#C9930A","#FF7B00","#D7263D","#7A0E1E"][level];
         var fl = $("findingsList"); fl.innerHTML = "";
+        var sub = substanceById(user.substance);
+        clearExplore(art, $("analysisInfo"));
+        if(sub.id === "acucar"){
+          var jA = journey(user);
+          $("analysisTitle").innerHTML = "É ASSIM QUE A SUA<br />GLICOSE PODE ESTAR";
+          art.innerHTML = buildGlucoseSVG(level, jA.health, glucoseNow(user, jA), 0, true);
+          art.className = "lung-art analysis-art glucose-art";
+          setupGlucoseExplore(art, $("analysisInfo"));
+          badge.textContent = SUGAR_DAMAGE_NAMES[level];
+          SUGAR_FINDINGS[level].forEach(function(f){
+            var li = document.createElement("li"); li.textContent = f; fl.appendChild(li);
+          });
+          $("analysisSub").textContent = "Baseado em " + Math.round(user.damage.unitsPerDay) + " doses/dia × " + (user.quiz.years || 1) + " anos de hábito" + (user.damage.symptoms ? ", com " + user.damage.symptoms + (user.damage.symptoms === 1 ? " sintoma relatado" : " sintomas relatados") : "") + ". Toque na curva, no pico, na zona estável e no medidor para entender cada parte.";
+          $("analysisDisclaimer").textContent = "Curva ilustrativa das suas respostas, estimativa de hábito. Não é medição, diagnóstico nem orientação médica: quem acompanha diabetes ou pré diabetes segue o próprio médico, os próprios exames e o próprio tratamento.";
+          $("toPanelBtn").textContent = "VER MINHA GLICOSE VIVA";
+          return;
+        }
+        $("analysisTitle").innerHTML = "É ASSIM QUE O SEU<br />PULMÃO PODE ESTAR";
+        art.innerHTML = buildSceneHTML(sceneStateForLevel(level));
+        art.className = "lung-art analysis-art";
+        setupSceneExplore(art, $("analysisInfo"));
+        badge.textContent = DAMAGE_NAMES[level];
         DAMAGE_FINDINGS[level].forEach(function(f){
           var li = document.createElement("li"); li.textContent = f; fl.appendChild(li);
         });
-        var sub = substanceById(user.substance);
         $("analysisSub").textContent = "Baseado em " + user.damage.unitsPerDay + " " + sub.unit + "/dia × " + (user.quiz.years || 1) + " anos de uso" + (user.damage.symptoms ? ", com " + user.damage.symptoms + (user.damage.symptoms === 1 ? " sintoma relatado" : " sintomas relatados") : "") + ". Toque em qualquer lugar da cena para ver o que é cada elemento por dentro.";
+        $("analysisDisclaimer").textContent = "Imagem ilustrativa das suas respostas. Não é diagnóstico médico.";
+        $("toPanelBtn").textContent = "VER MEU PULMÃO VIVO";
       }
       $("toPanelBtn").addEventListener("click", function(){
         show("screen-app"); setTab("panel"); renderPanel(); initChat();
@@ -4327,6 +4956,17 @@
           g.fillStyle = "#7A9A4D"; g.fillRect(8,-1,5,3);
           g.fillStyle = "#FF7B00"; g.fillRect(-4,-1,4,5); g.fillStyle = "#FFC300"; g.fillRect(-3,0,2,2);
           g.restore();
+        } else if(id === "acucar"){
+          /* cubos de açúcar com uma bala rosa ao lado */
+          g.fillStyle = "#F4F6FF"; g.fillRect(6,24,20,20);
+          g.fillStyle = "#DDE6F7"; g.fillRect(6,24,20,5);
+          g.strokeStyle = "#9FB2D8"; g.lineWidth = 2; g.strokeRect(7,25,18,18);
+          g.fillStyle = "#EDF1FD"; g.fillRect(22,14,20,20);
+          g.fillStyle = "#D3DEF2"; g.fillRect(22,14,20,5);
+          g.strokeRect(23,15,18,18);
+          g.fillStyle = "#F26076"; g.beginPath(); g.arc(48,34,7,0,7); g.fill();
+          g.fillStyle = "#FF8FA3"; g.beginPath(); g.arc(46,32,2.6,0,7); g.fill();
+          g.fillStyle = "#F26076"; g.beginPath(); g.moveTo(55,34); g.lineTo(62,29); g.lineTo(62,39); g.closePath(); g.fill();
         } else if(id === "charuto"){
           g.save(); g.translate(8,20); g.rotate(-0.1);
           g.fillStyle = "#6B4226"; g.fillRect(0,0,40,11);
@@ -4380,7 +5020,7 @@
             return '<button type="button" class="sym-chip' + (sel.indexOf(o) >= 0 ? " sel" : "") + '" data-opt="' + o + '">' + o + '</button>';
           }).join("") + "</div>";
         }
-        inner += '<div class="quiz-nav">' + (idx > 0 ? '<button type="button" class="btn btn-ghost" id="qBack">VOLTAR</button>' : '') + '<button type="button" class="btn" id="qNext" style="background:var(--gold);">' + (idx === qs.length - 1 ? "VER MEU PULMÃO" : "CONTINUAR") + "</button></div>";
+        inner += '<div class="quiz-nav">' + (idx > 0 ? '<button type="button" class="btn btn-ghost" id="qBack">VOLTAR</button>' : '') + '<button type="button" class="btn" id="qNext" style="background:var(--gold);">' + (idx === qs.length - 1 ? (pendingSubstance.id === "acucar" ? "VER MINHA GLICOSE" : "VER MEU PULMÃO") : "CONTINUAR") + "</button></div>";
         card.innerHTML = inner;
         var step = q.step || 1;
         if(q.type === "num"){
@@ -4417,6 +5057,12 @@
         var answers = quizState.answers;
         var dmg = computeDamage(pendingSubstance, answers);
         updateUser(function(u){
+          /* montando o ambiente do OUTRO vício: o ambiente atual é
+             guardado inteiro em envAlt antes de ser substituído,
+             para a pessoa trocar de volta sem perder nada */
+          if(u.substance && envFamilyOf(u.substance) !== envFamilyOf(pendingSubstance.id) && !u.envAlt){
+            u.envAlt = { substance:u.substance, quiz:u.quiz, damage:u.damage, logs:u.logs || {}, startDate:u.startDate, commits:u.commits || {} };
+          }
           u.substance = pendingSubstance.id;
           u.quiz = answers;
           u.damage = dmg;
@@ -4541,7 +5187,7 @@
         users.slice().reverse().forEach(function(u){
           var div = document.createElement("div");
           div.className = "adm-user";
-          var meta = "desde " + (u.createdAt || "o início") + (u.substance ? " · fuma " + substanceById(u.substance).name : " · ainda não respondeu o questionário") + (u.provider === "google" ? " · via Google" : "");
+          var meta = "desde " + (u.createdAt || "o início") + (u.substance ? (isSugarId(u.substance) ? " · corta o açúcar" : " · fuma " + substanceById(u.substance).name) : " · ainda não respondeu o questionário") + (u.provider === "google" ? " · via Google" : "");
           div.innerHTML = '<div class="au-name"></div><div class="au-mail"></div><div class="au-meta"></div>';
           div.querySelector(".au-name").textContent = u.name;
           div.querySelector(".au-mail").textContent = u.email;
@@ -4575,6 +5221,8 @@
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>',
         create: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
         audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4L15.5 12z" fill="currentColor" stroke="none"/></svg>',
+        support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5 4.5 5.3v6.1c0 4.9 3.2 9 7.5 10.6 4.3-1.6 7.5-5.7 7.5-10.6V5.3z"/><path d="m8.8 11.6 2.3 2.3 4.2-4.4"/></svg>',
+        supportFull: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 4.5 5.3v6.1c0 4.9 3.2 9 7.5 10.6 4.3-1.6 7.5-5.7 7.5-10.6V5.3zm-3.2 9.1 2.3 2.3 4.2-4.4 1.4 1.4-5.6 5.8-3.7-3.7z"/></svg>',
         heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.4.9 4.3 2.3C12.9 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>',
         heartFull: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.4.9 4.3 2.3C12.9 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>',
         comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.6-.3-3.7-.8L3 21l1.8-5.8A8.5 8.5 0 1 1 21 11.5z"/></svg>',
@@ -4623,7 +5271,37 @@
         if(!s.saves) s.saves = {};
         if(!s.seen) s.seen = {};
         if(!s.affinity) s.affinity = {};
+        if(!s.notifs) s.notifs = {};
         return s;
+      }
+      /* ---------- notificações da rede ----------
+         Tudo que acontece com a pessoa na rede vira notificação:
+         apoiaram o post dela, comentaram, marcaram, começaram a
+         seguir e post novo de quem ela segue. As não lidas somam no
+         MESMO contador do sino do cabeçalho, junto com as do
+         assistente. Abrir a central de notificações zera a parte
+         da rede. A rede é UMA só para todos os ambientes: quem está
+         no pulmão e quem está na glicose se encontram aqui. */
+      function socNotify(soc, to, type, actor, postId, text){
+        if(!to || !actor || to === actor) return;
+        if(!soc.notifs[to]) soc.notifs[to] = [];
+        soc.notifs[to].unshift({ id:"n" + Date.now() + Math.floor(Math.random() * 999), type:type, actor:actor, post:postId || null, text:text || "", ts:Date.now(), read:false });
+        if(soc.notifs[to].length > 60) soc.notifs[to].length = 60;
+      }
+      function socUnreadNotifCount(soc, email){
+        if(!email) return 0;
+        return (soc.notifs[email] || []).filter(function(n){ return !n.read; }).length;
+      }
+      function socSupportCount(post){
+        var n = 0;
+        Object.keys(post.reactions || {}).forEach(function(k){
+          if(post.reactions[k] === "apoio" || post.reactions[k] === "curtir") n++;
+        });
+        return n;
+      }
+      function socSupportedBy(post, email){
+        var r = post.reactions ? post.reactions[email] : null;
+        return r === "apoio" || r === "curtir";
       }
       function saveSocial(s){
         try { localStorage.setItem(LS_SOCIAL, JSON.stringify(s)); return true; }
@@ -4665,9 +5343,20 @@
         socLungSeq++;
         return '<span class="mini-lung">' + buildLungSVG(level, "soc" + socLungSeq + "z", false) + '</span>';
       }
+      function socMiniEnvHTML(user){
+        /* o selo mostra o ambiente de cada pessoa: pulmão para quem
+           fuma, glicose para quem está cortando o açúcar */
+        if(isSugarUser(user)) return '<span class="mini-glu">' + buildGlucoseMiniSVG(user.damage ? user.damage.level : 2) + '</span>';
+        return socMiniLungHTML(user);
+      }
       function socBadgeHTML(user){
         if(!user) return "";
         var j = journey(user);
+        if(isSugarUser(user)){
+          return '<span class="dante-badge">' + socMiniEnvHTML(user)
+            + '<span class="db-pct">' + j.health + '%</span>'
+            + '<span class="db-lab">ESTABILIDADE<br/>DA GLICOSE</span></span>';
+        }
         return '<span class="dante-badge">' + socMiniLungHTML(user)
           + '<span class="db-pct">' + j.health + '%</span>'
           + '<span class="db-lab">SAÚDE DO<br/>PULMÃO</span></span>';
@@ -4729,7 +5418,7 @@
       }
 
       /* ---------- algoritmo de aprendizado ---------- */
-      var AFF_WEIGHTS = { visita:1, story:1, curtir:2, reacao:3, salvar:4, comentar:5, seguir:8 };
+      var AFF_WEIGHTS = { visita:1, story:1, curtir:2, apoio:3, reacao:3, salvar:4, comentar:5, seguir:8 };
       function socAffGet(soc, me, other){
         if(!me || !other || me === other) return 0;
         var mine = soc.affinity[me] || {};
@@ -4792,14 +5481,14 @@
       }
 
       /* ---------- navegação interna da rede ---------- */
-      var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView" };
+      var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView", notif:"socNotifView" };
       function socShowView(view, title){
         Object.keys(SOC_VIEWS).forEach(function(k){
           $(SOC_VIEWS[k]).classList.toggle("hidden", k !== view);
         });
         if(title) $("socialTitle").textContent = title;
         $("socialBody").scrollTop = 0;
-        var navKey = view === "post" || view === "list" || view === "hl" ? "profile" : view;
+        var navKey = view === "post" || view === "list" || view === "hl" || view === "notif" ? "profile" : view;
         socNav = navKey;
         $("socNavHome").classList.toggle("on", navKey === "feed");
         $("socNavSearch").classList.toggle("on", navKey === "explore");
@@ -4841,6 +5530,47 @@
         socShowView("profile", socProfileEmail === me.email ? "Perfil" : socName(socProfileEmail));
       }
 
+      /* ---------- central de notificações da rede ---------- */
+      function socNotifText(n){
+        var nome = socName(n.actor);
+        if(n.type === "apoio") return "<b>" + socEsc(nome) + "</b> apoiou a sua publicação.";
+        if(n.type === "comentario") return "<b>" + socEsc(nome) + "</b> comentou na sua publicação" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
+        if(n.type === "seguir") return "<b>" + socEsc(nome) + "</b> começou a seguir você.";
+        if(n.type === "marcacao") return "<b>" + socEsc(nome) + "</b> marcou você em uma publicação.";
+        if(n.type === "post") return "<b>" + socEsc(nome) + "</b> publicou algo novo.";
+        return "<b>" + socEsc(nome) + "</b> interagiu com você na rede.";
+      }
+      function renderSocNotifs(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var list = soc.notifs[me.email] || [];
+        var h = "";
+        if(!list.length){
+          h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, começar a te seguir ou publicar algo novo, aparece aqui.</div>';
+        } else {
+          h = list.map(function(n){
+            return '<button type="button" class="notif-row' + (n.read ? "" : " unread") + '" data-act="notif-open" data-ntype="' + n.type + '" data-post="' + (n.post || "") + '" data-actor="' + socEsc(n.actor) + '">'
+              + socAvatarHTML(soc, n.actor, "sm")
+              + '<span class="n-txt">' + socNotifText(n) + '<span class="n-time">' + socTimeAgo(n.ts) + '</span></span>'
+              + (n.read ? "" : '<span class="n-dot"></span>')
+              + '</button>';
+          }).join("");
+        }
+        $("socNotifView").innerHTML = h;
+      }
+      function socGoNotifs(){
+        renderSocNotifs();
+        socShowView("notif", "Notificações");
+        /* abrir a central marca tudo como lido e zera a parte da
+           rede no contador único do sino */
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var changed = false;
+        (soc.notifs[me.email] || []).forEach(function(n){ if(!n.read){ n.read = true; changed = true; } });
+        if(changed) saveSocial(soc);
+        updateChatBadge();
+      }
+
       /* ---------- post no padrão do Instagram ---------- */
       function socReactCount(post, type){
         var n = 0;
@@ -4849,9 +5579,8 @@
       }
       function socPostHTML(post, soc, me){
         var author = userByEmail(post.email);
-        var liked = post.reactions && post.reactions[me] === "curtir";
+        var supported = socSupportedBy(post, me);
         var saved = socSavedSet(soc, me)[post.id];
-        var likes = socReactCount(post, "curtir");
         var nCom = (post.comments || []).length;
         var h = '<article class="ig-post" data-post-card="' + post.id + '">';
         h += '<div class="ig-post-head" data-act="open-user" data-email="' + socEsc(post.email) + '">'
@@ -4862,7 +5591,7 @@
         if(post.type === "img" && post.img) h += '<img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '" />';
         if(post.type === "audio" && post.audio) h += '<div class="ig-post-audio"><audio controls preload="metadata" src="' + post.audio + '"></audio></div>';
         h += '<div class="ig-actions">'
-          + '<button type="button" class="ig-act' + (liked ? " liked" : "") + '" data-act="react" data-type="curtir" data-post="' + post.id + '" aria-label="Curtir">' + (liked ? IG.heartFull : IG.heart) + '</button>'
+          + '<button type="button" class="ig-act support' + (supported ? " on" : "") + '" data-act="react" data-type="apoio" data-post="' + post.id + '" aria-label="' + (supported ? "Apoiado: tocar para retirar o apoio" : "Eu apoio") + '">' + (supported ? IG.supportFull : IG.support) + '<span class="sup-lab">' + (supported ? "APOIADO" : "EU APOIO") + '</span></button>'
           + '<button type="button" class="ig-act" data-act="toggle-comments" data-post="' + post.id + '" aria-label="Comentar">' + IG.comment + '</button>'
           + '<button type="button" class="ig-act" data-act="send-post" data-post="' + post.id + '" aria-label="Enviar">' + IG.send + '</button>'
           + '<span class="spacer"></span>'
@@ -4879,12 +5608,12 @@
         return h;
       }
       function socLikesHTML(post){
-        var likes = socReactCount(post, "curtir");
-        if(!likes) return "";
+        var apoios = socSupportCount(post);
+        if(!apoios) return "";
         var first = null;
-        Object.keys(post.reactions || {}).forEach(function(k){ if(post.reactions[k] === "curtir" && !first) first = k; });
-        if(likes === 1) return '<div class="ig-likes">Curtido por ' + socEsc(socName(first)) + '</div>';
-        return '<div class="ig-likes">' + likes + ' curtidas</div>';
+        Object.keys(post.reactions || {}).forEach(function(k){ if((post.reactions[k] === "apoio" || post.reactions[k] === "curtir") && !first) first = k; });
+        if(apoios === 1) return '<div class="ig-likes">Apoiado por ' + socEsc(socName(first)) + '</div>';
+        return '<div class="ig-likes">' + apoios + ' apoios</div>';
       }
       function socExtraHTML(post, me){
         var mine = post.reactions ? post.reactions[me] : null;
@@ -5049,21 +5778,59 @@
         if(!me || me.email !== ADMIN_EMAIL) return "";
         var users = loadUsers();
         var h = '<div class="soc-sec-title" style="color:var(--gold-l);">ADMINISTRAÇÃO</div>';
-        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa.</p>';
-        users.slice().reverse().forEach(function(u){
-          var j = journey(u);
-          var logs = u.logs || {};
-          var keys = Object.keys(logs);
-          var smoked = 0, resisted = 0;
-          keys.forEach(function(k){ smoked += logs[k].smoked || 0; resisted += logs[k].resisted || 0; });
-          h += '<div class="soc-adm-user">' + socMiniLungHTML(u)
-            + '<div class="ad-info"><div class="ad-name">' + socEsc(u.name) + '</div>'
-            + '<div class="ad-mail">' + socEsc(u.email) + '</div>'
-            + '<div class="ad-stats">' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no app" : " dias no app") + " · " + j.streak + (j.streak === 1 ? " dia limpo seguido" : " dias limpos seguidos") + '<br/>'
-            + keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + " fumados · " + resisted + " vontades vencidas</div></div>"
-            + '<div class="ad-health">' + j.health + '%<small>SAÚDE</small></div></div>';
+        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa, separadas por ambiente.</p>';
+        [["smoke", "AMBIENTE DO PULMÃO · PARAR DE FUMAR"], ["sugar", "AMBIENTE DA GLICOSE · CORTAR O AÇÚCAR"]].forEach(function(grp){
+          var list = users.filter(function(u){ return envFamilyOf(u.substance) === grp[0]; });
+          if(!list.length) return;
+          var sugarGrp = grp[0] === "sugar";
+          h += '<div class="soc-sec-title">' + grp[1] + " · " + list.length + (list.length === 1 ? " conta" : " contas") + '</div>';
+          list.slice().reverse().forEach(function(u){
+            var j = journey(u);
+            var logs = u.logs || {};
+            var keys = Object.keys(logs);
+            var smoked = 0, resisted = 0;
+            keys.forEach(function(k){ smoked += logs[k].smoked || 0; resisted += logs[k].resisted || 0; });
+            h += '<div class="soc-adm-user">' + socMiniEnvHTML(u)
+              + '<div class="ad-info"><div class="ad-name">' + socEsc(u.name) + '</div>'
+              + '<div class="ad-mail">' + socEsc(u.email) + '</div>'
+              + '<div class="ad-stats">' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no app" : " dias no app") + " · " + j.streak + (j.streak === 1 ? (sugarGrp ? " dia sem açúcar seguido" : " dia limpo seguido") : (sugarGrp ? " dias sem açúcar seguidos" : " dias limpos seguidos")) + '<br/>'
+              + keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + (sugarGrp ? " doses · " : " fumados · ") + resisted + " vontades vencidas</div></div>"
+              + '<div class="ad-health">' + j.health + '%<small>' + (sugarGrp ? "ESTABILIDADE" : "SAÚDE") + '</small></div></div>';
+          });
         });
         return h;
+      }
+
+      /* ---------- troca de ambiente (os dados de cada vício separados) ---------- */
+      function envSnapshot(u){
+        return { substance:u.substance || null, quiz:u.quiz || null, damage:u.damage || null, logs:u.logs || {}, startDate:u.startDate || null, commits:u.commits || {} };
+      }
+      function applyEnvSnap(u, s){
+        u.substance = s.substance; u.quiz = s.quiz; u.damage = s.damage;
+        u.logs = s.logs || {}; u.startDate = s.startDate; u.commits = s.commits || {};
+      }
+      function switchEnv(){
+        var user = currentUser(); if(!user) return;
+        updateUser(function(u){
+          var cur = envSnapshot(u);
+          if(u.envAlt){
+            var alt = u.envAlt;
+            u.envAlt = cur;
+            applyEnvSnap(u, alt);
+          } else {
+            /* primeiro outro ambiente: guarda o atual e abre a
+               escolha do vício para montar o novo do zero */
+            u.envAlt = cur;
+            u.substance = null; u.quiz = null; u.damage = null; u.logs = {}; u.startDate = null;
+          }
+        });
+        closeSocial();
+        var u2 = currentUser();
+        if(u2 && u2.substance && u2.quiz){
+          show("screen-app"); setTab("panel"); renderPanel(); initChat();
+        } else {
+          renderSubstances(); show("screen-substance");
+        }
       }
 
       /* ---------- perfil no padrão do Instagram ---------- */
@@ -5096,13 +5863,28 @@
           + '</div></div>';
         h += '<div class="ig-name">' + socEsc(socName(email)) + '</div>';
         h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : (mine ? '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>' : '<span class="bio-hint">Ainda sem apresentação.</span>')) + '</div>';
-        if(u && j) h += '<div class="ig-badge-row">' + socBadgeHTML(u) + '<span class="ig-badge-note">' + j.streak + (j.streak === 1 ? " dia limpo" : " dias limpos") + ' · ' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE") + '</span></div>';
+        if(u && j) h += '<div class="ig-badge-row">' + socBadgeHTML(u) + '<span class="ig-badge-note">' + j.streak + (isSugarUser(u) ? (j.streak === 1 ? " dia sem açúcar" : " dias sem açúcar") : (j.streak === 1 ? " dia limpo" : " dias limpos")) + ' · ' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE") + '</span></div>';
         if(mine){
           h += '<div class="ig-prof-btns">'
             + '<button type="button" data-act="toggle-edit">Editar perfil</button>'
             + '<button type="button" data-act="share-profile">Compartilhar perfil</button>'
             + '<button type="button" data-act="open-saved">Salvos</button>'
             + '</div>';
+          var myUnread = socUnreadNotifCount(soc, me.email);
+          h += '<div class="ig-prof-btns">'
+            + '<button type="button" class="soc-notif-btn" data-act="open-notifs">Notificações' + (myUnread ? '<span class="soc-notif-count">' + myUnread + '</span>' : '') + '</button>'
+            + '</div>';
+          var famP = envFamilyOf(u ? u.substance : null);
+          var hasAlt = !!(me.envAlt && me.envAlt.substance);
+          var curAmb = famP === "sugar" ? "da glicose, cortando o açúcar" : "do pulmão, parando de fumar";
+          var otherAmb = famP === "sugar" ? "do pulmão" : "da glicose";
+          h += '<div class="env-box"><h4>AMBIENTE DO DANTE</h4><p>Você está no ambiente ' + curAmb + '. '
+            + (hasAlt
+              ? 'O ambiente ' + otherAmb + ' está salvo com todos os seus dados, registros e dias contados. Troque quando quiser, nada se perde.'
+              : 'Dá para montar o ambiente ' + otherAmb + ' também: os dados de cada vício ficam separados e você troca quando quiser.')
+            + '</p><button type="button" class="btn btn-ghost btn-sm" data-act="switch-env">'
+            + (hasAlt ? (famP === "sugar" ? "TROCAR PARA O AMBIENTE DO PULMÃO" : "TROCAR PARA O AMBIENTE DA GLICOSE") : (famP === "sugar" ? "MONTAR O AMBIENTE DO PULMÃO" : "MONTAR O AMBIENTE DA GLICOSE"))
+            + '</button></div>';
         } else {
           h += '<div class="ig-prof-btns">'
             + '<button type="button" class="follow-main' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "Seguindo" : "Seguir") + '</button>'
@@ -5469,13 +6251,24 @@
           var uS = userByEmail(target);
           var jS = uS ? journey(uS) : null;
           var txt = socName(target) + " no DANTE" + (profS.bio ? "\n" + profS.bio : "")
-            + (jS ? "\nSaúde do pulmão em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia limpo." : " dias limpos.") : "");
+            + (jS ? (isSugarUser(uS)
+              ? "\nEstabilidade da glicose em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia sem açúcar." : " dias sem açúcar.")
+              : "\nSaúde do pulmão em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia limpo." : " dias limpos.")) : "");
           if(navigator.clipboard && navigator.clipboard.writeText){
             navigator.clipboard.writeText(txt).then(function(){ socToast("Perfil copiado. Cole onde quiser compartilhar."); }, function(){ socToast(txt); });
           } else socToast(txt);
           return;
         }
         if(act === "open-saved"){ openSocSaved(); return; }
+        if(act === "open-notifs"){ socGoNotifs(); return; }
+        if(act === "notif-open"){
+          var nType = el.getAttribute("data-ntype"), nPost = el.getAttribute("data-post"), nActor = el.getAttribute("data-actor");
+          if(nType === "seguir"){ socGoProfile(nActor); return; }
+          if(nPost){ openSocPost(nPost); return; }
+          socGoProfile(nActor);
+          return;
+        }
+        if(act === "switch-env"){ switchEnv(); return; }
         if(act === "ptab"){
           socProfileTab = el.getAttribute("data-tab");
           renderSocProfile(socProfileEmail || me.email);
@@ -5486,12 +6279,14 @@
           if(!socPendingPostImg) return;
           var capEl = $("socPostCaption");
           var soc2 = loadSocial();
+          var newPid = "p" + Date.now() + Math.floor(Math.random() * 999);
           soc2.posts.push({
-            id:"p" + Date.now() + Math.floor(Math.random() * 999),
+            id: newPid,
             email: me.email, type:"img", img: socPendingPostImg, audio:null,
             caption: capEl ? capEl.value.trim().slice(0, 150) : "",
             ts: Date.now(), reactions:{}, comments:[], tagged:[]
           });
+          socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "post", me.email, newPid, ""); });
           if(saveSocial(soc2)){ socPendingPostImg = null; socProfileTab = "grid"; renderSocProfile(me.email); socToast("Publicação feita."); }
           else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
           return;
@@ -5502,12 +6297,14 @@
           if(!socRec.data){ socRecMsg("Grave o áudio primeiro, depois publique."); return; }
           var aCapEl = $("socAudioCaption");
           var soc3 = loadSocial();
+          var newAid = "p" + Date.now() + Math.floor(Math.random() * 999);
           soc3.posts.push({
-            id:"p" + Date.now() + Math.floor(Math.random() * 999),
+            id: newAid,
             email: me.email, type:"audio", img:null, audio: socRec.data,
             caption: aCapEl ? aCapEl.value.trim().slice(0, 150) : "",
             ts: Date.now(), reactions:{}, comments:[], tagged:[]
           });
+          socFollowersOf(soc3, me.email).forEach(function(f){ socNotify(soc3, f, "post", me.email, newAid, ""); });
           if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; socGoAudios(); socToast("Áudio publicado."); }
           else socRecMsg("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
           return;
@@ -5550,7 +6347,7 @@
           var list = socFollowing(soc4, me.email).slice();
           var ix3 = list.indexOf(target3);
           if(ix3 >= 0) list.splice(ix3, 1);
-          else { list.push(target3); socLearn(soc4, me.email, target3, "seguir"); }
+          else { list.push(target3); socLearn(soc4, me.email, target3, "seguir"); socNotify(soc4, target3, "seguir", me.email, null, ""); }
           soc4.follows[me.email] = list;
           if(saveSocial(soc4)) socRerender();
           return;
@@ -5561,11 +6358,24 @@
           var post = socFindPost(soc5, pid);
           if(!post) return;
           if(!post.reactions) post.reactions = {};
-          var adding = post.reactions[me.email] !== type;
-          if(adding){
-            post.reactions[me.email] = type;
-            socLearn(soc5, me.email, post.email, type === "curtir" ? "curtir" : "reacao");
-          } else delete post.reactions[me.email];
+          if(type === "apoio"){
+            /* EU APOIO: dois estados claros. Apertou e não estava
+               apoiando: APOIADO. Apertou de novo: DESAPOIADO, o apoio
+               sai e a contagem de apoios do post diminui. */
+            if(socSupportedBy(post, me.email)){
+              delete post.reactions[me.email];
+            } else {
+              post.reactions[me.email] = "apoio";
+              socLearn(soc5, me.email, post.email, "apoio");
+              socNotify(soc5, post.email, "apoio", me.email, pid, "");
+            }
+          } else {
+            var adding = post.reactions[me.email] !== type;
+            if(adding){
+              post.reactions[me.email] = type;
+              socLearn(soc5, me.email, post.email, "reacao");
+            } else delete post.reactions[me.email];
+          }
           if(saveSocial(soc5)) socRefreshPost(pid);
           return;
         }
@@ -5616,6 +6426,7 @@
           if(!post3.comments) post3.comments = [];
           post3.comments.push({ email: me.email, text: text.slice(0, 300), ts: Date.now() });
           socLearn(soc8, me.email, post3.email, "comentar");
+          socNotify(soc8, post3.email, "comentario", me.email, pid3, text.slice(0, 90));
           if(saveSocial(soc8)){
             socOpenComments[pid3] = true;
             socRefreshPost(pid3);
