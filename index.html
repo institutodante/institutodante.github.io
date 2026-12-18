@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.29" />
+    <meta name="dante-build" content="20261218.31" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -887,7 +887,7 @@
       .social-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
       /* ---------- navegação interna da rede, padrão Instagram ---------- */
       .ig-nav{
-        flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+        flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
         border-top:1px solid var(--line);background:rgba(10,10,19,.98);
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
       }
@@ -1031,6 +1031,40 @@
       }
       .ig-search input:focus{border-color:var(--gold);}
       .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:20px 14px 8px;}
+      /* ---------- aba Amigos: todas as pessoas da rede ---------- */
+      .people-search{padding:12px 14px 10px;position:sticky;top:0;background:rgba(10,10,19,.97);z-index:3;}
+      .people-search .ps-in{position:relative;}
+      .people-search .ps-ico{
+        position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;
+        color:var(--faint);pointer-events:none;display:flex;align-items:center;justify-content:center;
+      }
+      .people-search .ps-ico svg{width:20px;height:20px;display:block;}
+      .people-search input{
+        width:100%;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);
+        font-size:15px;padding:10px 14px 10px 42px;border-radius:11px;outline:none;min-height:46px;
+      }
+      .people-search input:focus{border-color:var(--gold);}
+      .people-note{font-size:13px;color:var(--faint);line-height:1.5;margin:2px 14px 6px;}
+      /* ---------- motor de engajamento: cartões vivos ---------- */
+      .soc-away{
+        border:2px solid var(--gold);border-radius:14px;background:rgba(29,24,7,.4);
+        padding:13px 14px;margin:14px 14px 4px;
+      }
+      .soc-away .aw-t{font-family:var(--disp);font-weight:900;font-size:12.5px;letter-spacing:.06em;color:var(--gold-l);}
+      .soc-away .aw-b{font-size:14px;line-height:1.55;color:var(--ink);margin-top:5px;}
+      .soc-away .aw-b b{font-family:var(--disp);font-weight:800;}
+      .soc-feed-card{
+        border:2px solid var(--gold);border-radius:14px;background:rgba(29,24,7,.35);
+        padding:12px 14px;margin:12px 14px 0;
+      }
+      .soc-feed-card .fc-t{font-family:var(--disp);font-weight:900;font-size:12px;letter-spacing:.06em;color:var(--gold-l);display:flex;align-items:center;gap:7px;}
+      .soc-feed-card .fc-t svg{width:16px;height:16px;flex:0 0 auto;}
+      .soc-feed-card .fc-b{font-size:14px;line-height:1.55;color:var(--ink);margin-top:5px;}
+      .soc-feed-card .fc-b b{font-family:var(--disp);font-weight:800;}
+      .soc-feed-card button.fc-go{
+        margin-top:9px;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
+        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
+      }
       .soc-person{display:flex;align-items:center;gap:11px;padding:9px 14px;}
       .soc-person .pe-info{flex:1;min-width:0;cursor:pointer;}
       .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1889,6 +1923,7 @@
         <div class="social-body" id="socialBody">
           <div id="socFeedView"></div>
           <div id="socExploreView" class="hidden"></div>
+          <div id="socPeopleView" class="hidden"></div>
           <div id="socAudiosView" class="hidden"></div>
           <div id="socProfileView" class="hidden"></div>
           <div id="socListView" class="hidden"></div>
@@ -1899,6 +1934,7 @@
         <nav class="ig-nav" id="socNav" aria-label="Navegação da rede">
           <button type="button" id="socNavHome" aria-label="Início"></button>
           <button type="button" id="socNavSearch" aria-label="Pesquisar e explorar"></button>
+          <button type="button" id="socNavPeople" aria-label="Amigos: todas as pessoas da rede"></button>
           <button type="button" id="socNavCreate" aria-label="Criar"></button>
           <button type="button" id="socNavAudio" aria-label="Áudios"></button>
           <button type="button" id="socNavProfile" aria-label="Seu perfil"></button>
@@ -1943,6 +1979,9 @@
       </div>
     </div>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
     (function(){
       "use strict";
@@ -2055,7 +2094,10 @@
         return order.map(function(em){ return byEmail[em]; });
       }
       function loadUsers(){ try { return unifyUsers(JSON.parse(localStorage.getItem(LS_USERS)) || []); } catch(e){ return []; } }
-      function saveUsers(u){ localStorage.setItem(LS_USERS, JSON.stringify(unifyUsers(u))); }
+      function saveUsers(u){
+        localStorage.setItem(LS_USERS, JSON.stringify(unifyUsers(u)));
+        if(typeof scheduleCloudSync === "function") scheduleCloudSync();
+      }
       function currentUser(){
         var email = normEmail(localStorage.getItem(LS_SESSION));
         if(!email) return null;
@@ -2073,6 +2115,439 @@
         var users = loadUsers();
         for(var i=0;i<users.length;i++) if(users[i].email === email) return users[i];
         return null;
+      }
+
+      /* ================= NUVEM: conta real no Firebase =================
+         O DANTE publicado fala com o Firebase do projeto dante-f24f9:
+         Authentication para a conta de verdade (e-mail e senha e
+         Google, na janela oficial) e Firestore para os dados. Os
+         valores abaixo são os identificadores públicos do cliente; a
+         segurança mora nas regras do banco, já publicadas.
+         ARQUITETURA: o aparelho continua sendo o cache que nunca
+         trava ninguém. Tudo funciona local como sempre; quando há
+         internet e conta conectada, o app empurra as mudanças para a
+         nuvem e puxa o que chegou de outros aparelhos, fundindo sem
+         apagar nada. Se o Firebase não carregar (sem internet ou
+         bloqueio), o app segue no modo local e sincroniza ao voltar.
+         users/{uid} guarda o perfil completo; users/{uid}/logs/{data}
+         guarda cada dia; social_profiles, social_posts,
+         social_comments, social_stories, social_follows e
+         social_notifications guardam a rede compartilhada. */
+      var FB_CONFIG = {
+        apiKey: "AIzaSyBGdsPI52SH4q-bg6eBkXTT2UsNmiu4Y_M",
+        authDomain: "dante-f24f9.firebaseapp.com",
+        projectId: "dante-f24f9",
+        storageBucket: "dante-f24f9.firebasestorage.app",
+        messagingSenderId: "104237796571",
+        appId: "1:104237796571:web:380673944cd96573c310fe"
+      };
+      var cloud = { ready:false, auth:null, db:null, uid:null, email:null, syncTimer:null, lastPull:0, applying:false };
+      var cloudUidByEmail = {};
+      function cloudInit(){
+        if(typeof firebase === "undefined" || !firebase.auth || !firebase.firestore) return;
+        try {
+          firebase.initializeApp(FB_CONFIG);
+          cloud.auth = firebase.auth();
+          cloud.db = firebase.firestore();
+          cloud.ready = true;
+          var tn = document.querySelector(".tiny-note");
+          if(tn) tn.textContent = "Conta de verdade, salva na nuvem: entre de qualquer aparelho com o mesmo e-mail e senha.";
+          cloud.auth.getRedirectResult().catch(function(){});
+          cloud.auth.onAuthStateChanged(function(fbu){ cloudOnAuth(fbu); });
+        } catch(e){ cloud.ready = false; }
+      }
+      function cloudErrMsg(err){
+        var code = err && err.code ? err.code : "";
+        if(code === "auth/email-already-in-use") return "Este e-mail já tem uma conta. Toque em Entrar e use a sua senha.";
+        if(code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "E-mail ou senha incorretos. Confira os dados ou crie a sua conta.";
+        if(code === "auth/weak-password") return "A senha precisa de pelo menos 6 caracteres.";
+        if(code === "auth/invalid-email") return "Digite um e-mail válido.";
+        if(code === "auth/network-request-failed") return "Sem conexão com a internet agora. Confira a conexão e tente de novo.";
+        if(code === "auth/too-many-requests") return "Muitas tentativas em seguida. Espere um pouco e tente de novo.";
+        if(code === "auth/popup-blocked") return "A janela do Google foi bloqueada. Libere as janelas deste site e tente de novo.";
+        return "Não foi possível agora. Tente de novo.";
+      }
+      function cloudOnAuth(fbu){
+        if(!fbu){ cloud.uid = null; cloud.email = null; return; }
+        cloud.uid = fbu.uid;
+        cloud.email = normEmail(fbu.email);
+        if(cloud.email) cloudUidByEmail[cloud.email] = fbu.uid;
+        cloudPullUser(fbu).then(function(){
+          var u = findUser(cloud.email);
+          if(!u) return;
+          var sess = normEmail(localStorage.getItem(LS_SESSION));
+          if(sess !== cloud.email){
+            localStorage.setItem(LS_SESSION, cloud.email);
+            afterLogin(u, true);
+          }
+          cloudPullSocial(true);
+          scheduleCloudSync();
+        });
+      }
+      function cloudSummaryOf(u){
+        var j = journey(u);
+        return { health: j.health, streak: j.streak, totalDays: j.totalDays };
+      }
+      function cloudMergeUser(fbu, remote, remoteLogs){
+        var email = normEmail(fbu.email);
+        if(!email) return null;
+        cloud.applying = true;
+        var users = loadUsers();
+        var local = null;
+        for(var i = 0; i < users.length; i++) if(users[i].email === email) local = users[i];
+        if(!local){
+          local = {
+            name: (remote && remote.name) || fbu.displayName || email.split("@")[0],
+            email: email, passHash: null, provider: "firebase", uid: fbu.uid,
+            createdAt: (remote && remote.createdAt) || todayKey(),
+            substance: (remote && remote.substance) || null,
+            quiz: (remote && remote.quiz) || null,
+            damage: (remote && remote.damage) || null,
+            startDate: (remote && remote.startDate) || null,
+            logs: remoteLogs || {},
+            chat: (remote && remote.chat) || [],
+            chatFlags: (remote && remote.chatFlags) || {},
+            chatUnread: (remote && remote.chatUnread) || 0
+          };
+          users.push(local);
+        } else {
+          /* MIGRAÇÃO E FUSÃO: o que existe neste aparelho sobe para a
+             nuvem e o que já está na nuvem entra aqui, sem apagar
+             nada dos dois lados. Campo que falta de um lado vem do
+             outro; registro de dia que existe nos dois fica com o
+             deste aparelho, onde a atividade recente acontece. */
+          local.uid = fbu.uid;
+          if(!local.name && remote && remote.name) local.name = remote.name;
+          if(!local.substance && remote && remote.substance){
+            local.substance = remote.substance;
+            local.quiz = remote.quiz || local.quiz;
+            local.damage = remote.damage || local.damage;
+            local.startDate = remote.startDate || local.startDate;
+          }
+          var mergedLogs = {};
+          Object.keys(remoteLogs || {}).forEach(function(k){ mergedLogs[k] = remoteLogs[k]; });
+          Object.keys(local.logs || {}).forEach(function(k){ mergedLogs[k] = local.logs[k]; });
+          local.logs = mergedLogs;
+          var seenChat = {}, mergedChat = [];
+          ((remote && remote.chat) || []).concat(local.chat || []).forEach(function(m){
+            var key = (m.ts || 0) + "|" + (m.r || "") + "|" + String(m.t || "").slice(0, 60);
+            if(seenChat[key]) return;
+            seenChat[key] = true;
+            mergedChat.push(m);
+          });
+          mergedChat.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+          local.chat = mergedChat;
+          var flags = {};
+          Object.keys((remote && remote.chatFlags) || {}).forEach(function(k){ flags[k] = remote.chatFlags[k]; });
+          Object.keys(local.chatFlags || {}).forEach(function(k){ flags[k] = local.chatFlags[k]; });
+          local.chatFlags = flags;
+        }
+        saveUsers(users);
+        cloud.applying = false;
+        return local;
+      }
+      function cloudPullUser(fbu){
+        if(!cloud.db || !fbu) return Promise.resolve();
+        var ref = cloud.db.collection("users").doc(fbu.uid);
+        return ref.get().then(function(snap){
+          var remote = snap.exists ? snap.data() : null;
+          return ref.collection("logs").get().then(function(lsnap){
+            var remoteLogs = {};
+            lsnap.forEach(function(d){ remoteLogs[d.id] = d.data(); });
+            cloudMergeUser(fbu, remote, remoteLogs);
+          }).catch(function(){ cloudMergeUser(fbu, remote, {}); });
+        }).catch(function(){ /* sem internet: segue com o cache do aparelho */ });
+      }
+      function cloudPushUser(u){
+        if(!cloud.ready || !cloud.db || !cloud.uid || !u || normEmail(u.email) !== cloud.email) return;
+        var data = {
+          name: u.name || "", email: u.email,
+          substance: u.substance || null, quiz: u.quiz || null,
+          damage: u.damage || null, startDate: u.startDate || null,
+          createdAt: u.createdAt || todayKey(), provider: u.provider || "firebase",
+          chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: u.chatUnread || 0,
+          summary: cloudSummaryOf(u), updatedAt: Date.now()
+        };
+        cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).catch(function(){});
+        var batch = cloud.db.batch();
+        var n = 0;
+        Object.keys(u.logs || {}).forEach(function(k){
+          batch.set(cloud.db.collection("users").doc(cloud.uid).collection("logs").doc(k), u.logs[k] || {});
+          n++;
+        });
+        if(n) batch.commit().catch(function(){});
+        var soc = null;
+        try { soc = loadSocial(); } catch(e){ soc = null; }
+        var prof = soc ? socProfile(soc, u.email) : { photo:null, bio:"" };
+        cloud.db.collection("social_profiles").doc(cloud.uid).set({
+          name: u.name || "", email: u.email,
+          photo: prof.photo || null, bio: prof.bio || "",
+          substance: u.substance || null, startDate: u.startDate || null,
+          createdAt: u.createdAt || todayKey(),
+          damageLevel: u.damage ? u.damage.level : null,
+          summary: cloudSummaryOf(u), updatedAt: Date.now()
+        }, { merge:true }).catch(function(){});
+      }
+      function scheduleCloudSync(){
+        if(!cloud.ready || !cloud.uid || cloud.applying) return;
+        if(cloud.syncTimer) clearTimeout(cloud.syncTimer);
+        cloud.syncTimer = setTimeout(function(){
+          cloud.syncTimer = null;
+          var u = currentUser();
+          if(u && normEmail(u.email) === cloud.email){
+            cloudPushUser(u);
+            cloudPushSocialMine();
+          }
+        }, 1800);
+      }
+      function cloudMediaOK(s){
+        return typeof s === "string" && s.length > 0 && s.length < 700000;
+      }
+      function cloudPushSocialMine(){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        var me = cloud.email;
+        var soc = loadSocial();
+        soc.posts.forEach(function(p){
+          if(p.email !== me) return;
+          var d = {
+            authorUid: cloud.uid, authorEmail: me, authorName: socName(me),
+            type: p.type, caption: p.caption || "", ts: p.ts || Date.now(),
+            reactions: p.reactions || {}, tagged: p.tagged || []
+          };
+          if(p.type === "img" && cloudMediaOK(p.img)) d.img = p.img;
+          if(p.type === "audio" && cloudMediaOK(p.audio)) d.audio = p.audio;
+          cloud.db.collection("social_posts").doc(p.id).set(d, { merge:true }).catch(function(){});
+          (p.comments || []).forEach(function(c){
+            if(c.email !== me) return;
+            var cid = p.id + "_" + (c.ts || 0) + "_" + cloud.uid.slice(0, 6);
+            cloud.db.collection("social_comments").doc(cid).set({
+              postId: p.id, authorUid: cloud.uid, authorEmail: me, text: c.text || "", ts: c.ts || Date.now()
+            }, { merge:true }).catch(function(){});
+          });
+        });
+        soc.stories.forEach(function(st){
+          if(st.email !== me || !cloudMediaOK(st.img)) return;
+          cloud.db.collection("social_stories").doc(st.id).set({
+            authorUid: cloud.uid, authorEmail: me, img: st.img, caption: st.caption || "", ts: st.ts || Date.now()
+          }, { merge:true }).catch(function(){});
+        });
+        (soc.follows[me] || []).forEach(function(target){
+          var tuid = cloudUidByEmail[target];
+          if(!tuid) return;
+          cloud.db.collection("social_follows").doc(cloud.uid + "_" + tuid).set({
+            fromUid: cloud.uid, toUid: tuid, fromEmail: me, toEmail: target
+          }, { merge:true }).catch(function(){});
+        });
+      }
+      function cloudPushNotif(toEmail, type, actorEmail, postId, text){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        if(actorEmail !== cloud.email || toEmail === cloud.email) return;
+        var tuid = cloudUidByEmail[toEmail];
+        if(!tuid) return;
+        cloud.db.collection("social_notifications").add({
+          toUid: tuid, toEmail: toEmail, type: type,
+          actorUid: cloud.uid, actorEmail: actorEmail,
+          post: postId || null, text: text || "", ts: Date.now(), read: false
+        }).catch(function(){});
+      }
+      /* puxa a rede compartilhada e a lista global de contas e funde
+         tudo no cache local, sem apagar nada: perfis viram pessoas na
+         aba Amigos, posts de outros aparelhos entram no feed, e a
+         administração da conta dona enxerga todo mundo */
+      function cloudPullSocial(force){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return Promise.resolve();
+        if(!force && Date.now() - cloud.lastPull < 20000) return Promise.resolve();
+        cloud.lastPull = Date.now();
+        var me = cloud.email;
+        var jobs = [];
+        jobs.push(cloud.db.collection("social_profiles").limit(500).get().then(function(qs){
+          cloud.applying = true;
+          var soc = loadSocial();
+          var users = loadUsers();
+          var byEmail = {};
+          users.forEach(function(u){ byEmail[u.email] = u; });
+          qs.forEach(function(doc){
+            var p = doc.data() || {};
+            var email = normEmail(p.email);
+            if(!email) return;
+            cloudUidByEmail[email] = doc.id;
+            var cur = soc.profiles[email] || { photo:null, bio:"" };
+            soc.profiles[email] = {
+              photo: p.photo || cur.photo || null,
+              bio: (p.bio != null && p.bio !== "") ? p.bio : (cur.bio || "")
+            };
+            var ex = byEmail[email];
+            if(ex){ if(!ex.uid) ex.uid = doc.id; }
+            else {
+              var mirror = {
+                name: p.name || email.split("@")[0], email: email, passHash: null,
+                provider: "firebase", uid: doc.id, cloud: true,
+                createdAt: p.createdAt || todayKey(),
+                substance: p.substance || null, quiz: null,
+                damage: p.damageLevel != null ? { level: p.damageLevel } : null,
+                startDate: p.startDate || null, logs: {},
+                summary: p.summary || null, chat: [], chatFlags: {}, chatUnread: 0
+              };
+              users.push(mirror);
+              byEmail[email] = mirror;
+            }
+          });
+          saveSocial(soc);
+          saveUsers(users);
+          cloud.applying = false;
+        }).catch(function(){ cloud.applying = false; }));
+        jobs.push(cloud.db.collection("social_posts").limit(200).get().then(function(qs){
+          return cloud.db.collection("social_comments").limit(400).get().then(function(cs){
+            cloud.applying = true;
+            var soc = loadSocial();
+            var commentsByPost = {};
+            cs.forEach(function(cd){
+              var c = cd.data() || {};
+              if(!c.postId) return;
+              if(!commentsByPost[c.postId]) commentsByPost[c.postId] = [];
+              commentsByPost[c.postId].push({ email: normEmail(c.authorEmail), text: c.text || "", ts: c.ts || 0 });
+            });
+            var byId = {};
+            soc.posts.forEach(function(p){ byId[p.id] = p; });
+            qs.forEach(function(doc){
+              var d = doc.data() || {};
+              var email = normEmail(d.authorEmail);
+              if(!email) return;
+              var cloudComments = commentsByPost[doc.id] || [];
+              var ex = byId[doc.id];
+              if(ex){
+                var reactions = {};
+                Object.keys(ex.reactions || {}).forEach(function(k){ reactions[k] = ex.reactions[k]; });
+                Object.keys(d.reactions || {}).forEach(function(k){ reactions[k] = d.reactions[k]; });
+                ex.reactions = reactions;
+                var seenC = {}, mergedC = [];
+                (ex.comments || []).concat(cloudComments).forEach(function(c){
+                  var key = c.email + "|" + (c.ts || 0) + "|" + String(c.text || "").slice(0, 50);
+                  if(seenC[key]) return;
+                  seenC[key] = true;
+                  mergedC.push(c);
+                });
+                mergedC.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+                ex.comments = mergedC;
+                if(d.caption) ex.caption = d.caption;
+              } else {
+                soc.posts.push({
+                  id: doc.id, email: email, type: d.type || "img",
+                  img: d.img || null, audio: d.audio || null,
+                  caption: d.caption || "", ts: d.ts || Date.now(),
+                  reactions: d.reactions || {}, comments: cloudComments, tagged: d.tagged || []
+                });
+              }
+            });
+            soc.posts.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+            saveSocial(soc);
+            cloud.applying = false;
+          });
+        }).catch(function(){ cloud.applying = false; }));
+        jobs.push(cloud.db.collection("social_stories").limit(120).get().then(function(qs){
+          cloud.applying = true;
+          var soc = loadSocial();
+          var byIdS = {};
+          soc.stories.forEach(function(s){ byIdS[s.id] = true; });
+          qs.forEach(function(doc){
+            if(byIdS[doc.id]) return;
+            var d = doc.data() || {};
+            if(!d.authorEmail || !d.img) return;
+            soc.stories.push({ id: doc.id, email: normEmail(d.authorEmail), img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
+          });
+          saveSocial(soc);
+          cloud.applying = false;
+        }).catch(function(){ cloud.applying = false; }));
+        jobs.push(cloud.db.collection("social_follows").limit(500).get().then(function(qs){
+          cloud.applying = true;
+          var soc = loadSocial();
+          qs.forEach(function(doc){
+            var d = doc.data() || {};
+            var from = normEmail(d.fromEmail), to = normEmail(d.toEmail);
+            if(!from || !to) return;
+            if(!soc.follows[from]) soc.follows[from] = [];
+            if(soc.follows[from].indexOf(to) < 0) soc.follows[from].push(to);
+          });
+          saveSocial(soc);
+          cloud.applying = false;
+        }).catch(function(){ cloud.applying = false; }));
+        jobs.push(cloud.db.collection("social_notifications").where("toUid", "==", cloud.uid).limit(80).get().then(function(qs){
+          cloud.applying = true;
+          var soc = loadSocial();
+          if(!soc.cids) soc.cids = {};
+          if(!soc.notifs[me]) soc.notifs[me] = [];
+          qs.forEach(function(doc){
+            if(soc.cids[doc.id]) return;
+            soc.cids[doc.id] = 1;
+            var d = doc.data() || {};
+            socDeliverNotif(soc, me, d.type || "post", normEmail(d.actorEmail), d.post || null, d.text || "", 0);
+          });
+          saveSocial(soc);
+          cloud.applying = false;
+          updateChatBadge();
+        }).catch(function(){ cloud.applying = false; }));
+        if(me === ADMIN_EMAIL){
+          jobs.push(cloud.db.collection("users").limit(500).get().then(function(qs){
+            cloud.applying = true;
+            var users = loadUsers();
+            var byEmail = {};
+            users.forEach(function(u){ byEmail[u.email] = u; });
+            qs.forEach(function(doc){
+              var d = doc.data() || {};
+              var email = normEmail(d.email);
+              if(!email) return;
+              cloudUidByEmail[email] = doc.id;
+              var ex = byEmail[email];
+              if(ex){
+                if(!ex.uid) ex.uid = doc.id;
+                if(d.summary) ex.summary = d.summary;
+                if(!ex.substance && d.substance) ex.substance = d.substance;
+              } else {
+                users.push({
+                  name: d.name || email.split("@")[0], email: email, passHash: null,
+                  provider: "firebase", uid: doc.id, cloud: true,
+                  createdAt: d.createdAt || todayKey(),
+                  substance: d.substance || null, quiz: null,
+                  damage: d.damage || null, startDate: d.startDate || null,
+                  logs: {}, summary: d.summary || null, chat: [], chatFlags: {}, chatUnread: 0
+                });
+              }
+            });
+            saveUsers(users);
+            cloud.applying = false;
+          }).catch(function(){ cloud.applying = false; }));
+        }
+        return Promise.all(jobs).then(function(){
+          var veil = $("socialVeil");
+          if(veil && !veil.classList.contains("hidden") && typeof socRerender === "function") socRerender();
+          syncProfileBtn();
+        });
+      }
+      function cloudSignUp(name, email, pass){
+        cloud.auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
+          var fbu = cred.user;
+          var proceed = function(){
+            if(!findUser(email)){
+              var users = loadUsers();
+              users.push({ name: name, email: email, passHash: null, provider: "firebase", uid: fbu.uid, createdAt: todayKey(), substance: null, quiz: null, damage: null, startDate: null, logs: {}, chat: [], chatFlags: {}, chatUnread: 0 });
+              saveUsers(users);
+            }
+            if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
+            var u = findUser(email);
+            if(u){ cloudPushUser(u); startSession(u); }
+          };
+          if(fbu.updateProfile) fbu.updateProfile({ displayName: name }).then(proceed).catch(proceed);
+          else proceed();
+        }).catch(function(err){ authError(cloudErrMsg(err)); });
+      }
+      function cloudSignIn(email, pass){
+        cloud.auth.signInWithEmailAndPassword(email, pass).then(function(cred){
+          return cloudPullUser(cred.user).then(function(){
+            var u = findUser(email);
+            if(u) startSession(u);
+            cloudPullSocial(true);
+          });
+        }).catch(function(err){ authError(cloudErrMsg(err)); });
       }
       function todayKey(d){
         d = d || new Date();
@@ -2180,11 +2655,13 @@
           var b = sp.returnView || "profile";
           if(b === "feed") socGoFeed();
           else if(b === "explore") socGoExplore();
+          else if(b === "people") socGoPeople();
           else if(b === "audios") socGoAudios();
           else socGoProfile(sp.profileEmail || user.email);
         }
         if(sp.view === "feed") socGoFeed();
         else if(sp.view === "explore") socGoExplore();
+        else if(sp.view === "people") socGoPeople();
         else if(sp.view === "audios") socGoAudios();
         else if(sp.view === "notif") socGoNotifs();
         else if(sp.view === "list" && sp.listCtx){ openBase(); openSocList(sp.listCtx.email, sp.listCtx.kind); }
@@ -2324,10 +2801,27 @@
         Object.keys(user.logs || {}).forEach(function(k){
           if(user.logs[k].smoked > 0){ var d = new Date(k+"T00:00:00"); if(!lastSmoke || d > lastSmoke) lastSmoke = d; }
         });
+        /* DOIS PERDÕES AUTOMÁTICOS: a sequência perdoa até dois dias
+           de deslize sem zerar, porque a honestidade de registrar,
+           inclusive o dia em que fumou ou comeu a dose, é o que mantém
+           o vínculo com a jornada. Só o terceiro deslize dentro da
+           mesma sequência recomeça a contagem, e o perdão renova. */
         var streakStart = start;
-        if(lastSmoke){
-          var after = new Date(lastSmoke); after.setDate(after.getDate()+1);
-          if(after > streakStart) streakStart = after;
+        var pardons = 0;
+        var cursor = new Date(start);
+        var guardDays = 0;
+        while(cursor <= today && guardDays < 5000){
+          guardDays++;
+          var dayLog = (user.logs || {})[todayKey(cursor)];
+          if(dayLog && dayLog.smoked > 0){
+            pardons++;
+            if(pardons > 2){
+              var afterSlip = new Date(cursor); afterSlip.setDate(afterSlip.getDate() + 1);
+              if(afterSlip > streakStart) streakStart = afterSlip;
+              pardons = 0;
+            }
+          }
+          cursor.setDate(cursor.getDate() + 1);
         }
         var streak = Math.max(0, dayDiff(streakStart, today));
         var totalDays = Math.max(0, dayDiff(start, today));
@@ -3863,6 +4357,7 @@
         var user = currentUser();
         if(!user || !user.quiz || $("screen-app").classList.contains("hidden")) return;
         ensureChat(user);
+        if(typeof socEngineTick === "function") socEngineTick();
         var flags = user.chatFlags || {};
         var today = todayKey();
         var hr = new Date().getHours();
@@ -3891,6 +4386,38 @@
                 : (c.daysClean === 14
                   ? "Marco enorme, " + (c.name || "você") + ": você completou a fase essencial, os primeiros 14 dias limpos, que são os que decidem tudo. Seu pulmão já respira outro ar e a economia estimada chegou a " + fmtMoney(c.saved) + ". Daqui em diante é liberdade mantida, um dia de cada vez. Orgulho de você."
                   : "Marco alcançado: " + c.daysClean + (c.daysClean === 1 ? " dia" : " dias") + " como não fumante. Saúde do pulmão em " + c.j.health + "% e " + fmtMoney(c.saved) + " que não viraram fumaça. Cada marco desses começou com um único dia. Segue.") };
+          }
+        }
+        if(!due && hr >= 8 && hr < 22){
+          /* QUEM SUMIU, sem culpa e sem exagero: qualquer registro
+             honesto conta, inclusive o dia em que fumou ou comeu a
+             dose. Dia 2 sem registrar só avisa quem vinha registrando
+             há 3 dias ou mais seguidos. Dia 4 só avisa se alguém da
+             rede dela mexeu com ela de verdade. Dia 7 é o último
+             aviso automático. Depois, silêncio. */
+          var logKeysR = Object.keys(user.logs || {}).sort();
+          var lastKeyR = logKeysR.length ? logKeysR[logKeysR.length - 1] : (user.startDate || user.createdAt || today);
+          var gapR = dayDiff(new Date(lastKeyR + "T00:00:00"), new Date(today + "T00:00:00"));
+          var regStreakR = 0;
+          if(logKeysR.length){
+            var curR = new Date(lastKeyR + "T00:00:00");
+            while((user.logs || {})[todayKey(curR)]){ regStreakR++; curR.setDate(curR.getDate() - 1); }
+          }
+          var reengText = sugarP
+            ? "Passei para dizer que você faz falta por aqui, sem cobrança nenhuma. A jornada continua sendo sua, no seu ritmo. Quando quiser voltar, um passo pequeno já basta: registra o dia de hoje, nem que seja com a dose contada, e passa na rede para apoiar alguém que está na mesma luta. Registro honesto vale mais que dia perfeito."
+            : "Passei para dizer que você faz falta por aqui, sem cobrança nenhuma. A jornada continua sendo sua, no seu ritmo. Quando quiser voltar, um passo pequeno já basta: registra o dia de hoje, nem que seja com o cigarro contado, e passa na rede para apoiar alguém que está na mesma luta. Registro honesto vale mais que dia perfeito.";
+          if(gapR === 2 && regStreakR >= 3 && !flags["reeng2_" + lastKeyR]){
+            due = { key: "reeng2_" + lastKeyR, val: "1", kind: "reengage", text: reengText };
+          } else if(gapR === 4 && !flags["reeng4_" + lastKeyR]){
+            var hasEventR = false;
+            try {
+              var socR = loadSocial();
+              hasEventR = socUnreadNotifCount(socR, user.email) > 0
+                || (socR.notifs[user.email] || []).some(function(n){ return n.ts > new Date(lastKeyR + "T00:00:00").getTime(); });
+            } catch(eR){ hasEventR = false; }
+            if(hasEventR) due = { key: "reeng4_" + lastKeyR, val: "1", kind: "reengage", text: "Tem gente da sua rede que passou por você nesses dias: apoio e conversa te esperando na central de notificações do seu perfil. " + reengText };
+          } else if(gapR === 7 && !flags["reeng7_" + lastKeyR]){
+            due = { key: "reeng7_" + lastKeyR, val: "1", kind: "reengage", text: "Este é o meu último recado automático por enquanto, porque respeito o seu tempo. " + reengText + " A porta fica aberta e eu fico por aqui." };
           }
         }
         if(!due && hr >= 6 && hr < 12 && flags.morning !== today){
@@ -3933,6 +4460,7 @@
         ensureChat(user);
         syncSoundBtn();
         syncProfileBtn();
+        if(typeof socEngineTick === "function") socEngineTick();
         updateChatBadge();
         runProactiveChecks();
         if(proactiveTimer) clearInterval(proactiveTimer);
@@ -5372,6 +5900,8 @@
           var users = loadUsers();
           users.push({ name: name, email: email, passHash: h, provider: provider, createdAt: todayKey(), substance: null, quiz: null, damage: null, startDate: null, logs: {} });
           saveUsers(users);
+          /* a conta nasce com o perfil da rede social já criado */
+          if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
           startSession(findUser(email));
         };
         if(pass) hashStr(pass).then(done); else done(null);
@@ -5407,6 +5937,22 @@
         var pass = $("authPass").value;
         var name = $("authName").value.trim();
         if(!email || email.indexOf("@") < 0){ authError("Digite um e-mail válido."); return; }
+        /* CONTA REAL NA NUVEM: com o Firebase no ar, entrar e criar
+           conta são os do Firebase Authentication, valendo em
+           qualquer aparelho. Sem nuvem, vale o fluxo local abaixo. */
+        if(cloud.ready){
+          if(authMode === "register"){
+            if(name.length < 2){ authError("Digite seu nome para criar a conta."); return; }
+            if(!pass || pass.length < 6){ authError("A senha precisa de pelo menos 6 caracteres."); return; }
+            authNote("Criando a sua conta na nuvem...");
+            cloudSignUp(name, email, pass);
+          } else {
+            if(!pass){ authError("Digite a senha da sua conta."); return; }
+            authNote("Entrando na sua conta...");
+            cloudSignIn(email, pass);
+          }
+          return;
+        }
         var u = findUser(email);
         if(u){ enterExisting(u, pass); return; }
         /* e-mail novo neste aparelho: o cadastro nasce aqui, na hora,
@@ -5423,10 +5969,31 @@
         if(authMode === "register" && !pass){ authError("Crie uma senha com pelo menos 4 caracteres."); return; }
         createAccountNow(name, email, pass || null, "email");
       });
-      /* Google (confirmação no aparelho): o mesmo registro único.
-         E-mail já cadastrado entra na conta que existe, com todos os
-         dados; e-mail novo cria a conta na hora. */
+      /* Google de verdade: com o Firebase no ar, a janela oficial do
+         Google abre (e volta por redirecionamento quando a janela não
+         funciona no app instalado). Sem nuvem, vale a confirmação
+         local abaixo, como reserva. */
       $("googleBtn").addEventListener("click", function(){
+        if(cloud.ready){
+          var prov = new firebase.auth.GoogleAuthProvider();
+          cloud.auth.signInWithPopup(prov).then(function(res){
+            if(res && res.user){
+              cloudPullUser(res.user).then(function(){
+                var gu = findUser(normEmail(res.user.email));
+                if(gu) startSession(gu);
+                cloudPullSocial(true);
+              });
+            }
+          }).catch(function(err){
+            var code = err && err.code ? err.code : "";
+            if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
+              cloud.auth.signInWithRedirect(prov).catch(function(){});
+            } else if(code && code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request"){
+              authError(cloudErrMsg(err));
+            }
+          });
+          return;
+        }
         var em = normEmail($("authEmail").value), nm = $("authName").value.trim();
         if(em && em.indexOf("@") >= 0 && !$("gEmail").value) $("gEmail").value = em;
         if(nm && !$("gName").value) $("gName").value = nm;
@@ -5442,13 +6009,16 @@
           if(name.length < 2){ err.textContent = "Digite o nome da sua conta Google para criar o cadastro na hora."; err.classList.remove("hidden"); return; }
           var users = loadUsers();
           users.push({ name: name, email: email, passHash: null, provider: "google", createdAt: todayKey(), substance: null, quiz: null, damage: null, startDate: null, logs: {} });
-          saveUsers(users); u = findUser(email);
+          saveUsers(users);
+          if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
+          u = findUser(email);
         }
         localStorage.setItem(LS_SESSION, u.email);
         $("googleModal").classList.add("hidden");
         afterLogin(u);
       });
       $("logoutBtn").addEventListener("click", function(){
+        if(cloud.ready && cloud.auth){ try { cloud.auth.signOut(); } catch(e){} }
         localStorage.removeItem(LS_SESSION);
         clearPlace();
         show("screen-login");
@@ -5513,8 +6083,10 @@
          DANTE: a jornada de parar de fumar. Perfil com foto e anel de
          story, contadores, nome, bio editável, destaques criados dos
          stories, abas de grade, áudios e marcados, feed com fileira de
-         ações e navegação interna de cinco itens. Nada de usuário
-         inventado: quem aparece aqui criou conta neste aparelho.
+         ações e navegação interna de seis itens, incluindo a aba
+         Amigos com todas as pessoas cadastradas e busca por nome.
+         Nada de usuário inventado: quem aparece aqui criou conta
+         neste aparelho, e toda conta já nasce com perfil nesta rede.
 
          ALGORITMO DE APRENDIZADO: cada conta tem pontuações de
          afinidade com cada pessoa, salvas e permanentes. Curtir,
@@ -5529,6 +6101,7 @@
       var IG = {
         home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>',
+        people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8.2" r="3.4"/><path d="M3.2 19.6c.9-3.2 3-4.8 5.8-4.8s4.9 1.6 5.8 4.8"/><path d="M15.6 5.3a3.4 3.4 0 0 1 0 6.1"/><path d="M17.9 15.2c1.5.8 2.5 2.2 3 4.4"/></svg>',
         create: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
         audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4L15.5 12z" fill="currentColor" stroke="none"/></svg>',
         support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2.5 4.5 5.3v6.1c0 4.9 3.2 9 7.5 10.6 4.3-1.6 7.5-5.7 7.5-10.6V5.3z"/><path d="m8.8 11.6 2.3 2.3 4.2-4.4"/></svg>',
@@ -5563,6 +6136,7 @@
       var socPostCtx = null;
       var socReturnView = "profile";
       var socSearch = "";
+      var socPeopleSearch = "";
       var socHlSel = [];
       var socHlEditId = null;
       var socToastTimer = null;
@@ -5582,7 +6156,39 @@
         if(!s.seen) s.seen = {};
         if(!s.affinity) s.affinity = {};
         if(!s.notifs) s.notifs = {};
+        if(!s.notified) s.notified = {};
+        if(!s.algoDay) s.algoDay = {};
+        if(!s.pending) s.pending = {};
+        if(!s.lastSeen) s.lastSeen = {};
+        if(!s.awayDay) s.awayDay = {};
+        if(!s.lastAlgoTs) s.lastAlgoTs = {};
+        if(!s.activity) s.activity = {};
+        if(!s.activityTs) s.activityTs = {};
+        socEnsureProfiles(s);
         return s;
+      }
+      /* PERFIL SOCIAL AUTOMÁTICO: toda conta registrada no DANTE tem
+         um perfil na rede desde o cadastro, mesmo sem nunca abrir a
+         rede e sem nunca postar nada. Conta antiga sem perfil ganha
+         o dela ao carregar a rede, sem inventar post nem dado. */
+      function socEnsureProfiles(soc){
+        var changed = false;
+        loadUsers().forEach(function(u){
+          if(u && u.email && !soc.profiles[u.email]){
+            soc.profiles[u.email] = { photo:null, bio:"" };
+            changed = true;
+          }
+        });
+        if(changed) saveSocial(soc);
+      }
+      function socCreateProfileFor(email){
+        email = normEmail(email);
+        if(!email) return;
+        var soc = loadSocial();
+        if(!soc.profiles[email]){
+          soc.profiles[email] = { photo:null, bio:"" };
+          saveSocial(soc);
+        }
       }
       /* ---------- notificações da rede ----------
          Tudo que acontece com a pessoa na rede vira notificação:
@@ -5592,11 +6198,209 @@
          assistente. Abrir a central de notificações zera a parte
          da rede. A rede é UMA só para todos os ambientes: quem está
          no pulmão e quem está na glicose se encontram aqui. */
-      function socNotify(soc, to, type, actor, postId, text){
-        if(!to || !actor || to === actor) return;
+      /* ================= MOTOR DE ENGAJAMENTO DA REDE =================
+         Todo evento da rede passa pelo mesmo pipeline antes de virar
+         notificação: elegibilidade, PONTUAÇÃO, agregação, teto com
+         horário de silêncio e horário inteligente.
+         PONTUAÇÃO: peso do tipo (marcação 10, comentário 5, seguidor
+         5, marco 3, destaque 3, post 2, story 2, apoio 1) multiplicado
+         pela afinidade com quem agiu (teto de 3 vezes); autor repetido
+         no mesmo dia perde metade da força.
+         INTERAÇÃO DIRETA (marcação, comentário, seguidor, apoio) é de
+         uma pessoa falando com você: nunca entra em teto nem espera.
+         O que o algoritmo gera (post e story de quem você segue,
+         destaque, marco, mais apoiado do dia) respeita: no máximo 3
+         por dia, intervalo mínimo de 4 horas entre avisos, silêncio
+         das 22h às 8h e preferência pela hora em que a própria pessoa
+         costuma usar o app (sem histórico, 19h). O que espera fica na
+         fila e entra quando a janela abre, sem se perder.
+         REGRAS DE OURO: ninguém é avisado sobre recaída ou falta de
+         registro de outra pessoa; marco é sempre conquista; texto
+         nunca usa culpa nem vergonha; o que já foi avisado fica
+         registrado e nunca se repete. */
+      var SOC_DIRECT = { marcacao:1, comentario:1, seguir:1, apoio:1 };
+      var SOC_WEIGHTS = { marcacao:10, comentario:5, seguir:5, marco:3, destaque:3, topdia:3, post:2, story:2, apoio:1 };
+      var SOC_AGG_MS = { apoio:15 * 60000, comentario:60 * 60000, seguir:12 * 3600000, post:12 * 3600000, story:12 * 3600000, destaque:12 * 3600000, marcacao:60 * 60000 };
+      var SOC_ALGO_CAP = 3;
+      var SOC_ALGO_GAP_MS = 4 * 3600000;
+      var SOC_MILESTONES = [1, 3, 7, 14, 21, 30, 60, 90, 180, 365];
+      function socIsQuietHour(d){
+        var h = (d || new Date()).getHours();
+        return h >= 22 || h < 8;
+      }
+      function socPreferredHour(soc, email){
+        var act = soc.activity[email];
+        if(act && act.hours){
+          var best = -1, bestN = 0;
+          Object.keys(act.hours).forEach(function(k){
+            if(act.hours[k] > bestN){ bestN = act.hours[k]; best = parseInt(k, 10); }
+          });
+          if(best >= 0) return best;
+        }
+        return 19;
+      }
+      function socNotifScore(soc, to, type, actor){
+        var w = SOC_WEIGHTS[type] || 1;
+        var aff = socAffGet(soc, to, actor);
+        var mult = 1 + Math.min(2, aff / 40);
+        var score = w * mult;
+        var start = new Date(); start.setHours(0, 0, 0, 0);
+        var repeated = (soc.notifs[to] || []).some(function(n){ return n.actor === actor && n.ts >= start.getTime(); });
+        if(repeated) score *= 0.5;
+        return Math.round(score * 10) / 10;
+      }
+      function socAlgoGate(soc, to){
+        /* devolve "ok", "quiet", "gap" ou "cap" para avisos do algoritmo */
+        var now = new Date();
+        if(socIsQuietHour(now)) return "quiet";
+        var rec = soc.algoDay[to];
+        if(rec && rec.day === todayKey() && rec.n >= SOC_ALGO_CAP) return "cap";
+        var last = soc.lastAlgoTs[to] || 0;
+        if(last && (Date.now() - last) < SOC_ALGO_GAP_MS) return "gap";
+        return "ok";
+      }
+      function socAlgoConsume(soc, to){
+        var rec = soc.algoDay[to];
+        if(!rec || rec.day !== todayKey()) rec = soc.algoDay[to] = { day: todayKey(), n: 0 };
+        rec.n++;
+        soc.lastAlgoTs[to] = Date.now();
+      }
+      function socDeliverNotif(soc, to, type, actor, postId, text, score){
         if(!soc.notifs[to]) soc.notifs[to] = [];
-        soc.notifs[to].unshift({ id:"n" + Date.now() + Math.floor(Math.random() * 999), type:type, actor:actor, post:postId || null, text:text || "", ts:Date.now(), read:false });
-        if(soc.notifs[to].length > 60) soc.notifs[to].length = 60;
+        var list = soc.notifs[to];
+        var now = Date.now();
+        var win = SOC_AGG_MS[type] || 0;
+        if(win){
+          for(var i = 0; i < list.length; i++){
+            var n = list[i];
+            if(n.read || n.type !== type) continue;
+            if((type === "apoio" || type === "comentario" || type === "marcacao") && (n.post || null) !== (postId || null)) continue;
+            if(now - n.ts > win) continue;
+            if(!Array.isArray(n.actors)) n.actors = [n.actor];
+            if(n.actors.indexOf(actor) < 0) n.actors.push(actor);
+            n.actor = actor;
+            n.count = n.actors.length;
+            n.ts = now;
+            n.score = Math.max(n.score || 0, score || 0);
+            list.splice(i, 1);
+            list.unshift(n);
+            return "merged";
+          }
+        }
+        list.unshift({ id:"n" + now + Math.floor(Math.random() * 999), type:type, actor:actor, actors:[actor], count:1, post:postId || null, text:text || "", ts:now, read:false, score:score || 0 });
+        if(list.length > 60) list.length = 60;
+        return "new";
+      }
+      function socNotify(soc, to, type, actor, postId, text){
+        if(!to || !actor) return;
+        if(to === actor && type !== "topdia") return;
+        if(!userByEmail(to)) return;
+        var score = socNotifScore(soc, to, type, actor);
+        if(SOC_DIRECT[type]){
+          socDeliverNotif(soc, to, type, actor, postId, text, score);
+          if(typeof cloudPushNotif === "function") cloudPushNotif(to, type, actor, postId, text);
+          return;
+        }
+        var gate = socAlgoGate(soc, to);
+        if(gate !== "ok"){
+          if(!soc.pending[to]) soc.pending[to] = [];
+          var dup = soc.pending[to].some(function(p){ return p.type === type && p.actor === actor && (p.post || null) === (postId || null); });
+          if(!dup) soc.pending[to].push({ type:type, actor:actor, post:postId || null, text:text || "", ts:Date.now(), score:score });
+          return;
+        }
+        socAlgoConsume(soc, to);
+        socDeliverNotif(soc, to, type, actor, postId, text, score);
+        /* a notificação também nasce na nuvem, para chegar no
+           aparelho da outra pessoa, onde a agregação dela acontece */
+        if(typeof cloudPushNotif === "function") cloudPushNotif(to, type, actor, postId, text);
+      }
+      function socFlushPending(soc, to){
+        var q = soc.pending[to];
+        if(!q || !q.length) return false;
+        var changed = false;
+        while(q.length){
+          if(socAlgoGate(soc, to) !== "ok") break;
+          var pref = socPreferredHour(soc, to);
+          var h = new Date().getHours();
+          if(Math.abs(h - pref) > 1) break;
+          var p = q.shift();
+          socAlgoConsume(soc, to);
+          socDeliverNotif(soc, to, p.type, p.actor, p.post, p.text, p.score);
+          changed = true;
+        }
+        return changed;
+      }
+      function socRecordActivity(soc, email){
+        var last = soc.activityTs[email] || 0;
+        if(Date.now() - last < 10 * 60000) return false;
+        soc.activityTs[email] = Date.now();
+        if(!soc.activity[email]) soc.activity[email] = { hours:{} };
+        var h = String(new Date().getHours());
+        soc.activity[email].hours[h] = (soc.activity[email].hours[h] || 0) + 1;
+        return true;
+      }
+      function socTopPostToday(soc){
+        var start = new Date(); start.setHours(0, 0, 0, 0);
+        var best = null, bestN = 0;
+        soc.posts.forEach(function(p){
+          if(p.ts < start.getTime()) return;
+          var n = socSupportCount(p);
+          if(n > bestN || (n === bestN && n > 0 && best && p.ts > best.ts)){ best = p; bestN = n; }
+        });
+        return bestN > 0 ? { post: best, supports: bestN } : null;
+      }
+      function socEngineScan(soc, me){
+        /* marcos de quem a pessoa segue e o post mais apoiado do dia:
+           cada aviso nasce uma única vez, com registro permanente */
+        if(!soc.notified[me]) soc.notified[me] = {};
+        var reg = soc.notified[me];
+        var changed = false;
+        socFollowing(soc, me).forEach(function(f){
+          var u = userByEmail(f); if(!u) return;
+          var j = journey(u);
+          if(SOC_MILESTONES.indexOf(j.streak) >= 0 && j.streak > 0){
+            var key = "mile:" + f + ":" + j.streak;
+            if(!reg[key]){
+              reg[key] = Date.now(); changed = true;
+              var sugarF = isSugarUser(u);
+              socNotify(soc, me, "marco", f, null, "completou " + j.streak + (j.streak === 1 ? (sugarF ? " dia sem açúcar." : " dia limpo.") : (sugarF ? " dias sem açúcar." : " dias limpos.")) + " Uma conquista que inspira a rede inteira.");
+            }
+          }
+        });
+        var top = socTopPostToday(soc);
+        if(top && top.post.email === me){
+          var tkey = "topday:" + todayKey();
+          if(!reg[tkey]){
+            reg[tkey] = Date.now(); changed = true;
+            socNotify(soc, me, "topdia", me, top.post.id, "");
+          }
+        }
+        return changed;
+      }
+      function socEngineTick(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        var changed = false;
+        if(socRecordActivity(soc, me.email)) changed = true;
+        if(socFlushPending(soc, me.email)) changed = true;
+        if(socEngineScan(soc, me.email)) changed = true;
+        if(changed) saveSocial(soc);
+        updateChatBadge();
+      }
+      /* marcação: escrever @nome de alguém da rede marca a pessoa
+         na publicação e avisa na hora, como interação direta */
+      function socMentionsIn(text){
+        var t = normText(text || "");
+        if(t.indexOf("@") < 0) return [];
+        var out = [];
+        loadUsers().forEach(function(u){
+          if(!u || !u.name) return;
+          var full = normText(u.name);
+          var first = normText(String(u.name).split(" ")[0]);
+          if(full && t.indexOf("@" + full) >= 0) out.push(u.email);
+          else if(first.length >= 2 && t.indexOf("@" + first) >= 0) out.push(u.email);
+        });
+        return out;
       }
       function socUnreadNotifCount(soc, email){
         if(!email) return 0;
@@ -5614,7 +6418,7 @@
         return r === "apoio" || r === "curtir";
       }
       function saveSocial(s){
-        try { localStorage.setItem(LS_SOCIAL, JSON.stringify(s)); return true; }
+        try { localStorage.setItem(LS_SOCIAL, JSON.stringify(s)); if(typeof scheduleCloudSync === "function") scheduleCloudSync(); return true; }
         catch(e){ return false; }
       }
       function socEsc(t){
@@ -5662,7 +6466,7 @@
       }
       function socBadgeHTML(user){
         if(!user) return "";
-        var j = journey(user);
+        var j = (user.cloud && user.summary) ? user.summary : journey(user);
         if(isSugarUser(user)){
           return '<span class="dante-badge">' + socMiniEnvHTML(user)
             + '<span class="db-pct">' + j.health + '%</span>'
@@ -5754,7 +6558,9 @@
       }
       function socPostScore(soc, me, post){
         var ageH = Math.max(0, (Date.now() - post.ts) / 3600000);
-        var recency = Math.max(0, 72 - ageH) * 0.6;
+        /* frescor com meia vida de 6 horas: o que é novo pesa muito,
+           o que envelhece perde força de forma suave e contínua */
+        var recency = 36 * Math.pow(0.5, ageH / 6);
         var aff = socAffGet(soc, me, post.email) * 2.4;
         var followBoost = socIsFollowing(soc, me, post.email) ? 14 : 0;
         var eng = Math.min(30, socEngagement(post) * 2);
@@ -5762,10 +6568,23 @@
         return recency + aff + followBoost + eng - minePenalty;
       }
       function socFeedPosts(soc, me){
-        return soc.posts.slice().sort(function(a, b){
-          var d = socPostScore(soc, me, b) - socPostScore(soc, me, a);
-          return d !== 0 ? d : b.ts - a.ts;
+        var scored = soc.posts.map(function(p){ return { p: p, s: socPostScore(soc, me, p) }; });
+        /* diversidade: no mesmo dia, só a melhor publicação de cada
+           autor fica com a força cheia; as repetidas do mesmo autor
+           valem metade, para o feed respirar com vozes diferentes */
+        var start = new Date(); start.setHours(0, 0, 0, 0);
+        var bestByAuthor = {};
+        scored.forEach(function(x){
+          if(x.p.ts < start.getTime()) return;
+          if(bestByAuthor[x.p.email] == null || x.s > bestByAuthor[x.p.email]) bestByAuthor[x.p.email] = x.s;
         });
+        scored.forEach(function(x){
+          if(x.p.ts >= start.getTime() && bestByAuthor[x.p.email] != null && x.s < bestByAuthor[x.p.email]) x.s *= 0.5;
+        });
+        return scored.sort(function(a, b){
+          var d = b.s - a.s;
+          return d !== 0 ? d : b.p.ts - a.p.ts;
+        }).map(function(x){ return x.p; });
       }
       function socSuggestionScore(soc, me, cand){
         var u = userByEmail(cand), m = userByEmail(me);
@@ -5792,7 +6611,7 @@
       }
 
       /* ---------- navegação interna da rede ---------- */
-      var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView", notif:"socNotifView" };
+      var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", people:"socPeopleView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView", notif:"socNotifView" };
       function socShowView(view, title){
         Object.keys(SOC_VIEWS).forEach(function(k){
           $(SOC_VIEWS[k]).classList.toggle("hidden", k !== view);
@@ -5803,6 +6622,7 @@
         socNav = navKey;
         $("socNavHome").classList.toggle("on", navKey === "feed");
         $("socNavSearch").classList.toggle("on", navKey === "explore");
+        $("socNavPeople").classList.toggle("on", navKey === "people");
         $("socNavAudio").classList.toggle("on", navKey === "audios");
         $("socNavProfile").classList.toggle("on", navKey === "profile");
         savePlace();
@@ -5815,6 +6635,8 @@
       }
       function openSocial(){
         var me = currentUser(); if(!me) return;
+        if(typeof cloudPullSocial === "function") cloudPullSocial(false);
+        socEngineTick();
         socProfileEmail = me.email;
         socProfileTab = "grid";
         renderSocProfile(me.email);
@@ -5835,6 +6657,7 @@
       }
       function socGoFeed(){ renderSocFeed(); socShowView("feed", "DANTE"); }
       function socGoExplore(){ renderSocExplore(); socShowView("explore", "Explorar"); }
+      function socGoPeople(){ renderSocPeople(); socShowView("people", "Amigos"); }
       function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios"); }
       function socGoProfile(email){
         var me = currentUser(); if(!me) return;
@@ -5847,11 +6670,21 @@
       /* ---------- central de notificações da rede ---------- */
       function socNotifText(n){
         var nome = socName(n.actor);
-        if(n.type === "apoio") return "<b>" + socEsc(nome) + "</b> apoiou a sua publicação.";
-        if(n.type === "comentario") return "<b>" + socEsc(nome) + "</b> comentou na sua publicação" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
-        if(n.type === "seguir") return "<b>" + socEsc(nome) + "</b> começou a seguir você.";
+        var actors = Array.isArray(n.actors) && n.actors.length ? n.actors : [n.actor];
+        var extra = actors.length - 1;
+        var quem = "<b>" + socEsc(nome) + "</b>" + (extra > 0 ? " e mais " + extra + (extra === 1 ? " pessoa" : " pessoas") : "");
+        if(n.type === "apoio") return quem + (extra > 0 ? " apoiaram" : " apoiou") + " a sua publicação.";
+        if(n.type === "comentario"){
+          if(extra > 0) return quem + " comentaram na sua publicação.";
+          return "<b>" + socEsc(nome) + "</b> comentou na sua publicação" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
+        }
+        if(n.type === "seguir") return quem + (extra > 0 ? " começaram" : " começou") + " a seguir você.";
         if(n.type === "marcacao") return "<b>" + socEsc(nome) + "</b> marcou você em uma publicação.";
-        if(n.type === "post") return "<b>" + socEsc(nome) + "</b> publicou algo novo.";
+        if(n.type === "post") return quem + (extra > 0 ? " publicaram" : " publicou") + " algo novo.";
+        if(n.type === "story") return "<b>" + socEsc(nome) + "</b> publicou um story novo.";
+        if(n.type === "destaque") return "<b>" + socEsc(nome) + "</b> criou um destaque novo no perfil.";
+        if(n.type === "marco") return "<b>" + socEsc(nome) + "</b> " + socEsc(n.text || "alcançou um marco na jornada.");
+        if(n.type === "topdia") return "A sua publicação foi a <b>mais apoiada do dia</b> na rede. Parabéns.";
         return "<b>" + socEsc(nome) + "</b> interagiu com você na rede.";
       }
       function renderSocNotifs(){
@@ -5859,6 +6692,28 @@
         var soc = loadSocial();
         var list = soc.notifs[me.email] || [];
         var h = "";
+        /* RESUMO DE AUSÊNCIA: depois de 8 horas ou mais sem abrir, a
+           central abre com o que aconteceu enquanto a pessoa estava
+           fora, no máximo 5 itens priorizados pelo motor: marcações
+           e comentários primeiro, depois marcos, depois publicações
+           de quem ela segue e por fim os apoios agregados. Um resumo
+           por dia, no máximo. */
+        var unread = list.filter(function(n){ return !n.read; });
+        var lastSeen = soc.lastSeen[me.email] || 0;
+        if(unread.length && lastSeen && (Date.now() - lastSeen) >= 8 * 3600000 && soc.awayDay[me.email] !== todayKey()){
+          var rank = { marcacao:0, comentario:1, marco:2, post:3, story:3, destaque:3, apoio:4, seguir:5, topdia:2 };
+          var prio = unread.slice().sort(function(a, b){
+            var ra = rank[a.type] != null ? rank[a.type] : 6, rb = rank[b.type] != null ? rank[b.type] : 6;
+            if(ra !== rb) return ra - rb;
+            return (b.score || 0) - (a.score || 0);
+          }).slice(0, 5);
+          h += '<div class="soc-away"><div class="aw-t">ENQUANTO VOCÊ ESTAVA FORA</div>'
+            + prio.map(function(n){ return '<div class="aw-b">' + socNotifText(n) + '</div>'; }).join("")
+            + '</div>';
+          soc.awayDay[me.email] = todayKey();
+        }
+        soc.lastSeen[me.email] = Date.now();
+        saveSocial(soc);
         if(!list.length){
           h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, começar a te seguir ou publicar algo novo, aparece aqui.</div>';
         } else {
@@ -5987,11 +6842,50 @@
         });
         return h;
       }
+      function socFeedCardsHTML(soc, me){
+        /* destaques vivos do feed, escolhidos pelo motor: o post mais
+           apoiado do dia e o marco de alguém que a pessoa segue */
+        var h = "";
+        var top = socTopPostToday(soc);
+        if(top){
+          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.star + ' MAIS APOIADO DO DIA</div>'
+            + '<div class="fc-b">' + (top.post.email === me.email
+              ? 'A <b>sua publicação</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.'
+              : 'A publicação de <b>' + socEsc(socName(top.post.email)) + '</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.')
+            + '</div><button type="button" class="fc-go" data-act="open-post" data-post="' + top.post.id + '">VER PUBLICAÇÃO</button></div>';
+        }
+        var mileUser = null, mileVal = 0;
+        socFollowing(soc, me.email).forEach(function(f){
+          if(mileUser) return;
+          var u = userByEmail(f); if(!u) return;
+          var j = journey(u);
+          if(j.streak > 0 && SOC_MILESTONES.indexOf(j.streak) >= 0){ mileUser = f; mileVal = j.streak; }
+        });
+        if(mileUser){
+          var mu = userByEmail(mileUser);
+          var mSugar = isSugarUser(mu);
+          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.flame + ' MARCO DA COMUNIDADE</div>'
+            + '<div class="fc-b"><b>' + socEsc(socName(mileUser)) + '</b> completou ' + mileVal + (mileVal === 1 ? (mSugar ? ' dia sem açúcar' : ' dia limpo') : (mSugar ? ' dias sem açúcar' : ' dias limpos')) + '. Passa lá e deixa o seu apoio.</div>'
+            + '<button type="button" class="fc-go" data-act="open-user" data-email="' + socEsc(mileUser) + '">VER PERFIL</button></div>';
+        }
+        /* reconexão sem culpa: quem ficou dias sem registrar recebe
+           um convite leve para voltar apoiando alguém da rede */
+        var myKeys = Object.keys(me.logs || {}).sort();
+        var lastLogKey = myKeys.length ? myKeys[myKeys.length - 1] : (me.startDate || me.createdAt || todayKey());
+        var gapDays = dayDiff(new Date(lastLogKey + "T00:00:00"), new Date(todayKey() + "T00:00:00"));
+        if(gapDays >= 2){
+          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.people + ' QUE BOM TE VER POR AQUI</div>'
+            + '<div class="fc-b">A rede sentiu a sua falta. Um jeito leve de voltar: apoia a publicação de alguém que está na mesma jornada que você. Um apoio seu muda o dia de outra pessoa.</div>'
+            + '<button type="button" class="fc-go" data-act="go-people">VER AS PESSOAS DA REDE</button></div>';
+        }
+        return h;
+      }
       function renderSocFeed(){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
         var h = '<div class="ig-stories">' + socStoriesRowHTML(soc, me.email) + '</div>';
         if(socAudioOpen) h += socAudioComposerHTML();
+        h += socFeedCardsHTML(soc, me);
         var posts = socFeedPosts(soc, me.email);
         if(!posts.length){
           h += '<div class="soc-empty">Nenhuma publicação por aqui ainda.<br/>Toque no botão de criar no meio da barra e publique a primeira foto.</div>';
@@ -6047,6 +6941,65 @@
         }
       }
 
+      /* ---------- amigos: todas as pessoas da rede ----------
+         Quem baixou o DANTE e criou conta já tem perfil aqui, mesmo
+         sem nunca ter postado nada. A lista traz todo mundo, com os
+         cadastros mais recentes primeiro, e a lupinha filtra pelo
+         nome enquanto a pessoa digita. Tocar em alguém abre o perfil
+         dela, com seguir e tudo que a rede já tem. */
+      function socPeopleRowHTML(soc, me, u){
+        var j = (u.cloud && u.summary) ? u.summary : journey(u);
+        var sugarU = isSugarUser(u);
+        var sub = (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE")
+          + " · " + j.streak + (sugarU
+            ? (j.streak === 1 ? " dia sem açúcar" : " dias sem açúcar")
+            : (j.streak === 1 ? " dia limpo" : " dias limpos"));
+        var following = socIsFollowing(soc, me, u.email);
+        var h = '<div class="soc-person">'
+          + '<span data-act="open-user" data-email="' + socEsc(u.email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, u.email, "") + '</span>'
+          + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(u.email) + '"><div class="pe-name">' + socEsc(u.name) + '</div>'
+          + '<div class="pe-sub">' + socEsc(sub) + '</div></div>'
+          + socBadgeHTML(u);
+        if(u.email !== me){
+          h += '<button type="button" class="follow-btn' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(u.email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button>';
+        }
+        h += '</div>';
+        return h;
+      }
+      function renderSocPeople(){
+        var me = currentUser(); if(!me) return;
+        var soc = loadSocial();
+        socEnsureProfiles(soc);
+        var q = normText(socPeopleSearch.trim());
+        var all = loadUsers().slice().sort(function(a, b){
+          var ca = a.createdAt || "", cb = b.createdAt || "";
+          if(ca !== cb) return ca < cb ? 1 : -1;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+        var people = q ? all.filter(function(u){ return normText(u.name).indexOf(q) >= 0; }) : all;
+        var h = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
+          + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome" /></div></div>';
+        h += '<div class="soc-sec-title">PESSOAS NO DANTE · ' + all.length + (all.length === 1 ? " PESSOA" : " PESSOAS") + '</div>';
+        h += '<p class="people-note">Todo mundo que baixou o DANTE e já tem perfil aparece aqui, mesmo quem ainda não publicou nada.</p>';
+        if(!people.length){
+          h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
+        } else {
+          people.forEach(function(u){ h += socPeopleRowHTML(soc, me.email, u); });
+        }
+        h += '<div style="height:8px;"></div>';
+        $("socPeopleView").innerHTML = h;
+        var inp = $("socPeopleSearchInput");
+        if(inp){
+          inp.addEventListener("input", function(){
+            socPeopleSearch = inp.value;
+            var pos = inp.selectionStart;
+            renderSocPeople();
+            var n = $("socPeopleSearchInput");
+            if(n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} }
+          });
+        }
+      }
+
       /* ---------- áudios ---------- */
       function renderSocAudios(){
         var me = currentUser(); if(!me) return;
@@ -6092,14 +7045,14 @@
         if(!me || me.email !== ADMIN_EMAIL) return "";
         var users = loadUsers();
         var h = '<div class="soc-sec-title" style="color:var(--gold-l);">ADMINISTRAÇÃO</div>';
-        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 4px;">Todas as contas cadastradas neste aparelho, com a jornada de cada pessoa, separadas por ambiente.</p>';
+        h += '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 14px 4px;">Todas as contas cadastradas, neste aparelho e na nuvem, com a jornada de cada pessoa, separadas por ambiente.</p>';
         [["smoke", "AMBIENTE DO PULMÃO · PARAR DE FUMAR"], ["sugar", "AMBIENTE DA GLICOSE · CORTAR O AÇÚCAR"]].forEach(function(grp){
           var list = users.filter(function(u){ return envFamilyOf(u.substance) === grp[0]; });
           if(!list.length) return;
           var sugarGrp = grp[0] === "sugar";
           h += '<div class="soc-sec-title">' + grp[1] + " · " + list.length + (list.length === 1 ? " conta" : " contas") + '</div>';
           list.slice().reverse().forEach(function(u){
-            var j = journey(u);
+            var j = (u.cloud && u.summary) ? u.summary : journey(u);
             var logs = u.logs || {};
             var keys = Object.keys(logs);
             var smoked = 0, resisted = 0;
@@ -6108,7 +7061,7 @@
               + '<div class="ad-info"><div class="ad-name">' + socEsc(u.name) + '</div>'
               + '<div class="ad-mail">' + socEsc(u.email) + '</div>'
               + '<div class="ad-stats">' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no app" : " dias no app") + " · " + j.streak + (j.streak === 1 ? (sugarGrp ? " dia sem açúcar seguido" : " dia limpo seguido") : (sugarGrp ? " dias sem açúcar seguidos" : " dias limpos seguidos")) + '<br/>'
-              + keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + (sugarGrp ? " doses · " : " fumados · ") + resisted + " vontades vencidas</div></div>"
+              + (u.cloud ? "Conta sincronizada na nuvem" : keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + (sugarGrp ? " doses · " : " fumados · ") + resisted + " vontades vencidas") + '</div></div>'
               + '<div class="ad-health">' + j.health + '%<small>' + (sugarGrp ? "ESTABILIDADE" : "SAÚDE") + '</small></div></div>';
           });
         });
@@ -6237,6 +7190,7 @@
       function socCurrentMainView(){
         if(!$("socFeedView").classList.contains("hidden")) return "feed";
         if(!$("socExploreView").classList.contains("hidden")) return "explore";
+        if(!$("socPeopleView").classList.contains("hidden")) return "people";
         if(!$("socAudiosView").classList.contains("hidden")) return "audios";
         return "profile";
       }
@@ -6244,6 +7198,7 @@
         var me = currentUser(); if(!me) return;
         if(socReturnView === "feed") socGoFeed();
         else if(socReturnView === "explore") socGoExplore();
+        else if(socReturnView === "people") socGoPeople();
         else if(socReturnView === "audios") socGoAudios();
         else socGoProfile(socProfileEmail || me.email);
       }
@@ -6401,6 +7356,7 @@
           socProcessImage(file, 1000, false, function(data){
             var soc = loadSocial();
             soc.stories.push({ id:"s" + Date.now(), email: me.email, img: data, caption:"", ts: Date.now() });
+            socFollowersOf(soc, me.email).forEach(function(f){ socNotify(soc, f, "story", me.email, null, ""); });
             if(saveSocial(soc)){ socGoFeed(); socToast("Story publicado. Ele some em 24 horas e fica guardado para os destaques."); }
           });
         } else if(mode === "post"){
@@ -6484,6 +7440,7 @@
         if(!$("socProfileView").classList.contains("hidden")) renderSocProfile(socProfileEmail || currentUser().email);
         else if(!$("socFeedView").classList.contains("hidden")) renderSocFeed();
         else if(!$("socAudiosView").classList.contains("hidden")) renderSocAudios();
+        else if(!$("socPeopleView").classList.contains("hidden")) renderSocPeople();
         else if(!$("socExploreView").classList.contains("hidden")) renderSocExplore();
         else if(!$("socListView").classList.contains("hidden") && socListCtx) openSocList(socListCtx.email, socListCtx.kind);
         else if(!$("socPostView").classList.contains("hidden") && socPostCtx) openSocPost(socPostCtx);
@@ -6531,6 +7488,7 @@
           return;
         }
         if(act === "open-saved"){ openSocSaved(); return; }
+        if(act === "go-people"){ socGoPeople(); return; }
         if(act === "open-notifs"){ socGoNotifs(); return; }
         if(act === "notif-open"){
           var nType = el.getAttribute("data-ntype"), nPost = el.getAttribute("data-post"), nActor = el.getAttribute("data-actor");
@@ -6551,13 +7509,19 @@
           var capEl = $("socPostCaption");
           var soc2 = loadSocial();
           var newPid = "p" + Date.now() + Math.floor(Math.random() * 999);
+          var caption2 = capEl ? capEl.value.trim().slice(0, 150) : "";
+          var mentions2 = socMentionsIn(caption2).filter(function(e){ return e !== me.email; });
           soc2.posts.push({
             id: newPid,
             email: me.email, type:"img", img: socPendingPostImg, audio:null,
-            caption: capEl ? capEl.value.trim().slice(0, 150) : "",
-            ts: Date.now(), reactions:{}, comments:[], tagged:[]
+            caption: caption2,
+            ts: Date.now(), reactions:{}, comments:[], tagged:mentions2
           });
           socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "post", me.email, newPid, ""); });
+          mentions2.forEach(function(mn){ socNotify(soc2, mn, "marcacao", me.email, newPid, ""); });
+          if(socPostsOf(soc2, me.email).length === 1){
+            socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "marco", me.email, newPid, "fez a primeira publicação na rede."); });
+          }
           if(saveSocial(soc2)){ socPendingPostImg = null; socProfileTab = "grid"; renderSocProfile(me.email); socToast("Publicação feita."); }
           else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
           return;
@@ -6569,13 +7533,19 @@
           var aCapEl = $("socAudioCaption");
           var soc3 = loadSocial();
           var newAid = "p" + Date.now() + Math.floor(Math.random() * 999);
+          var aCaption = aCapEl ? aCapEl.value.trim().slice(0, 150) : "";
+          var aMentions = socMentionsIn(aCaption).filter(function(e){ return e !== me.email; });
           soc3.posts.push({
             id: newAid,
             email: me.email, type:"audio", img:null, audio: socRec.data,
-            caption: aCapEl ? aCapEl.value.trim().slice(0, 150) : "",
-            ts: Date.now(), reactions:{}, comments:[], tagged:[]
+            caption: aCaption,
+            ts: Date.now(), reactions:{}, comments:[], tagged:aMentions
           });
           socFollowersOf(soc3, me.email).forEach(function(f){ socNotify(soc3, f, "post", me.email, newAid, ""); });
+          aMentions.forEach(function(mn){ socNotify(soc3, mn, "marcacao", me.email, newAid, ""); });
+          if(socPostsOf(soc3, me.email).length === 1){
+            socFollowersOf(soc3, me.email).forEach(function(f){ socNotify(soc3, f, "marco", me.email, newAid, "fez a primeira publicação na rede."); });
+          }
           if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; socGoAudios(); socToast("Áudio publicado."); }
           else socRecMsg("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
           return;
@@ -6600,6 +7570,7 @@
           var socH = loadSocial();
           if(!socH.highlights[me.email]) socH.highlights[me.email] = [];
           socH.highlights[me.email].push({ id:"h" + Date.now(), name: nm, items: socHlSel.slice(), ts: Date.now() });
+          socFollowersOf(socH, me.email).forEach(function(f){ socNotify(socH, f, "destaque", me.email, null, ""); });
           if(saveSocial(socH)){ socGoProfile(me.email); socToast("Destaque criado no seu perfil."); }
           return;
         }
@@ -6607,6 +7578,8 @@
         if(act === "open-user"){
           if(ev.target.closest("[data-act='toggle-follow'],[data-act='react'],[data-act='send-comment'],[data-act='save-post'],[data-act='send-post']")) return;
           var target2 = el.getAttribute("data-email");
+          var rvFrom = socCurrentMainView();
+          socReturnView = rvFrom === "profile" ? "feed" : rvFrom;
           socLearnAndSave(me.email, target2, "visita");
           socGoProfile(target2);
           return;
@@ -6698,6 +7671,9 @@
           post3.comments.push({ email: me.email, text: text.slice(0, 300), ts: Date.now() });
           socLearn(soc8, me.email, post3.email, "comentar");
           socNotify(soc8, post3.email, "comentario", me.email, pid3, text.slice(0, 90));
+          socMentionsIn(text).forEach(function(mn){
+            if(mn !== me.email && mn !== post3.email) socNotify(soc8, mn, "marcacao", me.email, pid3, "");
+          });
           if(saveSocial(soc8)){
             socOpenComments[pid3] = true;
             socRefreshPost(pid3);
@@ -6730,6 +7706,7 @@
       /* ---------- barra interna e criar ---------- */
       $("socNavHome").innerHTML = IG.home;
       $("socNavSearch").innerHTML = IG.search;
+      $("socNavPeople").innerHTML = IG.people;
       $("socNavCreate").innerHTML = IG.create;
       $("socNavAudio").innerHTML = IG.audio;
       document.querySelectorAll(".create-opt").forEach(function(b){
@@ -6739,6 +7716,7 @@
       });
       $("socNavHome").addEventListener("click", socGoFeed);
       $("socNavSearch").addEventListener("click", socGoExplore);
+      $("socNavPeople").addEventListener("click", socGoPeople);
       $("socNavAudio").addEventListener("click", socGoAudios);
       $("socNavProfile").addEventListener("click", function(){
         var me = currentUser(); if(me) socGoProfile(me.email);
@@ -6774,7 +7752,7 @@
           return;
         }
         if(!$("socProfileView").classList.contains("hidden") && me && socProfileEmail && socProfileEmail !== me.email){
-          socGoFeed();
+          socGoReturn();
           return;
         }
         closeSocial();
@@ -6820,6 +7798,7 @@
       });
 
       /* ================= boot ================= */
+      cloudInit();
       var bootUser = currentUser();
       if(bootUser){ afterLogin(bootUser, true); }
       else { show("screen-login"); }
