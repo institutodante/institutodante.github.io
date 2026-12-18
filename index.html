@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261215.14" />
+    <meta name="dante-build" content="20261218.15" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -540,21 +540,115 @@
         padding:11px 13px;font-size:14.5px;line-height:1.5;display:flex;gap:9px;align-items:center;
       }
 
-      /* specialist */
-      .spec-card{margin:18px auto 0;width:min(430px,94vw);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;}
-      .spec-card canvas{flex:0 0 56px;width:56px;height:56px;background:#07070e;border:2px solid var(--line);border-radius:10px;}
-      .spec-body{flex:1;min-width:0;}
-      .spec-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--purple-l);letter-spacing:.04em;text-transform:uppercase;}
-      .spec-role{font-size:12px;color:var(--faint);margin-bottom:5px;}
-      .spec-q{font-size:16.5px;line-height:1.45;color:var(--ink);}
-      .spec-answers{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
       .chip-btn{
         background:var(--panel2);border:2px solid var(--line);border-radius:999px;color:var(--ink);cursor:pointer;
         font-family:var(--disp);font-weight:700;font-size:14px;padding:9px 15px;min-height:44px;
       }
       .chip-btn:active{border-color:var(--gold);}
-      .spec-reply{margin-top:10px;font-size:14.5px;color:var(--mint);line-height:1.5;}
-      .spec-team-note{text-align:center;color:var(--faint);font-size:12.5px;margin:10px auto 0;width:min(430px,94vw);line-height:1.5;}
+
+      /* ---------- inicial limpa: uma coisa de cada vez ---------- */
+      .home-phrase{
+        text-align:center;color:var(--muted);font-size:14.5px;line-height:1.55;
+        width:min(430px,94vw);margin:16px auto 0;padding:0 10px;
+      }
+      .home-phrase b{color:var(--ink);font-family:var(--disp);}
+      .home-actions{display:flex;gap:10px;width:min(430px,94vw);margin:12px auto 0;}
+      .home-actions .btn{flex:1;}
+      .home-actions .btn-sos{flex:1.35;}
+      .home-veja{
+        width:min(430px,94vw);margin:14px auto 0;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;color:var(--ink);width:100%;
+      }
+      .home-veja-wrap{width:min(430px,94vw);margin:0 auto;}
+      .home-veja .hv-txt{flex:1;min-width:0;}
+      .home-veja .hv-t{font-family:var(--disp);font-weight:800;font-size:15.5px;letter-spacing:.03em;}
+      .home-veja .hv-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45;}
+      .home-veja .hv-arrow{font-family:var(--disp);font-weight:900;font-size:20px;color:var(--gold-l);flex:0 0 auto;}
+
+      /* ---------- Assistente DANTE: botão flutuante e chat ---------- */
+      .chat-fab{
+        position:fixed;right:16px;z-index:60;
+        bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        width:62px;height:62px;min-height:62px;border-radius:50%;cursor:pointer;
+        background:var(--gold);border:3px solid rgba(0,0,0,.35);color:#20140a;
+        box-shadow:0 14px 30px rgba(0,0,0,.5), 0 0 0 3px #f2b13433;
+        display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .chat-fab:active{transform:translateY(2px);}
+      .chat-fab svg{width:30px;height:30px;display:block;}
+      .chat-fab .chat-badge{
+        position:absolute;top:-4px;right:-4px;min-width:26px;height:26px;border-radius:999px;
+        background:var(--alert);color:#fff;border:2px solid #0b0b12;
+        font-family:var(--disp);font-weight:900;font-size:13px;line-height:1;
+        display:flex;align-items:center;justify-content:center;padding:0 6px;
+      }
+      .chat-toast{
+        position:fixed;left:12px;right:86px;z-index:60;
+        bottom:calc(110px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        background:rgba(14,26,21,.94);border:2px solid var(--mint-d);border-radius:14px;
+        box-shadow:0 16px 36px rgba(0,0,0,.5);padding:12px 14px;display:flex;gap:10px;align-items:center;
+        backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:fadeUp .3s ease both;cursor:pointer;text-align:left;color:var(--ink);
+      }
+      .chat-toast .ct-t{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.35;}
+      .chat-toast .ct-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px;}
+      .chat-veil{
+        position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:95;
+        display:flex;align-items:flex-end;justify-content:center;
+      }
+      @media(min-width:640px){.chat-veil{align-items:center;padding:20px;}}
+      .chat-panel{
+        background:rgba(13,13,24,.97);border:2px solid var(--line);border-radius:20px;
+        box-shadow:0 28px 64px rgba(0,0,0,.6);width:100%;max-width:460px;
+        height:min(82dvh,720px);display:flex;flex-direction:column;overflow:hidden;
+        backdrop-filter:blur(16px) saturate(1.15);-webkit-backdrop-filter:blur(16px) saturate(1.15);
+        animation:fadeUp .28s ease both;
+      }
+      @media(max-width:639px){.chat-panel{border-radius:20px 20px 0 0;height:86dvh;}}
+      .chat-head{
+        display:flex;align-items:center;gap:11px;padding:14px 16px 12px;
+        border-bottom:2px solid var(--line);background:rgba(24,24,42,.6);flex:0 0 auto;
+      }
+      .chat-orb{
+        flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:var(--gold);
+        display:flex;align-items:center;justify-content:center;color:#20140a;
+      }
+      .chat-orb svg{width:22px;height:22px;display:block;}
+      .chat-head .ch-txt{flex:1;min-width:0;}
+      .chat-head .ch-name{font-family:var(--disp);font-weight:900;font-size:16.5px;letter-spacing:.02em;line-height:1.25;}
+      .chat-head .ch-sub{font-size:12.5px;color:var(--mint);font-weight:700;margin-top:1px;line-height:1.35;}
+      .chat-close{
+        flex:0 0 44px;width:44px;height:44px;min-height:44px;background:var(--panel2);
+        border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:16px;line-height:1;
+      }
+      .chat-msgs{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:9px;}
+      .chat-day{align-self:center;font-family:var(--disp);font-weight:700;font-size:11.5px;color:var(--faint);letter-spacing:.05em;padding:4px 0 2px;text-transform:uppercase;}
+      .bubble{
+        max-width:84%;padding:11px 13px 8px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+      }
+      .bubble .b-time{display:block;text-align:right;font-size:11px;color:inherit;opacity:.62;margin-top:5px;font-family:var(--disp);font-weight:700;}
+      .bubble.a{align-self:flex-start;background:var(--panel2);border:2px solid var(--line);border-bottom-left-radius:5px;color:var(--ink);}
+      .bubble.u{align-self:flex-end;background:var(--gold);border:2px solid rgba(0,0,0,.3);border-bottom-right-radius:5px;color:#20140a;font-weight:600;}
+      .bubble.typing{align-self:flex-start;background:var(--panel2);border:2px solid var(--line);border-bottom-left-radius:5px;color:var(--muted);font-family:var(--disp);font-weight:700;font-size:13.5px;}
+      .chat-suggest{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap;padding:4px 14px 10px;}
+      .chat-suggest .chip-btn{font-size:13.5px;padding:8px 13px;min-height:42px;color:var(--gold-l);border-color:var(--gold);}
+      .chat-form{
+        flex:0 0 auto;display:flex;gap:9px;align-items:flex-end;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        border-top:2px solid var(--line);background:rgba(24,24,42,.6);
+      }
+      .chat-form textarea{
+        flex:1;background:rgba(7,7,14,.7);border:2px solid var(--line);color:var(--ink);
+        font-size:16px;line-height:1.4;padding:11px 13px;border-radius:13px;outline:none;resize:none;
+        max-height:110px;font-family:inherit;
+      }
+      .chat-form textarea:focus{border-color:var(--gold);}
+      .chat-send{
+        flex:0 0 52px;width:52px;height:52px;min-height:52px;border-radius:14px;cursor:pointer;
+        background:var(--blood);border:2px solid rgba(0,0,0,.4);color:#fff;
+        display:flex;align-items:center;justify-content:center;padding:0;
+        box-shadow:0 8px 18px rgba(0,0,0,.4);
+      }
+      .chat-send:active{transform:translateY(2px);}
+      .chat-send svg{width:24px;height:24px;display:block;}
+      .chat-note{flex:0 0 auto;text-align:center;font-size:11.5px;color:var(--faint);padding:0 16px 10px;background:rgba(24,24,42,.6);line-height:1.45;}
 
       /* ---------- substance cards ---------- */
       .flow-head{padding:30px 0 6px;text-align:center;}
@@ -794,7 +888,7 @@
     <!-- ================= ANÁLISE DO ESPECIALISTA ================= -->
     <section id="screen-analysis" class="hidden">
       <div class="wrap analysis-wrap">
-        <p class="pxlabel" style="color:var(--purple-l);font-size:13px;">EQUIPE DANTE · ANÁLISE DO ESPECIALISTA</p>
+        <p class="pxlabel" style="color:var(--purple-l);font-size:13px;">ANÁLISE DO DANTE</p>
         <h1>É ASSIM QUE O SEU<br />PULMÃO PODE ESTAR</h1>
         <p class="a-sub" id="analysisSub">Gerado das suas respostas: tempo de uso, quantidade por dia e sintomas.</p>
         <div id="analysisArt" class="lung-art analysis-art br-calm"></div>
@@ -802,7 +896,7 @@
         <p class="lung-hint" style="margin:10px auto 0;max-width:440px;">Toque em qualquer parte da cena para saber o que é.</p>
         <div><span class="damage-badge" id="damageBadge">DANO MODERADO</span></div>
         <div class="pxbox analysis-findings">
-          <h3>O QUE O ESPECIALISTA VIU</h3>
+          <h3>O QUE FOI OBSERVADO</h3>
           <ul id="findingsList"></ul>
         </div>
         <p class="disclaimer">Imagem ilustrativa das suas respostas. Não é diagnóstico médico.</p>
@@ -832,8 +926,7 @@
           <div class="lung-stage">
             <div id="lungArt" class="lung-art br-calm"></div>
             <div class="lung-status"><span class="ls-dot"></span><span id="breathText">RESPIRAÇÃO</span></div>
-            <p class="lung-hint">Ele está vivo por dentro. Toque em qualquer parte para saber o que é.</p>
-            <div class="lung-legend"><span><i style="background:#2A211A"></i>alcatrão</span><span><i style="background:#9FB4C4"></i>muco</span><span><i style="background:#FF8FA3"></i>cílios</span><span><i style="background:#D7263D"></i>vasos e hemácias</span><span><i style="background:#8E6CC8"></i>plaquetas</span><span><i style="background:#F2B134"></i>macrófagos</span><span><i style="background:#FFACBB"></i>alvéolos</span></div>
+            <p class="lung-hint">Ele está vivo por dentro. Toque nele para explorar.</p>
           </div>
           <div id="lungInfo" class="lung-info pxbox hidden"></div>
           <div class="health-meter">
@@ -857,23 +950,19 @@
           </div>
 
           <div class="pxbox trigger-card hidden" id="triggerCard">
-            <h4>SEUS GATILHOS</h4>
-            <div class="trig-chips" id="trigChips"></div>
+            <h4>GATILHO POR PERTO</h4>
             <div class="trig-alert hidden" id="trigAlert"></div>
           </div>
 
-          <div class="pxbox method-card">
-            <div class="m-phrase" id="methodPhrase">O cigarro não te dá nada. Ele só cobra a próxima vontade.</div>
-            <div class="m-src">MÉTODO DANTE · CARR · MARKS · RILEY</div>
-            <div class="method-actions">
-              <button class="btn btn-blood" id="sosBtn" type="button">BATEU A VONTADE</button>
-              <button class="btn btn-ghost" id="rehearseBtn" type="button">ENSAIO DE 30s</button>
-            </div>
+          <p class="home-phrase"><b id="methodPhrase">O cigarro não te dá nada. Ele só cobra a próxima vontade.</b></p>
+          <div class="home-actions">
+            <button class="btn btn-blood btn-sos" id="sosBtn" type="button">BATEU A VONTADE</button>
+            <button class="btn btn-ghost" id="rehearseBtn" type="button">ENSAIO DE 30s</button>
           </div>
 
           <div class="pxbox log-card">
             <h3 style="text-align:center;">REGISTRO DE HOJE</h3>
-            <p style="text-align:center;">Fale pelo <b>microfone no meio da barra de baixo</b>: “fumei 3 e resisti a 5”. Ele conta tudo sozinho.</p>
+            <p style="text-align:center;">Toque no <b>microfone da barra de baixo</b> e fale: “fumei 3 e resisti a 5”.</p>
             <div class="voice-status" id="voiceStatus" style="text-align:center;"></div>
             <div class="confirm-card hidden" id="confirmCard">
               <div class="cc-heard" id="ccHeard"></div>
@@ -915,17 +1004,15 @@
             <div id="logDoneBox"></div>
           </div>
 
-          <div class="pxbox spec-card" id="specCard">
-            <canvas id="specAvatar" class="px" width="56" height="56"></canvas>
-            <div class="spec-body">
-              <div class="spec-name" id="specName"></div>
-              <div class="spec-role" id="specRole">Equipe de IA do DANTE</div>
-              <div class="spec-q" id="specQ"></div>
-              <div class="spec-answers" id="specAnswers"></div>
-              <div class="spec-reply hidden" id="specReply"></div>
-            </div>
+          <div class="home-veja-wrap">
+            <button class="pxbox home-veja" id="vejaShortcut" type="button">
+              <span class="hv-txt">
+                <span class="hv-t">VEJA VOCÊ HOJE</span>
+                <span class="hv-s" style="display:block;">Seus números do dia, a economia e o tempo de vida de volta.</span>
+              </span>
+              <span class="hv-arrow" aria-hidden="true">›</span>
+            </button>
           </div>
-          <p class="spec-team-note">22 especialistas virtuais, uma pergunta curta por vez.</p>
           <div class="foot-space"></div>
         </div>
 
@@ -978,6 +1065,43 @@
           </button>
         </div>
       </nav>
+
+      <!-- Assistente DANTE: botão flutuante, acima da barra inferior e longe do microfone central -->
+      <button class="chat-fab" id="chatFab" type="button" aria-label="Conversar com o Assistente DANTE">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg>
+        <span class="chat-badge hidden" id="chatBadge">1</span>
+      </button>
+      <button class="chat-toast hidden" id="chatToast" type="button">
+        <span>
+          <span class="ct-t" style="display:block;">Nova mensagem do Assistente DANTE</span>
+          <span class="ct-s" style="display:block;">Toque para abrir a conversa.</span>
+        </span>
+      </button>
+
+      <!-- Chat do Assistente DANTE: conversa livre, salva por usuário neste aparelho -->
+      <div class="chat-veil hidden" id="chatVeil">
+        <div class="chat-panel" role="dialog" aria-label="Conversa com o Assistente DANTE">
+          <div class="chat-head">
+            <span class="chat-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h10V7H7zm0 4v2h7v-2H7z"/></svg></span>
+            <div class="ch-txt">
+              <div class="ch-name">Assistente DANTE</div>
+              <div class="ch-sub">Conhece a sua jornada e responde na hora</div>
+            </div>
+            <button class="chat-close" id="chatClose" type="button" aria-label="Fechar a conversa">✕</button>
+          </div>
+          <div class="chat-msgs" id="chatMsgs"></div>
+          <div class="chat-suggest hidden" id="chatSuggest">
+            <button type="button" class="chip-btn" data-suggest="Estou com vontade agora">Estou com vontade agora</button>
+            <button type="button" class="chip-btn" data-suggest="Quanto já economizei?">Quanto já economizei?</button>
+            <button type="button" class="chip-btn" data-suggest="Como está meu pulmão?">Como está meu pulmão?</button>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <textarea id="chatInput" rows="1" placeholder="Escreva como você está…" aria-label="Escreva sua mensagem"></textarea>
+            <button class="chat-send" id="chatSend" type="submit" aria-label="Enviar mensagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20v-6l8-2-8-2V4l19 8z"/></svg></button>
+          </form>
+          <p class="chat-note">Toda a conversa fica salva neste aparelho, só para você, e continua de onde parou.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ================= SOS: PICO DE VONTADE ================= -->
@@ -2311,79 +2435,383 @@
         return ["FORTE", "#FF4D5E"];
       }
 
-      /* ================= specialists ================= */
-      var SPECIALISTS = [
-        { name:"Dra. Marina", role:"Pneumologista", color:"#F26076", q:"Como está a sua tosse hoje?", a:["Melhorou","Igual","Piorou"], r:"Anotado. A tosse costuma piorar nos primeiros dias sem fumar, é o pulmão expulsando o que ficou preso. Depois ela recua." },
-        { name:"Dr. Rafael", role:"Psicólogo", color:"#8E6CC8", q:"A fissura bateu forte em algum momento hoje?", a:["Sim, forte","Um pouco","Nem senti"], r:"A fissura dura minutos e passa, alimentada ou não. Cada uma que passa deixa a próxima mais fraca. Use o SOS." },
-        { name:"Dra. Camila", role:"Nutricionista", color:"#7FE0C3", q:"Você trocou algum cigarro por água ou fruta hoje?", a:["Sim","Ainda não"], r:"Água gelada e fruta cítrica enganam a boca e ajudam de verdade. Tenha sempre uma garrafa por perto." },
-        { name:"Dr. André", role:"Cardiologista", color:"#D7263D", q:"Sentiu o coração acelerar sem motivo hoje?", a:["Sim","Não"], r:"Sem nicotina, a pressão e o pulso começam a normalizar já nas primeiras 24 horas. Seu coração agradece cada dia limpo." },
-        { name:"Dra. Paula", role:"Terapeuta de dependência", color:"#F2B134", q:"Qual foi o gatilho mais forte de hoje: café, estresse ou costume?", a:["Café","Estresse","Costume"], r:"Gatilho previsto perde a força. O DANTE te avisa antes dele e ensaia a cena com você." },
-        { name:"Dr. Tiago", role:"Fisioterapeuta respiratório", color:"#FF8FA3", q:"Topa um teste: inspire em 4 tempos e solte em 6. Foi fácil?", a:["Foi fácil","Foi difícil"], r:"Esse é o exercício-base da sua recuperação. Repita 5 vezes quando a vontade apertar, ocupa o pulmão e a cabeça." },
-        { name:"Dra. Sofia", role:"Psiquiatra", color:"#B39DDB", q:"Como está a ansiedade hoje, de 0 a 10 mentalmente?", a:["Alta","Média","Baixa"], r:"Essa ansiedade é a abstinência falando, não você. Ela faz pico e cai. O cigarro só criaria a próxima." },
-        { name:"Dr. Bruno", role:"Farmacêutico", color:"#9AA3AF", q:"Você sabe que existem adesivos e gomas de nicotina que ajudam?", a:["Quero saber","Já uso","Não preciso"], r:"Reposição de nicotina dobra as chances em muitos casos. Converse com um farmacêutico ou médico sobre a dose certa pra você." },
-        { name:"Dra. Larissa", role:"Coach de hábitos", color:"#FFD23F", q:"Qual recompensa você vai se dar ao fechar o dia limpo?", a:["Já escolhi","Vou escolher"], r:"Você não perdeu nada ao parar: ganhou. Gaste o dinheiro do maço em algo seu, hoje." },
-        { name:"Dr. Fernando", role:"Clínico geral", color:"#E88CA0", q:"Dormiu melhor ou pior que o normal esta noite?", a:["Melhor","Igual","Pior"], r:"O sono bagunça na primeira semana e depois melhora além do que era fumando. Constância no horário ajuda." },
-        { name:"Enf. Juliana", role:"Enfermeira", color:"#F4C6CF", q:"Mediu algum sinal hoje: tosse, catarro, disposição?", a:["Sim","Não"], r:"Observar o próprio corpo vira motivação: cada sintoma que recua é prova visível de que está funcionando." },
-        { name:"Prof. Diego", role:"Educador físico", color:"#2fae8c", q:"Caminhou pelo menos 10 minutos hoje?", a:["Sim","Vou agora"], r:"Caminhada curta corta a fissura e acelera a limpeza do pulmão. É o remédio gratuito que mais funciona nessa fase." },
-        { name:"Dr. Otávio", role:"Neurologista", color:"#6B7280", q:"A cabeça pesou ou doeu hoje?", a:["Sim","Não"], r:"Dor de cabeça leve é comum nos primeiros dias: é o cérebro recebendo mais oxigênio do que estava acostumado." },
-        { name:"Dra. Beatriz", role:"Endocrinologista", color:"#C9930A", q:"O apetite aumentou hoje?", a:["Muito","Um pouco","Normal"], r:"O paladar volta e o metabolismo ajusta. Tenha lanches leves à mão, a fome confundida com fissura é uma armadilha clássica." },
-        { name:"Dr. Caio", role:"Dentista", color:"#FFFFFF", q:"Notou a boca mais limpa ao acordar?", a:["Sim","Ainda não"], r:"Sem fumaça, gengiva e hálito melhoram em dias. Sorria no espelho: é um dos primeiros sinais visíveis." },
-        { name:"Dra. Renata", role:"Fonoaudióloga", color:"#FF5964", q:"Sua voz está rouca ou limpa hoje?", a:["Limpa","Rouca"], r:"As pregas vocais desinflamam sem a fumaça quente. Hidrate-se e evite gritar nos primeiros dias." },
-        { name:"Dr. Marcelo", role:"Gastroenterologista", color:"#EFE3A1", q:"Azia ou refluxo apareceram hoje?", a:["Sim","Não"], r:"Fumar relaxa a válvula do estômago e piora o refluxo. Parar costuma melhorar isso em semanas." },
-        { name:"Dra. Aline", role:"Dermatologista", color:"#F26076", q:"Olhou sua pele hoje? Cor e viço contam a história.", a:["Melhorando","Igual"], r:"A circulação da pele melhora rápido sem cigarro: o tom amarelado vai embora em poucas semanas." },
-        { name:"Dr. Vitor", role:"Oftalmologista", color:"#7FE0C3", q:"Olhos secos ou irritados hoje?", a:["Sim","Não"], r:"A fumaça irrita a superfície do olho. Longe dela, a lubrificação natural volta ao normal." },
-        { name:"Dra. Priscila", role:"Nutricionista esportiva", color:"#F2B134", q:"Seu fôlego no esforço melhorou um degrau?", a:["Sim","Ainda não"], r:"Em 2 a 12 semanas a função pulmonar pode melhorar de forma perceptível. Teste a mesma escada toda semana." },
-        { name:"Sr. Roberto", role:"Assistente social", color:"#8E6CC8", q:"Alguém próximo sabe que você está parando?", a:["Sim","Ainda não contei"], r:"Contar pra alguém cria rede de apoio e compromisso. Escolha uma pessoa e conte hoje." },
-        { name:"Dra. Helena", role:"Especialista em sono", color:"#B39DDB", q:"Que horas você pretende deitar hoje?", a:["Antes das 23h","Depois das 23h"], r:"Sono regular derruba a fissura do dia seguinte. Cansaço é um dos gatilhos mais fortes, durma como estratégia." }
-      ];
-      function drawAvatar(canvas, spec){
-        var g = canvas.getContext("2d"), W = canvas.width;
-        g.clearRect(0,0,W,W);
-        g.fillStyle = "#0d2b23"; g.fillRect(0,0,W,W);
-        /* body: white coat */
-        g.fillStyle = "#EDEDF2"; g.fillRect(W*0.2, W*0.68, W*0.6, W*0.32);
-        g.fillStyle = spec.color; g.fillRect(W*0.44, W*0.7, W*0.12, W*0.3);
-        /* head */
-        g.fillStyle = "#F0C8A0"; g.fillRect(W*0.32, W*0.22, W*0.36, W*0.4);
-        g.fillStyle = spec.color; g.fillRect(W*0.32, W*0.16, W*0.36, W*0.12);
-        g.fillStyle = "#1A0F14";
-        g.fillRect(W*0.4, W*0.4, W*0.07, W*0.07); g.fillRect(W*0.55, W*0.4, W*0.07, W*0.07);
-        g.fillRect(W*0.45, W*0.53, W*0.12, W*0.04);
-        /* gold cross pin */
-        g.fillStyle = "#F2B134"; g.fillRect(W*0.26, W*0.76, W*0.05, W*0.14); g.fillRect(W*0.235, W*0.795, W*0.1, W*0.05);
+      /* ================= Assistente DANTE: chat único, sem personas =================
+         Um só assistente, sem nome de pessoa e sem profissão. Ele conhece o
+         perfil de quem está usando: substância, tempo de uso, quantidade por
+         dia, gasto semanal declarado, gatilhos com horários, dias limpos,
+         registros de fumados e resistidos e a saúde estimada do pulmão.
+         Toda a conversa fica salva no registro do próprio usuário neste
+         aparelho, para sempre, e reabre exatamente de onde parou. Nada é
+         apagado automaticamente. As mensagens proativas entram na mesma
+         conversa, como mensagens dele, e geram a bolinha de não lidas. */
+      var chatOpen = false, chatTyping = false, chatToastTimer = null, proactiveTimer = null;
+
+      function ensureChat(u){
+        if(!u) return null;
+        if(!Array.isArray(u.chat)) u.chat = [];
+        if(!u.chatFlags || typeof u.chatFlags !== "object") u.chatFlags = {};
+        if(typeof u.chatUnread !== "number") u.chatUnread = 0;
+        return u;
       }
-      var specIdx = 0, specTimer = null;
-      function showSpecialist(idx){
-        var s = SPECIALISTS[idx % SPECIALISTS.length];
-        drawAvatar($("specAvatar"), s);
-        $("specName").textContent = s.name.toUpperCase();
-        $("specRole").textContent = s.role + " · Equipe de IA do DANTE";
-        $("specQ").textContent = s.q;
-        $("specReply").classList.add("hidden");
-        var box = $("specAnswers"); box.innerHTML = "";
-        s.a.forEach(function(ans){
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "chip-btn"; b.textContent = ans;
-          b.addEventListener("click", function(){
-            $("specReply").textContent = s.r;
-            $("specReply").classList.remove("hidden");
-            box.innerHTML = "";
-            var next = document.createElement("button");
-            next.type = "button"; next.className = "chip-btn"; next.textContent = "Próximo especialista →";
-            next.addEventListener("click", function(){ specIdx++; showSpecialist(specIdx); restartSpecTimer(); });
-            box.appendChild(next);
-          });
+      function firstName(user){
+        var n = (user && user.name ? String(user.name) : "").trim();
+        return n ? n.split(" ")[0] : "";
+      }
+      function chatPick(arr, seed){
+        return arr[Math.abs(seed || 0) % arr.length];
+      }
+      function normText(s){
+        return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function msgTime(ts){
+        var d = new Date(ts);
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+      function msgDay(ts){
+        var d = new Date(ts), t = new Date();
+        var key = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+        var tk = t.getFullYear() + String(t.getMonth() + 1).padStart(2, "0") + String(t.getDate()).padStart(2, "0");
+        if(key === tk) return "Hoje";
+        var y = new Date(t); y.setDate(y.getDate() - 1);
+        var yk = y.getFullYear() + String(y.getMonth() + 1).padStart(2, "0") + String(y.getDate()).padStart(2, "0");
+        if(key === yk) return "Ontem";
+        return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+      }
+      function updateChatBadge(){
+        var user = currentUser(); if(!user) return;
+        ensureChat(user);
+        var b = $("chatBadge"); if(!b) return;
+        if(user.chatUnread > 0 && !chatOpen){
+          b.textContent = user.chatUnread > 9 ? "9+" : String(user.chatUnread);
+          b.classList.remove("hidden");
+        } else b.classList.add("hidden");
+      }
+      function showChatToast(){
+        if(chatOpen) return;
+        var t = $("chatToast"); if(!t) return;
+        t.classList.remove("hidden");
+        if(chatToastTimer) clearTimeout(chatToastTimer);
+        chatToastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 7000);
+      }
+      /* grava uma mensagem do assistente; se o chat estiver fechado, vira não lida */
+      function pushAssistant(text, kind){
+        var wasOpen = chatOpen;
+        updateUser(function(u){
+          ensureChat(u);
+          u.chat.push({ r: "a", t: text, ts: Date.now(), k: kind || "chat" });
+          if(!wasOpen) u.chatUnread = (u.chatUnread || 0) + 1;
+        });
+        updateChatBadge();
+        if(wasOpen) renderChat();
+        else showChatToast();
+      }
+      function renderChat(){
+        var user = currentUser(); if(!user) return;
+        ensureChat(user);
+        var box = $("chatMsgs"); if(!box) return;
+        box.innerHTML = "";
+        var lastDay = "";
+        user.chat.forEach(function(m){
+          var day = msgDay(m.ts);
+          if(day !== lastDay){
+            lastDay = day;
+            var dh = document.createElement("div");
+            dh.className = "chat-day"; dh.textContent = day;
+            box.appendChild(dh);
+          }
+          var b = document.createElement("div");
+          b.className = "bubble " + (m.r === "u" ? "u" : "a");
+          var span = document.createElement("span");
+          span.textContent = m.t;
+          var tm = document.createElement("span");
+          tm.className = "b-time"; tm.textContent = msgTime(m.ts);
+          b.appendChild(span); b.appendChild(tm);
           box.appendChild(b);
         });
+        if(chatTyping){
+          var tb = document.createElement("div");
+          tb.className = "bubble typing"; tb.id = "chatTypingBubble";
+          tb.textContent = "Assistente DANTE está escrevendo…";
+          box.appendChild(tb);
+        }
+        var hasUserMsg = user.chat.some(function(m){ return m.r === "u"; });
+        $("chatSuggest").classList.toggle("hidden", hasUserMsg);
+        box.scrollTop = box.scrollHeight;
       }
-      function restartSpecTimer(){
-        if(specTimer) clearInterval(specTimer);
-        specTimer = setInterval(function(){
-          if($("screen-app").classList.contains("hidden")) return;
-          if(!$("specReply").classList.contains("hidden")) return;
-          specIdx++; showSpecialist(specIdx);
-        }, 45000);
+      function openChat(){
+        chatOpen = true;
+        $("chatVeil").classList.remove("hidden");
+        $("chatToast").classList.add("hidden");
+        updateUser(function(u){ ensureChat(u); u.chatUnread = 0; });
+        renderChat();
+        updateChatBadge();
+        setTimeout(function(){ var i = $("chatInput"); if(i) i.focus(); }, 120);
       }
+      function closeChat(){
+        chatOpen = false;
+        $("chatVeil").classList.add("hidden");
+        updateChatBadge();
+      }
+
+      /* ---------- contexto vivo do usuário ---------- */
+      function chatContext(user){
+        var j = journey(user);
+        var sub = substanceById(user.substance || "cigarro");
+        var quiz = user.quiz || {};
+        var week = user.quiz ? weeklySpend(sub, quiz) : 0;
+        var daysClean = j.streak + (j.todayLog && j.todayLog.smoked === 0 ? 1 : 0);
+        var perDayMoney = week / 7;
+        var saved = Math.max(0, Math.round(daysClean * perDayMoney));
+        var totalResisted = 0, totalSmoked = 0;
+        Object.keys(user.logs || {}).forEach(function(k){
+          totalResisted += (user.logs[k].resisted || 0);
+          totalSmoked += (user.logs[k].smoked || 0);
+        });
+        return {
+          j: j, sub: sub, quiz: quiz, week: week, daysClean: daysClean,
+          saved: saved, totalResisted: totalResisted, totalSmoked: totalSmoked,
+          name: firstName(user),
+          unitsDay: user.damage ? Math.round(user.damage.unitsPerDay) : Math.round(dailyUnits(sub, quiz)),
+          years: quiz.years || 0,
+          triggers: (typeof userTriggers === "function") ? userTriggers(user) : []
+        };
+      }
+
+      /* ---------- cérebro conversacional ----------
+         Método dos três livros em comportamento: a fissura é mental,
+         temporária e passa em minutos; o cigarro não entrega nada real, o
+         alívio é só o fim da abstinência que o anterior criou; identidade de
+         não fumante, nunca guerra de força de vontade; registro sem culpa;
+         um só cigarro religa o ciclo inteiro; gatilho previsto fica fraco. */
+      function assistantReply(rawText){
+        var user = currentUser(); if(!user) return "Estou aqui com você. Me conta como você está agora.";
+        var c = chatContext(user);
+        var t = " " + normText(rawText) + " ";
+        var seed = (user.chat ? user.chat.length : 0) + rawText.length;
+        var ola = c.name ? c.name + ", " : "";
+        var diaTxt = c.daysClean <= 0 ? "seu primeiro dia como não fumante" : c.daysClean === 1 ? "1 dia como não fumante" : c.daysClean + " dias como não fumante";
+
+        if(/dor no peito|falta de ar forte|nao consigo respirar|desmaio|desmai/.test(t)){
+          return "Isso merece cuidado de verdade e agora. Se a dor no peito ou a falta de ar estiverem fortes neste momento, procure atendimento de urgência ou ligue 192. Não espera passar sozinho. Depois me conta como você ficou, eu sigo aqui com você.";
+        }
+        if(/vontade|fissura|quero fumar|fumar agora|socorro|aperto|segura|nao aguento|não aguento/.test(t)){
+          var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
+          var plano = act ? " Seu gatilho de agora costuma ser " + act.t.curto + ". O plano para ele é este: " + act.t.plan : " Levanta, bebe água gelada e muda de lugar por três minutos.";
+          return chatPick([
+            "Estou aqui, " + ola.replace(", ", "") + ". Respira comigo: quatro tempos para dentro e seis para fora, três vezes." + plano + " Essa vontade faz pico e desce, alimentada ou não. Em poucos minutos ela perde a força. Me diz daqui a pouco se ela já baixou.",
+            "Segura firme nesses minutos, porque é só disso que se trata: minutos. A fissura é mental e temporária, e cada uma que passa deixa a próxima mais fraca. " + plano.trim() + " Você já está em " + diaTxt + ". Não troca isso por um alívio que só cobraria a próxima vontade.",
+            "Vamos atravessar essa juntos. Água gelada na boca, mãos ocupadas e o corpo em movimento por três minutos." + plano + " Lembra do fato: esse cigarro não te daria prazer, ele só acabaria com a vontade que o anterior criou. Isso é cobrança, não recompensa."
+          ], seed);
+        }
+        if(/fumei|reca|escorreg|so um|um cigarro|fumar um/.test(t)){
+          return chatPick([
+            "Obrigado por me contar, " + ola.replace(", ", "") + ". Sem culpa aqui: culpa só alimenta o ciclo. Vamos ao fato: o que esse cigarro entregou de verdade? Provavelmente só acabou com a vontade que o anterior criou. Ele não te deu nada. O recomeço é agora, neste minuto, e o seu pulmão volta a limpar a partir dele. Registra no microfone para a conta ficar honesta e segue como não fumante.",
+            "Registrado na nossa conversa, sem julgamento. Escuta o ponto importante: um cigarro religa o ciclo inteiro, é assim que a armadilha funciona, e ela se desarma recomeçando agora. Você não voltou para a estaca zero, você aprendeu onde o gatilho mora. Me conta: qual foi o momento que te pegou?",
+            "Sem culpa e sem esconder: é assim que se vence. O cigarro fumado não apaga " + (c.totalResisted > 0 ? "as " + c.totalResisted + " vontades que você já venceu" : "o que você já construiu") + ". Ele só tentou reiniciar a cobrança. A resposta é simples e imediata: o próximo é não. Eu escolho não fumar, de novo, a partir de agora."
+          ], seed);
+        }
+        if(/resisti|venci|consegui|nao fumei|dia limpo|sem fumar hoje/.test(t)){
+          return chatPick([
+            "Isso é enorme, " + ola.replace(", ", "") + ". Cada vontade vencida enfraquece a próxima, é treino de verdade acontecendo dentro de você. " + (c.totalResisted > 0 ? "No total você já venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade" : " vontades") + " registradas. " : "") + "Segue: " + diaTxt + " e o pulmão limpando no painel.",
+            "Comemora, porque isso é identidade se formando: você não é um fumante resistindo, você é não fumante vivendo um dia comum. " + diaTxt + ", e contando. Que tal registrar pelo microfone para esse dia entrar na conta?",
+            "Vontade vencida é prova, não sorte. Você sentiu o pico, atravessou e ele desceu, exatamente como sempre acontece. Guarda essa cena na memória: na próxima fissura, você já sabe o final dela."
+          ], seed);
+        }
+        if(/desist|nao consigo|não consigo|dificil|difícil|desanim|cansad|fraco|vergonha|culpa|triste/.test(t)){
+          return chatPick([
+            "Escuta, " + ola.replace(", ", "") + ": parar não é uma guerra de força de vontade. Se está pesado, não é você que é fraco, é a percepção que precisa ajustar. O cigarro não te dá nada real, então você não está abrindo mão de nada: está ganhando liberdade. Um dia de cada vez, e hoje basta este dia. Quer me contar o que pesou mais hoje?",
+            "Dias pesados fazem parte das primeiras semanas e não apagam " + diaTxt + ". A vontade de desistir também é uma onda: sobe, faz pico e desce. Fica comigo nesses minutos. Bebe água, respira devagar e me diz qual gatilho está falando mais alto agora.",
+            "Você não precisa vencer o resto da vida hoje. Precisa só deste dia, e deste dia você já venceu uma parte. Identidade muda assim, uma escolha repetida por vez. Eu sigo aqui, sem pressa e sem julgamento."
+          ], seed);
+        }
+        if(/dinheiro|econom|gasto|quanto|custa|caro|preco|preço|sobrando/.test(t)){
+          if(c.week > 0){
+            return "Vamos às suas contas, com os números que você mesmo informou. Você gastava " + fmtMoney(c.week) + " por semana com " + c.sub.name.toLowerCase() + ". Com " + diaTxt + ", a economia estimada já é de " + fmtMoney(c.saved) + ". Em um ano limpo, seriam " + fmtMoney(c.week * 52) + " de volta no seu bolso. Na aba Veja Você Hoje a conta aparece aberta, item por item. Já pensou no que vai fazer com esse dinheiro?";
+          }
+          return "Assim que você registra os dias limpos, eu calculo a economia pelo gasto semanal que você informou no começo. Cada dia limpo devolve a sua parte desse dinheiro. Abre a aba Veja Você Hoje para ver a conta completa e aberta.";
+        }
+        if(/pulmao|pulmão|saude|saúde|respir|tosse|catarro|falta de ar|chiado|paladar|olfato|sintoma|corpo/.test(t)){
+          var sintomas = (c.quiz.symptoms || []).filter(function(s){ return s !== "Nenhum por enquanto"; });
+          return chatPick([
+            "Pelo seu perfil, sua saúde estimada do pulmão está em " + c.j.health + "% hoje, subindo a cada dia limpo. Você fumava " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? " por cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (sintomas.length ? ", e relatou " + sintomas.join(", ").toLowerCase() : "") + ". Nos primeiros dias a tosse pode até aumentar: são os cílios acordando e varrendo o que ficou preso. Depois ela recua. Toque no pulmão do painel para explorar cada parte por dentro. Isto é uma estimativa ilustrativa, não um diagnóstico.",
+            "Seu pulmão está em recuperação ativa: " + c.j.health + "% de saúde estimada e " + diaTxt + ". O monóxido de carbono sai do sangue nas primeiras horas, os brônquios relaxam em poucos dias e os cílios renascem nas primeiras semanas. Cada dia limpo aparece na barra líquida do painel. Algum sintoma específico está te incomodando hoje?",
+            "O que eu acompanho de você é isto: " + c.unitsDay + " " + c.sub.unit + " por dia ficaram para trás, e o corpo responde rápido quando a fumaça para. Respiração mais funda, paladar voltando e tosse recuando são os sinais clássicos das primeiras semanas. Se algum sintoma fugir do comum ou apertar, procura um profissional de saúde. Aqui, eu te mostro a evolução dia a dia no painel."
+          ], seed);
+        }
+        if(/sono|dormir|ansiedade|ansioso|estresse|estressado|nervoso|irritad/.test(t)){
+          return chatPick([
+            "Sono bagunçado e ansiedade fazem parte da primeira fase: é o cérebro recebendo mais oxigênio e se ajustando sem nicotina. Passa. Ajuda muito manter o mesmo horário para deitar e cortar a tela um pouco antes. E lembra: essa ansiedade faz pico e cai, o cigarro só criaria a próxima onda dela.",
+            "O estresse é um dos gatilhos mais fortes, e ele mente: promete que o cigarro acalma, quando na verdade o cigarro só encerra a abstinência que ele mesmo criou. Respira em quatro tempos para dentro e seis para fora por um minuto. É fisiologia, funciona. Quer ensaiar a cena do seu próximo momento de estresse comigo pelo botão de ensaio?",
+            "Ansiedade de abstinência tem hora para acabar, ela não é você. Água, uma caminhada curta e respiração lenta derrubam o pico. Se a noite for o problema, fecha o dia com o compromisso registrado: cérebro gosta de dia encerrado com decisão tomada."
+          ], seed);
+        }
+        if(/cafe|café|comer|almoco|almoço|jantar|bebida|cerveja|alcool|álcool|acordar|noite|trabalho|pausa/.test(t)){
+          var trigTxt = c.triggers.length ? " Seus gatilhos mapeados são: " + c.triggers.join(", ").toLowerCase() + ". Gatilho previsto é gatilho fraco, porque você chega nele com plano." : "";
+          return chatPick([
+            "Momento de gatilho se vence antes dele chegar." + trigTxt + " Para a cena de agora, três movimentos: muda o lugar, muda o que está na sua mão e muda a ordem do ritual. Café em outra xícara e em outro canto já quebra metade do costume. Depois de comer, levanta na hora e anda três minutos.",
+            "O costume é forte porque é automático, e automático se quebra trocando uma peça do ritual." + trigTxt + " Escova os dentes logo depois de comer, segura uma garrafa de água gelada e sai do ambiente por alguns minutos. A vontade passa enquanto você se move.",
+            "Anota o plano para esse momento: chegar nele já decidido. Você é não fumante, e não fumante não negocia com o ritual antigo, ele troca o ritual." + trigTxt + " Se a vontade apertar no meio, abre o SOS do painel: ele atravessa o pico com você em poucos minutos."
+          ], seed);
+        }
+        if(/como funciona|microfone|registr|veja voce|mapa|notifica|lembrete|conversa|salva|apaga|historico|histórico/.test(t)){
+          return "Funciona assim, bem simples. O pulmão do painel é o centro: ele vive, respira no seu ritmo e mostra sua saúde na barra líquida. Todo dia, toca no microfone da barra de baixo e fala quantos fumou e quantos resistiu, que eu e o painel cuidamos das contas. A aba Veja Você Hoje abre seus números, e o Mapa mostra sua jornada fase a fase. E esta conversa aqui fica salva neste aparelho, só para você, para sempre: ela nunca apaga sozinha e reabre de onde parou. Eu também te escrevo sozinho nos seus horários de gatilho, de manhã e à noite.";
+        }
+        if(/quem e voce|quem é você|seu nome|o que voce faz|o que você faz|assistente|robô|robo|ia\b/.test(t)){
+          return "Eu sou o Assistente DANTE. Não sou uma pessoa e não tenho uma profissão: sou o companheiro da sua jornada dentro do app. Conheço o seu perfil, seus gatilhos, seus dias limpos e seus registros, e uso isso para te responder e te lembrar na hora certa. Pode me chamar a qualquer momento, de dia ou de madrugada: a fissura não tem horário, e eu também não.";
+        }
+        if(/obrigad|valeu|brigado/.test(t)){
+          return chatPick([
+            "Estou aqui para isso, " + ola.replace(", ", "") + ". Quem está fazendo o trabalho de verdade é você: " + diaTxt + ". Segue, um dia de cada vez.",
+            "Imagina. Eu só lembro e acompanho: quem vence cada vontade é você. Quando precisar, é só chamar.",
+            "Conte comigo. E registra o dia de hoje pelo microfone, para a sua evolução ficar completa no painel."
+          ], seed);
+        }
+        if(/quanto tempo|quando melhora|beneficio|benefício|o que muda|vantagem|por que parar|porque parar/.test(t)){
+          return "O corpo responde rápido. Em vinte minutos a pressão começa a normalizar. Em doze horas o monóxido de carbono sai do sangue. Em poucos dias os brônquios relaxam e respirar fica mais fácil. Em semanas, paladar, olfato e circulação melhoram, e os cílios do pulmão renascem. Em um ano limpo, o risco para o coração cai para cerca de metade. No Mapa da jornada você vê cada marco com o seu pulmão. Você está em " + diaTxt + ": o próximo marco está logo ali.";
+        }
+        if(/^(oi|ola|olá|bom dia|boa tarde|boa noite|e ai|e aí|opa)\b/.test(t.trim())){
+          var hr = new Date().getHours();
+          var saud = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
+          return saud + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com o pulmão em " + c.j.health + "% de saúde estimada" + (c.j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade, dúvida ou só passando para conversar?";
+        }
+        return chatPick([
+          "Te escutei, " + ola.replace(", ", "") + ". Me conta um pouco mais para eu te ajudar do jeito certo. Se for vontade de fumar, a gente atravessa o pico juntos agora. Se for dúvida sobre o pulmão ou sobre suas contas, eu te mostro com os seus números: hoje você está em " + diaTxt + " e " + c.j.health + "% de saúde estimada.",
+          "Estou aqui e levo a sério o que você escreveu. Enquanto isso, guarda o essencial: o cigarro não entrega nada real, a vontade passa em minutos e você é não fumante por escolha, não por sacrifício. O que está pesando mais neste momento?",
+          "Pode falar sem rodeio comigo, nada aqui te julga. Se quiser, eu te ajudo com três coisas agora: atravessar uma vontade, entender como seu pulmão está ou ver quanto você já economizou. É só me dizer qual delas, ou me contar o que aconteceu.",
+          "Recebido. Vamos organizar isso juntos: hoje é " + diaTxt + (c.triggers.length ? ", seus gatilhos conhecidos são " + c.triggers.join(", ").toLowerCase() : "") + " e cada registro seu me ajuda a te proteger melhor. Me diz o que você quer resolver primeiro."
+        ], seed);
+      }
+
+      function sendChatMessage(text){
+        text = String(text || "").trim();
+        if(!text || chatTyping) return;
+        updateUser(function(u){
+          ensureChat(u);
+          u.chat.push({ r: "u", t: text, ts: Date.now(), k: "chat" });
+        });
+        chatTyping = true;
+        renderChat();
+        var reply = assistantReply(text);
+        var wait = Math.min(1900, 750 + reply.length * 4);
+        setTimeout(function(){
+          chatTyping = false;
+          updateUser(function(u){
+            ensureChat(u);
+            u.chat.push({ r: "a", t: reply, ts: Date.now(), k: "chat" });
+          });
+          renderChat();
+          updateChatBadge();
+        }, wait);
+      }
+
+      /* ---------- mensagens proativas: ele escreve sozinho ---------- */
+      function proactiveWelcome(user){
+        var c = chatContext(user);
+        return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o Assistente DANTE, o seu companheiro nesta jornada. Conheço o seu perfil: " + c.sub.name.toLowerCase() + ", " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a vontade bater, me chama aqui a qualquer hora. Esta conversa fica salva para você, para sempre.";
+      }
+      function runProactiveChecks(){
+        var user = currentUser();
+        if(!user || !user.quiz || $("screen-app").classList.contains("hidden")) return;
+        ensureChat(user);
+        var flags = user.chatFlags || {};
+        var today = todayKey();
+        var hr = new Date().getHours();
+        var c = chatContext(user);
+        var due = null;
+
+        if(!flags.welcome){
+          due = { key: "welcome", val: "1", text: proactiveWelcome(user), kind: "welcome" };
+        }
+        if(!due){
+          var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
+          if(act && !act.now && flags["trig_" + today] !== act.name){
+            due = { key: "trig_" + today, val: act.name, kind: "trigger",
+              text: "Passando para te proteger: seu gatilho " + act.t.curto + " está chegando. O plano é simples: " + act.t.plan + " Chega nele já decidido, como não fumante. Se apertar, abre o SOS ou me chama aqui." };
+          }
+        }
+        if(!due){
+          var miles = [1, 2, 3, 7, 14, 21, 30, 60, 90, 180, 365];
+          if(miles.indexOf(c.daysClean) >= 0 && !flags["mile_" + c.daysClean]){
+            due = { key: "mile_" + c.daysClean, val: "1", kind: "milestone",
+              text: c.daysClean === 14
+                ? "Marco enorme, " + (c.name || "você") + ": você completou a fase essencial, os primeiros 14 dias limpos, que são os que decidem tudo. Seu pulmão já respira outro ar e a economia estimada chegou a " + fmtMoney(c.saved) + ". Daqui em diante é liberdade mantida, um dia de cada vez. Orgulho de você."
+                : "Marco alcançado: " + c.daysClean + (c.daysClean === 1 ? " dia" : " dias") + " como não fumante. Saúde do pulmão em " + c.j.health + "% e " + fmtMoney(c.saved) + " que não viraram fumaça. Cada marco desses começou com um único dia. Segue." };
+          }
+        }
+        if(!due && hr >= 6 && hr < 12 && flags.morning !== today){
+          due = { key: "morning", val: today, kind: "morning",
+            text: chatPick([
+              "Bom dia" + (c.name ? ", " + c.name : "") + ". Hoje é " + (c.daysClean + 1) + "º dia da sua jornada como não fumante. Antes de tudo, fecha o compromisso do dia no painel: eu escolho não fumar hoje. Um dia de cada vez, e o de hoje já começa decidido.",
+              "Bom dia. Seu pulmão acordou em " + c.j.health + "% e limpando. O compromisso de hoje leva dez segundos no painel e muda o dia inteiro: escolha feita cedo, gatilho fraco depois. Estou por aqui quando precisar.",
+              "Bom dia" + (c.name ? ", " + c.name : "") + ". Lembra do fato que sustenta tudo: o cigarro não te dá nada, ele só cobra a próxima vontade. Hoje você não deve nada a ele. Registra o compromisso e segue livre."
+            ], c.daysClean + hr) };
+        }
+        if(!due && hr >= 19 && flags.evening !== today){
+          var lg = c.j.todayLog;
+          due = { key: "evening", val: today, kind: "evening",
+            text: lg
+              ? (lg.smoked > 0
+                ? "Fechando o dia com você, sem culpa: hoje foram " + lg.smoked + " fumados e " + (lg.resisted || 0) + " vontades vencidas. O fato continua o mesmo: ele não te deu nada real. Amanhã o recomeço é limpo e eu estou aqui desde cedo."
+                : "Balanço da noite: dia limpo, " + (lg.resisted || 0) + (lg.resisted === 1 ? " vontade vencida" : " vontades vencidas") + " e o pulmão em " + c.j.health + "%. Você já soma " + fmtMoney(c.saved) + " economizados. Dorme como não fumante: amanhã a gente repete a escolha.")
+              : "A noite chegou e o registro de hoje ainda está em aberto. Toca no microfone da barra de baixo e me conta o dia em uma frase: quantos fumou e quantos resistiu. Dia registrado é dia que conta na sua evolução." };
+        }
+        if(!due) { updateChatBadge(); return; }
+        var d = due;
+        updateUser(function(u){
+          ensureChat(u);
+          u.chatFlags[d.key] = d.val;
+        });
+        pushAssistant(d.text, d.kind);
+      }
+      function initChat(){
+        var user = currentUser(); if(!user) return;
+        ensureChat(user);
+        updateChatBadge();
+        runProactiveChecks();
+        if(proactiveTimer) clearInterval(proactiveTimer);
+        proactiveTimer = setInterval(runProactiveChecks, 60000);
+        if(user.chatUnread > 0) showChatToast();
+      }
+      /* recados ligados ao registro do dia */
+      function assistantOnLog(smoked, resisted){
+        var user = currentUser(); if(!user || !user.quiz) return;
+        var c = chatContext(user);
+        if(smoked > 0){
+          pushAssistant("Vi seu registro de hoje, sem culpa nenhuma. " + smoked + (smoked === 1 ? " cigarro fumado" : " cigarros fumados") + " e " + (resisted || 0) + " vontades vencidas. Vamos ao fato: esse cigarro só acabou com a vontade que o anterior criou, ele não te deu nada. A armadilha do próximo é achar que um religa pouco: ele religa o ciclo inteiro. O recomeço é agora, e eu sigo com você.", "log");
+        } else {
+          pushAssistant("Dia limpo registrado" + (c.name ? ", " + c.name : "") + ". " + (resisted > 0 ? "E com " + resisted + (resisted === 1 ? " vontade vencida" : " vontades vencidas") + ", que é treino de verdade. " : "") + "Você soma " + (c.daysClean) + (c.daysClean === 1 ? " dia" : " dias") + " como não fumante e " + fmtMoney(c.saved) + " economizados. É assim, um dia honesto de cada vez.", "log");
+        }
+      }
+      function assistantOnResist(){
+        pushAssistant("Vontade vencida e anotada por mim. Você sentiu o pico, atravessou e ele desceu: é exatamente assim que a próxima fica mais fraca. Identidade se constrói assim, uma escolha por vez.", "sos");
+      }
+
+      $("chatFab").addEventListener("click", openChat);
+      $("chatToast").addEventListener("click", openChat);
+      $("chatClose").addEventListener("click", closeChat);
+      $("chatVeil").addEventListener("click", function(ev){ if(ev.target === $("chatVeil")) closeChat(); });
+      $("chatForm").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var inp = $("chatInput");
+        var text = inp.value;
+        inp.value = ""; inp.style.height = "auto";
+        sendChatMessage(text);
+      });
+      $("chatInput").addEventListener("keydown", function(ev){
+        if(ev.key === "Enter" && !ev.shiftKey){
+          ev.preventDefault();
+          $("chatForm").requestSubmit();
+        }
+      });
+      $("chatInput").addEventListener("input", function(){
+        var i = $("chatInput");
+        i.style.height = "auto";
+        i.style.height = Math.min(110, i.scrollHeight) + "px";
+      });
+      document.querySelectorAll("[data-suggest]").forEach(function(b){
+        b.addEventListener("click", function(){ sendChatMessage(b.getAttribute("data-suggest")); });
+      });
+      $("vejaShortcut").addEventListener("click", function(){ setTab("veja"); });
 
       /* ================= tabs ================= */
       function setTab(name){
@@ -2473,11 +2901,7 @@
         $("logDoneBox").innerHTML = '<div class="log-done">✓ Registrado. ' + (smoked === 0
           ? "Dias como não fumante: <b>" + Math.max(1, jNow.streak + 1) + "</b>." + (resisted ? " " + resisted + (resisted === 1 ? " vontade vencida" : " vontades vencidas") + "." : "")
           : "Sem culpa. Um registro honesto vale mais que um dia escondido.") + review + "</div>";
-        var spec = SPECIALISTS[specIdx % SPECIALISTS.length];
-        $("specReply").textContent = smoked === 0
-          ? spec.name + ": dia de não fumante registrado. Voltar amanhã fica mais fácil que faltar."
-          : spec.name + ": registrado, sem julgamento. Agora veja o fato sobre esse cigarro.";
-        $("specReply").classList.remove("hidden");
+        assistantOnLog(smoked, resisted);
         window.scrollTo({ top: 0, behavior: "smooth" });
         /* Carr: fumar dispara a desprogramação, sem culpa e sem punição */
         if(smoked > 0) setTimeout(function(){ openDeprogram(streakBefore); }, 650);
@@ -2600,20 +3024,21 @@
       }
       function renderTriggers(user){
         var card = $("triggerCard"); if(!card) return;
-        card.classList.remove("hidden");
         var act = activeTrigger(user);
-        $("trigChips").innerHTML = userTriggers(user).map(function(name){
-          var t = TRIGGERS[name];
-          return '<span class="trig-chip' + (act && act.name === name ? " hot" : "") + '">' + name + " · " + t.h[0] + "h–" + t.h[1] + "h</span>";
-        }).join("");
         var al = $("trigAlert");
+        /* inicial limpa: o cartão de gatilho só aparece quando há um
+           gatilho ativo ou chegando; fora desses horários, some da tela */
         if(act){
+          card.classList.remove("hidden");
           al.innerHTML = "<b>" + (act.now ? "Hora do gatilho: " : "Gatilho chegando: ") + act.t.curto + ".</b> Plano: " + act.t.plan
             + '<div class="method-actions"><button class="btn btn-ghost btn-sm" id="trigReh" type="button">ENSAIAR 30s</button><button class="btn btn-blood btn-sm" id="trigSos" type="button">SOS VONTADE</button></div>';
           al.classList.remove("hidden");
           $("trigReh").addEventListener("click", openRehearsal);
           $("trigSos").addEventListener("click", openSOS);
-        } else al.classList.add("hidden");
+        } else {
+          card.classList.add("hidden");
+          al.classList.add("hidden");
+        }
       }
       /* compromisso da manhã e identidade (Riley) */
       function renderCommit(user){
@@ -2716,6 +3141,7 @@
             var key = todayKey();
             updateUser(function(u){ if(!u.logs) u.logs = {}; var lg = u.logs[key] || { smoked: 0, resisted: 0 }; lg.resisted = (lg.resisted || 0) + 1; u.logs[key] = lg; });
             renderPanel();
+            assistantOnResist();
             $("logDoneBox").innerHTML = '<div class="log-done">✓ Vontade vencida e registrada como resistida. Cada pico atravessado deixa o próximo mais fraco.</div>';
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
@@ -2974,7 +3400,7 @@
         $("analysisSub").textContent = "Baseado em " + user.damage.unitsPerDay + " " + sub.unit + "/dia × " + (user.quiz.years || 1) + " anos de uso" + (user.damage.symptoms ? ", com " + user.damage.symptoms + (user.damage.symptoms === 1 ? " sintoma relatado" : " sintomas relatados") : "") + ". Toque em qualquer lugar da cena para ver o que é cada elemento por dentro.";
       }
       $("toPanelBtn").addEventListener("click", function(){
-        show("screen-app"); setTab("panel"); renderPanel(); showSpecialist(specIdx); restartSpecTimer();
+        show("screen-app"); setTab("panel"); renderPanel(); initChat();
       });
 
       /* ================= substance & quiz flow ================= */
@@ -3126,7 +3552,7 @@
         if(!user.substance || !user.quiz){
           renderSubstances(); show("screen-substance");
         } else {
-          show("screen-app"); setTab("panel"); renderPanel(); specIdx = Math.floor(Math.random() * SPECIALISTS.length); showSpecialist(specIdx); restartSpecTimer();
+          show("screen-app"); setTab("panel"); renderPanel(); initChat();
         }
       }
       $("authForm").addEventListener("submit", function(ev){
