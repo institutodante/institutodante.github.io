@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.50" />
+    <meta name="dante-build" content="20261218.51" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -196,96 +196,71 @@
       @media (prefers-reduced-motion: reduce){.login-wm-track{animation:none;}}
       .login-hero{position:relative;padding:22px 16px 2px;text-align:center;overflow:hidden;}
       .cover-brand{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--ink);letter-spacing:.42em;margin:0 0 14px;text-shadow:0 2px 12px rgba(122,14,30,.6);}
-      /* Moldura da capa: a placa do símbolo oficial do DANTE inteira e
-         centrada, em quadro quadrado como a própria peça, com borda de
-         bronze envelhecido e brilho dourado contido. Responsiva: cresce
-         com a tela sem nunca passar da largura útil. */
+      /* Suporte da capa: SEM moldura externa nenhuma. O contêiner só dá
+         tamanho e perspectiva; quem manda na borda é a própria placa do
+         símbolo, cujo aro em alto relevo encosta exatamente nas quatro
+         bordas do quadrado (o PNG mestre ocupa o quadrado inteiro, de
+         borda a borda). Os cantos transparentes da placa mostram a
+         página atrás, como a peça pousada sobre a superfície. */
       .cover-frame{
         position:relative;margin:0 auto;width:min(336px,84vw);aspect-ratio:1/1;
-        border:2px solid var(--bronze);border-radius:24px;box-shadow:0 22px 50px rgba(0,0,0,.6), 0 0 54px rgba(217,164,65,.14), inset 0 0 0 1px rgba(240,205,126,.18);
-        overflow:hidden;perspective:1000px;
-        /* Atrás dos cantos transparentes da placa, um bronze profundo em
-           degradê nos tons da própria peça: nada de fundo branco, nada
-           de quadrado estranho, a placa pousa sobre a superfície. */
-        background:radial-gradient(130% 130% at 50% 28%, #2A1409 0%, #1A0C06 56%, #0E0603 100%);
+        perspective:1000px;
       }
       /* ---------- MOEDA DANTE: o símbolo da capa vira uma moeda ----------
-         SOMENTE o símbolo grande da página de login. A placa do símbolo
-         preenche o quadrado inteiro até as bordas elevadas, como uma
-         moeda quadrada de bronze, e GIRA sem parar no eixo vertical:
-         a frente aparece, some de perfil fininha, aparece o VERSO
-         (a mesma placa, espelhada, como o verso de uma moeda real),
-         some de perfil e volta, em loop contínuo de 6s. Um BRILHO
-         METÁLICO dourado varre a superfície das duas faces seguindo o
-         giro, o sombreamento das faces escurece ao virar de perfil e a
-         sombra dentro da moldura acompanha o movimento. Os usos
-         pequenos do símbolo (cabeçalho, assistente) NÃO giram. */
+         SOMENTE o símbolo grande da página de login. A moeda É a placa
+         inteira: o quadrado termina EXATAMENTE em cima do aro em alto
+         relevo da própria placa, sem moldura externa, sem corte além da
+         borda e sem corte para dentro do relevo; nenhuma face recorta,
+         arredonda ou cobre a imagem, que preenche o quadrado de borda a
+         borda. SEM brilho nenhum varrendo a superfície: só o bronze real
+         da placa, com a luz e a sombra naturais do próprio giro. O verso
+         é a mesma placa SEM espelhar a imagem, então o nome DANTE se lê
+         certo, da esquerda para a direita, nas duas faces.
+         O GIRO É 100% INTERATIVO, comandado pelo dedo: a moeda NÃO gira
+         sozinha em momento nenhum (nada de loop, nada de girada ao abrir
+         a página); parada, fica parada na frente. Ela só gira quando o
+         usuário arrasta o dedo para o lado por cima dela, acompanhando o
+         arrasto com a mesma velocidade da passada; ao soltar com embalo,
+         continua girando pelo impulso e perde velocidade de forma
+         natural até assentar; ao pegar e segurar, para na hora no ângulo
+         em que estiver. O controle fica no script logo após a moeda e o
+         arrasto nela não rola a página (touch-action none só no quadro
+         da moeda, sem tocar nos botões ao redor). Os usos pequenos do
+         símbolo (cabeçalho, assistente) NÃO giram. */
+      .cover-frame{touch-action:none;cursor:grab;}
+      .cover-frame.grabbing{cursor:grabbing;}
       .coin{
         position:absolute;inset:0;transform-style:preserve-3d;
-        animation:coinSpin 6s linear infinite;will-change:transform;
-      }
-      @keyframes coinSpin{
-        from{transform:rotateX(4deg) rotateY(0deg);}
-        to{transform:rotateX(4deg) rotateY(360deg);}
+        transform:rotateX(4deg) rotateY(0deg);will-change:transform;
       }
       .coin-face{
-        position:absolute;inset:0;overflow:hidden;border-radius:20px;
+        position:absolute;inset:0;
         backface-visibility:hidden;-webkit-backface-visibility:hidden;
-        box-shadow:inset 0 0 0 2px rgba(240,205,126,.28), inset 0 0 36px rgba(0,0,0,.5);
-        background:#160B06;
       }
       .coin-front{transform:translateZ(5px);}
       .coin-back{transform:rotateY(180deg) translateZ(5px);}
-      /* o verso é a frente ao contrário: a imagem do verso é espelhada */
-      .coin-back .coin-img{transform:scaleX(-1);}
-      .coin-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;}
+      .coin-img{display:block;width:100%;height:100%;}
       /* miolo da moeda: camadas de bronze entre as faces dão a espessura
-         que aparece quando a moeda fica de perfil no meio do giro */
+         que aparece quando a moeda fica de perfil no meio do giro.
+         A máscara com o alfa do próprio símbolo recorta o miolo na
+         silhueta EXATA da placa: nada sobra além do alto relevo. */
       .coin-core{
-        position:absolute;inset:0;border-radius:20px;pointer-events:none;
+        position:absolute;inset:0;pointer-events:none;
         background:linear-gradient(90deg,#2E1C0B 0%,#8A6A2F 28%,#5C3D16 52%,#A37C35 78%,#241505 100%);
+        -webkit-mask-image:url("simbolo-dante.webp");mask-image:url("simbolo-dante.webp");
+        -webkit-mask-size:100% 100%;mask-size:100% 100%;
+        -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
       }
       .coin-core.c1{transform:translateZ(-2.5px);}
       .coin-core.c2{transform:translateZ(0px);}
       .coin-core.c3{transform:translateZ(2.5px);}
-      /* brilho metálico: faixa de luz dourada que varre a placa duas
-         vezes por volta (uma em cada face), sincronizada com o giro */
-      .coin-shine{
-        position:absolute;top:-14%;bottom:-14%;left:0;width:55%;pointer-events:none;
-        background:linear-gradient(100deg, rgba(255,236,180,0) 0%, rgba(255,236,180,.14) 30%, rgba(255,246,214,.62) 50%, rgba(255,236,180,.14) 70%, rgba(255,236,180,0) 100%);
-        mix-blend-mode:screen;filter:blur(1px);will-change:transform;
-        animation:coinShine 6s linear infinite;
-      }
-      @keyframes coinShine{
-        0%{transform:translateX(-200%) skewX(-16deg);}
-        42%{transform:translateX(330%) skewX(-16deg);}
-        50%{transform:translateX(-200%) skewX(-16deg);}
-        92%{transform:translateX(330%) skewX(-16deg);}
-        100%{transform:translateX(-200%) skewX(-16deg);}
-      }
-      /* sombreamento do giro: a face escurece nas laterais ao virar de
-         perfil e clareia de frente, como luz batendo em metal de verdade */
-      .coin-dim{
-        position:absolute;inset:0;pointer-events:none;opacity:0;
-        background:linear-gradient(90deg, rgba(8,4,2,.6) 0%, rgba(8,4,2,0) 32%, rgba(8,4,2,0) 68%, rgba(8,4,2,.6) 100%);
-        animation:coinDim 6s linear infinite;
-      }
-      @keyframes coinDim{0%,100%{opacity:0;}25%,75%{opacity:.95;}50%{opacity:0;}}
-      /* sombra dentro da moldura acompanhando o giro: estreita e densa
-         quando a moeda está de perfil, larga e suave quando de frente */
+      /* sombra no chão da moeda: quem move é o mesmo script do giro,
+         estreitando quando a moeda fica de perfil e abrindo quando ela
+         está de frente ou de verso, sempre no ritmo do ângulo atual */
       .coin-shade{
-        position:absolute;inset:7% 3%;pointer-events:none;
+        position:absolute;inset:7% 3%;pointer-events:none;opacity:.8;
         background:radial-gradient(ellipse 62% 56% at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,0) 70%);
-        animation:coinShade 6s linear infinite;will-change:transform,opacity;
-      }
-      @keyframes coinShade{
-        0%,100%{transform:scaleX(1);opacity:.8;}
-        25%{transform:scaleX(.16);opacity:1;}
-        50%{transform:scaleX(1);opacity:.8;}
-        75%{transform:scaleX(.16);opacity:1;}
-      }
-      @media (prefers-reduced-motion: reduce){
-        .coin,.coin-shine,.coin-dim,.coin-shade{animation:none;}
+        will-change:transform,opacity;
       }
       /* Brilho de bronze respirando junto, sobre o relevo do rosto */
       .cover-glow{
@@ -1730,7 +1705,7 @@
       .fade-in{animation:fadeUp .45s ease both;}
       @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
       @media (prefers-reduced-motion: reduce){
-        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.coin,.coin-shine,.coin-dim,.coin-shade,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after,.bell-btn.has-unread svg{animation:none !important;}
+        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.coin,.coin-shade,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after,.bell-btn.has-unread svg{animation:none !important;}
         .mic-big::before,.mic-big::after{animation:none !important;opacity:0 !important;}
         .cover-smoke{display:none;}
       }
@@ -1773,20 +1748,107 @@
           <div class="coin">
             <div class="coin-face coin-front">
               <img class="coin-img" src="simbolo-dante.webp" alt="Símbolo oficial do DANTE: placa em relevo de bronze envelhecido com o rosto de perfil de Dante Alighieri, de coroa de louros e fumando um cigarro com a fumaça subindo; à esquerda, um grande D com flor de lis e a palavra SAFRA; em relevo ao fundo, as figuras humanas do Inferno; na base, o nome DANTE em letras serifadas, sobre textura escura avermelhada de couro e metal." />
-              <div class="coin-shine" aria-hidden="true"></div>
-              <div class="coin-dim" aria-hidden="true"></div>
             </div>
             <div class="coin-core c1" aria-hidden="true"></div>
             <div class="coin-core c2" aria-hidden="true"></div>
             <div class="coin-core c3" aria-hidden="true"></div>
             <div class="coin-face coin-back" aria-hidden="true">
               <img class="coin-img" src="simbolo-dante.webp" alt="" />
-              <div class="coin-shine"></div>
-              <div class="coin-dim"></div>
             </div>
           </div>
           <div class="cover-glow" aria-hidden="true"></div>
         </div>
+        <script>
+          /* Giro da moeda 100% interativo: a moeda nunca gira sozinha.
+             Arrastar o dedo para o lado sobre ela gira a moeda na mesma
+             velocidade da passada; soltar com embalo mantém o giro, que
+             perde velocidade de forma natural até assentar; tocar e
+             segurar para a moeda na hora, no ângulo em que estiver. */
+          (function(){
+            var frame = document.querySelector(".cover-frame");
+            if(!frame) return;
+            var coin = frame.querySelector(".coin");
+            var shade = frame.querySelector(".coin-shade");
+            if(!coin) return;
+            var angle = 0;        /* graus atuais no eixo Y */
+            var vel = 0;          /* velocidade do embalo, graus por ms */
+            var dragging = false;
+            var lastX = 0;
+            var samples = [];     /* últimos pontos {a, t} para medir a velocidade da passada */
+            var rafId = 0;
+            var lastFrameT = 0;
+            function render(){
+              coin.style.transform = "rotateX(4deg) rotateY(" + angle + "deg)";
+              if(shade){
+                var c = Math.abs(Math.cos(angle * Math.PI / 180));
+                shade.style.transform = "scaleX(" + (0.16 + 0.84 * c).toFixed(4) + ")";
+                shade.style.opacity = (0.8 + 0.2 * (1 - c)).toFixed(3);
+              }
+            }
+            function stopInertia(){
+              if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+              vel = 0;
+            }
+            function inertiaStep(t){
+              rafId = 0;
+              if(dragging) return;
+              var dt = Math.min(50, t - lastFrameT);
+              lastFrameT = t;
+              if(dt <= 0){ rafId = requestAnimationFrame(inertiaStep); return; }
+              angle += vel * dt;
+              vel *= Math.exp(-dt / 420);   /* atrito suave: a moeda assenta como uma de verdade */
+              render();
+              if(Math.abs(vel) >= 0.004){ rafId = requestAnimationFrame(inertiaStep); }
+              else { vel = 0; }
+            }
+            frame.addEventListener("pointerdown", function(e){
+              dragging = true;
+              stopInertia();               /* pegou a moeda: para na hora, neste ângulo */
+              lastX = e.clientX;
+              samples = [{ a: angle, t: performance.now() }];
+              try{ frame.setPointerCapture(e.pointerId); }catch(_){}
+              frame.classList.add("grabbing");
+              e.preventDefault();
+            });
+            frame.addEventListener("pointermove", function(e){
+              if(!dragging) return;
+              var now = performance.now();
+              var w = frame.getBoundingClientRect().width || 336;
+              var dx = e.clientX - lastX;
+              lastX = e.clientX;
+              angle += dx * (360 / w);     /* uma passada pela largura da moeda = uma volta */
+              samples.push({ a: angle, t: now });
+              while(samples.length > 2 && now - samples[0].t > 100) samples.shift();
+              render();
+              e.preventDefault();
+            });
+            function endDrag(){
+              if(!dragging) return;
+              dragging = false;
+              frame.classList.remove("grabbing");
+              var now = performance.now();
+              while(samples.length > 2 && now - samples[0].t > 100) samples.shift();
+              vel = 0;
+              if(samples.length > 1){
+                var first = samples[0];
+                var last = samples[samples.length - 1];
+                /* dedo parado antes de soltar (segurou a moeda): sem embalo */
+                if(now - last.t <= 60 && last.t > first.t){
+                  vel = (last.a - first.a) / (last.t - first.t);
+                }
+              }
+              if(Math.abs(vel) > 0.02){
+                lastFrameT = performance.now();
+                rafId = requestAnimationFrame(inertiaStep);
+              } else {
+                vel = 0;
+              }
+            }
+            frame.addEventListener("pointerup", endDrag);
+            frame.addEventListener("pointercancel", endDrag);
+            render();
+          })();
+        </script>
         <h1 class="cover-title">PARE DE<br />FUMAR <em>HOJE</em></h1>
         <p class="cover-sub">Comece a parar hoje. Pare hoje com o DANTE.</p>
         <div class="social-proof" role="note" aria-label="Mais de 3 mil pessoas já estão parando de fumar com o DANTE, em uma comunidade totalmente anônima">
@@ -2409,8 +2471,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIxOC41MCJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIxOC41MCJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUxIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUxIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
