@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.36" />
+    <meta name="dante-build" content="20261218.37" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -991,6 +991,9 @@
       .ig-counter .sc-lab{display:block;font-size:13px;color:var(--muted);margin-top:1px;}
       .ig-counter.static{cursor:default;}
       .ig-name{font-family:var(--disp);font-weight:900;font-size:15.5px;color:var(--ink);margin-top:13px;line-height:1.35;word-break:break-word;}
+      .ig-id{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--gold-l);margin-top:1px;letter-spacing:.02em;line-height:1.35;}
+      .soc-person .pe-id{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .soc-adm-user .ad-id{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);line-height:1.4;}
       .ig-bio{font-size:14.5px;color:var(--ink);line-height:1.5;margin-top:2px;word-break:break-word;white-space:pre-line;}
       .ig-bio .bio-hint{color:var(--faint);}
       .ig-badge-row{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
@@ -2055,8 +2058,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM2In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM2In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM3In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM3In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2279,9 +2282,15 @@
           }
           /* quem já tinha conta local ganha o documento social na
              nuvem neste login, e quem já tinha recebe o resumo e o
-             ambiente atualizados, para aparecer para todo mundo */
-          cloudPushUser(u);
-          cloudPullSocial(true);
+             ambiente atualizados, para aparecer para todo mundo.
+             Conta antiga sem @ID recebe o dela aqui, com a
+             conferência de unicidade na nuvem, no mesmo momento em
+             que o perfil é regravado */
+          cloudEnsureDanteId().then(function(){
+            var u2 = findUser(cloud.email) || u;
+            cloudPushUser(u2);
+            cloudPullSocial(true);
+          });
           scheduleCloudSync();
         });
       }
@@ -2299,7 +2308,7 @@
         if(!local){
           local = {
             name: (remote && remote.name) || fbu.displayName || email.split("@")[0],
-            email: email, passHash: null, provider: "firebase", uid: fbu.uid,
+            email: email, danteId: (remote && remote.danteId) || null, passHash: null, provider: "firebase", uid: fbu.uid,
             createdAt: (remote && remote.createdAt) || todayKey(),
             substance: (remote && remote.substance) || null,
             quiz: (remote && remote.quiz) || null,
@@ -2319,6 +2328,7 @@
              deste aparelho, onde a atividade recente acontece. */
           local.uid = fbu.uid;
           if(!local.name && remote && remote.name) local.name = remote.name;
+          if(remote && remote.danteId) local.danteId = remote.danteId;
           if(!local.substance && remote && remote.substance){
             local.substance = remote.substance;
             local.quiz = remote.quiz || local.quiz;
@@ -2361,8 +2371,11 @@
       }
       function cloudPushUser(u){
         if(!cloud.ready || !cloud.db || !cloud.uid || !u || normEmail(u.email) !== cloud.email) return;
+        var profEarly = { photo:null, bio:"" };
+        try { profEarly = socProfile(loadSocial(), u.email); } catch(e){}
+        var myDanteId = u.danteId || profEarly.danteId || null;
         var data = {
-          name: u.name || "", email: u.email,
+          name: u.name || "", email: u.email, danteId: myDanteId,
           substance: u.substance || null, quiz: u.quiz || null,
           damage: u.damage || null, startDate: u.startDate || null,
           createdAt: u.createdAt || todayKey(), provider: u.provider || "firebase",
@@ -2381,7 +2394,7 @@
         try { soc = loadSocial(); } catch(e){ soc = null; }
         var prof = soc ? socProfile(soc, u.email) : { photo:null, bio:"" };
         cloud.db.collection("social_profiles").doc(cloud.uid).set({
-          name: u.name || "", email: u.email,
+          name: u.name || "", email: u.email, danteId: myDanteId,
           photo: prof.photo || null, bio: prof.bio || "",
           isPrivate: prof.private ? true : false,
           substance: u.substance || null, startDate: u.startDate || null,
@@ -2400,6 +2413,85 @@
         if(!cloud.ready || !cloud.db || !cloud.uid) return;
         var u = currentUser();
         if(u && normEmail(u.email) === cloud.email) cloudPushUser(u);
+      }
+      /* ================= @ID PERMANENTE DA REDE =================
+         Toda conta do DANTE tem um @ID ÚNICO e PERMANENTE, no modelo
+         do @ do Instagram: gerado do nome da pessoa (minúsculas, sem
+         acento, sem espaço, ponto entre nome e sobrenome), conferido
+         na nuvem antes de gravar — se já existir, ganha número no fim
+         (@guilherme, @guilherme2, @guilherme3) até ficar único — e
+         gravado no documento social_profiles e no documento da conta.
+         Depois de definido, NUNCA muda: é por ele que qualquer pessoa
+         é encontrada sempre, em qualquer versão do app, mesmo que o
+         nome dela mude ou esteja abreviado. */
+      function danteIdBase(name){
+        var parts = normText(name || "").split(/[^a-z0-9]+/).filter(function(p){ return !!p; });
+        if(!parts.length) return "dante";
+        return parts.join(".");
+      }
+      function danteIdQueryNorm(raw){
+        return normText(String(raw || "").replace(/^@+/, "").trim()).replace(/\s+/g, ".").replace(/[^a-z0-9.]/g, "");
+      }
+      function danteIdMatch(id, rawQuery){
+        var idn = danteIdQueryNorm(rawQuery);
+        if(!idn || !id) return false;
+        if(id.indexOf(idn) >= 0) return true;
+        return id.replace(/\./g, "").indexOf(idn.replace(/\./g, "")) >= 0;
+      }
+      function setLocalDanteId(email, id){
+        email = normEmail(email);
+        if(!email || !id) return;
+        var users = loadUsers(), changed = false;
+        users.forEach(function(x){ if(x.email === email && x.danteId !== id){ x.danteId = id; changed = true; } });
+        if(changed) saveUsers(users);
+        try {
+          var soc = loadSocial();
+          if(!soc.profiles[email]) soc.profiles[email] = { photo:null, bio:"" };
+          if(soc.profiles[email].danteId !== id){ soc.profiles[email].danteId = id; saveSocial(soc); }
+        } catch(e){}
+      }
+      var cloudIdPromise = null;
+      function cloudEnsureDanteId(){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return Promise.resolve(null);
+        if(cloudIdPromise) return cloudIdPromise;
+        var me = cloud.email;
+        var u = findUser(me);
+        if(!u) return Promise.resolve(null);
+        var base = danteIdBase(u.name || String(me).split("@")[0]);
+        var tried = {};
+        cloudIdPromise = (function(){
+          function attempt(cand){
+            tried[cand] = 1;
+            return cloud.db.collection("social_profiles").where("danteId", "==", cand).limit(1).get().then(function(qs){
+              var taken = false;
+              qs.forEach(function(d){ if(d.id !== cloud.uid) taken = true; });
+              if(taken){
+                var k = 2;
+                while(tried[base + k]) k++;
+                return attempt(base + k);
+              }
+              setLocalDanteId(me, cand);
+              return Promise.all([
+                cloud.db.collection("social_profiles").doc(cloud.uid).set({ danteId: cand }, { merge:true }).catch(function(){}),
+                cloud.db.collection("users").doc(cloud.uid).set({ danteId: cand }, { merge:true }).catch(function(){})
+              ]).then(function(){ return cand; });
+            });
+          }
+          return attempt(u.danteId || base).catch(function(){
+            /* sem nuvem neste momento: fica um @ID único entre os
+               registros deste aparelho, e a conferência definitiva
+               na nuvem roda no próximo login, sem trocar um @ID que
+               já seja só desta pessoa */
+            var users = loadUsers(), used = {};
+            users.forEach(function(x){ if(x && x.email !== me && x.danteId) used[x.danteId] = 1; });
+            var cand = u.danteId || base, k = 2;
+            while(used[cand]){ cand = base + k; k++; }
+            setLocalDanteId(me, cand);
+            return cand;
+          });
+        })();
+        cloudIdPromise.then(function(){ cloudIdPromise = null; }, function(){ cloudIdPromise = null; });
+        return cloudIdPromise;
       }
       function scheduleCloudSync(){
         if(!cloud.ready || !cloud.uid || cloud.applying) return;
@@ -2514,11 +2606,13 @@
             soc.profiles[email] = {
               photo: p.photo || cur.photo || null,
               bio: (p.bio != null && p.bio !== "") ? p.bio : (cur.bio || ""),
+              danteId: p.danteId || cur.danteId || null,
               "private": (p.isPrivate != null ? !!p.isPrivate : !!cur.private)
             };
             var ex = byEmail[email];
             if(ex){
               if(!ex.uid) ex.uid = doc.id;
+              if(p.danteId) ex.danteId = p.danteId;
               /* o espelho local nasce no cadastro, antes do questionário:
                  o ambiente escolhido depois (o açúcar, por exemplo) e o
                  resumo da jornada chegam nas puxadas seguintes e precisam
@@ -2531,7 +2625,7 @@
             }
             else {
               var mirror = {
-                name: p.name || email.split("@")[0], email: email, passHash: null,
+                name: p.name || email.split("@")[0], email: email, danteId: p.danteId || null, passHash: null,
                 provider: "firebase", uid: doc.id, cloud: true,
                 createdAt: p.createdAt || todayKey(),
                 substance: p.substance || null, quiz: null,
@@ -2804,7 +2898,15 @@
             }
             if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
             var u = findUser(email);
-            if(u){ cloudPushUser(u); startSession(u); }
+            if(u){
+              cloudPushUser(u); startSession(u);
+              /* o @ID nasce junto do cadastro: conferido na nuvem e
+                 regravado nos dois documentos assim que fica único */
+              cloudEnsureDanteId().then(function(){
+                var u2 = findUser(email);
+                if(u2) cloudPushUser(u2);
+              });
+            }
           };
           if(fbu.updateProfile) fbu.updateProfile({ displayName: name }).then(proceed).catch(proceed);
           else proceed();
@@ -2815,7 +2917,7 @@
           return cloudPullUser(cred.user).then(function(){
             var u = findUser(email);
             if(u) startSession(u);
-            cloudPullSocial(true);
+            return cloudEnsureDanteId().then(function(){ cloudPullSocial(true); });
           });
         }).catch(function(err){ authError(cloudErrMsg(err)); });
       }
@@ -6449,13 +6551,48 @@
          o dela ao carregar a rede, sem inventar post nem dado. */
       function socEnsureProfiles(soc){
         var changed = false;
-        loadUsers().forEach(function(u){
+        var users = loadUsers();
+        users.forEach(function(u){
           if(u && u.email && !soc.profiles[u.email]){
             soc.profiles[u.email] = { photo:null, bio:"" };
             changed = true;
           }
         });
+        /* @ID PERMANENTE: toda conta conhecida tem o @ID dela no
+           perfil social desde o cadastro. Conta antiga sem @ID ganha
+           o dela aqui, gerado do nome e único entre os registros
+           conhecidos; a conferência definitiva de unicidade é a da
+           nuvem (cloudEnsureDanteId, no login), que nunca troca um
+           @ID que já seja só desta pessoa. */
+        var usedIds = {};
+        users.forEach(function(u){ if(u && u.email && u.danteId) usedIds[u.danteId] = u.email; });
+        Object.keys(soc.profiles).forEach(function(em){
+          var d = soc.profiles[em] && soc.profiles[em].danteId;
+          if(d && !usedIds[d]) usedIds[d] = em;
+        });
+        users.forEach(function(u){
+          if(!u || !u.email) return;
+          var prof = soc.profiles[u.email];
+          if(!prof) return;
+          if(!prof.danteId && u.danteId){ prof.danteId = u.danteId; changed = true; }
+          if(prof.danteId) return;
+          var base = danteIdBase(u.name || String(u.email).split("@")[0]);
+          var cand = base, n = 2;
+          while(usedIds[cand] && usedIds[cand] !== u.email){ cand = base + n; n++; }
+          usedIds[cand] = u.email;
+          prof.danteId = cand;
+          changed = true;
+        });
         if(changed) saveSocial(soc);
+      }
+      /* o @ID de uma pessoa: o gravado no perfil social, o da conta,
+         ou o gerado do nome enquanto a gravação não chega */
+      function socDanteId(soc, email){
+        var p = soc.profiles[email] || {};
+        if(p.danteId) return p.danteId;
+        var u = userByEmail(email);
+        if(u && u.danteId) return u.danteId;
+        return danteIdBase(u ? u.name : String(email || "").split("@")[0]);
       }
       function socCreateProfileFor(email){
         email = normEmail(email);
@@ -6960,6 +7097,7 @@
       }
       function openSocial(){
         var me = currentUser(); if(!me) return;
+        if(typeof cloudEnsureDanteId === "function") cloudEnsureDanteId();
         if(typeof cloudPullSocial === "function") cloudPullSocial(true);
         socEngineTick();
         socProfileEmail = me.email;
@@ -7256,7 +7394,7 @@
         if(q){
           var people = loadUsers().filter(function(u){
             var prof = socProfile(soc, u.email);
-            return u.email !== me.email && (u.name.toLowerCase().indexOf(q) >= 0 || (prof.bio || "").toLowerCase().indexOf(q) >= 0);
+            return u.email !== me.email && (u.name.toLowerCase().indexOf(q) >= 0 || (prof.bio || "").toLowerCase().indexOf(q) >= 0 || danteIdMatch(socDanteId(soc, u.email), socSearch));
           });
           h += '<div class="soc-sec-title">PESSOAS</div>';
           if(!people.length) h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
@@ -7303,6 +7441,7 @@
         var h = '<div class="soc-person">'
           + '<span data-act="open-user" data-email="' + socEsc(u.email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, u.email, "") + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(u.email) + '"><div class="pe-name">' + socEsc(u.name) + '</div>'
+          + '<div class="pe-id">@' + socEsc(socDanteId(soc, u.email)) + '</div>'
           + '<div class="pe-sub">' + socEsc(sub) + '</div></div>'
           + socBadgeHTML(u);
         if(u.email !== me){
@@ -7321,11 +7460,13 @@
           if(ca !== cb) return ca < cb ? 1 : -1;
           return String(a.name || "").localeCompare(String(b.name || ""));
         });
-        var people = q ? all.filter(function(u){ return normText(u.name).indexOf(q) >= 0; }) : all;
+        var people = q ? all.filter(function(u){
+          return normText(u.name).indexOf(q) >= 0 || danteIdMatch(socDanteId(soc, u.email), socPeopleSearch);
+        }) : all;
         var h = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
-          + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome" /></div></div>';
+          + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome ou @ID" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome ou @ID" /></div></div>';
         h += '<div class="soc-sec-title">PESSOAS NO DANTE · ' + all.length + (all.length === 1 ? " PESSOA" : " PESSOAS") + '</div>';
-        h += '<p class="people-note">Todo mundo que baixou o DANTE e já tem perfil aparece aqui, mesmo quem ainda não publicou nada.</p>';
+        h += '<p class="people-note">Todo mundo que baixou o DANTE e já tem perfil aparece aqui, mesmo quem ainda não publicou nada. Cada pessoa tem um @ID permanente: dá para encontrar qualquer uma pelo nome ou pelo @ID, com ou sem o @.</p>';
         if(!people.length){
           h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
         } else {
@@ -7377,6 +7518,7 @@
         var h = '<div class="soc-person">'
           + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
+          + '<div class="pe-id">@' + socEsc(socDanteId(soc, email)) + '</div>'
           + '<div class="pe-sub">' + socEsc(sub) + '</div></div>';
         if(u) h += socBadgeHTML(u);
         if(email !== me){
@@ -7403,6 +7545,7 @@
             keys.forEach(function(k){ smoked += logs[k].smoked || 0; resisted += logs[k].resisted || 0; });
             h += '<div class="soc-adm-user">' + socMiniEnvHTML(u)
               + '<div class="ad-info"><div class="ad-name">' + socEsc(u.name) + '</div>'
+              + '<div class="ad-id">@' + socEsc(socDanteId(soc, u.email)) + '</div>'
               + '<div class="ad-mail">' + socEsc(u.email) + '</div>'
               + '<div class="ad-stats">' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no app" : " dias no app") + " · " + j.streak + (j.streak === 1 ? (sugarGrp ? " dia sem açúcar seguido" : " dia limpo seguido") : (sugarGrp ? " dias sem açúcar seguidos" : " dias limpos seguidos")) + '<br/>'
               + (u.cloud ? "Conta sincronizada na nuvem" : keys.length + (keys.length === 1 ? " registro" : " registros") + " · " + smoked + (sugarGrp ? " doses · " : " fumados · ") + resisted + " vontades vencidas") + '</div></div>'
@@ -7445,6 +7588,7 @@
           + '<button type="button" class="ig-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(email) + '"><span class="sc-num">' + socFollowing(soc, email).length + '</span><span class="sc-lab">seguindo</span></button>'
           + '</div></div>';
         h += '<div class="ig-name">' + socEsc(socName(email)) + '</div>';
+        h += '<div class="ig-id">@' + socEsc(socDanteId(soc, email)) + '</div>';
         if(canSee) h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : (mine ? '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>' : '<span class="bio-hint">Ainda sem apresentação.</span>')) + '</div>';
         if(u && j) h += '<div class="ig-badge-row">' + socBadgeHTML(u) + '<span class="ig-badge-note">' + j.streak + (isSugarUser(u) ? (j.streak === 1 ? " dia sem açúcar" : " dias sem açúcar") : (j.streak === 1 ? " dia limpo" : " dias limpos")) + ' · ' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE") + '</span></div>';
         if(mine){
@@ -7870,7 +8014,7 @@
           var profS = socProfile(socS, target);
           var uS = userByEmail(target);
           var jS = uS ? journey(uS) : null;
-          var txt = socName(target) + " no DANTE" + (profS.bio ? "\n" + profS.bio : "")
+          var txt = socName(target) + " no DANTE (@" + socDanteId(socS, target) + ")" + (profS.bio ? "\n" + profS.bio : "")
             + (jS ? (isSugarUser(uS)
               ? "\nEstabilidade da glicose em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia sem açúcar." : " dias sem açúcar.")
               : "\nSaúde do pulmão em " + jS.health + "% e " + jS.streak + (jS.streak === 1 ? " dia limpo." : " dias limpos.")) : "");
