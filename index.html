@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.37" />
+    <meta name="dante-build" content="20261218.38" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -880,6 +880,21 @@
         display:flex;align-items:center;gap:2px;white-space:nowrap;line-height:1;
       }
       .social-back span{font-size:12.5px;letter-spacing:.05em;color:var(--gold-l);}
+      /* notificações da rede: ícone no canto direito da barra, padrão
+         Instagram. O rosto do Dante em LINHA DE CONTORNO fina, sem
+         preenchimento, a partir do símbolo oficial (perfil com a coroa
+         de louros), com o selo de não lidas sobre ele */
+      .soc-head-notif{
+        position:relative;flex:0 0 auto;width:44px;height:44px;min-height:44px;border:none;background:none;
+        color:var(--gold-l);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .soc-head-notif svg{width:29px;height:29px;display:block;}
+      .soc-head-notif-count{
+        position:absolute;top:1px;right:0;min-width:20px;height:20px;border-radius:999px;
+        background:var(--alert);color:#fff;border:2px solid #0a0a13;padding:0 5px;
+        font-family:var(--disp);font-weight:900;font-size:10.5px;line-height:1;
+        display:flex;align-items:center;justify-content:center;
+      }
       .social-close{
         flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);
         border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
@@ -1943,6 +1958,17 @@
         <div class="social-head">
           <button type="button" class="social-back" id="socialBack" aria-label="Voltar">‹ <span>VOLTAR</span></button>
           <div class="social-title" id="socialTitle">DANTE</div>
+          <button type="button" class="soc-head-notif" id="socNotifBtn" aria-label="Notificações da rede" title="Notificações">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M25 9.2C19.6 10 16.3 13.2 15.7 17.4c-.2 1.7-.1 2.7.3 3.5-1.7 2.9-3.4 5.6-4.5 8.3 1.2 1.3 2.6 1.8 3.8 1.5-.6 1.1-.7 1.9-.1 2.6-.7.9-.7 1.7 0 2.3-.4 1.8.4 3.4 2.2 4.1 2.3 1 5 .4 6.6-1.4l.8 6.3"/>
+              <path d="M17.3 21.6c1.3-.5 2.7-.4 3.7.4M16.2 19.7c1.6-.9 3.5-.8 4.9.2"/>
+              <path d="M25 9.2c7 .3 12 4.4 13.3 10.8 1 4.9.3 11-1.5 16.4l-.9 5.6"/>
+              <path d="M25 9.2c5.5.6 9.6 3.6 11.6 8.3M36.6 17.5c.9 5.5.3 12-1.8 18"/>
+              <path d="M16.6 13.6C14.9 11.1 14.7 8.3 15.5 5.9c1.9 1.8 2 5 .1 7.7ZM20.6 9.9C19.7 7.1 20.1 4.5 21.3 2.5c1.5 2.1 1.2 5-.7 7.4ZM25.6 8.3c-.1-2.9 1.1-5.2 2.9-6.6.8 2.4-.5 5.2-2.9 6.6ZM30.4 9.1c.7-2.7 2.6-4.4 4.7-5-.1 2.5-1.9 4.4-4.7 5ZM34.4 12.5c1.6-2.2 3.9-3.1 5.9-3-.8 2.3-3 3.4-5.9 3Z"/>
+              <path d="M14.5 44h27"/>
+            </svg>
+            <span class="soc-head-notif-count hidden" id="socNotifBadge">1</span>
+          </button>
         </div>
         <div class="social-body" id="socialBody">
           <div id="socFeedView"></div>
@@ -2058,8 +2084,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM3In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM3In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM4In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM4In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2272,6 +2298,11 @@
         cloud.uid = fbu.uid;
         cloud.email = normEmail(fbu.email);
         if(cloud.email) cloudUidByEmail[cloud.email] = fbu.uid;
+        /* sessão do Auth viva: a entrega do perfil social é obrigatória.
+           A conta entra na fila de saída e a fila roda já, sem depender
+           de nenhum outro passo desta cadeia */
+        var ou = findUser(cloud.email);
+        if(ou) outboxEnqueueProfile(ou); else outboxFlush();
         cloudPullUser(fbu).then(function(){
           var u = findUser(cloud.email);
           if(!u) return;
@@ -2370,6 +2401,10 @@
         }).catch(function(){ /* sem internet: segue com o cache do aparelho */ });
       }
       function cloudPushUser(u){
+        /* toda tentativa de empurrar o perfil TAMBÉM entra na fila de
+           saída persistente: se esta escrita falhar ou a nuvem estiver
+           fora do ar, a fila continua tentando até o servidor confirmar */
+        if(u && normEmail(u.email)) outboxEnqueueProfile(u);
         if(!cloud.ready || !cloud.db || !cloud.uid || !u || normEmail(u.email) !== cloud.email) return;
         var profEarly = { photo:null, bio:"" };
         try { profEarly = socProfile(loadSocial(), u.email); } catch(e){}
@@ -2382,26 +2417,18 @@
           chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: u.chatUnread || 0,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
-        cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).catch(function(){});
+        cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).catch(function(err){ outboxNote(normEmail(u.email), err); });
         var batch = cloud.db.batch();
         var n = 0;
         Object.keys(u.logs || {}).forEach(function(k){
           batch.set(cloud.db.collection("users").doc(cloud.uid).collection("logs").doc(k), u.logs[k] || {});
           n++;
         });
-        if(n) batch.commit().catch(function(){});
-        var soc = null;
-        try { soc = loadSocial(); } catch(e){ soc = null; }
-        var prof = soc ? socProfile(soc, u.email) : { photo:null, bio:"" };
-        cloud.db.collection("social_profiles").doc(cloud.uid).set({
-          name: u.name || "", email: u.email, danteId: myDanteId,
-          photo: prof.photo || null, bio: prof.bio || "",
-          isPrivate: prof.private ? true : false,
-          substance: u.substance || null, startDate: u.startDate || null,
-          createdAt: u.createdAt || todayKey(),
-          damageLevel: u.damage ? u.damage.level : null,
-          summary: cloudSummaryOf(u), updatedAt: Date.now()
-        }, { merge:true }).catch(function(){});
+        if(n) batch.commit().catch(function(err){ outboxNote(normEmail(u.email), err); });
+        /* a escrita direta continua como atalho, mas quem GARANTE a
+           entrega é a fila de saída (outboxEnqueueProfile, chamada no
+           topo desta função), que confirma a leitura no servidor */
+        cloud.db.collection("social_profiles").doc(cloud.uid).set(cloudProfilePayload(u), { merge:true }).catch(function(err){ outboxNote(normEmail(u.email), err); });
       }
       /* GRAVAÇÃO IMEDIATA DO PERFIL SOCIAL: o documento em
          social_profiles é o que faz a pessoa existir para a rede
@@ -2414,6 +2441,187 @@
         var u = currentUser();
         if(u && normEmail(u.email) === cloud.email) cloudPushUser(u);
       }
+      /* ================= FILA DE SAÍDA DO PERFIL SOCIAL =================
+         ENTREGA GARANTIDA DO DOCUMENTO social_profiles.
+         Diagnóstico da falha real: a gravação do perfil era um disparo
+         único com o erro engolido (.catch vazio). Se o SDK do Firebase
+         não carregava (rede, CDN bloqueada, webview), se a sessão do
+         Auth ainda não existia no instante do cadastro, ou se a escrita
+         falhava uma única vez (offline, timeout, regra), o perfil
+         existia na tela da pessoa mas NUNCA chegava ao servidor, e
+         ninguém mais encontrava aquela conta.
+         Agora toda gravação do perfil entra nesta fila PERSISTENTE
+         (localStorage): ela é tentada no cadastro, no login, em toda
+         abertura do app, quando a conexão volta, quando o app volta ao
+         foco e num intervalo curto, e só sai da fila quando uma LEITURA
+         de confirmação no servidor prova que o documento existe com os
+         dados atuais. Nenhuma falha é engolida: cada tentativa grava
+         tentativas, horário e o erro na própria fila, e agenda a
+         próxima. Enquanto existir sessão do Firebase Auth daquela
+         conta, a escrita é obrigatória, independente do estado local. */
+      var LS_OUTBOX = "dante_outbox_v1";
+      var outboxBusy = false, outboxSdkLoading = false;
+      function outboxLoad(){
+        try { var q = JSON.parse(localStorage.getItem(LS_OUTBOX)); return Array.isArray(q) ? q : []; }
+        catch(e){ return []; }
+      }
+      function outboxSave(q){
+        try { localStorage.setItem(LS_OUTBOX, JSON.stringify(q)); } catch(e){}
+      }
+      function cloudProfilePayload(u){
+        var prof = { photo:null, bio:"" };
+        try { prof = socProfile(loadSocial(), u.email); } catch(e){}
+        var did = u.danteId || prof.danteId || null;
+        return {
+          name: u.name || "", email: normEmail(u.email), danteId: did,
+          photo: prof.photo || null, bio: prof.bio || "",
+          isPrivate: prof.private ? true : false,
+          substance: u.substance || null, startDate: u.startDate || null,
+          createdAt: u.createdAt || todayKey(),
+          damageLevel: u.damage ? u.damage.level : null,
+          summary: cloudSummaryOf(u), updatedAt: Date.now()
+        };
+      }
+      function outboxEnqueueProfile(u){
+        if(!u || !normEmail(u.email)) return;
+        var payload;
+        try { payload = cloudProfilePayload(u); } catch(e){ return; }
+        var q = outboxLoad(), email = normEmail(u.email), found = false;
+        for(var i = 0; i < q.length; i++){
+          if(q[i] && q[i].kind === "social_profile" && q[i].email === email){
+            q[i].payload = payload; q[i].queuedAt = Date.now(); found = true; break;
+          }
+        }
+        if(!found) q.push({ kind:"social_profile", email: email, payload: payload, queuedAt: Date.now(), attempts: 0, lastTry: 0, lastError: "" });
+        outboxSave(q);
+        outboxFlush();
+      }
+      function outboxDrop(email){
+        outboxSave(outboxLoad().filter(function(it){ return !(it && it.kind === "social_profile" && it.email === email); }));
+      }
+      function outboxNote(email, err){
+        var q = outboxLoad();
+        for(var i = 0; i < q.length; i++){
+          if(q[i] && q[i].kind === "social_profile" && q[i].email === email){
+            q[i].attempts = (q[i].attempts || 0) + 1;
+            q[i].lastTry = Date.now();
+            q[i].lastError = err ? String((err && (err.code || err.message)) || err).slice(0, 140) : "";
+            break;
+          }
+        }
+        outboxSave(q);
+      }
+      /* se o SDK do Firebase não carregou na abertura (CDN bloqueada,
+         webview, rede fraca), ele é recarregado dinamicamente e a
+         inicialização roda de novo: o app NÃO fica no modo local para
+         sempre por causa de uma falha de carregamento */
+      function cloudLoadSdk(done){
+        if(typeof firebase !== "undefined" && firebase.auth && firebase.firestore){
+          if(!cloud.ready){ try { cloudInit(); } catch(e){} }
+          if(done) done(!!cloud.ready);
+          return;
+        }
+        if(outboxSdkLoading){ if(done) done(false); return; }
+        outboxSdkLoading = true;
+        var srcs = [
+          "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
+          "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
+          "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"
+        ];
+        var i = 0;
+        (function next(){
+          if(i >= srcs.length){
+            outboxSdkLoading = false;
+            try { cloudInit(); } catch(e){}
+            if(done) done(!!cloud.ready);
+            return;
+          }
+          var sc = document.createElement("script");
+          sc.src = srcs[i] + "?dante_retry=" + Date.now();
+          sc.onload = function(){ i++; next(); };
+          sc.onerror = function(){ outboxSdkLoading = false; if(done) done(false); };
+          document.head.appendChild(sc);
+        })();
+      }
+      function outboxFlush(){
+        var q = outboxLoad();
+        var item = null;
+        for(var i = 0; i < q.length; i++){ if(q[i] && q[i].kind === "social_profile"){ item = q[i]; break; } }
+        if(!item) return;
+        if(outboxBusy) return;
+        /* sem SDK, tenta recarregar o SDK antes de qualquer escrita */
+        if(!cloud.ready || !cloud.db || !cloud.auth){
+          cloudLoadSdk(function(ok){ if(ok) outboxFlush(); });
+          if(!cloud.ready) return;
+        }
+        /* adota a sessão viva do Auth mesmo que o ouvinte ainda não
+           tenha rodado neste aparelho: sessão existindo, a escrita é
+           obrigatória */
+        var fbu = null;
+        try { fbu = cloud.auth.currentUser; } catch(e){}
+        if(fbu && (!cloud.uid || cloud.uid !== fbu.uid)){
+          cloud.uid = fbu.uid;
+          cloud.email = normEmail(fbu.email);
+          if(cloud.email) cloudUidByEmail[cloud.email] = fbu.uid;
+        }
+        if(!cloud.uid || !cloud.email){
+          outboxNote(item.email, "sem sessao do Firebase Auth ainda");
+          return;
+        }
+        if(normEmail(item.email) !== cloud.email){
+          /* a fila é desta conta; a sessão viva é de outra pessoa
+             neste aparelho. Fica guardada e entrega quando a conta
+             certa entrar de novo. */
+          return;
+        }
+        var u = findUser(cloud.email) || currentUser();
+        if(!u) { outboxNote(item.email, "conta local nao encontrada"); return; }
+        outboxBusy = true;
+        var run = function(){
+          var fresh;
+          try { fresh = cloudProfilePayload(u); } catch(e){ fresh = item.payload; }
+          /* grava a versão mais atual dos dados, não a foto antiga da fila */
+          var q2 = outboxLoad();
+          for(var j = 0; j < q2.length; j++){ if(q2[j] && q2[j].kind === "social_profile" && q2[j].email === item.email){ q2[j].payload = fresh; } }
+          outboxSave(q2);
+          var ref = cloud.db.collection("social_profiles").doc(cloud.uid);
+          return ref.set(fresh, { merge:true }).then(function(){
+            /* CONFIRMAÇÃO NO SERVIDOR: só sai da fila quando a leitura
+               de volta prova que o documento existe com estes dados */
+            return ref.get().then(function(snap){
+              var d = snap && snap.exists ? (snap.data() || {}) : null;
+              var ok = !!d
+                && normEmail(d.email) === normEmail(fresh.email)
+                && String(d.name || "") === String(fresh.name || "")
+                && (d.danteId || null) === (fresh.danteId || null)
+                && (d.substance || null) === (fresh.substance || null)
+                && !!d.isPrivate === !!fresh.isPrivate;
+              if(!ok) throw new Error("confirmacao divergente no servidor");
+              outboxDrop(item.email);
+              if(typeof cloudPullSocial === "function") cloudPullSocial(true);
+            });
+          });
+        };
+        /* sem @ID definitivo, resolve o @ID na nuvem antes de gravar,
+           para o documento já nascer encontrável pelo @ */
+        var pre = (u.danteId || (item.payload && item.payload.danteId))
+          ? Promise.resolve()
+          : cloudEnsureDanteId().then(function(){ u = findUser(cloud.email) || u; });
+        pre.then(run).then(function(){
+          outboxBusy = false;
+        }).catch(function(err){
+          outboxBusy = false;
+          outboxNote(item.email, err);
+          /* nova tentativa agendada: o intervalo curto e os gatilhos
+             de abertura, foco e conexão chamam a fila de novo */
+        });
+      }
+      /* gatilhos permanentes da fila: intervalo curto, volta da
+         conexão e volta do app ao foco */
+      setInterval(outboxFlush, 20000);
+      window.addEventListener("online", outboxFlush);
+      document.addEventListener("visibilitychange", function(){ if(!document.hidden) outboxFlush(); });
+      window.addEventListener("focus", outboxFlush);
       /* ================= @ID PERMANENTE DA REDE =================
          Toda conta do DANTE tem um @ID ÚNICO e PERMANENTE, no modelo
          do @ do Instagram: gerado do nome da pessoa (minúsculas, sem
@@ -2437,6 +2645,19 @@
         if(!idn || !id) return false;
         if(id.indexOf(idn) >= 0) return true;
         return id.replace(/\./g, "").indexOf(idn.replace(/\./g, "")) >= 0;
+      }
+      /* BUSCA POR NOME: digitando QUALQUER PARTE do nome, a pessoa
+         aparece. Cada palavra digitada precisa existir em algum ponto
+         do nome completo, sem diferenciar acento nem maiúsculas
+         (normText cuida dos dois): "gui", "guilherme", "lourenço" e
+         "gui louren" encontram todos os Guilhermes da rede, de
+         qualquer ambiente. */
+      function nameMatches(name, rawQuery){
+        var n = normText(name || "");
+        var toks = normText(rawQuery || "").split(/\s+/).filter(function(t){ return !!t; });
+        if(!toks.length) return false;
+        for(var i = 0; i < toks.length; i++){ if(n.indexOf(toks[i]) < 0) return false; }
+        return true;
       }
       function setLocalDanteId(email, id){
         email = normEmail(email);
@@ -4787,7 +5008,7 @@
               hasEventR = socUnreadNotifCount(socR, user.email) > 0
                 || (socR.notifs[user.email] || []).some(function(n){ return n.ts > new Date(lastKeyR + "T00:00:00").getTime(); });
             } catch(eR){ hasEventR = false; }
-            if(hasEventR) due = { key: "reeng4_" + lastKeyR, val: "1", kind: "reengage", text: "Tem gente da sua rede que passou por você nesses dias: apoio e conversa te esperando na central de notificações do seu perfil. " + reengText };
+            if(hasEventR) due = { key: "reeng4_" + lastKeyR, val: "1", kind: "reengage", text: "Tem gente da sua rede que passou por você nesses dias: apoio e conversa te esperando no ícone do Dante, no topo da sua rede. " + reengText };
           } else if(gapR === 7 && !flags["reeng7_" + lastKeyR]){
             due = { key: "reeng7_" + lastKeyR, val: "1", kind: "reengage", text: "Este é o meu último recado automático por enquanto, porque respeito o seu tempo. " + reengText + " A porta fica aberta e eu fico por aqui." };
           }
@@ -6278,6 +6499,10 @@
           saveUsers(users);
           /* a conta nasce com o perfil da rede social já criado */
           if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
+          /* e já nasce na fila de saída: o perfil dela é entregue ao
+             servidor assim que houver sessão, com confirmação */
+          var nu = findUser(email);
+          if(nu) outboxEnqueueProfile(nu);
           startSession(findUser(email));
         };
         if(pass) hashStr(pass).then(done); else done(null);
@@ -6388,6 +6613,7 @@
           saveUsers(users);
           if(typeof socCreateProfileFor === "function") socCreateProfileFor(email);
           u = findUser(email);
+          if(u) outboxEnqueueProfile(u);
         }
         localStorage.setItem(LS_SESSION, u.email);
         $("googleModal").classList.add("hidden");
@@ -6982,6 +7208,18 @@
         var p = socProfile(soc, me.email);
         if(p.photo) b.innerHTML = '<img src="' + p.photo + '" alt="" />';
         else b.textContent = (me.name || "?").trim().charAt(0).toUpperCase() || "?";
+        syncSocNotifBtn();
+      }
+      /* selo do ícone de notificações da barra da rede: o rosto do
+         Dante em contorno, no canto direito, com o número de não
+         lidas da rede. Some quando está tudo lido. */
+      function syncSocNotifBtn(){
+        var badge = $("socNotifBadge"); if(!badge) return;
+        var me = currentUser();
+        var n = 0;
+        if(me){ try { n = socUnreadNotifCount(loadSocial(), me.email); } catch(e){ n = 0; } }
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.classList.toggle("hidden", !n);
       }
       function socToast(msg){
         var t = $("socToast"); if(!t) return;
@@ -7087,6 +7325,7 @@
         $("socNavPeople").classList.toggle("on", navKey === "people");
         $("socNavAudio").classList.toggle("on", navKey === "audios");
         $("socNavProfile").classList.toggle("on", navKey === "profile");
+        syncSocNotifBtn();
         savePlace();
       }
       function socRenderNavProfile(){
@@ -7124,9 +7363,10 @@
         renderSocPeople();
         socShowView("people", "Amigos");
         /* a lista de pessoas lê da nuvem: abrir a aba puxa os perfis
-           sociais de todo mundo, de todos os ambientes, e a tela se
-           redesenha sozinha quando a puxada termina */
-        if(typeof cloudPullSocial === "function") cloudPullSocial(false);
+           sociais de todo mundo, de todos os ambientes, SEMPRE do
+           servidor (sem janela de cache), e a tela se redesenha
+           sozinha quando a puxada termina */
+        if(typeof cloudPullSocial === "function") cloudPullSocial(true);
       }
       function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios"); }
       function socGoProfile(email){
@@ -7221,6 +7461,7 @@
         (soc.notifs[me.email] || []).forEach(function(n){ if(!n.read){ n.read = true; changed = true; } });
         if(changed) saveSocial(soc);
         updateChatBadge();
+        syncSocNotifBtn();
       }
 
       /* ---------- post no padrão do Instagram ---------- */
@@ -7394,7 +7635,7 @@
         if(q){
           var people = loadUsers().filter(function(u){
             var prof = socProfile(soc, u.email);
-            return u.email !== me.email && (u.name.toLowerCase().indexOf(q) >= 0 || (prof.bio || "").toLowerCase().indexOf(q) >= 0 || danteIdMatch(socDanteId(soc, u.email), socSearch));
+            return u.email !== me.email && (nameMatches(u.name, socSearch) || normText(prof.bio || "").indexOf(normText(socSearch)) >= 0 || danteIdMatch(socDanteId(soc, u.email), socSearch));
           });
           h += '<div class="soc-sec-title">PESSOAS</div>';
           if(!people.length) h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
@@ -7461,7 +7702,7 @@
           return String(a.name || "").localeCompare(String(b.name || ""));
         });
         var people = q ? all.filter(function(u){
-          return normText(u.name).indexOf(q) >= 0 || danteIdMatch(socDanteId(soc, u.email), socPeopleSearch);
+          return nameMatches(u.name, socPeopleSearch) || danteIdMatch(socDanteId(soc, u.email), socPeopleSearch);
         }) : all;
         var h = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
           + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome ou @ID" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome ou @ID" /></div></div>';
@@ -7597,10 +7838,9 @@
             + '<button type="button" data-act="share-profile">Compartilhar perfil</button>'
             + '<button type="button" data-act="open-saved">Salvos</button>'
             + '</div>';
-          var myUnread = socUnreadNotifCount(soc, me.email);
-          h += '<div class="ig-prof-btns">'
-            + '<button type="button" class="soc-notif-btn" data-act="open-notifs">Notificações' + (myUnread ? '<span class="soc-notif-count">' + myUnread + '</span>' : '') + '</button>'
-            + '</div>';
+          /* as notificações moram no ícone do Dante em contorno, no
+             canto direito da barra de cima da rede, padrão Instagram:
+             o botão largo saiu do perfil */
           /* Botão manual PERMANENTE de atualização: força a entrada na
              versão mais nova na hora, sem esperar o aviso automático. */
           h += '<div class="ig-prof-btns">'
@@ -8342,6 +8582,9 @@
         }
       });
       $("profileBtn").addEventListener("click", openSocial);
+      /* ícone de notificações da barra da rede: abre a mesma central
+         de notificações que já existia no botão largo do perfil */
+      $("socNotifBtn").addEventListener("click", function(){ socGoNotifs(); });
       /* VOLTAR: dentro de publicação, lista, destaque ou outro perfil,
          volta um passo. No seu perfil, no feed, no explorar e nos
          áudios, volta para o painel do app. */
@@ -8400,6 +8643,11 @@
       /* ================= boot ================= */
       cloudInit();
       var bootUser = currentUser();
+      /* toda abertura do app recoloca o perfil de quem está logado na
+         fila de saída e roda a fila: conta antiga que só existia neste
+         aparelho ganha o documento dela no servidor nesta abertura,
+         assim que houver sessão do Auth */
+      if(bootUser){ outboxEnqueueProfile(bootUser); outboxFlush(); }
       if(bootUser){ afterLogin(bootUser, true); }
       else { show("screen-login"); }
     })();
