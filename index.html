@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.42" />
+    <meta name="dante-build" content="20261218.44" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -863,7 +863,12 @@
       }
       .social-panel{
         position:relative;background:#0a0a13;width:100%;max-width:560px;margin:0 auto;
-        height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+        /* a altura é a do véu fixo (inset:0), NUNCA 100dvh solto: em
+           aparelhos onde o dvh mede mais que a área visível, a coluna
+           flexível empurrava a barra interna para fora da tela e ela
+           "sumia". Com height:100% a coluna cabe exatamente na área
+           visível e a barra fica sempre no fim dela. */
+        height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;
         animation:pageIn .26s ease both;
       }
       @keyframes pageIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:none;}}
@@ -900,9 +905,19 @@
         border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
       }
       .social-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
-      /* ---------- navegação interna da rede, padrão Instagram ---------- */
+      /* ---------- navegação interna da rede, padrão Instagram ----------
+         BARRA PERMANENTE: enquanto a pessoa está dentro da rede, esta
+         barra NUNCA some. Ela é o último item da coluna flexível do
+         painel (flex:0 0 auto, não encolhe, não rola junto), fica
+         acima de qualquer folha ou véu interno (z-index:40 com
+         position:relative) e tem exibição travada por !important
+         para nenhuma regra ou estado temporário escondê-la. As
+         folhas modais (criar, música) e o story em tela cheia param
+         ACIMA dela (bottom calculado), nunca sobre ela. */
       .ig-nav{
-        flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+        flex:0 0 auto;display:grid !important;visibility:visible !important;opacity:1 !important;
+        transform:none !important;position:relative;z-index:40;
+        grid-template-columns:repeat(6,minmax(0,1fr));
         border-top:1px solid var(--line);background:rgba(10,10,19,.98);
         padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
       }
@@ -1126,10 +1141,13 @@
       .priv-opt span{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45;}
       .priv-opt.on{border-color:var(--gold);color:var(--gold-l);}
       /* criar: folha de opções */
-      .create-veil{position:absolute;inset:0;background:rgba(0,0,0,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center;}
+      /* a folha de criar para ACIMA da barra interna: o véu termina
+         onde a barra começa, então a barra segue visível e clicável
+         com a folha aberta */
+      .create-veil{position:absolute;left:0;right:0;top:0;bottom:calc(53px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));background:rgba(0,0,0,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center;}
       .create-sheet{
         background:#141422;border:2px solid var(--line);border-bottom:none;border-radius:20px 20px 0 0;width:100%;
-        padding:10px 16px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        padding:10px 16px 18px;
         animation:fadeUp .24s ease both;
       }
       .create-sheet .cs-grip{width:42px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 12px;}
@@ -1197,8 +1215,9 @@
         font-family:var(--disp);font-weight:800;font-size:14px;text-align:center;padding:12px 14px;
         box-shadow:0 14px 30px rgba(0,0,0,.5);animation:fadeUp .25s ease both;
       }
-      /* story em tela cheia */
-      .story-veil{position:fixed;inset:0;background:#000;z-index:110;display:flex;flex-direction:column;}
+      /* story em tela cheia: ocupa a tela até o topo da barra interna
+         da rede, que continua visível e clicável embaixo dele */
+      .story-veil{position:fixed;left:0;right:0;top:0;bottom:calc(53px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));background:#000;z-index:110;display:flex;flex-direction:column;}
       .story-view-head{
         display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;color:#fff;
       }
@@ -1208,6 +1227,91 @@
       .story-progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px;}
       .story-view-img{flex:1;width:100%;object-fit:contain;min-height:0;}
       .story-view-cap{padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);color:#fff;font-size:15px;line-height:1.5;text-align:center;}
+      /* ---------- música nas publicações e nos stories ----------
+         A prévia oficial de 30 segundos vem do catálogo público
+         (Apple, com Deezer de reserva): o app guarda só os dados da
+         faixa (nome, artista, capa e endereço da prévia), nunca o
+         arquivo de áudio. Uma prévia por vez em todo o app. */
+      .mus-add-btn{
+        display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.04);
+        border:2px dashed var(--bronze);border-radius:12px;color:var(--gold-l);cursor:pointer;
+        font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.03em;
+        padding:11px 13px;min-height:48px;margin-top:11px;text-align:left;
+      }
+      .mus-add-btn svg{width:21px;height:21px;flex:0 0 auto;}
+      .mus-add-btn:active{border-color:var(--gold);}
+      .mus-chip{
+        display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.04);
+        border:2px solid var(--gold);border-radius:12px;padding:8px 10px;margin-top:11px;
+      }
+      .mus-chip img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:0 0 auto;display:block;background:#000;}
+      .mus-chip .mc-info{flex:1;min-width:0;}
+      .mus-chip .mc-name{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-chip .mc-art{font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-chip button{
+        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:9px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:12px;padding:0 11px;cursor:pointer;min-height:38px;
+      }
+      /* faixa da música logo abaixo da foto, no feed e no perfil */
+      .mus-strip{
+        display:flex;align-items:center;gap:11px;margin:8px 12px 0;
+        background:linear-gradient(90deg, rgba(217,164,65,.13), rgba(215,38,61,.08));
+        border:2px solid var(--line);border-radius:12px;padding:8px 10px;
+      }
+      .mus-strip img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 auto;display:block;background:#000;}
+      .mus-strip .ms-info{flex:1;min-width:0;}
+      .mus-strip .ms-name{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-strip .ms-art{font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-play-btn{
+        flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;
+        background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);cursor:pointer;
+        display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .mus-play-btn svg{width:19px;height:19px;display:block;}
+      .mus-play-btn.playing{background:var(--blood);color:#fff;}
+      /* folha de busca de música: cobre o corpo da rede e para acima
+         da barra interna, que segue visível com a busca aberta */
+      .music-veil{
+        position:absolute;left:0;right:0;top:0;z-index:35;
+        bottom:calc(53px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        background:#0a0a13;display:flex;flex-direction:column;
+      }
+      .music-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;}
+      .music-head .mh-title{flex:1;font-family:var(--disp);font-weight:900;font-size:15.5px;letter-spacing:.03em;color:var(--ink);}
+      .music-close{
+        flex:0 0 40px;width:40px;height:40px;min-height:40px;background:var(--panel2);
+        border:2px solid var(--line);border-radius:11px;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;
+      }
+      .music-search{padding:2px 14px 10px;}
+      .music-search input{
+        width:100%;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);
+        font-size:15px;padding:10px 14px;border-radius:11px;outline:none;min-height:46px;
+      }
+      .music-search input:focus{border-color:var(--gold);}
+      .music-results{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 14px 16px;-webkit-overflow-scrolling:touch;}
+      .mus-row{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
+      .mus-row img{width:48px;height:48px;border-radius:9px;object-fit:cover;flex:0 0 auto;display:block;background:#000;}
+      .mus-row .mr-info{flex:1;min-width:0;cursor:pointer;}
+      .mus-row .mr-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-row .mr-art{font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-row .mr-pick{
+        flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
+        font-family:var(--disp);font-weight:800;font-size:12.5px;padding:0 12px;cursor:pointer;min-height:40px;
+      }
+      .mus-hint{color:var(--muted);font-size:14px;line-height:1.55;text-align:center;padding:26px 18px;}
+      /* adesivo da música dentro do story */
+      .story-music{
+        position:absolute;left:50%;transform:translateX(-50%);bottom:15%;z-index:6;
+        display:flex;align-items:center;gap:11px;max-width:86%;
+        background:rgba(10,10,19,.88);border:2px solid var(--gold);border-radius:14px;
+        padding:9px 12px 9px 9px;cursor:pointer;color:var(--ink);text-align:left;
+        box-shadow:0 14px 30px rgba(0,0,0,.55);
+        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      }
+      .story-music img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:0 0 auto;display:block;background:#000;}
+      .story-music .sm-info{flex:1;min-width:0;}
+      .story-music .sm-name{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .story-music .sm-art{font-size:12px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
       /* ---------- sino de notificações do assistente (barra superior) ----------
          O sino é o AVISO dentro do app: com mensagem nova do assistente ele
@@ -2011,6 +2115,18 @@
             <button type="button" class="create-opt" data-create="cancel"><span class="co-txt">Cancelar</span></button>
           </div>
         </div>
+        <div class="music-veil hidden" id="socMusicSheet" role="dialog" aria-label="Adicionar música">
+          <div class="music-head">
+            <div class="mh-title">ADICIONAR MÚSICA</div>
+            <button type="button" class="music-close" id="socMusicClose" aria-label="Fechar a busca de música">✕</button>
+          </div>
+          <div class="music-search">
+            <input type="text" id="socMusicInput" placeholder="Busque por música ou artista" aria-label="Busque por música ou artista" autocomplete="off" />
+          </div>
+          <div class="music-results" id="socMusicResults">
+            <div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>
+          </div>
+        </div>
         <div class="soc-toast hidden" id="socToast" role="status"></div>
       </div>
     </div>
@@ -2026,6 +2142,7 @@
       </div>
       <div class="story-progress"><i id="storyProgressBar"></i></div>
       <img class="story-view-img" id="storyImg" alt="Story publicado" />
+      <button type="button" class="story-music hidden" id="storyMusic" aria-label="Tocar ou pausar a música do story"></button>
       <div class="story-view-cap" id="storyCap"></div>
     </div>
 
@@ -2096,8 +2213,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQyIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQyIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ0In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ0In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2877,6 +2994,11 @@
           };
           if(p.type === "img" && cloudMediaOK(p.img)) d.img = p.img;
           if(p.type === "audio" && cloudMediaOK(p.audio)) d.audio = p.audio;
+          /* MÚSICA DA PUBLICAÇÃO: sobem só os dados da faixa (nome,
+             artista, capa, endereço da prévia e fonte), nunca arquivo
+             de áudio. Publicação sem música não ganha o campo e as
+             antigas seguem abrindo normalmente. */
+          if(p.music && p.music.preview) d.music = { id: String(p.music.id || ""), name: p.music.name || "", artist: p.music.artist || "", cover: p.music.cover || "", preview: p.music.preview || "", source: p.music.source || "" };
           /* MIGRAÇÃO (build .42): grava na coleção da minha
              privacidade ATUAL e apaga o documento da outra. Quem
              era aberto e ficou privado some da coleção pública
@@ -2911,6 +3033,9 @@
             authorUid: cloud.uid, authorEmail: me, img: st.img, caption: st.caption || "", ts: st.ts || Date.now(),
             isPrivate: stPrivNow
           };
+          /* MÚSICA DO STORY: os mesmos dados da faixa da publicação,
+             no documento do story, na coleção certa da privacidade */
+          if(st.music && st.music.preview) stDoc.music = { id: String(st.music.id || ""), name: st.music.name || "", artist: st.music.artist || "", cover: st.music.cover || "", preview: st.music.preview || "", source: st.music.source || "" };
           /* MIGRAÇÃO (build .42): mesma troca de coleção das
              publicações — grava na certa, apaga da errada */
           cloud.db.collection(collStories(stPrivNow)).doc(st.id).set(stDoc, { merge:true }).then(function(){
@@ -3295,11 +3420,12 @@
               mergedC.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
               ex.comments = mergedC;
               if(d.caption) ex.caption = d.caption;
+              if(d.music && d.music.preview) ex.music = d.music;
             } else {
               soc.posts.push({
                 id: doc.id, email: email, type: d.type || "img",
                 img: d.img || null, audio: d.audio || null,
-                caption: d.caption || "", ts: d.ts || Date.now(),
+                caption: d.caption || "", music: (d.music && d.music.preview) ? d.music : null, ts: d.ts || Date.now(),
                 reactions: d.reactions || {}, comments: cloudComments, tagged: d.tagged || []
               });
             }
@@ -3316,7 +3442,7 @@
                perfil privado que a pessoa não segue nem entra na cópia
                local — pela consulta delimitada ele nem chega a ser pedido */
             if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
-            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
+            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", music: (d.music && d.music.preview) ? d.music : null, ts: d.ts || Date.now() });
           });
           saveSocial(soc);
           cloud.applying = false;
@@ -7045,7 +7171,10 @@
         mic: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 12 3a3.5 3.5 0 0 0-3.5 3.5v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11.5h-2z"/></svg>',
         photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="9" cy="9.5" r="1.8"/><path d="m5 19 5.2-5.2 3.3 3.3 2.7-2.7L21 19"/></svg>',
         playSm: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
-        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+        music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 18.5V5.8L21 3.6v12.9"/><circle cx="6.4" cy="18.5" r="2.7"/><circle cx="18.4" cy="16.5" r="2.7"/></svg>',
+        play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L9.8 4.2C9 3.7 8 4.3 8 5.2z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>'
       };
       var REACT_EXTRA = [
         { id:"forca", lab:"Força", svg:IG.flame },
@@ -7053,6 +7182,15 @@
       ];
       var socFileMode = null;
       var socPendingPostImg = null;
+      var socPendingStoryImg = null;
+      /* música escolhida e ainda não publicada: uma para a publicação
+         de foto, outra para o story. Guarda só os dados da faixa
+         (identificador, nome, artista, capa, prévia e fonte). */
+      var socPostMusic = null;
+      var socStoryMusic = null;
+      var socMusicTarget = "post";
+      var socMusicResults = [];
+      var socMusicTimer = null;
       var socAudioOpen = false;
       var socEditOpen = false;
       var socOpenComments = {};
@@ -7819,14 +7957,176 @@
         return h;
       }
 
+      /* ---------- música: tocador único e busca no catálogo ----------
+         Só UMA prévia toca por vez em todo o app: começar outra pausa
+         a anterior, e trocar de tela ou de story para a reprodução.
+         A busca usa o catálogo público da Apple (loja do Brasil, sem
+         chave) e cai para o catálogo público do Deezer se a Apple
+         falhar ou não trouxer nada. Dos dois vêm os mesmos campos:
+         nome, artista, capa e a prévia oficial de 30 segundos. */
+      var musPlayer = { audio:null, key:null, playing:false };
+      function musKeyOf(m){ return m ? String(m.source || "") + ":" + String(m.id || "") + ":" + String(m.preview || "") : ""; }
+      function musSyncButtons(){
+        document.querySelectorAll("[data-mus-btn]").forEach(function(b){
+          var on = musPlayer.playing && b.getAttribute("data-mus-btn") === musPlayer.key;
+          b.classList.toggle("playing", on);
+          b.innerHTML = on ? IG.pause : IG.play;
+          b.setAttribute("aria-label", on ? "Pausar a prévia" : "Ouvir a prévia");
+        });
+      }
+      function musStop(){
+        if(musPlayer.audio){
+          try { musPlayer.audio.pause(); } catch(e){}
+          musPlayer.audio = null;
+        }
+        musPlayer.key = null;
+        musPlayer.playing = false;
+        musSyncButtons();
+      }
+      function musPlay(m){
+        if(!m || !m.preview) return;
+        var key = musKeyOf(m);
+        if(musPlayer.audio && musPlayer.key === key && musPlayer.playing){
+          try { musPlayer.audio.pause(); } catch(e){}
+          musPlayer.playing = false;
+          musSyncButtons();
+          return;
+        }
+        musStop();
+        var a = new Audio(m.preview);
+        a.preload = "auto";
+        musPlayer.audio = a;
+        musPlayer.key = key;
+        a.addEventListener("ended", function(){ if(musPlayer.audio === a){ musPlayer.playing = false; musSyncButtons(); } });
+        a.addEventListener("pause", function(){ if(musPlayer.audio === a){ musPlayer.playing = false; musSyncButtons(); } });
+        a.addEventListener("play", function(){ if(musPlayer.audio === a){ musPlayer.playing = true; musSyncButtons(); } });
+        var pr = a.play();
+        if(pr && pr.catch) pr.catch(function(){ musPlayer.playing = false; musSyncButtons(); });
+        musPlayer.playing = true;
+        musSyncButtons();
+      }
+      function musToggle(m){ musPlay(m); }
+      function musData(m){
+        if(!m || !m.preview) return null;
+        return { id: String(m.id || ""), name: String(m.name || ""), artist: String(m.artist || ""), cover: String(m.cover || ""), preview: String(m.preview || ""), source: String(m.source || "") };
+      }
+      function musStripHTML(post){
+        var m = musData(post.music);
+        if(!m) return "";
+        return '<div class="mus-strip">'
+          + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" />' : "")
+          + '<span class="ms-info"><span class="ms-name">' + socEsc(m.name) + '</span><br/><span class="ms-art">' + socEsc(m.artist) + '</span></span>'
+          + '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(m)) + '" data-act="music-toggle" data-post="' + post.id + '" aria-label="Ouvir a prévia">' + IG.play + '</button>'
+          + '</div>';
+      }
+      function musChipHTML(m, target){
+        var d = musData(m);
+        if(!d) return '<button type="button" class="mus-add-btn" data-act="music-open" data-target="' + target + '">' + IG.music + '<span>ADICIONAR MÚSICA</span></button>';
+        return '<div class="mus-chip">'
+          + (d.cover ? '<img src="' + socEsc(d.cover) + '" alt="" />' : "")
+          + '<span class="mc-info"><span class="mc-name">' + socEsc(d.name) + '</span><br/><span class="mc-art">' + socEsc(d.artist) + '</span></span>'
+          + '<button type="button" data-act="music-open" data-target="' + target + '">TROCAR</button>'
+          + '<button type="button" data-act="music-remove" data-target="' + target + '">REMOVER</button>'
+          + '</div>';
+      }
+      function musRenderResults(){
+        var box = $("socMusicResults");
+        if(!box) return;
+        if(!socMusicResults.length){
+          box.innerHTML = '<div class="mus-hint">Nada por aqui ainda. Busque por outra música ou por outro artista.</div>';
+          return;
+        }
+        box.innerHTML = socMusicResults.map(function(m, i){
+          return '<div class="mus-row">'
+            + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" />' : "")
+            + '<span class="mr-info" data-mus-pick="' + i + '"><span class="mr-name">' + socEsc(m.name) + '</span><br/><span class="mr-art">' + socEsc(m.artist) + '</span></span>'
+            + '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(m)) + '" data-mus-preview="' + i + '" aria-label="Ouvir a prévia">' + IG.play + '</button>'
+            + '<button type="button" class="mr-pick" data-mus-pick="' + i + '">ESCOLHER</button>'
+            + '</div>';
+        }).join("");
+        musSyncButtons();
+      }
+      function musMapApple(r){
+        return (r.results || []).filter(function(t){ return t && t.previewUrl && t.trackName; }).map(function(t){
+          return { id: String(t.trackId || ""), name: t.trackName || "", artist: t.artistName || "", cover: (t.artworkUrl100 || "").replace("100x100bb.jpg", "200x200bb.jpg"), preview: t.previewUrl || "", source: "apple" };
+        });
+      }
+      function musMapDeezer(r){
+        return (r.data || []).filter(function(t){ return t && t.preview && t.title; }).map(function(t){
+          return { id: String(t.id || ""), name: t.title || "", artist: (t.artist && t.artist.name) || "", cover: (t.album && (t.album.cover_medium || t.album.cover)) || "", preview: t.preview || "", source: "deezer" };
+        });
+      }
+      function musSearch(q){
+        q = (q || "").trim();
+        var box = $("socMusicResults");
+        if(q.length < 2){
+          socMusicResults = [];
+          if(box) box.innerHTML = '<div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>';
+          return;
+        }
+        if(box) box.innerHTML = '<div class="mus-hint">Buscando no catálogo…</div>';
+        var appleUrl = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&country=BR&media=music&entity=song&limit=25";
+        fetch(appleUrl).then(function(r){ if(!r.ok) throw new Error("apple"); return r.json(); })
+          .then(function(r){
+            var list = musMapApple(r);
+            if(list.length){ socMusicResults = list; musRenderResults(); return; }
+            throw new Error("vazio");
+          })
+          .catch(function(){
+            fetch("https://api.deezer.com/search?q=" + encodeURIComponent(q) + "&limit=25")
+              .then(function(r){ if(!r.ok) throw new Error("deezer"); return r.json(); })
+              .then(function(r){ socMusicResults = musMapDeezer(r); musRenderResults(); })
+              .catch(function(){
+                socMusicResults = [];
+                var b2 = $("socMusicResults");
+                if(b2) b2.innerHTML = '<div class="mus-hint">A busca não respondeu agora. Confira a conexão e tente de novo.</div>';
+              });
+          });
+      }
+      function openMusicPicker(target){
+        socMusicTarget = target === "story" ? "story" : "post";
+        socMusicResults = [];
+        var inp = $("socMusicInput");
+        if(inp) inp.value = "";
+        var box = $("socMusicResults");
+        if(box) box.innerHTML = '<div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>';
+        $("socMusicSheet").classList.remove("hidden");
+        ensureSocNav();
+        if(inp) inp.focus({ preventScroll:true });
+      }
+      function closeMusicPicker(){
+        musStop();
+        $("socMusicSheet").classList.add("hidden");
+        ensureSocNav();
+      }
+
       /* ---------- navegação interna da rede ---------- */
+      /* GUARDA DA BARRA INTERNA: a barra de navegação da rede fica
+         montada e visível o tempo todo em que a pessoa está dentro
+         da rede, em todas as telas e subtelas. Esta guarda é chamada
+         a cada troca de subtela, a cada rolagem do corpo da rede, na
+         abertura e no fechamento de folhas e do story: se qualquer
+         estado temporário tiver escondido a barra, ela volta na
+         mesma hora. Sair da rede é só pelo VOLTAR, que esconde o
+         véu inteiro, barra junto, como deve ser. */
+      function ensureSocNav(){
+        var n = $("socNav");
+        if(!n) return;
+        n.classList.remove("hidden");
+        if(n.style.display === "none") n.style.display = "";
+        if(n.style.visibility === "hidden") n.style.visibility = "";
+        if(n.style.opacity === "0") n.style.opacity = "";
+        if(n.style.transform) n.style.transform = "";
+      }
       var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", people:"socPeopleView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView", notif:"socNotifView" };
       function socShowView(view, title){
+        musStop();
         Object.keys(SOC_VIEWS).forEach(function(k){
           $(SOC_VIEWS[k]).classList.toggle("hidden", k !== view);
         });
         if(title) $("socialTitle").textContent = title;
         $("socialBody").scrollTop = 0;
+        ensureSocNav();
         var navKey = view === "post" || view === "list" || view === "hl" || view === "notif" ? "profile" : view;
         socNav = navKey;
         $("socNavHome").classList.toggle("on", navKey === "feed");
@@ -7856,12 +8156,15 @@
         $("socialVeil").classList.remove("hidden");
         document.body.style.overflow = "hidden";
         window.scrollTo(0, 0);
+        ensureSocNav();
         savePlace();
       }
       function closeSocial(){
+        musStop();
         stopStoryViewer();
         stopRecording(true);
         $("socCreateSheet").classList.add("hidden");
+        $("socMusicSheet").classList.add("hidden");
         $("socialVeil").classList.add("hidden");
         document.body.style.overflow = "";
         savePlace();
@@ -7991,6 +8294,7 @@
           + (author ? socBadgeHTML(author) : "")
           + '</div>';
         if(post.type === "img" && post.img) h += '<img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '" />';
+        if(post.type === "img" && post.music) h += musStripHTML(post);
         if(post.type === "audio" && post.audio) h += '<div class="ig-post-audio"><audio controls preload="metadata" src="' + post.audio + '"></audio></div>';
         h += '<div class="ig-actions">'
           + '<button type="button" class="ig-act support' + (supported ? " on" : "") + '" data-act="react" data-type="apoio" data-post="' + post.id + '" aria-label="' + (supported ? "Apoiado: tocar para retirar o apoio" : "Eu apoio") + '">' + (supported ? IG.supportFull : IG.support) + '<span class="sup-lab">' + (supported ? "APOIADO" : "EU APOIO") + '</span></button>'
@@ -8379,9 +8683,19 @@
           h += '<div class="soc-composer"><h4>NOVA PUBLICAÇÃO</h4>'
             + '<img class="preview" src="' + socPendingPostImg + '" alt="Foto escolhida para publicar" />'
             + '<textarea id="socPostCaption" maxlength="150" rows="2" placeholder="Escreva uma legenda curta"></textarea>'
+            + musChipHTML(socPostMusic, "post")
             + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-post">CANCELAR</button>'
             + '<button type="button" class="btn" data-act="publish-post">PUBLICAR</button></div>'
             + '<div class="cp-msg hidden" id="socPostMsg"></div></div>';
+        }
+        if(socPendingStoryImg && mine){
+          h += '<div class="soc-composer"><h4>NOVO STORY</h4>'
+            + '<img class="preview" src="' + socPendingStoryImg + '" alt="Foto escolhida para o story" />'
+            + '<textarea id="socStoryCaption" maxlength="150" rows="2" placeholder="Escreva uma legenda curta"></textarea>'
+            + musChipHTML(socStoryMusic, "story")
+            + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-story">CANCELAR</button>'
+            + '<button type="button" class="btn" data-act="publish-story">PUBLICAR STORY</button></div>'
+            + '<div class="cp-msg hidden" id="socStoryMsg"></div></div>';
         }
         if(socAudioOpen && mine) h += socAudioComposerHTML();
         /* solicitações pendentes: área própria no perfil de quem recebe */
@@ -8559,6 +8873,7 @@
       function showStory(){
         var st = storyQueue[storyIdx];
         if(!st){ stopStoryViewer(); return; }
+        musStop();
         var soc = loadSocial();
         var me = currentUser();
         if(me && me.email !== st.email){
@@ -8573,6 +8888,22 @@
         $("storyImg").src = st.img;
         $("storyCap").textContent = st.caption || "";
         $("storyCap").style.display = st.caption ? "" : "none";
+        /* adesivo da música do story: capa, nome e artista, com o
+           controle de tocar e pausar. A prévia tenta tocar junto do
+           story; se o navegador bloquear o som automático, o toque
+           no story ou no adesivo começa a tocar. */
+        var smEl = $("storyMusic");
+        var smData = musData(st.music);
+        if(smData){
+          smEl.innerHTML = (smData.cover ? '<img src="' + socEsc(smData.cover) + '" alt="" />' : "")
+            + '<span class="sm-info"><span class="sm-name">' + socEsc(smData.name) + '</span><br/><span class="sm-art">' + socEsc(smData.artist) + '</span></span>'
+            + '<span class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(smData)) + '" aria-hidden="true">' + IG.play + '</span>';
+          smEl.classList.remove("hidden");
+          musPlay(smData);
+        } else {
+          smEl.classList.add("hidden");
+          smEl.innerHTML = "";
+        }
         var bar = $("storyProgressBar");
         bar.style.transition = "none"; bar.style.width = "0%";
         storyStartedAt = Date.now();
@@ -8588,9 +8919,11 @@
         }, 50);
       }
       function stopStoryViewer(){
+        musStop();
         if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
         $("storyVeil").classList.add("hidden");
         storyOwner = null;
+        ensureSocNav();
       }
 
       /* ---------- fotos: otimização antes de salvar ---------- */
@@ -8631,14 +8964,16 @@
           });
         } else if(mode === "story"){
           socProcessImage(file, 1000, false, function(data){
-            var soc = loadSocial();
-            soc.stories.push({ id:"s" + Date.now(), email: me.email, img: data, caption:"", ts: Date.now() });
-            socFollowersOf(soc, me.email).forEach(function(f){ socNotify(soc, f, "story", me.email, null, ""); });
-            if(saveSocial(soc)){ socGoFeed(); socToast("Story publicado. Ele some em 24 horas e fica guardado para os destaques."); }
+            /* o story passa pelo compositor antes de publicar:
+               é lá que a pessoa escreve a legenda e anexa a música */
+            socPendingStoryImg = data;
+            socStoryMusic = null;
+            socGoProfile(me.email);
           });
         } else if(mode === "post"){
           socProcessImage(file, 1080, false, function(data){
             socPendingPostImg = data;
+            socPostMusic = null;
             socGoProfile(me.email);
           });
         }
@@ -8788,7 +9123,18 @@
           savePlace();
           return;
         }
-        if(act === "cancel-post"){ socPendingPostImg = null; renderSocProfile(me.email); return; }
+        if(act === "cancel-post"){ socPendingPostImg = null; socPostMusic = null; renderSocProfile(me.email); return; }
+        if(act === "music-open"){ openMusicPicker(el.getAttribute("data-target")); return; }
+        if(act === "music-remove"){
+          if(el.getAttribute("data-target") === "story") socStoryMusic = null; else socPostMusic = null;
+          renderSocProfile(me.email);
+          return;
+        }
+        if(act === "music-toggle"){
+          var mPost = socFindPost(loadSocial(), el.getAttribute("data-post"));
+          if(mPost && mPost.music) musToggle(mPost.music);
+          return;
+        }
         if(act === "publish-post"){
           if(!socPendingPostImg) return;
           var capEl = $("socPostCaption");
@@ -8799,7 +9145,7 @@
           soc2.posts.push({
             id: newPid,
             email: me.email, type:"img", img: socPendingPostImg, audio:null,
-            caption: caption2,
+            caption: caption2, music: musData(socPostMusic),
             ts: Date.now(), reactions:{}, comments:[], tagged:mentions2
           });
           socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "post", me.email, newPid, ""); });
@@ -8807,8 +9153,20 @@
           if(socPostsOf(soc2, me.email).length === 1){
             socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "marco", me.email, newPid, "fez a primeira publicação na rede."); });
           }
-          if(saveSocial(soc2)){ socPendingPostImg = null; socProfileTab = "grid"; renderSocProfile(me.email); socToast("Publicação feita."); }
+          if(saveSocial(soc2)){ socPendingPostImg = null; socPostMusic = null; socProfileTab = "grid"; renderSocProfile(me.email); socToast("Publicação feita."); }
           else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
+          return;
+        }
+        if(act === "cancel-story"){ socPendingStoryImg = null; socStoryMusic = null; renderSocProfile(me.email); return; }
+        if(act === "publish-story"){
+          if(!socPendingStoryImg) return;
+          var sCapEl = $("socStoryCaption");
+          var socSt = loadSocial();
+          var sCaption = sCapEl ? sCapEl.value.trim().slice(0, 150) : "";
+          socSt.stories.push({ id:"s" + Date.now(), email: me.email, img: socPendingStoryImg, caption: sCaption, music: musData(socStoryMusic), ts: Date.now() });
+          socFollowersOf(socSt, me.email).forEach(function(f){ socNotify(socSt, f, "story", me.email, null, ""); });
+          if(saveSocial(socSt)){ socPendingStoryImg = null; socStoryMusic = null; socGoFeed(); socToast("Story publicado. Ele some em 24 horas e fica guardado para os destaques."); }
+          else { var sm = $("socStoryMsg"); if(sm){ sm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; sm.classList.remove("hidden"); } }
           return;
         }
         if(act === "cancel-audio"){ stopRecording(true); socRec.data = null; socAudioOpen = false; socRerender(); return; }
@@ -9086,13 +9444,43 @@
       });
       $("socNavCreate").addEventListener("click", function(){
         $("socCreateSheet").classList.remove("hidden");
+        ensureSocNav();
         savePlace();
       });
+      /* ---------- busca de música: digitar pesquisa, ouvir escolhe ---------- */
+      $("socMusicClose").addEventListener("click", closeMusicPicker);
+      $("socMusicInput").addEventListener("input", function(){
+        var q = this.value;
+        if(socMusicTimer) clearTimeout(socMusicTimer);
+        socMusicTimer = setTimeout(function(){ musSearch(q); }, 350);
+      });
+      $("socMusicResults").addEventListener("click", function(ev){
+        var pv = ev.target && ev.target.closest ? ev.target.closest("[data-mus-preview]") : null;
+        if(pv){
+          var mPrev = socMusicResults[Number(pv.getAttribute("data-mus-preview"))];
+          if(mPrev) musToggle(mPrev);
+          return;
+        }
+        var pk = ev.target && ev.target.closest ? ev.target.closest("[data-mus-pick]") : null;
+        if(pk){
+          var mPick = socMusicResults[Number(pk.getAttribute("data-mus-pick"))];
+          if(!mPick) return;
+          if(socMusicTarget === "story") socStoryMusic = musData(mPick); else socPostMusic = musData(mPick);
+          closeMusicPicker();
+          var meM = currentUser();
+          if(meM) renderSocProfile(meM.email);
+          socToast("Música anexada. Ela entra na publicação quando você publicar.");
+        }
+      });
+      /* a guarda da barra também roda a cada rolagem do corpo da rede:
+         se algo cobriu ou desmontou a barra, ela volta na mesma hora */
+      $("socialBody").addEventListener("scroll", function(){ ensureSocNav(); }, { passive:true });
       $("socCreateSheet").addEventListener("click", function(ev){
         var b = ev.target && ev.target.closest ? ev.target.closest("[data-create]") : null;
-        if(!b){ if(ev.target === this){ this.classList.add("hidden"); savePlace(); } return; }
+        if(!b){ if(ev.target === this){ this.classList.add("hidden"); ensureSocNav(); savePlace(); } return; }
         var kind = b.getAttribute("data-create");
         this.classList.add("hidden");
+        ensureSocNav();
         savePlace();
         var me = currentUser(); if(!me) return;
         if(kind === "photo") socPickImage("post");
@@ -9113,6 +9501,8 @@
          áudios, volta para o painel do app. */
       $("socialBack").addEventListener("click", function(){
         var me = currentUser();
+        if(!$("socMusicSheet").classList.contains("hidden")){ closeMusicPicker(); if(me) renderSocProfile(me.email); return; }
+        if(!$("socCreateSheet").classList.contains("hidden")){ $("socCreateSheet").classList.add("hidden"); ensureSocNav(); savePlace(); return; }
         if(!$("socPostView").classList.contains("hidden") || !$("socListView").classList.contains("hidden") || !$("socHlView").classList.contains("hidden")){
           socGoReturn();
           return;
@@ -9124,7 +9514,21 @@
         closeSocial();
       });
       $("storyClose").addEventListener("click", stopStoryViewer);
+      $("storyMusic").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var st = storyQueue[storyIdx];
+        if(st && st.music) musToggle(st.music);
+      });
       $("storyImg").addEventListener("click", function(){
+        var st = storyQueue[storyIdx];
+        var smd = st ? musData(st.music) : null;
+        if(smd && (!musPlayer.playing || musPlayer.key !== musKeyOf(smd))){
+          /* a prévia deste story ainda não está tocando (o navegador
+             pode ter bloqueado o som automático): este toque é para
+             começar a música, sem trocar de story */
+          musPlay(smd);
+          return;
+        }
         storyIdx++;
         if(storyIdx >= storyQueue.length) stopStoryViewer();
         else showStory();
@@ -9152,7 +9556,18 @@
       fitBottomInset();
       window.addEventListener("resize", fitBottomInset);
       window.addEventListener("orientationchange", function(){ setTimeout(fitBottomInset, 60); });
-      if(window.visualViewport) window.visualViewport.addEventListener("resize", fitBottomInset);
+      if(window.visualViewport){
+        window.visualViewport.addEventListener("resize", fitBottomInset);
+        window.visualViewport.addEventListener("scroll", fitBottomInset);
+      }
+      /* TECLADO: enquanto ele está aberto a barra interna pode ficar
+         sob ele; no instante em que o campo perde o foco (teclado
+         fechando), a medição roda de novo e a guarda recoloca a
+         barra, sem ela ficar ausente depois de comentar ou buscar */
+      document.addEventListener("focusout", function(){
+        setTimeout(function(){ fitBottomInset(); ensureSocNav(); }, 80);
+        setTimeout(function(){ fitBottomInset(); ensureSocNav(); }, 320);
+      });
 
       /* rede de segurança do lugar: qualquer saída ou recarga da
          página (puxar para atualizar, botão do navegador, fechar e
