@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.39" />
+    <meta name="dante-build" content="20261218.40" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2096,8 +2096,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM5In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM5In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQwIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQwIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2951,18 +2951,29 @@
           saveSocial(soc);
           cloud.applying = false;
         }).catch(function(){ cloud.applying = false; });
-        /* CONTEÚDO COM CONSULTA DELIMITADA (privacidade na origem):
-           publicações, stories e comentários NÃO são mais baixados da
-           coleção inteira. Primeiro chegam perfis e seguidores; com
-           eles o app monta a lista de autores que esta conta pode ver
-           (ela mesma, quem ela segue e todos os perfis abertos) e
-           consulta o Firestore JÁ FILTRADO por esses autores
-           (where authorEmail in, em lotes de 30), e os comentários só
-           pelos ids das publicações visíveis. O conteúdo de um perfil
-           privado não seguido nunca é pedido, nunca trafega pela rede
-           e nunca entra no aparelho. O filtro de entrada e o expurgo
-           pós-sincronização seguem como camadas extras sobre essa
-           base, e as regras de segurança do Firestore no projeto
+        /* CONTEÚDO EM CONSULTAS PROVÁVEIS NO SERVIDOR (build .40):
+           publicações, stories e comentários NÃO são baixados da
+           coleção inteira, e também NÃO são pedidos numa consulta
+           única misturando tudo. As regras do Firestore negam a
+           listagem quando a decisão depende de consultar outro
+           documento durante a leitura ("regras não são filtros"),
+           então cada leitura usa um formato que o servidor consegue
+           provar só com a marca gravada no próprio documento:
+           (a) VARREDURA PÚBLICA: isPrivate igual a falso, combinada
+               com os autores visíveis (where authorEmail in, em
+               lotes de 30);
+           (b) O MEU CONTEÚDO: consulta própria pelo meu authorUid;
+           (c) AUTOR PRIVADO QUE EU SIGO (seguidor aceito): uma
+               consulta própria pelo authorUid dele.
+           Os comentários seguem a mesma lógica pela marca da
+           publicação dona: postIsPrivate igual a falso com os ids
+           das publicações abertas, e postAuthorUid para as minhas
+           publicações e as de autores privados que eu sigo.
+           O conteúdo de um perfil privado não seguido nunca é
+           pedido, nunca trafega pela rede e nunca entra no aparelho.
+           O filtro de entrada e o expurgo pós-sincronização seguem
+           como camadas extras sobre essa base, e as regras de
+           segurança do Firestore no projeto (firestore.rules)
            fecham a leitura direta fora do app. */
         function visibleAuthors(){
           var soc = loadSocial();
@@ -2979,35 +2990,75 @@
           for(var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
           return out;
         }
-        function queryByAuthor(coll, authors, lim){
-          var docs = [];
+        function collectInto(list, seen){
+          return function(qs){
+            qs.forEach(function(doc){ if(seen[doc.id]) return; seen[doc.id] = 1; list.push(doc); });
+          };
+        }
+        /* (a) varredura pública: isPrivate igual a falso combinado
+           com os autores visíveis, em lotes de 30 */
+        function queryPublic(coll, authors, lim, list, seen){
           var seq = Promise.resolve();
           chunksOf(authors, 30).forEach(function(ch){
             seq = seq.then(function(){
-              return cloud.db.collection(coll).where("authorEmail", "in", ch).limit(lim).get().then(function(qs){
-                qs.forEach(function(doc){ docs.push(doc); });
-              });
+              return cloud.db.collection(coll).where("isPrivate", "==", false).where("authorEmail", "in", ch).limit(lim).get().then(collectInto(list, seen));
             });
           });
-          return seq.then(function(){ return docs; });
+          return seq;
+        }
+        /* (b) e (c): consulta própria pelo authorUid — o meu, ou o
+           de um autor privado que eu sigo */
+        function queryByUid(coll, uid, lim, list, seen){
+          if(!uid) return Promise.resolve();
+          return cloud.db.collection(coll).where("authorUid", "==", uid).limit(lim).get().then(collectInto(list, seen));
+        }
+        /* autores privados que eu sigo (seguidor aceito), pelo uid */
+        function followedPrivateUids(){
+          var soc = loadSocial();
+          var out = [], seen = {};
+          (soc.follows[me] || []).forEach(function(e){
+            e = normEmail(e);
+            if(!e || e === me || !socIsPrivate(soc, e)) return;
+            var uid = cloudUidByEmail[e];
+            if(uid && !seen[uid]){ seen[uid] = 1; out.push(uid); }
+          });
+          return out;
         }
         var contentJob = Promise.all([profilesJob, followsJob]).then(function(){
           var authors = visibleAuthors();
-          return Promise.all([
-            queryByAuthor("social_posts", authors, 200),
-            queryByAuthor("social_stories", authors, 120)
-          ]).then(function(res){
-            var postDocs = res[0], storyDocs = res[1];
-            var commentDocs = [];
-            var cseq = Promise.resolve();
-            chunksOf(postDocs.map(function(d){ return d.id; }), 30).forEach(function(ch){
-              cseq = cseq.then(function(){
-                return cloud.db.collection("social_comments").where("postId", "in", ch).limit(400).get().then(function(qs){
-                  qs.forEach(function(doc){ commentDocs.push(doc); });
-                });
-              });
+          var privUids = followedPrivateUids();
+          var postDocs = [], storyDocs = [], seenP = {}, seenS = {};
+          var jobs = [
+            queryPublic("social_posts", authors, 200, postDocs, seenP),
+            queryPublic("social_stories", authors, 120, storyDocs, seenS),
+            queryByUid("social_posts", cloud.uid, 200, postDocs, seenP),
+            queryByUid("social_stories", cloud.uid, 120, storyDocs, seenS)
+          ];
+          privUids.forEach(function(uid){
+            jobs.push(queryByUid("social_posts", uid, 200, postDocs, seenP));
+            jobs.push(queryByUid("social_stories", uid, 120, storyDocs, seenS));
+          });
+          return Promise.all(jobs).then(function(){
+            /* comentários na mesma lógica, pela marca da publicação:
+               publicações abertas pedem os comentários com
+               postIsPrivate igual a falso, pelos ids delas; as
+               minhas publicações e as de autores privados que eu
+               sigo pedem os comentários pelo postAuthorUid do autor */
+            var commentDocs = [], seenC = {};
+            var pubIds = [];
+            postDocs.forEach(function(doc){
+              var d = doc.data() || {};
+              if(d.isPrivate !== true) pubIds.push(doc.id);
             });
-            return cseq.then(function(){ return { postDocs: postDocs, storyDocs: storyDocs, commentDocs: commentDocs }; });
+            var cjobs = [];
+            chunksOf(pubIds, 30).forEach(function(ch){
+              cjobs.push(cloud.db.collection("social_comments").where("postId", "in", ch).where("postIsPrivate", "==", false).limit(400).get().then(collectInto(commentDocs, seenC)));
+            });
+            [cloud.uid].concat(privUids).forEach(function(uid){
+              if(!uid) return;
+              cjobs.push(cloud.db.collection("social_comments").where("postAuthorUid", "==", uid).limit(400).get().then(collectInto(commentDocs, seenC)));
+            });
+            return Promise.all(cjobs).then(function(){ return { postDocs: postDocs, storyDocs: storyDocs, commentDocs: commentDocs }; });
           });
         }).then(function(bundle){
           cloud.applying = true;
