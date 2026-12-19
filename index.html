@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.38" />
+    <meta name="dante-build" content="20261218.39" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1096,6 +1096,18 @@
       .follow-btn.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
       .follow-btn.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
       .ig-prof-btns button.follow-main.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
+      /* ---------- sugestões de amigos: cartão com motivo e dispensa ----------
+         Cada sugestão mostra o motivo real calculado pelo algoritmo
+         (quem segue em comum, segue você, interesse em comum, novo na
+         rede) e um X para dispensar. Dispensar some com o cartão e
+         ensina o algoritmo, que passa a sugerir menos perfis parecidos. */
+      .soc-person .pe-reason{font-size:12.5px;color:var(--gold-l);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;}
+      .sugg-x{
+        flex:0 0 auto;width:36px;height:36px;min-height:36px;border:none;background:none;color:var(--faint);
+        cursor:pointer;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;
+      }
+      .sugg-x:active{color:var(--ink);background:rgba(255,255,255,.06);}
+      .sugg-note{font-size:13px;color:var(--faint);line-height:1.5;margin:2px 14px 6px;}
       /* perfil privado: nota de bloqueio e ações de solicitação */
       .soc-priv-note{margin:26px 14px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.55;}
       .soc-priv-note .pv-ico{width:42px;height:42px;margin:0 auto 10px;color:var(--gold-l);}
@@ -2084,8 +2096,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM4In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM4In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM5In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM5In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2385,6 +2397,39 @@
           local.chatFlags = flags;
         }
         saveUsers(users);
+        /* o aprendizado do algoritmo que estava na nuvem volta para
+           este aparelho: afinidade fica com o maior valor de cada
+           lado, dispensas se unem sem repetir, pesos aprendidos
+           valem os da nuvem quando este aparelho ainda não aprendeu
+           nada, e desistências recentes de seguir são mantidas */
+        if(remote && remote.algo){
+          try {
+            var socR = loadSocial(), emR = email, ra = remote.algo, changedR = false;
+            if(ra.affinity){
+              if(!socR.affinity[emR]) socR.affinity[emR] = {};
+              Object.keys(ra.affinity).forEach(function(k){
+                var rv = ra.affinity[k] || 0;
+                if(rv > (socR.affinity[emR][k] || 0)){ socR.affinity[emR][k] = rv; changedR = true; }
+              });
+            }
+            if(Array.isArray(ra.dismissed) && ra.dismissed.length){
+              if(!socR.dismissed[emR]) socR.dismissed[emR] = [];
+              var seenD = {};
+              socR.dismissed[emR].forEach(function(d){ seenD[d.email] = 1; });
+              ra.dismissed.forEach(function(d){
+                if(d && d.email && !seenD[d.email]){ socR.dismissed[emR].push({ email: d.email, ts: d.ts || Date.now() }); changedR = true; }
+              });
+            }
+            if(ra.learnW && !(socR.learnW && socR.learnW[emR])){ if(!socR.learnW) socR.learnW = {}; socR.learnW[emR] = ra.learnW; changedR = true; }
+            if(ra.unfollowed){
+              if(!socR.unfollowed[emR]) socR.unfollowed[emR] = {};
+              Object.keys(ra.unfollowed).forEach(function(k){
+                if(!(k in socR.unfollowed[emR])){ socR.unfollowed[emR][k] = ra.unfollowed[k]; changedR = true; }
+              });
+            }
+            if(changedR) saveSocial(socR);
+          } catch(e){}
+        }
         cloud.applying = false;
         return local;
       }
@@ -2409,12 +2454,29 @@
         var profEarly = { photo:null, bio:"" };
         try { profEarly = socProfile(loadSocial(), u.email); } catch(e){}
         var myDanteId = u.danteId || profEarly.danteId || null;
+        /* APRENDIZADO DO ALGORITMO NA CONTA: afinidade, pesos
+           aprendidos, sugestões dispensadas e desistências de seguir
+           viajam no documento da conta (users/{uid}, campo algo) a
+           cada sincronização, e voltam na fusão da nuvem
+           (cloudMergeUser), para o algoritmo continuar de onde
+           parou em qualquer aparelho */
+        var algoSnap = null;
+        try {
+          var socSnap = loadSocial();
+          algoSnap = {
+            affinity: (socSnap.affinity && socSnap.affinity[u.email]) || {},
+            learnW: (socSnap.learnW && socSnap.learnW[u.email]) || null,
+            dismissed: (socSnap.dismissed && socSnap.dismissed[u.email]) || [],
+            unfollowed: (socSnap.unfollowed && socSnap.unfollowed[u.email]) || {}
+          };
+        } catch(e){ algoSnap = null; }
         var data = {
           name: u.name || "", email: u.email, danteId: myDanteId,
           substance: u.substance || null, quiz: u.quiz || null,
           damage: u.damage || null, startDate: u.startDate || null,
           createdAt: u.createdAt || todayKey(), provider: u.provider || "firebase",
           chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: u.chatUnread || 0,
+          algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
         cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).catch(function(err){ outboxNote(normEmail(u.email), err); });
@@ -2733,12 +2795,23 @@
         if(!cloud.ready || !cloud.db || !cloud.uid) return;
         var me = cloud.email;
         var soc = loadSocial();
+        /* MARCA DE PRIVACIDADE EM CADA DOCUMENTO: toda publicação,
+           story e comentário sobe com a flag isPrivate do autor
+           gravada no próprio documento. É essa marca que permite às
+           regras do Firestore (arquivo firestore.rules) fechar a
+           leitura de conteúdo privado no servidor documento a
+           documento, sem depender de consulta a outro documento
+           durante a listagem do feed. Trocar a privacidade do perfil
+           republica os documentos com a marca nova na sincronização
+           seguinte. */
+        var myProfPush = socProfile(soc, me);
         soc.posts.forEach(function(p){
           if(p.email !== me) return;
           var d = {
             authorUid: cloud.uid, authorEmail: me, authorName: socName(me),
             type: p.type, caption: p.caption || "", ts: p.ts || Date.now(),
-            reactions: p.reactions || {}, tagged: p.tagged || []
+            reactions: p.reactions || {}, tagged: p.tagged || [],
+            isPrivate: myProfPush.private ? true : false
           };
           if(p.type === "img" && cloudMediaOK(p.img)) d.img = p.img;
           if(p.type === "audio" && cloudMediaOK(p.audio)) d.audio = p.audio;
@@ -2747,14 +2820,17 @@
             if(c.email !== me) return;
             var cid = p.id + "_" + (c.ts || 0) + "_" + cloud.uid.slice(0, 6);
             cloud.db.collection("social_comments").doc(cid).set({
-              postId: p.id, authorUid: cloud.uid, authorEmail: me, text: c.text || "", ts: c.ts || Date.now()
+              postId: p.id, authorUid: cloud.uid, authorEmail: me, text: c.text || "", ts: c.ts || Date.now(),
+              postAuthorUid: cloudUidByEmail[p.email] || null,
+              postIsPrivate: socIsPrivate(soc, p.email) ? true : false
             }, { merge:true }).catch(function(){});
           });
         });
         soc.stories.forEach(function(st){
           if(st.email !== me || !cloudMediaOK(st.img)) return;
           cloud.db.collection("social_stories").doc(st.id).set({
-            authorUid: cloud.uid, authorEmail: me, img: st.img, caption: st.caption || "", ts: st.ts || Date.now()
+            authorUid: cloud.uid, authorEmail: me, img: st.img, caption: st.caption || "", ts: st.ts || Date.now(),
+            isPrivate: myProfPush.private ? true : false
           }, { merge:true }).catch(function(){});
         });
         (soc.follows[me] || []).forEach(function(target){
@@ -6768,6 +6844,9 @@
         if(!s.lastAlgoTs) s.lastAlgoTs = {};
         if(!s.activity) s.activity = {};
         if(!s.activityTs) s.activityTs = {};
+        if(!s.dismissed) s.dismissed = {};
+        if(!s.learnW) s.learnW = {};
+        if(!s.unfollowed) s.unfollowed = {};
         socEnsureProfiles(s);
         return s;
       }
@@ -7286,28 +7365,210 @@
           return d !== 0 ? d : b.p.ts - a.p.ts;
         }).map(function(x){ return x.p; });
       }
-      function socSuggestionScore(soc, me, cand){
-        var u = userByEmail(cand), m = userByEmail(me);
-        var score = socAffGet(soc, me, cand) * 2;
-        socFollowing(soc, me).forEach(function(f){
-          if(socIsFollowing(soc, f, cand)) score += 4;
+      /* ================= ALGORITMO DE SUGESTÕES DE AMIGOS =================
+         Padrão Instagram, com os sinais reais da rede do DANTE. Cada
+         pessoa ainda não seguida recebe uma pontuação por sinal:
+         AMIGOS DE AMIGOS (seguida por quem você já segue) é o sinal
+         mais forte; depois, quem SEGUE VOCÊ e você ainda não segue de
+         volta; INTERESSES EM COMUM (mesmo ambiente, mesma substância,
+         gatilhos parecidos do questionário e fase parecida da
+         jornada); AFINIDADE que você já tem com o conteúdo dela;
+         ATIVIDADE recente e marcos (publicações, stories, dias
+         limpos); e RECÊNCIA de cadastro, para quem chegou agora ter
+         chance de ser descoberto.
+         Cada sugestão mostra o MOTIVO do sinal mais forte, e o motivo
+         só aparece quando o sinal é real: nada de seguidor, interesse
+         ou data inventados.
+         APRENDIZADO CONTÍNUO: os pesos de cada sinal moram por conta
+         (soc.learnW) e mudam com o comportamento. Seguir alguém sobe
+         os pesos dos sinais que apontavam para ela; dispensar uma
+         sugestão no X baixa os pesos dos sinais dela e registra o
+         perfil dispensado, e candidatos parecidos com ele (mesma
+         substância, gatilhos em comum, mesmos amigos em comum)
+         perdem força. Deixar de seguir reduz a afinidade e tira a
+         pessoa das sugestões por 30 dias. Os pesos, as dispensas e a
+         afinidade viajam no documento da conta na nuvem (campo algo
+         de users/{uid}), então o aprendizado sobrevive à troca de
+         aparelho. Feed, explorar e sugestões leem os mesmos pesos:
+         o algoritmo inteiro muda junto, como no Instagram. */
+      var SUGG_BASE_W = { fof:16, followsYou:14, interest:6, affinity:2.2, activity:1, fresh:5 };
+      function socLearnW(soc, me){
+        var w = (soc.learnW && soc.learnW[me]) || {};
+        var out = {};
+        Object.keys(SUGG_BASE_W).forEach(function(k){
+          var v = typeof w[k] === "number" ? w[k] : 1;
+          out[k] = Math.max(0.4, Math.min(2.2, v));
         });
-        score += Math.min(6, socFollowersCount(soc, cand));
-        score += Math.min(8, socPostsOf(soc, cand).length);
-        if(u && m){
-          if(u.substance && m.substance && u.substance === m.substance) score += 7;
-          var ju = journey(u), jm = journey(m);
-          var diff = Math.abs(ju.streak - jm.streak);
-          if(diff <= 2) score += 5; else if(diff <= 7) score += 2;
-          score += Math.min(5, ju.health / 25);
-        }
-        return score;
+        return out;
+      }
+      function socRawTriggers(u){
+        var t = u && u.quiz && u.quiz.triggers;
+        return Array.isArray(t) ? t.filter(function(x){ return !!x; }) : [];
+      }
+      function socSignals(soc, me, cand){
+        var u = userByEmail(cand), m = userByEmail(me);
+        var sig = { fof:0, fofWho:null, fofN:0, followsYou:0, interest:0, affinity:0, activity:0, fresh:0,
+          sameSub:false, sameEnv:false, sharedTrig:0, phaseClose:false, isNew:false, milestone:0 };
+        if(!u || !m) return sig;
+        /* amigos de amigos: quem você segue que também segue ela */
+        socFollowing(soc, me).forEach(function(f){
+          if(socIsFollowing(soc, f, cand)){ sig.fofN++; if(!sig.fofWho) sig.fofWho = f; }
+        });
+        sig.fof = Math.min(3, sig.fofN);
+        if(socIsFollowing(soc, cand, me)) sig.followsYou = 1;
+        /* interesses em comum, só com dado real do questionário */
+        sig.sameEnv = envFamilyOf(u.substance) === envFamilyOf(m.substance);
+        sig.sameSub = !!(u.substance && m.substance && u.substance === m.substance);
+        var myTrig = socRawTriggers(m), herTrig = socRawTriggers(u);
+        herTrig.forEach(function(t){ if(myTrig.indexOf(t) >= 0) sig.sharedTrig++; });
+        var ju = journey(u), jm = journey(m);
+        var diff = Math.abs(ju.streak - jm.streak);
+        sig.phaseClose = diff <= 2;
+        sig.interest = (sig.sameSub ? 2 : (sig.sameEnv ? 1 : 0)) + Math.min(2, sig.sharedTrig) + (sig.phaseClose ? 1 : 0);
+        sig.affinity = Math.min(10, socAffGet(soc, me, cand) / 4);
+        /* atividade e marcos: publicações recentes, story ativo,
+           sequência de dias limpos e constância na jornada */
+        var posts = socPostsOf(soc, cand);
+        var lastPost = posts.length ? Math.max.apply(null, posts.map(function(p){ return p.ts || 0; })) : 0;
+        var act = Math.min(4, posts.length);
+        if(lastPost && (Date.now() - lastPost) < 7 * 86400000) act += 2;
+        if(socActiveStories(soc, cand).length) act += 2;
+        if(ju.streak >= 7) act += 2;
+        if(ju.totalDays >= 7) act += 1;
+        sig.activity = Math.min(10, act);
+        sig.milestone = ju.streak;
+        /* recência de cadastro: conta com até 14 dias é nova na rede */
+        var created = u.createdAt ? new Date(u.createdAt + "T12:00:00").getTime() : 0;
+        if(created && (Date.now() - created) < 14 * 86400000){ sig.fresh = 1; sig.isNew = (Date.now() - created) < 7 * 86400000; }
+        return sig;
+      }
+      function socDismissPenalty(soc, me, cand){
+        /* candidatos parecidos com quem já foi dispensado perdem força */
+        var dis = (soc.dismissed && soc.dismissed[me]) || [];
+        if(!dis.length) return 0;
+        var u = userByEmail(cand); if(!u) return 0;
+        var pen = 0;
+        var myFollowing = socFollowing(soc, me);
+        dis.forEach(function(d){
+          var du = userByEmail(d.email); if(!du) return;
+          if(du.substance && u.substance && du.substance === u.substance) pen += 3;
+          else if(envFamilyOf(du.substance) === envFamilyOf(u.substance)) pen += 1;
+          var dt = socRawTriggers(du), ct = socRawTriggers(u);
+          dt.forEach(function(t){ if(ct.indexOf(t) >= 0) pen += 1; });
+          myFollowing.forEach(function(f){
+            if(socIsFollowing(soc, f, d.email) && socIsFollowing(soc, f, cand)) pen += 2;
+          });
+        });
+        return Math.min(18, pen);
+      }
+      function socSuggestionDetail(soc, me, cand){
+        var sig = socSignals(soc, me, cand);
+        var w = socLearnW(soc, me);
+        var parts = {
+          fof: sig.fof * SUGG_BASE_W.fof * w.fof / 3,
+          followsYou: sig.followsYou * SUGG_BASE_W.followsYou * w.followsYou,
+          interest: sig.interest * SUGG_BASE_W.interest * w.interest / 2,
+          affinity: sig.affinity * SUGG_BASE_W.affinity * w.affinity,
+          activity: sig.activity * SUGG_BASE_W.activity * w.activity * 2,
+          fresh: sig.fresh * SUGG_BASE_W.fresh * w.fresh
+        };
+        var score = parts.fof + parts.followsYou + parts.interest + parts.affinity + parts.activity + parts.fresh
+          + Math.min(6, socFollowersCount(soc, cand))
+          - socDismissPenalty(soc, me, cand);
+        /* o motivo segue a força dos sinais, na ordem dos pesos:
+           amigos de amigos e segue você primeiro, depois o interesse
+           mais específico que existir, a novidade e a fase da jornada.
+           Só entra motivo com sinal real por trás */
+        var candU = userByEmail(cand);
+        var reason = "";
+        if(sig.fofWho) reason = "Seguido por @" + socDanteId(soc, sig.fofWho) + (sig.fofN > 1 ? " e mais " + (sig.fofN - 1) + (sig.fofN === 2 ? " pessoa" : " pessoas") : "");
+        else if(sig.followsYou) reason = "Segue você";
+        else if(sig.sameSub) reason = isSugarUser(candU) ? "Também está cortando o açúcar" : "Também está parando de fumar";
+        else if(sig.sharedTrig > 0) reason = "Vocês têm interesses em comum";
+        else if(sig.isNew) reason = "Novo no DANTE";
+        else if(sig.phaseClose) reason = "Na mesma fase da jornada que você";
+        else if(sig.sameEnv) reason = isSugarUser(candU) ? "Também está cortando o açúcar" : "Também está parando de fumar";
+        else if(sig.affinity >= 2) reason = "Vocês têm interesses em comum";
+        else if(sig.milestone >= 7) reason = isSugarUser(candU) ? ("Está há " + sig.milestone + " dias sem açúcar") : ("Está há " + sig.milestone + " dias limpos");
+        return { email: cand, score: score, reason: reason, sig: sig, parts: parts };
+      }
+      function socSuggestionScore(soc, me, cand){
+        return socSuggestionDetail(soc, me, cand).score;
       }
       function socSuggestions(soc, me, limit){
+        var dis = {};
+        ((soc.dismissed && soc.dismissed[me]) || []).forEach(function(d){ dis[d.email] = d.ts || 0; });
+        var unf = (soc.unfollowed && soc.unfollowed[me]) || {};
         return loadUsers().map(function(u){ return u.email; })
-          .filter(function(e){ return e !== me && !socIsFollowing(soc, me, e); })
-          .sort(function(a, b){ return socSuggestionScore(soc, me, b) - socSuggestionScore(soc, me, a); })
-          .slice(0, limit || 6);
+          .filter(function(e){
+            if(e === me || socIsFollowing(soc, me, e) || socHasRequest(soc, me, e)) return false;
+            if(dis[e] && (Date.now() - dis[e]) < 90 * 86400000) return false;
+            if(unf[e] && (Date.now() - unf[e]) < 30 * 86400000) return false;
+            return true;
+          })
+          .map(function(e){ return socSuggestionDetail(soc, me, e); })
+          .sort(function(a, b){ return b.score - a.score; })
+          .slice(0, limit || 6)
+          .map(function(d){ return d.email; });
+      }
+      function socAlgoOnFollow(soc, me, target){
+        /* seguir reforça os pesos dos sinais que apontavam para ela:
+           o algoritmo passa a sugerir mais gente parecida com quem
+           você escolheu seguir */
+        var d = socSuggestionDetail(soc, me, target);
+        if(!soc.learnW[me]) soc.learnW[me] = socLearnW(soc, me);
+        var w = soc.learnW[me];
+        Object.keys(d.parts).forEach(function(k){
+          if(d.parts[k] > 0) w[k] = Math.min(2.2, (w[k] || 1) + 0.05);
+        });
+        /* seguiu: qualquer dispensa antiga desta pessoa perde o efeito */
+        if(soc.dismissed[me]) soc.dismissed[me] = soc.dismissed[me].filter(function(x){ return x.email !== target; });
+        if(soc.unfollowed[me]) delete soc.unfollowed[me][target];
+      }
+      function socAlgoOnDismiss(soc, me, target){
+        /* dispensar registra o perfil, baixa os pesos dos sinais
+           dele e some com a sugestão: o algoritmo aprende o gosto */
+        var d = socSuggestionDetail(soc, me, target);
+        if(!soc.learnW[me]) soc.learnW[me] = socLearnW(soc, me);
+        var w = soc.learnW[me];
+        Object.keys(d.parts).forEach(function(k){
+          if(d.parts[k] > 0) w[k] = Math.max(0.4, (w[k] || 1) - 0.06);
+        });
+        if(!soc.dismissed[me]) soc.dismissed[me] = [];
+        soc.dismissed[me] = soc.dismissed[me].filter(function(x){ return x.email !== target; });
+        soc.dismissed[me].push({ email: target, ts: Date.now() });
+        if(soc.dismissed[me].length > 60) soc.dismissed[me] = soc.dismissed[me].slice(-60);
+        /* a afinidade com quem foi dispensado também perde força */
+        if(soc.affinity[me] && soc.affinity[me][target]) soc.affinity[me][target] = Math.floor(soc.affinity[me][target] * 0.5);
+      }
+      function socAlgoOnUnfollow(soc, me, target){
+        if(!soc.unfollowed[me]) soc.unfollowed[me] = {};
+        soc.unfollowed[me][target] = Date.now();
+        if(soc.affinity[me] && soc.affinity[me][target]) soc.affinity[me][target] = Math.floor(soc.affinity[me][target] * 0.5);
+      }
+      /* cartão de sugestão: foto ou inicial, nome, @ID, selo do
+         ambiente, o motivo real e o botão Seguir, com o X de dispensar */
+      function socSuggestionRowHTML(soc, me, email){
+        var u = userByEmail(email);
+        var d = socSuggestionDetail(soc, me, email);
+        var h = '<div class="soc-person">'
+          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
+          + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
+          + '<div class="pe-id">@' + socEsc(socDanteId(soc, email)) + '</div>'
+          + (d.reason ? '<div class="pe-reason">' + socEsc(d.reason) + '</div>' : '<div class="pe-sub">Sugestão para você</div>')
+          + '</div>';
+        if(u) h += socBadgeHTML(u);
+        h += socFollowBtnHTML(soc, me, email, false);
+        h += '<button type="button" class="sugg-x" data-act="dismiss-sugg" data-email="' + socEsc(email) + '" aria-label="Dispensar sugestão de ' + socEsc(socName(email)) + '">✕</button>';
+        h += '</div>';
+        return h;
+      }
+      function socSuggestionsHTML(soc, me, limit){
+        var sugg = socSuggestions(soc, me, limit || 6);
+        if(!sugg.length) return "";
+        var h = '<div class="soc-sec-title">SUGESTÕES PARA VOCÊ</div>';
+        sugg.forEach(function(e){ h += socSuggestionRowHTML(soc, me, e); });
+        return h;
       }
 
       /* ---------- navegação interna da rede ---------- */
@@ -7617,12 +7878,8 @@
         } else {
           h += posts.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
         }
-        var sugg = socSuggestions(soc, me.email, 3);
-        if(sugg.length){
-          h += '<div class="soc-sec-title">SUGESTÕES PARA VOCÊ</div>';
-          sugg.forEach(function(e){ h += socPersonRowHTML(soc, me.email, e); });
-          h += '<div style="height:8px;"></div>';
-        }
+        var suggH = socSuggestionsHTML(soc, me.email, 3);
+        if(suggH){ h += suggH + '<div style="height:8px;"></div>'; }
         $("socFeedView").innerHTML = h;
       }
 
@@ -7641,11 +7898,7 @@
           if(!people.length) h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
           people.forEach(function(u){ h += socPersonRowHTML(soc, me.email, u.email); });
         } else {
-          var sugg = socSuggestions(soc, me.email, 4);
-          if(sugg.length){
-            h += '<div class="soc-sec-title">SUGESTÕES PARA VOCÊ</div>';
-            sugg.forEach(function(e){ h += socPersonRowHTML(soc, me.email, e); });
-          }
+          h += socSuggestionsHTML(soc, me.email, 6);
           var imgs = socFeedPosts(soc, me.email).filter(function(p){ return p.type === "img" && p.img; });
           h += '<div class="soc-sec-title">EXPLORAR</div>';
           if(!imgs.length) h += '<div class="soc-empty flat">Nenhuma foto publicada ainda.<br/>As fotos da rede aparecem aqui.</div>';
@@ -7706,6 +7959,13 @@
         }) : all;
         var h = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
           + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome ou @ID" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome ou @ID" /></div></div>';
+        if(!q){
+          var suggP = socSuggestionsHTML(soc, me.email, 6);
+          if(suggP){
+            h += suggP;
+            h += '<p class="sugg-note">As sugestões nascem de quem você segue, de quem segue você e dos interesses em comum. Toque no X para dispensar e o algoritmo aprende o seu gosto.</p>';
+          }
+        }
         h += '<div class="soc-sec-title">PESSOAS NO DANTE · ' + all.length + (all.length === 1 ? " PESSOA" : " PESSOAS") + '</div>';
         h += '<p class="people-note">Todo mundo que baixou o DANTE e já tem perfil aparece aqui, mesmo quem ainda não publicou nada. Cada pessoa tem um @ID permanente: dá para encontrar qualquer uma pelo nome ou pelo @ID, com ou sem o @.</p>';
         if(!people.length){
@@ -8362,14 +8622,24 @@
           return;
         }
         if(act === "open-list"){ openSocList(el.getAttribute("data-email"), el.getAttribute("data-kind")); return; }
+        if(act === "dismiss-sugg"){
+          var targetD = el.getAttribute("data-email");
+          var socD = loadSocial();
+          socAlgoOnDismiss(socD, me.email, targetD);
+          if(saveSocial(socD)){ socRerender(); socToast("Sugestão dispensada. O algoritmo aprendeu com isso."); }
+          return;
+        }
         if(act === "toggle-follow"){
           var target3 = el.getAttribute("data-email");
           var soc4 = loadSocial();
-          /* já segue: tocar de novo deixa de seguir, como sempre */
+          /* já segue: tocar de novo deixa de seguir, como sempre.
+             Deixar de seguir também ensina: a afinidade cai pela
+             metade e a pessoa sai das sugestões por 30 dias */
           if(socIsFollowing(soc4, me.email, target3)){
             var list = socFollowing(soc4, me.email).slice();
             list.splice(list.indexOf(target3), 1);
             soc4.follows[me.email] = list;
+            socAlgoOnUnfollow(soc4, me.email, target3);
             if(saveSocial(soc4)) socRerender();
             return;
           }
@@ -8387,15 +8657,19 @@
           if(socIsPrivate(soc4, target3)){
             if(!soc4.requests[target3]) soc4.requests[target3] = [];
             soc4.requests[target3].push(me.email);
+            socAlgoOnFollow(soc4, me.email, target3);
             socNotify(soc4, target3, "solicitacao", me.email, null, "");
             if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
             if(saveSocial(soc4)){ socRerender(); socToast("Solicitação enviada. Quando a pessoa aceitar, você passa a seguir o perfil."); }
             return;
           }
-          /* perfil aberto: seguir é imediato, como sempre foi */
+          /* perfil aberto: seguir é imediato, como sempre foi.
+             Seguir também alimenta o aprendizado: os pesos dos
+             sinais que apontavam para esta pessoa sobem */
           var list2 = socFollowing(soc4, me.email).slice();
           list2.push(target3);
           socLearn(soc4, me.email, target3, "seguir");
+          socAlgoOnFollow(soc4, me.email, target3);
           socNotify(soc4, target3, "seguir", me.email, null, "");
           soc4.follows[me.email] = list2;
           if(saveSocial(soc4)) socRerender();
