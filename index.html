@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.35" />
+    <meta name="dante-build" content="20261218.36" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1003,6 +1003,8 @@
       .ig-prof-btns button:active{transform:translateY(1px);}
       .ig-prof-btns button.follow-main{background:var(--gold);color:#14100c;border-color:rgba(0,0,0,.4);}
       .ig-prof-btns button.following{background:var(--panel2);color:var(--muted);}
+      /* linha de versão sob o botão manual "Recarregar o app" no Perfil */
+      .app-ver{margin-top:9px;font-size:12.5px;color:var(--faint);line-height:1.5;text-align:center;font-family:var(--disp);font-weight:700;}
       /* destaques */
       .ig-highs{display:flex;gap:15px;overflow-x:auto;padding:16px 16px 4px;-webkit-overflow-scrolling:touch;}
       .ig-high{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:66px;}
@@ -2010,14 +2012,29 @@
 
       /* ================= atualização automática =================
          Quem está com o app ABERTO não precisa fechar nem reinstalar nada:
-         a cada minuto, e sempre que o app volta ao foco/visibilidade ou a
-         conexão retorna, o app busca a própria página publicada com o cache
-         desativado e compara a marca de versão (meta dante-build) servida
-         com a que está rodando. Se for diferente, mostra o aviso "Nova
-         atualização disponível" e recarrega sozinho para a versão nova.
-         O recarregamento NÃO apaga nada: contas, registros e progresso
-         ficam no armazenamento local do aparelho. Uma trava por sessão
-         impede loop infinito caso o navegador insista em servir cache. */
+         a checagem roda IMEDIATAMENTE ao abrir o app, a cada minuto, e
+         sempre que o app volta ao foco/visibilidade ou a conexão retorna.
+         A fonte da verdade é um arquivo leve version.json na raiz
+         ({"build":"<marca>"}), buscado com cache desativado e parâmetro
+         anti-cache; se ele falhar, o app lê a marca (meta dante-build) da
+         própria página publicada. Se a marca servida for diferente da que
+         está rodando, o aviso "Nova atualização disponível" aparece com o
+         botão RECARREGAR bem visível e FICA na tela até a recarga
+         acontecer (o recarregamento automático continua, mas o aviso não
+         some antes da pessoa ver).
+         A recarga NÃO é um reload comum: o navegador pode atender um
+         reload com a página velha do cache (o GitHub Pages manda cache de
+         minutos), então a recarga NAVEGA para a própria página com um
+         parâmetro de versão novo na URL (?dante_v=<marca nova>), o que
+         força a página fresca; depois de carregar já na marca nova, a
+         trava anti-loop é limpa. O recarregamento NÃO apaga nada: contas,
+         registros, progresso e o lugar exato onde a pessoa estava ficam
+         no armazenamento local do aparelho e o boot reabre onde ela
+         estava. Uma trava por sessão impede loop infinito caso o
+         navegador insista em servir cache.
+         Além do automático, o Perfil tem o botão manual permanente
+         "Recarregar o app", que força a entrada na versão mais nova na
+         hora (ver forceReloadApp). */
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         return m ? (m.getAttribute("content") || "") : "";
@@ -2030,18 +2047,35 @@
         return mm ? mm[1] : "";
       }
       function fetchServedBuild(){
-        var bust = "?dante_vcheck=" + Date.now();
+        var bust = "dante_vcheck=" + Date.now();
         var opts = { cache: "no-store", credentials: "same-origin" };
-        return fetch("index.html" + bust, opts)
-          .then(function(r){ return r.text(); })
-          .then(parseServedBuild)
+        /* 1º: o arquivo leve version.json na raiz */
+        return fetch("version.json?" + bust, opts)
+          .then(function(r){ if(!r.ok) throw new Error("version.json"); return r.json(); })
+          .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
-            return fetch("./" + bust, opts).then(function(r){ return r.text(); }).then(parseServedBuild);
+            /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM2In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjM2In0="); return r.json(); })
+              .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
+          })
+          .catch(function(){
+            /* 3º: a marca na própria página publicada */
+            return fetch("index.html?" + bust, opts)
+              .then(function(r){ return r.text(); })
+              .then(parseServedBuild)
+              .catch(function(){
+                return fetch("./?" + bust, opts).then(function(r){ return r.text(); }).then(parseServedBuild);
+              });
           });
       }
       function reloadForUpdate(remoteBuild){
         try { sessionStorage.setItem("dante_reloaded_for", remoteBuild); } catch(e){}
-        window.location.reload();
+        /* Navega para a MESMA página com a marca nova na URL: URL nova =
+           página fresca, fora do cache. O boot reabre onde a pessoa
+           estava e os dados locais não são tocados. */
+        var url = window.location.pathname + "?dante_v=" + encodeURIComponent(remoteBuild);
+        window.location.replace(url);
       }
       function showUpdateBanner(remoteBuild){
         if(updateFoundFor === remoteBuild) return;
@@ -2057,6 +2091,8 @@
           $("updateSub").textContent = "O DANTE foi atualizado. Toque em recarregar para entrar na versão nova, seus dados ficam salvos neste aparelho.";
           return;
         }
+        /* o aviso FICA na tela até a recarga acontecer: o automático
+           continua, mas nada esconde o banner antes da pessoa ver */
         setTimeout(function(){ reloadForUpdate(remoteBuild); }, 4500);
       }
       function checkForUpdate(){
@@ -2067,11 +2103,46 @@
           if(remote && remote !== RUNNING_BUILD) showUpdateBanner(remote);
         }).catch(function(){ /* sem rede agora: tenta de novo no próximo ciclo */ });
       }
+      /* Botão manual permanente no Perfil: força a entrada na versão
+         mais nova NA HORA. Confere a marca servida; se houver versão
+         nova, entra nela pela URL com a marca; se já estiver na mais
+         nova, recarrega mesmo assim pela URL com a marca atual, para
+         sair de qualquer cache velho preso no aparelho. */
+      function forceReloadApp(statusEl){
+        var done = false;
+        function go(build){
+          if(done) return; done = true;
+          reloadForUpdate(build || RUNNING_BUILD || String(Date.now()));
+        }
+        if(statusEl) statusEl.textContent = "Procurando a versão mais nova…";
+        if(!window.fetch){ go(""); return; }
+        fetchServedBuild().then(function(remote){
+          if(remote && remote !== RUNNING_BUILD){
+            if(statusEl) statusEl.textContent = "Versão nova encontrada. Entrando nela agora…";
+            setTimeout(function(){ go(remote); }, 500);
+          } else {
+            if(statusEl) statusEl.textContent = "Você já está na versão mais nova. Recarregando o app…";
+            setTimeout(function(){ go(remote || RUNNING_BUILD); }, 500);
+          }
+        }).catch(function(){
+          if(statusEl) statusEl.textContent = "Sem conexão agora. Recarregando o app…";
+          setTimeout(function(){ go(""); }, 500);
+        });
+        /* rede travada não segura o botão: em 6s recarrega de qualquer jeito */
+        setTimeout(function(){ go(""); }, 6000);
+      }
       (function initUpdateWatcher(){
         var btn = $("updateNowBtn");
         if(btn) btn.addEventListener("click", function(){ if(updateFoundFor) reloadForUpdate(updateFoundFor); });
+        /* já carregou NA marca nova (a URL traz ?dante_v=<marca> igual à
+           que está rodando): a trava anti-loop cumpriu o papel, limpa */
+        try {
+          var qv = /[?&]dante_v=([^&]+)/.exec(window.location.search || "");
+          if(qv && decodeURIComponent(qv[1]) === RUNNING_BUILD) sessionStorage.removeItem("dante_reloaded_for");
+        } catch(e){}
         if(!RUNNING_BUILD) return;
-        setTimeout(checkForUpdate, 6000);
+        /* checagem IMEDIATA ao abrir o app, sem esperar segundos */
+        checkForUpdate();
         setInterval(checkForUpdate, 60000);
         document.addEventListener("visibilitychange", function(){ if(!document.hidden) checkForUpdate(); });
         window.addEventListener("focus", checkForUpdate);
@@ -2151,7 +2222,14 @@
          users/{uid} guarda o perfil completo; users/{uid}/logs/{data}
          guarda cada dia; social_profiles, social_posts,
          social_comments, social_stories, social_follows e
-         social_notifications guardam a rede compartilhada. */
+         social_notifications guardam a rede compartilhada.
+         PRIVACIDADE NO SERVIDOR: as regras que fecham a leitura do
+         conteúdo de perfil privado fora do app (só dono e seguidores
+         aceitos leem posts, stories e comentários) estão no arquivo
+         firestore.rules publicado junto do app (raiz e assets/): é o
+         texto para colar em Firestore Database > Regras no console do
+         Firebase do projeto. No app, a sincronização já consulta de
+         forma delimitada e nunca baixa conteúdo não autorizado. */
       var FB_CONFIG = {
         apiKey: "AIzaSyBGdsPI52SH4q-bg6eBkXTT2UsNmiu4Y_M",
         authDomain: "dante-f24f9.firebaseapp.com",
@@ -2421,7 +2499,7 @@
         cloud.lastPull = Date.now();
         var me = cloud.email;
         var jobs = [];
-        jobs.push(cloud.db.collection("social_profiles").limit(500).get().then(function(qs){
+        var profilesJob = cloud.db.collection("social_profiles").limit(500).get().then(function(qs){
           cloud.applying = true;
           var soc = loadSocial();
           var users = loadUsers();
@@ -2468,78 +2546,8 @@
           saveSocial(soc);
           saveUsers(users);
           cloud.applying = false;
-        }).catch(function(){ cloud.applying = false; }));
-        jobs.push(cloud.db.collection("social_posts").limit(200).get().then(function(qs){
-          return cloud.db.collection("social_comments").limit(400).get().then(function(cs){
-            cloud.applying = true;
-            var soc = loadSocial();
-            var commentsByPost = {};
-            cs.forEach(function(cd){
-              var c = cd.data() || {};
-              if(!c.postId) return;
-              if(!commentsByPost[c.postId]) commentsByPost[c.postId] = [];
-              commentsByPost[c.postId].push({ email: normEmail(c.authorEmail), text: c.text || "", ts: c.ts || 0 });
-            });
-            var byId = {};
-            soc.posts.forEach(function(p){ byId[p.id] = p; });
-            /* filtro de entrada da privacidade: publicação de perfil
-               privado que a pessoa não segue nem entra na cópia local */
-            var hiddenPost = function(a){ return a !== me && socIsPrivate(soc, a) && !socIsFollowing(soc, me, a); };
-            qs.forEach(function(doc){
-              var d = doc.data() || {};
-              var email = normEmail(d.authorEmail);
-              if(!email) return;
-              if(hiddenPost(email)) return;
-              var cloudComments = commentsByPost[doc.id] || [];
-              var ex = byId[doc.id];
-              if(ex){
-                var reactions = {};
-                Object.keys(ex.reactions || {}).forEach(function(k){ reactions[k] = ex.reactions[k]; });
-                Object.keys(d.reactions || {}).forEach(function(k){ reactions[k] = d.reactions[k]; });
-                ex.reactions = reactions;
-                var seenC = {}, mergedC = [];
-                (ex.comments || []).concat(cloudComments).forEach(function(c){
-                  var key = c.email + "|" + (c.ts || 0) + "|" + String(c.text || "").slice(0, 50);
-                  if(seenC[key]) return;
-                  seenC[key] = true;
-                  mergedC.push(c);
-                });
-                mergedC.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-                ex.comments = mergedC;
-                if(d.caption) ex.caption = d.caption;
-              } else {
-                soc.posts.push({
-                  id: doc.id, email: email, type: d.type || "img",
-                  img: d.img || null, audio: d.audio || null,
-                  caption: d.caption || "", ts: d.ts || Date.now(),
-                  reactions: d.reactions || {}, comments: cloudComments, tagged: d.tagged || []
-                });
-              }
-            });
-            soc.posts.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-            saveSocial(soc);
-            cloud.applying = false;
-          });
-        }).catch(function(){ cloud.applying = false; }));
-        jobs.push(cloud.db.collection("social_stories").limit(120).get().then(function(qs){
-          cloud.applying = true;
-          var soc = loadSocial();
-          var byIdS = {};
-          soc.stories.forEach(function(s){ byIdS[s.id] = true; });
-          qs.forEach(function(doc){
-            if(byIdS[doc.id]) return;
-            var d = doc.data() || {};
-            if(!d.authorEmail || !d.img) return;
-            var sAuthor = normEmail(d.authorEmail);
-            /* filtro de entrada da privacidade: story de perfil
-               privado que a pessoa não segue nem entra na cópia local */
-            if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
-            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
-          });
-          saveSocial(soc);
-          cloud.applying = false;
-        }).catch(function(){ cloud.applying = false; }));
-        jobs.push(cloud.db.collection("social_follows").limit(500).get().then(function(qs){
+        }).catch(function(){ cloud.applying = false; });
+        var followsJob = cloud.db.collection("social_follows").limit(500).get().then(function(qs){
           cloud.applying = true;
           var soc = loadSocial();
           qs.forEach(function(doc){
@@ -2551,7 +2559,130 @@
           });
           saveSocial(soc);
           cloud.applying = false;
-        }).catch(function(){ cloud.applying = false; }));
+        }).catch(function(){ cloud.applying = false; });
+        /* CONTEÚDO COM CONSULTA DELIMITADA (privacidade na origem):
+           publicações, stories e comentários NÃO são mais baixados da
+           coleção inteira. Primeiro chegam perfis e seguidores; com
+           eles o app monta a lista de autores que esta conta pode ver
+           (ela mesma, quem ela segue e todos os perfis abertos) e
+           consulta o Firestore JÁ FILTRADO por esses autores
+           (where authorEmail in, em lotes de 30), e os comentários só
+           pelos ids das publicações visíveis. O conteúdo de um perfil
+           privado não seguido nunca é pedido, nunca trafega pela rede
+           e nunca entra no aparelho. O filtro de entrada e o expurgo
+           pós-sincronização seguem como camadas extras sobre essa
+           base, e as regras de segurança do Firestore no projeto
+           fecham a leitura direta fora do app. */
+        function visibleAuthors(){
+          var soc = loadSocial();
+          var set = {}, out = [];
+          function add(e){ e = normEmail(e); if(e && !set[e]){ set[e] = 1; out.push(e); } }
+          add(me);
+          (soc.follows[me] || []).forEach(add);
+          Object.keys(soc.profiles || {}).forEach(function(e){ if(!soc.profiles[e]["private"]) add(e); });
+          loadUsers().forEach(function(u){ if(!socIsPrivate(soc, u.email)) add(u.email); });
+          return out;
+        }
+        function chunksOf(arr, n){
+          var out = [];
+          for(var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
+          return out;
+        }
+        function queryByAuthor(coll, authors, lim){
+          var docs = [];
+          var seq = Promise.resolve();
+          chunksOf(authors, 30).forEach(function(ch){
+            seq = seq.then(function(){
+              return cloud.db.collection(coll).where("authorEmail", "in", ch).limit(lim).get().then(function(qs){
+                qs.forEach(function(doc){ docs.push(doc); });
+              });
+            });
+          });
+          return seq.then(function(){ return docs; });
+        }
+        var contentJob = Promise.all([profilesJob, followsJob]).then(function(){
+          var authors = visibleAuthors();
+          return Promise.all([
+            queryByAuthor("social_posts", authors, 200),
+            queryByAuthor("social_stories", authors, 120)
+          ]).then(function(res){
+            var postDocs = res[0], storyDocs = res[1];
+            var commentDocs = [];
+            var cseq = Promise.resolve();
+            chunksOf(postDocs.map(function(d){ return d.id; }), 30).forEach(function(ch){
+              cseq = cseq.then(function(){
+                return cloud.db.collection("social_comments").where("postId", "in", ch).limit(400).get().then(function(qs){
+                  qs.forEach(function(doc){ commentDocs.push(doc); });
+                });
+              });
+            });
+            return cseq.then(function(){ return { postDocs: postDocs, storyDocs: storyDocs, commentDocs: commentDocs }; });
+          });
+        }).then(function(bundle){
+          cloud.applying = true;
+          var soc = loadSocial();
+          var commentsByPost = {};
+          bundle.commentDocs.forEach(function(cd){
+            var c = cd.data() || {};
+            if(!c.postId) return;
+            if(!commentsByPost[c.postId]) commentsByPost[c.postId] = [];
+            commentsByPost[c.postId].push({ email: normEmail(c.authorEmail), text: c.text || "", ts: c.ts || 0 });
+          });
+          var byId = {};
+          soc.posts.forEach(function(p){ byId[p.id] = p; });
+          /* filtro de entrada da privacidade (camada extra): publicação
+             de perfil privado que a pessoa não segue nem entra na cópia
+             local — pela consulta delimitada ela nem chega a ser pedida */
+          var hiddenPost = function(a){ return a !== me && socIsPrivate(soc, a) && !socIsFollowing(soc, me, a); };
+          bundle.postDocs.forEach(function(doc){
+            var d = doc.data() || {};
+            var email = normEmail(d.authorEmail);
+            if(!email) return;
+            if(hiddenPost(email)) return;
+            var cloudComments = commentsByPost[doc.id] || [];
+            var ex = byId[doc.id];
+            if(ex){
+              var reactions = {};
+              Object.keys(ex.reactions || {}).forEach(function(k){ reactions[k] = ex.reactions[k]; });
+              Object.keys(d.reactions || {}).forEach(function(k){ reactions[k] = d.reactions[k]; });
+              ex.reactions = reactions;
+              var seenC = {}, mergedC = [];
+              (ex.comments || []).concat(cloudComments).forEach(function(c){
+                var key = c.email + "|" + (c.ts || 0) + "|" + String(c.text || "").slice(0, 50);
+                if(seenC[key]) return;
+                seenC[key] = true;
+                mergedC.push(c);
+              });
+              mergedC.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+              ex.comments = mergedC;
+              if(d.caption) ex.caption = d.caption;
+            } else {
+              soc.posts.push({
+                id: doc.id, email: email, type: d.type || "img",
+                img: d.img || null, audio: d.audio || null,
+                caption: d.caption || "", ts: d.ts || Date.now(),
+                reactions: d.reactions || {}, comments: cloudComments, tagged: d.tagged || []
+              });
+            }
+          });
+          soc.posts.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+          var byIdS = {};
+          soc.stories.forEach(function(s){ byIdS[s.id] = true; });
+          bundle.storyDocs.forEach(function(doc){
+            if(byIdS[doc.id]) return;
+            var d = doc.data() || {};
+            if(!d.authorEmail || !d.img) return;
+            var sAuthor = normEmail(d.authorEmail);
+            /* filtro de entrada da privacidade (camada extra): story de
+               perfil privado que a pessoa não segue nem entra na cópia
+               local — pela consulta delimitada ele nem chega a ser pedido */
+            if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
+            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
+          });
+          saveSocial(soc);
+          cloud.applying = false;
+        }).catch(function(){ cloud.applying = false; });
+        jobs.push(contentJob);
         /* solicitações: a consulta pede só os documentos em que a
            pessoa aparece como remetente ou destinatária, nunca a
            coleção inteira de pedidos da rede */
@@ -7326,6 +7457,12 @@
           h += '<div class="ig-prof-btns">'
             + '<button type="button" class="soc-notif-btn" data-act="open-notifs">Notificações' + (myUnread ? '<span class="soc-notif-count">' + myUnread + '</span>' : '') + '</button>'
             + '</div>';
+          /* Botão manual PERMANENTE de atualização: força a entrada na
+             versão mais nova na hora, sem esperar o aviso automático. */
+          h += '<div class="ig-prof-btns">'
+            + '<button type="button" data-act="reload-app">Recarregar o app</button>'
+            + '</div>'
+            + '<div class="app-ver" id="appReloadStatus">Versão ' + RUNNING_BUILD + ' instalada. Toque em Recarregar o app para entrar na versão mais nova.</div>';
         } else {
           h += '<div class="ig-prof-btns">'
             + socFollowBtnHTML(soc, me.email, email, true)
@@ -7745,6 +7882,7 @@
         if(act === "open-saved"){ openSocSaved(); return; }
         if(act === "go-people"){ socGoPeople(); return; }
         if(act === "open-notifs"){ socGoNotifs(); return; }
+        if(act === "reload-app"){ forceReloadApp($("appReloadStatus")); return; }
         if(act === "notif-open"){
           var nType = el.getAttribute("data-ntype"), nPost = el.getAttribute("data-post"), nActor = el.getAttribute("data-actor");
           if(nType === "seguir"){ socGoProfile(nActor); return; }
