@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.40" />
+    <meta name="dante-build" content="20261218.41" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2096,8 +2096,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQwIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQwIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQxIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQxIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2264,13 +2264,19 @@
          guarda cada dia; social_profiles, social_posts,
          social_comments, social_stories, social_follows e
          social_notifications guardam a rede compartilhada.
+         social_post_index/{uid} e social_story_index/{uid} guardam os
+         IDs das publicações e stories de cada autor, e
+         social_comment_index/{postId} os IDs dos comentários de cada
+         publicação (build .41).
          PRIVACIDADE NO SERVIDOR: as regras que fecham a leitura do
          conteúdo de perfil privado fora do app (só dono e seguidores
          aceitos leem posts, stories e comentários) estão no arquivo
          firestore.rules publicado junto do app (raiz e assets/): é o
          texto para colar em Firestore Database > Regras no console do
-         Firebase do projeto. No app, a sincronização já consulta de
-         forma delimitada e nunca baixa conteúdo não autorizado. */
+         Firebase do projeto. No app, a sincronização nunca pede
+         conteúdo privado em consulta de lista: autor privado seguido
+         é lido pelo índice dele e por GETs individuais, e conteúdo
+         não autorizado nunca é sequer pedido. */
       var FB_CONFIG = {
         apiKey: "AIzaSyBGdsPI52SH4q-bg6eBkXTT2UsNmiu4Y_M",
         authDomain: "dante-f24f9.firebaseapp.com",
@@ -2805,6 +2811,31 @@
            republica os documentos com a marca nova na sincronização
            seguinte. */
         var myProfPush = socProfile(soc, me);
+        /* ÍNDICE DE COMENTÁRIOS POR PUBLICAÇÃO (build .41): cada
+           comentário gravado entra também no documento
+           social_comment_index/{postId}, que guarda só os IDs dos
+           comentários daquela publicação. É por esses IDs que o app
+           busca os comentários de uma publicação privada, um a um,
+           por GET individual, depois de já ter obtido a publicação
+           por um caminho legítimo. */
+        function pushCommentIndex(postId, postAuthorUid, postIsPrivate, cid){
+          try {
+            var upd = { postId: postId, postAuthorUid: postAuthorUid || null, postIsPrivate: postIsPrivate ? true : false, updatedAt: Date.now() };
+            if(typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
+              upd.ids = firebase.firestore.FieldValue.arrayUnion(cid);
+            cloud.db.collection("social_comment_index").doc(postId).set(upd, { merge:true }).catch(function(){});
+          } catch(e){}
+        }
+        function pushComment(p, c, postAuthorUid){
+          var cid = p.id + "_" + (c.ts || 0) + "_" + cloud.uid.slice(0, 6);
+          var pPriv = socIsPrivate(soc, p.email) ? true : false;
+          cloud.db.collection("social_comments").doc(cid).set({
+            postId: p.id, authorUid: cloud.uid, authorEmail: me, text: c.text || "", ts: c.ts || Date.now(),
+            postAuthorUid: postAuthorUid || null,
+            postIsPrivate: pPriv
+          }, { merge:true }).catch(function(){});
+          pushCommentIndex(p.id, postAuthorUid, pPriv, cid);
+        }
         soc.posts.forEach(function(p){
           if(p.email !== me) return;
           var d = {
@@ -2818,12 +2849,19 @@
           cloud.db.collection("social_posts").doc(p.id).set(d, { merge:true }).catch(function(){});
           (p.comments || []).forEach(function(c){
             if(c.email !== me) return;
-            var cid = p.id + "_" + (c.ts || 0) + "_" + cloud.uid.slice(0, 6);
-            cloud.db.collection("social_comments").doc(cid).set({
-              postId: p.id, authorUid: cloud.uid, authorEmail: me, text: c.text || "", ts: c.ts || Date.now(),
-              postAuthorUid: cloudUidByEmail[p.email] || null,
-              postIsPrivate: socIsPrivate(soc, p.email) ? true : false
-            }, { merge:true }).catch(function(){});
+            pushComment(p, c, cloud.uid);
+          });
+        });
+        /* meus comentários em publicações de outras pessoas também
+           sobem, com o índice daquela publicação atualizado: sem
+           isso o comentário nunca sairia deste aparelho */
+        soc.posts.forEach(function(p){
+          if(p.email === me) return;
+          var pau = cloudUidByEmail[p.email];
+          if(!pau) return;
+          (p.comments || []).forEach(function(c){
+            if(c.email !== me) return;
+            pushComment(p, c, pau);
           });
         });
         soc.stories.forEach(function(st){
@@ -2833,6 +2871,26 @@
             isPrivate: myProfPush.private ? true : false
           }, { merge:true }).catch(function(){});
         });
+        /* ÍNDICE DE PUBLICAÇÕES E STORIES POR AUTOR (build .41):
+           social_post_index/{meuUid} e social_story_index/{meuUid}
+           guardam a lista dos IDs de tudo que eu publiquei. A
+           escrita é uma substituição completa a cada sincronização,
+           montada do estado local atual: publicação nova entra,
+           edição se reflete e exclusão some do índice na mesma
+           rodada. É esse índice que um seguidor aceito lê (um GET
+           único) para depois buscar cada publicação e story por GET
+           individual, sem nenhuma consulta de lista por authorUid,
+           que era o caminho por onde a listagem vazava conteúdo de
+           perfil privado para quem não segue o autor. */
+        var myPostIds = [], myStoryIds = [];
+        soc.posts.forEach(function(p){ if(p.email === me) myPostIds.push(p.id); });
+        soc.stories.forEach(function(st){ if(st.email === me && cloudMediaOK(st.img)) myStoryIds.push(st.id); });
+        cloud.db.collection("social_post_index").doc(cloud.uid).set({
+          authorUid: cloud.uid, authorEmail: me, ids: myPostIds, updatedAt: Date.now()
+        }).catch(function(){});
+        cloud.db.collection("social_story_index").doc(cloud.uid).set({
+          authorUid: cloud.uid, authorEmail: me, ids: myStoryIds, updatedAt: Date.now()
+        }).catch(function(){});
         (soc.follows[me] || []).forEach(function(target){
           var tuid = cloudUidByEmail[target];
           if(!tuid) return;
@@ -2840,6 +2898,15 @@
             fromUid: cloud.uid, toUid: tuid, fromEmail: me, toEmail: target
           }, { merge:true }).catch(function(){});
         });
+      }
+      /* EXCLUSÃO NA NUVEM: apagar uma publicação minha apaga também
+         o documento dela e o índice de comentários dela no servidor.
+         O ID some do social_post_index na sincronização seguinte,
+         que reconstrói o índice do estado local (sem a publicação). */
+      function cloudDeletePost(pid){
+        if(!cloud.ready || !cloud.db || !cloud.uid || !pid) return;
+        cloud.db.collection("social_posts").doc(pid).delete().catch(function(){});
+        cloud.db.collection("social_comment_index").doc(pid).delete().catch(function(){});
       }
       function cloudPushNotif(toEmail, type, actorEmail, postId, text){
         if(!cloud.ready || !cloud.db || !cloud.uid) return;
@@ -2951,24 +3018,32 @@
           saveSocial(soc);
           cloud.applying = false;
         }).catch(function(){ cloud.applying = false; });
-        /* CONTEÚDO EM CONSULTAS PROVÁVEIS NO SERVIDOR (build .40):
+        /* CONTEÚDO EM CONSULTAS PROVÁVEIS NO SERVIDOR (build .41):
            publicações, stories e comentários NÃO são baixados da
            coleção inteira, e também NÃO são pedidos numa consulta
            única misturando tudo. As regras do Firestore negam a
            listagem quando a decisão depende de consultar outro
-           documento durante a leitura ("regras não são filtros"),
-           então cada leitura usa um formato que o servidor consegue
-           provar só com a marca gravada no próprio documento:
+           documento durante a leitura ("regras não são filtros"), e
+           a prova de consultas trata o ramo do seguidor como
+           satisfatível: foi assim que uma consulta de lista por
+           authorUid devolvia publicação privada para quem NÃO segue
+           o autor. Por isso a leitura ficou assim:
            (a) VARREDURA PÚBLICA: isPrivate igual a falso, combinada
                com os autores visíveis (where authorEmail in, em
                lotes de 30);
            (b) O MEU CONTEÚDO: consulta própria pelo meu authorUid;
-           (c) AUTOR PRIVADO QUE EU SIGO (seguidor aceito): uma
-               consulta própria pelo authorUid dele.
-           Os comentários seguem a mesma lógica pela marca da
-           publicação dona: postIsPrivate igual a falso com os ids
-           das publicações abertas, e postAuthorUid para as minhas
-           publicações e as de autores privados que eu sigo.
+           (c) AUTOR PRIVADO QUE EU SIGO (seguidor aceito): NENHUMA
+               consulta de lista. O app lê o índice do autor
+               (social_post_index e social_story_index, um GET único
+               por documento, onde a regra do seguidor é avaliada de
+               verdade) e depois busca cada publicação e story por
+               GET individual pelo ID.
+           Os comentários seguem a mesma divisão: publicações
+           abertas pedem os comentários com postIsPrivate igual a
+           falso pelos ids delas; as minhas publicações pedem pelo
+           meu postAuthorUid; e os comentários de uma publicação
+           privada de autor que eu sigo vêm pelos IDs guardados em
+           social_comment_index/{postId}, um GET por comentário.
            O conteúdo de um perfil privado não seguido nunca é
            pedido, nunca trafega pela rede e nunca entra no aparelho.
            O filtro de entrada e o expurgo pós-sincronização seguem
@@ -3006,11 +3081,51 @@
           });
           return seq;
         }
-        /* (b) e (c): consulta própria pelo authorUid — o meu, ou o
-           de um autor privado que eu sigo */
+        /* (b): consulta própria pelo MEU authorUid. Para autor
+           privado que eu sigo NÃO existe consulta por authorUid:
+           ver fetchByIndex, logo abaixo */
         function queryByUid(coll, uid, lim, list, seen){
           if(!uid) return Promise.resolve();
           return cloud.db.collection(coll).where("authorUid", "==", uid).limit(lim).get().then(collectInto(list, seen));
+        }
+        /* (c): autor privado que eu sigo, só por documento único:
+           um GET no índice do autor (social_post_index ou
+           social_story_index) devolve os IDs dele, e cada
+           publicação ou story entra por um GET individual pelo ID.
+           Em documento único a regra do servidor avalia o par de
+           seguidor com honestidade; em lista, ela vazava. */
+        function fetchByIndex(indexColl, coll, uid, lim, list, seen){
+          if(!uid) return Promise.resolve();
+          return cloud.db.collection(indexColl).doc(uid).get().then(function(snap){
+            if(!snap.exists) return;
+            var d = snap.data() || {};
+            var ids = Array.isArray(d.ids) ? d.ids.slice(0, lim) : [];
+            return Promise.all(ids.map(function(id){
+              if(!id || seen[id]) return Promise.resolve();
+              return cloud.db.collection(coll).doc(id).get().then(function(ds){
+                if(ds.exists && !seen[ds.id]){ seen[ds.id] = 1; list.push(ds); }
+              }).catch(function(){});
+            }));
+          }).catch(function(){});
+        }
+        /* comentários de UMA publicação privada já obtida por um
+           caminho legítimo: os IDs vêm do social_comment_index
+           daquela publicação (um GET) e cada comentário entra por
+           GET individual. Nada de lista por postAuthorUid de autor
+           privado. */
+        function fetchCommentsByIndex(postId, list, seen){
+          if(!postId) return Promise.resolve();
+          return cloud.db.collection("social_comment_index").doc(postId).get().then(function(snap){
+            if(!snap.exists) return;
+            var d = snap.data() || {};
+            var ids = Array.isArray(d.ids) ? d.ids.slice(0, 400) : [];
+            return Promise.all(ids.map(function(cid){
+              if(!cid || seen[cid]) return Promise.resolve();
+              return cloud.db.collection("social_comments").doc(cid).get().then(function(ds){
+                if(ds.exists && !seen[ds.id]){ seen[ds.id] = 1; list.push(ds); }
+              }).catch(function(){});
+            }));
+          }).catch(function(){});
         }
         /* autores privados que eu sigo (seguidor aceito), pelo uid */
         function followedPrivateUids(){
@@ -3035,28 +3150,32 @@
             queryByUid("social_stories", cloud.uid, 120, storyDocs, seenS)
           ];
           privUids.forEach(function(uid){
-            jobs.push(queryByUid("social_posts", uid, 200, postDocs, seenP));
-            jobs.push(queryByUid("social_stories", uid, 120, storyDocs, seenS));
+            jobs.push(fetchByIndex("social_post_index", "social_posts", uid, 200, postDocs, seenP));
+            jobs.push(fetchByIndex("social_story_index", "social_stories", uid, 120, storyDocs, seenS));
           });
           return Promise.all(jobs).then(function(){
             /* comentários na mesma lógica, pela marca da publicação:
                publicações abertas pedem os comentários com
                postIsPrivate igual a falso, pelos ids delas; as
-               minhas publicações e as de autores privados que eu
-               sigo pedem os comentários pelo postAuthorUid do autor */
+               minhas publicações pedem os comentários pelo meu
+               postAuthorUid; e cada publicação privada de autor que
+               eu sigo, já obtida pelo índice dele, busca os
+               comentários dela pelos IDs do social_comment_index,
+               um GET por comentário */
             var commentDocs = [], seenC = {};
-            var pubIds = [];
+            var pubIds = [], privPostIds = [];
             postDocs.forEach(function(doc){
               var d = doc.data() || {};
               if(d.isPrivate !== true) pubIds.push(doc.id);
+              else if(d.authorUid && privUids.indexOf(d.authorUid) >= 0) privPostIds.push(doc.id);
             });
             var cjobs = [];
             chunksOf(pubIds, 30).forEach(function(ch){
               cjobs.push(cloud.db.collection("social_comments").where("postId", "in", ch).where("postIsPrivate", "==", false).limit(400).get().then(collectInto(commentDocs, seenC)));
             });
-            [cloud.uid].concat(privUids).forEach(function(uid){
-              if(!uid) return;
-              cjobs.push(cloud.db.collection("social_comments").where("postAuthorUid", "==", uid).limit(400).get().then(collectInto(commentDocs, seenC)));
+            if(cloud.uid) cjobs.push(cloud.db.collection("social_comments").where("postAuthorUid", "==", cloud.uid).limit(400).get().then(collectInto(commentDocs, seenC)));
+            privPostIds.forEach(function(pid){
+              cjobs.push(fetchCommentsByIndex(pid, commentDocs, seenC));
             });
             return Promise.all(cjobs).then(function(){ return { postDocs: postDocs, storyDocs: storyDocs, commentDocs: commentDocs }; });
           });
@@ -8849,6 +8968,7 @@
           var pid4 = el.getAttribute("data-post");
           var soc9 = loadSocial();
           soc9.posts = soc9.posts.filter(function(p){ return !(p.id === pid4 && p.email === me.email); });
+          if(typeof cloudDeletePost === "function") cloudDeletePost(pid4);
           Object.keys(soc9.saves).forEach(function(k){
             soc9.saves[k] = soc9.saves[k].filter(function(id){ return id !== pid4; });
           });
