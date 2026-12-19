@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.31" />
+    <meta name="dante-build" content="20261218.35" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -17,7 +17,7 @@
     <meta property="og:description" content="Comece a parar hoje. Pare hoje com o DANTE." />
     <meta property="og:url" content="https://institutodante.github.io/" />
     <meta property="og:image" content="https://institutodante.github.io/og-image.png" />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
     <meta property="og:image:alt" content="Símbolo oficial do DANTE: placa em relevo de bronze envelhecido com o rosto de perfil de Dante Alighieri, sobre fundo escuro profundo. DANTE: pare de fumar hoje." />
@@ -1065,8 +1065,8 @@
         margin-top:9px;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
         font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
       }
-      .soc-person{display:flex;align-items:center;gap:11px;padding:9px 14px;}
-      .soc-person .pe-info{flex:1;min-width:0;cursor:pointer;}
+      .soc-person{display:flex;align-items:center;gap:11px;padding:9px 14px;flex-wrap:wrap;}
+      .soc-person .pe-info{flex:1;min-width:170px;cursor:pointer;}
       .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .soc-person .pe-sub{font-size:12.5px;color:var(--faint);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .follow-btn{
@@ -1074,6 +1074,25 @@
         font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
       }
       .follow-btn.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
+      .follow-btn.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
+      .ig-prof-btns button.follow-main.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
+      /* perfil privado: nota de bloqueio e ações de solicitação */
+      .soc-priv-note{margin:26px 14px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.55;}
+      .soc-priv-note .pv-ico{width:42px;height:42px;margin:0 auto 10px;color:var(--gold-l);}
+      .soc-priv-note .pv-ico svg{width:100%;height:100%;display:block;}
+      .soc-priv-note .pv-t{font-family:var(--disp);font-weight:900;font-size:15px;color:var(--ink);letter-spacing:.03em;}
+      .req-btn{flex:0 0 auto;border-radius:10px;font-family:var(--disp);font-weight:800;font-size:12.5px;padding:0 12px;cursor:pointer;min-height:38px;}
+      .req-btn.accept{background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);}
+      .req-btn.decline{background:transparent;color:var(--muted);border:2px solid var(--line);}
+      .notif-row .n-req-actions{display:flex;gap:8px;margin-top:9px;}
+      .notif-row .n-req-actions .req-btn{flex:1;}
+      .priv-opts{display:flex;flex-direction:column;gap:8px;}
+      .priv-opt{
+        text-align:left;background:rgba(12,8,6,.65);border:2px solid var(--line);border-radius:11px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:13.5px;padding:11px 12px;cursor:pointer;min-height:48px;width:100%;
+      }
+      .priv-opt span{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45;}
+      .priv-opt.on{border-color:var(--gold);color:var(--gold-l);}
       /* criar: folha de opções */
       .create-veil{position:absolute;inset:0;background:rgba(0,0,0,.66);z-index:20;display:flex;align-items:flex-end;justify-content:center;}
       .create-sheet{
@@ -2180,6 +2199,10 @@
             localStorage.setItem(LS_SESSION, cloud.email);
             afterLogin(u, true);
           }
+          /* quem já tinha conta local ganha o documento social na
+             nuvem neste login, e quem já tinha recebe o resumo e o
+             ambiente atualizados, para aparecer para todo mundo */
+          cloudPushUser(u);
           cloudPullSocial(true);
           scheduleCloudSync();
         });
@@ -2282,11 +2305,23 @@
         cloud.db.collection("social_profiles").doc(cloud.uid).set({
           name: u.name || "", email: u.email,
           photo: prof.photo || null, bio: prof.bio || "",
+          isPrivate: prof.private ? true : false,
           substance: u.substance || null, startDate: u.startDate || null,
           createdAt: u.createdAt || todayKey(),
           damageLevel: u.damage ? u.damage.level : null,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         }, { merge:true }).catch(function(){});
+      }
+      /* GRAVAÇÃO IMEDIATA DO PERFIL SOCIAL: o documento em
+         social_profiles é o que faz a pessoa existir para a rede
+         inteira, em qualquer ambiente. Ele nasce na hora do cadastro e
+         é regravado a cada login e a cada sincronização, sem depender
+         do temporizador. Conta que já existia só neste aparelho ganha o
+         documento dela no primeiro login com a nuvem no ar. */
+      function cloudPushMineNow(){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        var u = currentUser();
+        if(u && normEmail(u.email) === cloud.email) cloudPushUser(u);
       }
       function scheduleCloudSync(){
         if(!cloud.ready || !cloud.uid || cloud.applying) return;
@@ -2350,6 +2385,32 @@
           post: postId || null, text: text || "", ts: Date.now(), read: false
         }).catch(function(){});
       }
+      /* SOLICITAÇÕES DE SEGUIR (perfil privado): o pedido, o aceite, a
+         recusa e o cancelamento vivem na coleção social_requests, um
+         documento por par de pessoas, para os dois aparelhos enxergarem
+         o mesmo estado. O aceite também grava o par em social_follows,
+         que é de onde os seguidores aceitos são lidos. */
+      function cloudReqDocId(fromEmail, toEmail){
+        var s = function(e){ return String(e || "").replace(/[^a-z0-9]/g, "_"); };
+        return s(fromEmail) + "__" + s(toEmail);
+      }
+      function cloudPushRequest(fromEmail, toEmail, status){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        if(fromEmail !== cloud.email && toEmail !== cloud.email) return;
+        cloud.db.collection("social_requests").doc(cloudReqDocId(fromEmail, toEmail)).set({
+          fromEmail: fromEmail, toEmail: toEmail,
+          fromUid: cloudUidByEmail[fromEmail] || null, toUid: cloudUidByEmail[toEmail] || null,
+          status: status, ts: Date.now()
+        }, { merge:true }).catch(function(){});
+      }
+      function cloudPushFollowPair(fromEmail, toEmail){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        var fu = cloudUidByEmail[fromEmail], tu = cloudUidByEmail[toEmail];
+        if(!fu || !tu) return;
+        cloud.db.collection("social_follows").doc(fu + "_" + tu).set({
+          fromUid: fu, toUid: tu, fromEmail: fromEmail, toEmail: toEmail
+        }, { merge:true }).catch(function(){});
+      }
       /* puxa a rede compartilhada e a lista global de contas e funde
          tudo no cache local, sem apagar nada: perfis viram pessoas na
          aba Amigos, posts de outros aparelhos entram no feed, e a
@@ -2374,10 +2435,22 @@
             var cur = soc.profiles[email] || { photo:null, bio:"" };
             soc.profiles[email] = {
               photo: p.photo || cur.photo || null,
-              bio: (p.bio != null && p.bio !== "") ? p.bio : (cur.bio || "")
+              bio: (p.bio != null && p.bio !== "") ? p.bio : (cur.bio || ""),
+              "private": (p.isPrivate != null ? !!p.isPrivate : !!cur.private)
             };
             var ex = byEmail[email];
-            if(ex){ if(!ex.uid) ex.uid = doc.id; }
+            if(ex){
+              if(!ex.uid) ex.uid = doc.id;
+              /* o espelho local nasce no cadastro, antes do questionário:
+                 o ambiente escolhido depois (o açúcar, por exemplo) e o
+                 resumo da jornada chegam nas puxadas seguintes e precisam
+                 entrar no registro que já existe, senão a pessoa some da
+                 lista do ambiente dela e fica sem o selo certo */
+              if(!ex.substance && p.substance) ex.substance = p.substance;
+              if(!ex.startDate && p.startDate) ex.startDate = p.startDate;
+              if(p.summary) ex.summary = p.summary;
+              if(ex.cloud && p.createdAt) ex.createdAt = p.createdAt;
+            }
             else {
               var mirror = {
                 name: p.name || email.split("@")[0], email: email, passHash: null,
@@ -2409,10 +2482,14 @@
             });
             var byId = {};
             soc.posts.forEach(function(p){ byId[p.id] = p; });
+            /* filtro de entrada da privacidade: publicação de perfil
+               privado que a pessoa não segue nem entra na cópia local */
+            var hiddenPost = function(a){ return a !== me && socIsPrivate(soc, a) && !socIsFollowing(soc, me, a); };
             qs.forEach(function(doc){
               var d = doc.data() || {};
               var email = normEmail(d.authorEmail);
               if(!email) return;
+              if(hiddenPost(email)) return;
               var cloudComments = commentsByPost[doc.id] || [];
               var ex = byId[doc.id];
               if(ex){
@@ -2453,7 +2530,11 @@
             if(byIdS[doc.id]) return;
             var d = doc.data() || {};
             if(!d.authorEmail || !d.img) return;
-            soc.stories.push({ id: doc.id, email: normEmail(d.authorEmail), img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
+            var sAuthor = normEmail(d.authorEmail);
+            /* filtro de entrada da privacidade: story de perfil
+               privado que a pessoa não segue nem entra na cópia local */
+            if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
+            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", ts: d.ts || Date.now() });
           });
           saveSocial(soc);
           cloud.applying = false;
@@ -2469,6 +2550,38 @@
             if(soc.follows[from].indexOf(to) < 0) soc.follows[from].push(to);
           });
           saveSocial(soc);
+          cloud.applying = false;
+        }).catch(function(){ cloud.applying = false; }));
+        /* solicitações: a consulta pede só os documentos em que a
+           pessoa aparece como remetente ou destinatária, nunca a
+           coleção inteira de pedidos da rede */
+        jobs.push(Promise.all([
+          cloud.db.collection("social_requests").where("toEmail", "==", me).limit(250).get(),
+          cloud.db.collection("social_requests").where("fromEmail", "==", me).limit(250).get()
+        ]).then(function(snaps){
+          cloud.applying = true;
+          var soc = loadSocial();
+          var changedR = false;
+          var seenDoc = {};
+          snaps.forEach(function(qs){
+            qs.forEach(function(doc){
+              if(seenDoc[doc.id]) return;
+              seenDoc[doc.id] = 1;
+              var d = doc.data() || {};
+              var from = normEmail(d.fromEmail), to = normEmail(d.toEmail);
+              if(!from || !to) return;
+              if(to !== me && from !== me) return;
+              if(!soc.requests[to]) soc.requests[to] = [];
+              var ix = soc.requests[to].indexOf(from);
+              if(d.status === "pending" && ix < 0){ soc.requests[to].push(from); changedR = true; }
+              if(d.status !== "pending" && ix >= 0){ soc.requests[to].splice(ix, 1); changedR = true; }
+              if(d.status === "accepted"){
+                if(!soc.follows[from]) soc.follows[from] = [];
+                if(soc.follows[from].indexOf(to) < 0){ soc.follows[from].push(to); changedR = true; }
+              }
+            });
+          });
+          if(changedR) saveSocial(soc);
           cloud.applying = false;
         }).catch(function(){ cloud.applying = false; }));
         jobs.push(cloud.db.collection("social_notifications").where("toUid", "==", cloud.uid).limit(80).get().then(function(qs){
@@ -2518,6 +2631,26 @@
           }).catch(function(){ cloud.applying = false; }));
         }
         return Promise.all(jobs).then(function(){
+          /* PRIVACIDADE NA SINCRONIZAÇÃO: o conteúdo de um perfil
+             privado só permanece no aparelho do dono e de seguidores
+             aceitos. Publicações, stories e destaques de quem é
+             privado e a pessoa não segue são descartados da cópia
+             local a cada puxada, e não apenas escondidos na tela. */
+          (function(){
+            var me = normEmail(cloud.email);
+            if(!me) return;
+            var soc = loadSocial();
+            var changed = false;
+            function hidden(a){ return !!a && a !== me && socIsPrivate(soc, a) && !socIsFollowing(soc, me, a); }
+            var np = soc.posts.filter(function(p){ return !hidden(normEmail(p.email)); });
+            if(np.length !== soc.posts.length){ soc.posts = np; changed = true; }
+            var ns = (soc.stories || []).filter(function(s){ return !hidden(normEmail(s.email)); });
+            if(ns.length !== (soc.stories || []).length){ soc.stories = ns; changed = true; }
+            Object.keys(soc.highlights || {}).forEach(function(em){
+              if(hidden(normEmail(em))){ delete soc.highlights[em]; changed = true; }
+            });
+            if(changed) saveSocial(soc);
+          })();
           var veil = $("socialVeil");
           if(veil && !veil.classList.contains("hidden") && typeof socRerender === "function") socRerender();
           syncProfileBtn();
@@ -2526,6 +2659,12 @@
       function cloudSignUp(name, email, pass){
         cloud.auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
           var fbu = cred.user;
+          /* a sessão da nuvem é assumida já no cadastro, sem esperar o
+             ouvinte de autenticação: é isso que libera a gravação do
+             perfil social na mesma hora, e não minutos depois */
+          cloud.uid = fbu.uid;
+          cloud.email = normEmail(fbu.email);
+          if(cloud.email) cloudUidByEmail[cloud.email] = fbu.uid;
           var proceed = function(){
             if(!findUser(email)){
               var users = loadUsers();
@@ -5832,6 +5971,10 @@
           u.startDate = todayKey();
           if(!u.logs) u.logs = {};
         });
+        /* o ambiente escolhido entra no documento social da nuvem na
+           mesma hora, para a pessoa aparecer na rede já com o selo do
+           ambiente dela, no açúcar e em qualquer outro */
+        if(typeof cloudPushMineNow === "function") cloudPushMineNow();
         show("screen-analysis"); renderAnalysis();
       }
 
@@ -5980,7 +6123,7 @@
             if(res && res.user){
               cloudPullUser(res.user).then(function(){
                 var gu = findUser(normEmail(res.user.email));
-                if(gu) startSession(gu);
+                if(gu){ startSession(gu); cloudPushMineNow(); }
                 cloudPullSocial(true);
               });
             }
@@ -6118,7 +6261,8 @@
         star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
         mic: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5A3.5 3.5 0 0 0 12 3a3.5 3.5 0 0 0-3.5 3.5v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11.5h-2z"/></svg>',
         photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="9" cy="9.5" r="1.8"/><path d="m5 19 5.2-5.2 3.3 3.3 2.7-2.7L21 19"/></svg>',
-        playSm: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
+        playSm: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
       };
       var REACT_EXTRA = [
         { id:"forca", lab:"Força", svg:IG.flame },
@@ -6149,6 +6293,7 @@
         if(!s || typeof s !== "object") s = {};
         if(!s.profiles) s.profiles = {};
         if(!s.follows) s.follows = {};
+        if(!s.requests) s.requests = {};
         if(!Array.isArray(s.stories)) s.stories = [];
         if(!Array.isArray(s.posts)) s.posts = [];
         if(!s.highlights) s.highlights = {};
@@ -6218,8 +6363,8 @@
          registro de outra pessoa; marco é sempre conquista; texto
          nunca usa culpa nem vergonha; o que já foi avisado fica
          registrado e nunca se repete. */
-      var SOC_DIRECT = { marcacao:1, comentario:1, seguir:1, apoio:1 };
-      var SOC_WEIGHTS = { marcacao:10, comentario:5, seguir:5, marco:3, destaque:3, topdia:3, post:2, story:2, apoio:1 };
+      var SOC_DIRECT = { marcacao:1, comentario:1, seguir:1, apoio:1, solicitacao:1, aceite:1 };
+      var SOC_WEIGHTS = { marcacao:10, solicitacao:8, comentario:5, seguir:5, marco:3, aceite:3, destaque:3, topdia:3, post:2, story:2, apoio:1 };
       var SOC_AGG_MS = { apoio:15 * 60000, comentario:60 * 60000, seguir:12 * 3600000, post:12 * 3600000, story:12 * 3600000, destaque:12 * 3600000, marcacao:60 * 60000 };
       var SOC_ALGO_CAP = 3;
       var SOC_ALGO_GAP_MS = 4 * 3600000;
@@ -6490,6 +6635,52 @@
       }
       function socFollowing(soc, email){ return soc.follows[email] || []; }
       function socIsFollowing(soc, me, email){ return socFollowing(soc, me).indexOf(email) >= 0; }
+      /* ---------- perfil aberto ou privado ----------
+         ABERTO é o padrão de sempre: seguir é imediato e o conteúdo
+         aparece para toda a rede. PRIVADO muda duas coisas: tocar em
+         seguir vira uma SOLICITAÇÃO pendente, e o conteúdo (publicações,
+         stories e destaques) só aparece para seguidor aceito. Quem não
+         é seguidor aceito vê foto, nome, selo do ambiente e contadores.
+         A aba Amigos continua listando todo mundo, com nome e selo. */
+      function socIsPrivate(soc, email){ var p = soc.profiles[email]; return !!(p && p.private); }
+      function socRequestsTo(soc, email){ return soc.requests[email] || []; }
+      function socHasRequest(soc, from, to){ return socRequestsTo(soc, to).indexOf(from) >= 0; }
+      function socCanSeeContent(soc, viewer, owner){
+        if(!viewer || !owner) return false;
+        if(viewer === owner) return true;
+        if(!socIsPrivate(soc, owner)) return true;
+        return socIsFollowing(soc, viewer, owner);
+      }
+      function socFollowBtnHTML(soc, me, email, main){
+        var cls = main ? "follow-main" : "follow-btn";
+        var esc = socEsc(email);
+        if(socIsFollowing(soc, me, email)) return '<button type="button" class="' + cls + ' following" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Seguindo" : "SEGUINDO") + '</button>';
+        if(socHasRequest(soc, me, email)) return '<button type="button" class="' + cls + ' pending" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Solicitado" : "SOLICITADO") + '</button>';
+        return '<button type="button" class="' + cls + '" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Seguir" : "SEGUIR") + '</button>';
+      }
+      function socAcceptRequest(soc, me, requester){
+        var list = (soc.requests[me] || []).slice();
+        var ix = list.indexOf(requester);
+        if(ix < 0) return false;
+        list.splice(ix, 1);
+        soc.requests[me] = list;
+        if(!soc.follows[requester]) soc.follows[requester] = [];
+        if(soc.follows[requester].indexOf(me) < 0) soc.follows[requester].push(me);
+        socNotify(soc, requester, "aceite", me, null, "");
+        if(typeof cloudPushRequest === "function") cloudPushRequest(requester, me, "accepted");
+        if(typeof cloudPushFollowPair === "function") cloudPushFollowPair(requester, me);
+        return true;
+      }
+      function socDeclineRequest(soc, me, requester){
+        var list = (soc.requests[me] || []).slice();
+        var ix = list.indexOf(requester);
+        if(ix < 0) return false;
+        list.splice(ix, 1);
+        soc.requests[me] = list;
+        /* recusar encerra em silêncio: nenhum aviso para quem pediu */
+        if(typeof cloudPushRequest === "function") cloudPushRequest(requester, me, "declined");
+        return true;
+      }
       function socFollowersCount(soc, email){
         var n = 0;
         Object.keys(soc.follows).forEach(function(k){ if(soc.follows[k].indexOf(email) >= 0) n++; });
@@ -6568,7 +6759,10 @@
         return recency + aff + followBoost + eng - minePenalty;
       }
       function socFeedPosts(soc, me){
-        var scored = soc.posts.map(function(p){ return { p: p, s: socPostScore(soc, me, p) }; });
+        /* privacidade: publicação de perfil privado só entra no feed,
+           no explorar e nos áudios de quem é seguidor aceito do autor */
+        var scored = soc.posts.filter(function(p){ return socCanSeeContent(soc, me, p.email); })
+          .map(function(p){ return { p: p, s: socPostScore(soc, me, p) }; });
         /* diversidade: no mesmo dia, só a melhor publicação de cada
            autor fica com a força cheia; as repetidas do mesmo autor
            valem metade, para o feed respirar com vozes diferentes */
@@ -6635,7 +6829,7 @@
       }
       function openSocial(){
         var me = currentUser(); if(!me) return;
-        if(typeof cloudPullSocial === "function") cloudPullSocial(false);
+        if(typeof cloudPullSocial === "function") cloudPullSocial(true);
         socEngineTick();
         socProfileEmail = me.email;
         socProfileTab = "grid";
@@ -6657,7 +6851,14 @@
       }
       function socGoFeed(){ renderSocFeed(); socShowView("feed", "DANTE"); }
       function socGoExplore(){ renderSocExplore(); socShowView("explore", "Explorar"); }
-      function socGoPeople(){ renderSocPeople(); socShowView("people", "Amigos"); }
+      function socGoPeople(){
+        renderSocPeople();
+        socShowView("people", "Amigos");
+        /* a lista de pessoas lê da nuvem: abrir a aba puxa os perfis
+           sociais de todo mundo, de todos os ambientes, e a tela se
+           redesenha sozinha quando a puxada termina */
+        if(typeof cloudPullSocial === "function") cloudPullSocial(false);
+      }
       function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios"); }
       function socGoProfile(email){
         var me = currentUser(); if(!me) return;
@@ -6679,6 +6880,8 @@
           return "<b>" + socEsc(nome) + "</b> comentou na sua publicação" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
         }
         if(n.type === "seguir") return quem + (extra > 0 ? " começaram" : " começou") + " a seguir você.";
+        if(n.type === "solicitacao") return "<b>" + socEsc(nome) + "</b> pediu para seguir você.";
+        if(n.type === "aceite") return "<b>" + socEsc(nome) + "</b> aceitou a sua solicitação. Agora você segue este perfil.";
         if(n.type === "marcacao") return "<b>" + socEsc(nome) + "</b> marcou você em uma publicação.";
         if(n.type === "post") return quem + (extra > 0 ? " publicaram" : " publicou") + " algo novo.";
         if(n.type === "story") return "<b>" + socEsc(nome) + "</b> publicou um story novo.";
@@ -6701,7 +6904,7 @@
         var unread = list.filter(function(n){ return !n.read; });
         var lastSeen = soc.lastSeen[me.email] || 0;
         if(unread.length && lastSeen && (Date.now() - lastSeen) >= 8 * 3600000 && soc.awayDay[me.email] !== todayKey()){
-          var rank = { marcacao:0, comentario:1, marco:2, post:3, story:3, destaque:3, apoio:4, seguir:5, topdia:2 };
+          var rank = { solicitacao:0, marcacao:0, comentario:1, marco:2, aceite:2, post:3, story:3, destaque:3, apoio:4, seguir:5, topdia:2 };
           var prio = unread.slice().sort(function(a, b){
             var ra = rank[a.type] != null ? rank[a.type] : 6, rb = rank[b.type] != null ? rank[b.type] : 6;
             if(ra !== rb) return ra - rb;
@@ -6715,9 +6918,20 @@
         soc.lastSeen[me.email] = Date.now();
         saveSocial(soc);
         if(!list.length){
-          h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, começar a te seguir ou publicar algo novo, aparece aqui.</div>';
+          h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, começar a te seguir, pedir para seguir você ou publicar algo novo, aparece aqui.</div>';
         } else {
           h = list.map(function(n){
+            /* solicitação de seguir pendente: os botões de aceitar e
+               recusar moram na própria notificação, sem sair da central */
+            if(n.type === "solicitacao" && socHasRequest(soc, n.actor, me.email)){
+              return '<div class="notif-row' + (n.read ? "" : " unread") + '">'
+                + socAvatarHTML(soc, n.actor, "sm")
+                + '<span class="n-txt">' + socNotifText(n) + '<span class="n-time">' + socTimeAgo(n.ts) + '</span>'
+                + '<span class="n-req-actions"><button type="button" class="req-btn accept" data-act="req-accept" data-email="' + socEsc(n.actor) + '">ACEITAR</button>'
+                + '<button type="button" class="req-btn decline" data-act="req-decline" data-email="' + socEsc(n.actor) + '">RECUSAR</button></span></span>'
+                + (n.read ? "" : '<span class="n-dot"></span>')
+                + '</div>';
+            }
             return '<button type="button" class="notif-row' + (n.read ? "" : " unread") + '" data-act="notif-open" data-ntype="' + n.type + '" data-post="' + (n.post || "") + '" data-actor="' + socEsc(n.actor) + '">'
               + socAvatarHTML(soc, n.actor, "sm")
               + '<span class="n-txt">' + socNotifText(n) + '<span class="n-time">' + socTimeAgo(n.ts) + '</span></span>'
@@ -6818,6 +7032,7 @@
       function socStoriesRowHTML(soc, me){
         var groups = [], seen = {};
         soc.stories.slice().sort(function(a, b){ return b.ts - a.ts; }).forEach(function(st){
+          if(!socCanSeeContent(soc, me, st.email)) return;
           if(socActiveStories(soc, st.email).length && !seen[st.email]){ seen[st.email] = true; groups.push(st.email); }
         });
         groups.sort(function(a, b){
@@ -6847,7 +7062,7 @@
            apoiado do dia e o marco de alguém que a pessoa segue */
         var h = "";
         var top = socTopPostToday(soc);
-        if(top){
+        if(top && socCanSeeContent(soc, me.email, top.post.email)){
           h += '<div class="soc-feed-card"><div class="fc-t">' + IG.star + ' MAIS APOIADO DO DIA</div>'
             + '<div class="fc-b">' + (top.post.email === me.email
               ? 'A <b>sua publicação</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.'
@@ -6954,14 +7169,13 @@
           + " · " + j.streak + (sugarU
             ? (j.streak === 1 ? " dia sem açúcar" : " dias sem açúcar")
             : (j.streak === 1 ? " dia limpo" : " dias limpos"));
-        var following = socIsFollowing(soc, me, u.email);
         var h = '<div class="soc-person">'
           + '<span data-act="open-user" data-email="' + socEsc(u.email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, u.email, "") + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(u.email) + '"><div class="pe-name">' + socEsc(u.name) + '</div>'
           + '<div class="pe-sub">' + socEsc(sub) + '</div></div>'
           + socBadgeHTML(u);
         if(u.email !== me){
-          h += '<button type="button" class="follow-btn' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(u.email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button>';
+          h += socFollowBtnHTML(soc, me, u.email, false);
         }
         h += '</div>';
         return h;
@@ -7028,7 +7242,6 @@
       function socPersonRowHTML(soc, me, email){
         var u = userByEmail(email);
         var prof = socProfile(soc, email);
-        var following = socIsFollowing(soc, me, email);
         var sub = prof.bio ? prof.bio : (u ? "Entrou no DANTE " + socTimeAgo(new Date((u.createdAt || todayKey()) + "T12:00:00").getTime()) : "");
         var h = '<div class="soc-person">'
           + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
@@ -7036,7 +7249,7 @@
           + '<div class="pe-sub">' + socEsc(sub) + '</div></div>';
         if(u) h += socBadgeHTML(u);
         if(email !== me){
-          h += '<button type="button" class="follow-btn' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "SEGUINDO" : "SEGUIR") + '</button>';
+          h += socFollowBtnHTML(soc, me, email, false);
         }
         h += '</div>';
         return h;
@@ -7086,10 +7299,14 @@
         var mine = email === me.email;
         var posts = socPostsOf(soc, email).slice().sort(function(a, b){ return b.ts - a.ts; });
         var following = socIsFollowing(soc, me.email, email);
+        var canSee = socCanSeeContent(soc, me.email, email);
+        var avatarAct = mine
+          ? (socActiveStories(soc, email).length ? "open-story" : "change-photo")
+          : (canSee ? "open-story" : "priv-locked");
         var j = u ? journey(u) : null;
         var h = '<div class="ig-prof">';
         h += '<div class="ig-prof-top">'
-          + '<button type="button" class="ig-avatar-btn" data-act="' + (socActiveStories(soc, email).length ? "open-story" : (mine ? "change-photo" : "open-story")) + '" data-email="' + socEsc(email) + '" aria-label="' + (socActiveStories(soc, email).length ? "Assistir ao story de " : "Foto de ") + socEsc(socName(email)) + '">'
+          + '<button type="button" class="ig-avatar-btn" data-act="' + avatarAct + '" data-email="' + socEsc(email) + '" aria-label="' + (socActiveStories(soc, email).length && canSee ? "Assistir ao story de " : "Foto de ") + socEsc(socName(email)) + '">'
           + socRingAvatarHTML(soc, email, "big") + '</button>'
           + '<div class="ig-counters">'
           + '<span class="ig-counter static"><span class="sc-num">' + posts.length + '</span><span class="sc-lab">publicações</span></span>'
@@ -7097,7 +7314,7 @@
           + '<button type="button" class="ig-counter" data-act="open-list" data-kind="following" data-email="' + socEsc(email) + '"><span class="sc-num">' + socFollowing(soc, email).length + '</span><span class="sc-lab">seguindo</span></button>'
           + '</div></div>';
         h += '<div class="ig-name">' + socEsc(socName(email)) + '</div>';
-        h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : (mine ? '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>' : '<span class="bio-hint">Ainda sem apresentação.</span>')) + '</div>';
+        if(canSee) h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : (mine ? '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>' : '<span class="bio-hint">Ainda sem apresentação.</span>')) + '</div>';
         if(u && j) h += '<div class="ig-badge-row">' + socBadgeHTML(u) + '<span class="ig-badge-note">' + j.streak + (isSugarUser(u) ? (j.streak === 1 ? " dia sem açúcar" : " dias sem açúcar") : (j.streak === 1 ? " dia limpo" : " dias limpos")) + ' · ' + (j.totalDays + 1) + (j.totalDays === 0 ? " dia no DANTE" : " dias no DANTE") + '</span></div>';
         if(mine){
           h += '<div class="ig-prof-btns">'
@@ -7111,7 +7328,7 @@
             + '</div>';
         } else {
           h += '<div class="ig-prof-btns">'
-            + '<button type="button" class="follow-main' + (following ? " following" : "") + '" data-act="toggle-follow" data-email="' + socEsc(email) + '">' + (following ? "Seguindo" : "Seguir") + '</button>'
+            + socFollowBtnHTML(soc, me.email, email, true)
             + '<button type="button" data-act="share-profile" data-email="' + socEsc(email) + '">Compartilhar perfil</button>'
             + '</div>';
         }
@@ -7122,7 +7339,12 @@
             + '<div class="field" style="margin:0;"><label for="socBioInput">Bio</label>'
             + '<textarea id="socBioInput" maxlength="150" rows="3" placeholder="Conte quem você é e onde está na jornada">' + socEsc(prof.bio || "") + '</textarea></div>'
             + '<div class="soc-actions" style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="btn btn-ghost btn-sm" style="flex:1;" data-act="change-photo">TROCAR FOTO</button>'
-            + '<button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="save-profile">SALVAR</button></div></div>';
+            + '<button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="save-profile">SALVAR</button></div>'
+            + '<div class="field" style="margin:14px 0 0;"><label>Privacidade do perfil</label>'
+            + '<div class="priv-opts">'
+            + '<button type="button" class="priv-opt' + (prof.private ? "" : " on") + '" data-act="set-privacy" data-mode="open">PERFIL ABERTO<span>Suas publicações aparecem para toda a rede e seguir você é imediato.</span></button>'
+            + '<button type="button" class="priv-opt' + (prof.private ? " on" : "") + '" data-act="set-privacy" data-mode="private">PERFIL PRIVADO<span>Só vê suas publicações, stories e destaques quem você aceitar como seguidor.</span></button>'
+            + '</div></div></div>';
         }
         if(socPendingPostImg && mine){
           h += '<div class="soc-composer"><h4>NOVA PUBLICAÇÃO</h4>'
@@ -7133,6 +7355,22 @@
             + '<div class="cp-msg hidden" id="socPostMsg"></div></div>';
         }
         if(socAudioOpen && mine) h += socAudioComposerHTML();
+        /* solicitações pendentes: área própria no perfil de quem recebe */
+        if(mine){
+          var myReqs = socRequestsTo(soc, me.email);
+          if(myReqs.length){
+            h += '<div class="soc-sec-title">SOLICITAÇÕES PARA SEGUIR · ' + myReqs.length + '</div>';
+            myReqs.forEach(function(r){
+              h += '<div class="soc-person">' + socAvatarHTML(soc, r, "")
+                + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(r) + '"><div class="pe-name">' + socEsc(socName(r)) + '</div>'
+                + '<div class="pe-sub">Pediu para seguir você</div></div>'
+                + '<span style="display:flex;gap:8px;flex:0 0 auto;"><button type="button" class="req-btn accept" data-act="req-accept" data-email="' + socEsc(r) + '">ACEITAR</button>'
+                + '<button type="button" class="req-btn decline" data-act="req-decline" data-email="' + socEsc(r) + '">RECUSAR</button></span>'
+                + '</div>';
+            });
+          }
+        }
+        if(canSee){
         /* destaques */
         var hls = socHighlightsOf(soc, email);
         h += '<div class="ig-highs">';
@@ -7165,6 +7403,12 @@
             .sort(function(a, b){ return b.ts - a.ts; });
           if(!tagged.length) h += '<div class="soc-empty flat">Quando alguém marcar ' + (mine ? "você" : "esta pessoa") + ' em uma publicação, ela aparece aqui.</div>';
           else h += tagged.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        }
+        } else {
+          /* perfil privado para quem não é seguidor aceito: só foto,
+             nome, selo do ambiente e contadores, sem conteúdo algum */
+          h += '<div class="soc-priv-note"><div class="pv-ico">' + IG.lock + '</div><div class="pv-t">ESTE PERFIL É PRIVADO</div>'
+            + '<p style="margin:6px 0 0;">Envie uma solicitação para acompanhar as publicações, os stories e os destaques desta pessoa.</p></div>';
         }
         if(mine) h += socAdmHTML(soc, me);
         $("socProfileView").innerHTML = h;
@@ -7255,6 +7499,8 @@
       }
       function openHighlight(email, hlId){
         var soc = loadSocial();
+        var meHl = currentUser();
+        if(meHl && !socCanSeeContent(soc, meHl.email, email)){ socToast("Perfil privado. Envie uma solicitação para ver os destaques."); return; }
         var hl = socHighlightsOf(soc, email).filter(function(x){ return x.id === hlId; })[0];
         if(!hl) return;
         var byId = {};
@@ -7272,6 +7518,8 @@
       /* ---------- stories ---------- */
       function openStoryViewer(email){
         var soc = loadSocial();
+        var meSv = currentUser();
+        if(meSv && !socCanSeeContent(soc, meSv.email, email)){ socToast("Perfil privado. Envie uma solicitação para ver os stories."); return; }
         storyQueue = socActiveStories(soc, email);
         if(!storyQueue.length) return;
         storyIdx = 0;
@@ -7436,6 +7684,13 @@
         for(var i = 0; i < soc.posts.length; i++) if(soc.posts[i].id === id) return soc.posts[i];
         return null;
       }
+      function socAfterReqChange(){
+        /* aceitar ou recusar pode acontecer na central de notificações
+           ou no próprio perfil: redesenha a tela que estiver aberta */
+        if(!$("socNotifView").classList.contains("hidden")) renderSocNotifs();
+        else socRerender();
+        updateChatBadge();
+      }
       function socRerender(){
         if(!$("socProfileView").classList.contains("hidden")) renderSocProfile(socProfileEmail || currentUser().email);
         else if(!$("socFeedView").classList.contains("hidden")) renderSocFeed();
@@ -7588,12 +7843,75 @@
         if(act === "toggle-follow"){
           var target3 = el.getAttribute("data-email");
           var soc4 = loadSocial();
-          var list = socFollowing(soc4, me.email).slice();
-          var ix3 = list.indexOf(target3);
-          if(ix3 >= 0) list.splice(ix3, 1);
-          else { list.push(target3); socLearn(soc4, me.email, target3, "seguir"); socNotify(soc4, target3, "seguir", me.email, null, ""); }
-          soc4.follows[me.email] = list;
+          /* já segue: tocar de novo deixa de seguir, como sempre */
+          if(socIsFollowing(soc4, me.email, target3)){
+            var list = socFollowing(soc4, me.email).slice();
+            list.splice(list.indexOf(target3), 1);
+            soc4.follows[me.email] = list;
+            if(saveSocial(soc4)) socRerender();
+            return;
+          }
+          /* solicitação pendente: tocar de novo cancela o pedido */
+          if(socHasRequest(soc4, me.email, target3)){
+            var rl = (soc4.requests[target3] || []).slice();
+            rl.splice(rl.indexOf(me.email), 1);
+            soc4.requests[target3] = rl;
+            if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "cancelled");
+            if(saveSocial(soc4)){ socRerender(); socToast("Solicitação cancelada."); }
+            return;
+          }
+          /* perfil privado: seguir vira solicitação, com aviso de
+             prioridade alta para a pessoa dona do perfil */
+          if(socIsPrivate(soc4, target3)){
+            if(!soc4.requests[target3]) soc4.requests[target3] = [];
+            soc4.requests[target3].push(me.email);
+            socNotify(soc4, target3, "solicitacao", me.email, null, "");
+            if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
+            if(saveSocial(soc4)){ socRerender(); socToast("Solicitação enviada. Quando a pessoa aceitar, você passa a seguir o perfil."); }
+            return;
+          }
+          /* perfil aberto: seguir é imediato, como sempre foi */
+          var list2 = socFollowing(soc4, me.email).slice();
+          list2.push(target3);
+          socLearn(soc4, me.email, target3, "seguir");
+          socNotify(soc4, target3, "seguir", me.email, null, "");
+          soc4.follows[me.email] = list2;
           if(saveSocial(soc4)) socRerender();
+          return;
+        }
+        if(act === "req-accept"){
+          var reqFrom = el.getAttribute("data-email");
+          var socR = loadSocial();
+          if(socAcceptRequest(socR, me.email, reqFrom) && saveSocial(socR)){
+            socAfterReqChange();
+            socToast(socName(reqFrom) + " agora segue você.");
+          }
+          return;
+        }
+        if(act === "req-decline"){
+          var reqFrom2 = el.getAttribute("data-email");
+          var socR2 = loadSocial();
+          if(socDeclineRequest(socR2, me.email, reqFrom2) && saveSocial(socR2)){
+            socAfterReqChange();
+            socToast("Solicitação encerrada.");
+          }
+          return;
+        }
+        if(act === "set-privacy"){
+          var pMode = el.getAttribute("data-mode");
+          var socP = loadSocial();
+          if(!socP.profiles[me.email]) socP.profiles[me.email] = { photo:null, bio:"" };
+          socP.profiles[me.email].private = pMode === "private";
+          if(saveSocial(socP)){
+            renderSocProfile(me.email);
+            socToast(pMode === "private"
+              ? "Perfil privado. Só quem você aceitar vê suas publicações, stories e destaques."
+              : "Perfil aberto. Todo mundo pode ver suas publicações e seguir você.");
+          }
+          return;
+        }
+        if(act === "priv-locked"){
+          socToast("Perfil privado. Envie uma solicitação para ver o conteúdo.");
           return;
         }
         if(act === "react"){
