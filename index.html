@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.44" />
+    <meta name="dante-build" content="20261218.45" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2213,8 +2213,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ0In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ0In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ1In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ1In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3123,9 +3123,11 @@
         }, { merge:true }).catch(function(){});
       }
       /* puxa a rede compartilhada e a lista global de contas e funde
-         tudo no cache local, sem apagar nada: perfis viram pessoas na
-         aba Amigos, posts de outros aparelhos entram no feed, e a
-         administração da conta dona enxerga todo mundo */
+         tudo no cache local: perfis viram pessoas na aba Amigos,
+         posts de outros aparelhos entram no feed, e a administração
+         da conta dona enxerga todo mundo. A única remoção é o
+         ESPELHO DA NUVEM da leitura de perfis (build .45): quem não
+         está mais em social_profiles sai da cópia local */
       function cloudPullSocial(force){
         if(!cloud.ready || !cloud.db || !cloud.uid) return Promise.resolve();
         if(!force && Date.now() - cloud.lastPull < 20000) return Promise.resolve();
@@ -3178,6 +3180,84 @@
               byEmail[email] = mirror;
             }
           });
+          /* ESPELHO DA NUVEM (build .45): a lista de pessoas deste
+             aparelho é um reflexo da coleção social_profiles. Esta
+             reconciliação roda SÓ aqui dentro, depois de uma leitura
+             da nuvem concluída com sucesso: no erro, o .catch desta
+             leitura não apaga nada, e sem nuvem esta função nem roda.
+             Quem está na cópia local e NÃO veio nesta leitura some
+             da cópia local: perfil social, publicações, stories,
+             destaques, relações de seguir, pedidos e salvos dela — e
+             some de Amigos, da busca, das sugestões e dos contadores,
+             que nascem dessas mesmas estruturas. PROTEÇÕES: nunca
+             sai a conta logada (me), nunca sai a conta da sessão
+             neste aparelho, e nunca sai um registro com dados de
+             conta guardados neste aparelho (senha, questionário,
+             registros diários ou conversa): esses dados nunca são
+             copiados para um espelho de nuvem, então quem os tem é
+             uma conta de verdade deste aparelho, com a subida do
+             perfil ainda por confirmar, e não um espelho velho. */
+          (function(){
+            var inCloud = {};
+            qs.forEach(function(doc){
+              var pp = doc.data() || {};
+              var em = normEmail(pp.email);
+              if(em) inCloud[em] = 1;
+            });
+            var sessionEmail = "";
+            try { sessionEmail = normEmail(localStorage.getItem(LS_SESSION)); } catch(e){}
+            function hasLocalAccountData(u){
+              if(!u) return false;
+              if(u.passHash) return true;
+              if(u.quiz) return true;
+              if(u.logs && Object.keys(u.logs).length) return true;
+              if(u.chat && u.chat.length) return true;
+              return false;
+            }
+            var gone = {};
+            users.forEach(function(u){
+              var em = normEmail(u && u.email);
+              if(!em || inCloud[em]) return;
+              if(em === me || em === sessionEmail) return;
+              if(hasLocalAccountData(u)) return;
+              gone[em] = 1;
+            });
+            Object.keys(soc.profiles || {}).forEach(function(em0){
+              var em = normEmail(em0);
+              if(!em || inCloud[em] || gone[em]) return;
+              if(em === me || em === sessionEmail) return;
+              if(!byEmail[em]) gone[em] = 1;
+            });
+            var goneList = Object.keys(gone);
+            if(!goneList.length) return;
+            users = users.filter(function(u){ return !gone[normEmail(u && u.email)]; });
+            goneList.forEach(function(em){
+              delete soc.profiles[em];
+              delete cloudUidByEmail[em];
+              delete soc.highlights[em];
+              delete soc.follows[em];
+              delete soc.requests[em];
+              delete soc.saves[em];
+              delete soc.notifs[em];
+              Object.keys(soc.follows || {}).forEach(function(k){
+                var ix = soc.follows[k].indexOf(em);
+                if(ix >= 0) soc.follows[k].splice(ix, 1);
+              });
+              Object.keys(soc.requests || {}).forEach(function(k){
+                var ix = soc.requests[k].indexOf(em);
+                if(ix >= 0) soc.requests[k].splice(ix, 1);
+              });
+              Object.keys(soc.dismissed || {}).forEach(function(k){
+                soc.dismissed[k] = soc.dismissed[k].filter(function(x){ return normEmail(x && x.email) !== em; });
+              });
+              Object.keys(soc.unfollowed || {}).forEach(function(k){
+                var uf = soc.unfollowed[k];
+                if(uf && uf[em] != null) delete uf[em];
+              });
+            });
+            soc.posts = (soc.posts || []).filter(function(p){ return !gone[normEmail(p && p.email)]; });
+            soc.stories = (soc.stories || []).filter(function(s){ return !gone[normEmail(s && s.email)]; });
+          })();
           saveSocial(soc);
           saveUsers(users);
           cloud.applying = false;
