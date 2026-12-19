@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.45" />
+    <meta name="dante-build" content="20261218.46" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2028,10 +2028,10 @@
     <div id="admCodeModal" class="modal-veil hidden">
       <div class="modal fade-in">
         <h2>PAINEL DO ADMINISTRADOR</h2>
-        <p id="admCodeText">Defina um código de ADM. Ele protege a lista de usuários cadastrados neste aparelho, o painel só abre com ele.</p>
+        <p id="admCodeText">Digite o código de ADM para abrir o painel. Ele protege a lista de usuários cadastrados neste aparelho.</p>
         <div id="admCodeError" class="form-err hidden"></div>
         <div class="field">
-          <label for="admCodeInput" id="admCodeLabel">Criar código (mín. 4 caracteres)</label>
+          <label for="admCodeInput" id="admCodeLabel">Código de ADM</label>
           <input id="admCodeInput" type="password" inputmode="text" placeholder="••••" autocomplete="off" />
         </div>
         <div class="field hidden" id="admCodeConfirmField">
@@ -2166,6 +2166,15 @@
       "use strict";
       var $ = function(id){ return document.getElementById(id); };
       var ADMIN_EMAIL = "olourenco1m@gmail.com";
+      /* Código do painel ADM: vale SOMENTE para a conta administradora
+         e em qualquer aparelho onde ela entrar. Fica guardado aqui só
+         como resumo (hash) do código definido pelo dono da conta, nos
+         dois formatos que a função hashStr produz (SHA-256 e o resumo
+         reserva sem WebCrypto). Ele substitui qualquer código que um
+         aparelho tenha gravado antes em LS_ADM, que não é mais lido
+         nem gravado. O código em si não aparece em nenhuma tela. */
+      var ADM_CODE_HASH = "32f18570b7f2768972f701220532df81275ff83b39bdce359d15bc18930afadc";
+      var ADM_CODE_HASH_FB = "8ee9b8fe01977ea";
       var LS_USERS = "dante_users_v1", LS_SESSION = "dante_session_v1", LS_ADM = "dante_adm_code_v1";
 
       /* ================= atualização automática =================
@@ -2213,8 +2222,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ1In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ1In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ2In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ2In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -7160,12 +7169,12 @@
       function openAdmFlow(){
         var user = currentUser();
         if(!user || user.email !== ADMIN_EMAIL) return;
-        var has = !!localStorage.getItem(LS_ADM);
-        $("admCodeText").textContent = has
-          ? "Digite o código de ADM para abrir o painel. Ele protege a lista de usuários cadastrados neste aparelho."
-          : "Primeiro acesso: defina um código de ADM. Ele protege a lista de usuários cadastrados neste aparelho, o painel só abre com ele.";
-        $("admCodeLabel").textContent = has ? "Código de ADM" : "Criar código (mín. 4 caracteres)";
-        $("admCodeConfirmField").classList.toggle("hidden", has);
+        /* Qualquer código antigo gravado neste aparelho é descartado:
+           só vale o código fixo da conta administradora. */
+        try { localStorage.removeItem(LS_ADM); } catch(e){}
+        $("admCodeText").textContent = "Digite o código de ADM para abrir o painel. Ele protege a lista de usuários cadastrados neste aparelho.";
+        $("admCodeLabel").textContent = "Código de ADM";
+        $("admCodeConfirmField").classList.add("hidden");
         $("admCodeInput").value = ""; $("admCodeConfirm").value = "";
         $("admCodeError").classList.add("hidden");
         $("admCodeModal").classList.remove("hidden");
@@ -7173,21 +7182,13 @@
       $("appLogo").addEventListener("click", openAdmFlow);
       $("admCodeCancel").addEventListener("click", function(){ $("admCodeModal").classList.add("hidden"); });
       $("admCodeOk").addEventListener("click", function(){
-        var code = $("admCodeInput").value, err = $("admCodeError");
-        var stored = localStorage.getItem(LS_ADM);
-        if(!stored){
-          if(code.length < 4){ err.textContent = "O código precisa de pelo menos 4 caracteres."; err.classList.remove("hidden"); return; }
-          if(code !== $("admCodeConfirm").value){ err.textContent = "Os dois códigos não batem. Digite de novo."; err.classList.remove("hidden"); return; }
-          hashStr("adm:"+code).then(function(h){
-            localStorage.setItem(LS_ADM, h);
-            $("admCodeModal").classList.add("hidden"); renderAdm();
-          });
-        } else {
-          hashStr("adm:"+code).then(function(h){
-            if(h !== stored){ err.textContent = "Código incorreto."; err.classList.remove("hidden"); return; }
-            $("admCodeModal").classList.add("hidden"); renderAdm();
-          });
-        }
+        var user = currentUser();
+        if(!user || user.email !== ADMIN_EMAIL){ $("admCodeModal").classList.add("hidden"); return; }
+        var code = $("admCodeInput").value.trim(), err = $("admCodeError");
+        hashStr("adm:"+code).then(function(h){
+          if(h !== ADM_CODE_HASH && h !== ADM_CODE_HASH_FB){ err.textContent = "Código incorreto."; err.classList.remove("hidden"); return; }
+          $("admCodeModal").classList.add("hidden"); renderAdm();
+        });
       });
       function renderAdm(){
         var users = loadUsers();
