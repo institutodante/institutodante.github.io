@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.46" />
+    <meta name="dante-build" content="20261218.47" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -137,7 +137,51 @@
       .btn-sm{min-height:40px;font-size:14px;padding:8px 12px;width:auto;}
 
       /* ---------- login / capa ---------- */
-      #screen-login{min-height:100dvh;display:flex;flex-direction:column;}
+      #screen-login{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate;}
+      /* Conteúdo do login sempre ACIMA da marca d'água de palavras */
+      #screen-login>.login-hero,#screen-login>.wrap{position:relative;z-index:1;}
+      /* ---------- marca d'água de palavras: SOMENTE no login ----------
+         Camada atrás de tudo na tela de entrada: inúmeras palavras de
+         impacto contra o vício (qualquer vício) em fileiras diagonais a
+         45 graus, fluindo sem parar da direita para a esquerda em loop
+         perfeito. Tons de bronze e vinho bem suaves sobre o fundo, sutis
+         como marca d'água mas legíveis para quem parar para ler.
+         Tipografia limpa e corporativa do app (Nunito), sem hífens.
+         A camada NUNCA recebe toque (pointer-events none) e some junto
+         com a tela de login: fora dela, não existe em lugar nenhum. */
+      .login-wm{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+      .login-wm-plane{
+        position:absolute;top:50%;left:50%;width:260vmax;height:260vmax;
+        transform:translate(-50%,-50%) rotate(-45deg);
+        display:flex;flex-direction:column;justify-content:space-around;
+      }
+      .login-wm-row{white-space:nowrap;}
+      .login-wm-track{
+        display:flex;width:max-content;will-change:transform;
+        animation:loginWmScroll 74s linear infinite;
+      }
+      .login-wm-seq{display:flex;align-items:center;flex:0 0 auto;}
+      .login-wm-seq span{
+        font-family:var(--disp);font-weight:900;text-transform:uppercase;white-space:nowrap;
+        letter-spacing:.16em;font-size:clamp(19px,5.6vw,27px);line-height:1;padding:0 30px;
+        color:rgba(217,164,65,.15);
+      }
+      .login-wm-seq span::after{content:"·";margin-left:60px;color:rgba(240,205,126,.10);}
+      .login-wm-row.wine .login-wm-seq span{color:rgba(215,38,61,.14);}
+      .login-wm-row.wine .login-wm-seq span::after{color:rgba(242,177,52,.08);}
+      .login-wm-row.soft .login-wm-seq span{color:rgba(240,205,126,.10);}
+      .login-wm-row:nth-child(1) .login-wm-track{animation-duration:68s;animation-delay:-14s;}
+      .login-wm-row:nth-child(2) .login-wm-track{animation-duration:84s;animation-delay:-40s;}
+      .login-wm-row:nth-child(3) .login-wm-track{animation-duration:76s;animation-delay:-8s;}
+      .login-wm-row:nth-child(4) .login-wm-track{animation-duration:92s;animation-delay:-55s;}
+      .login-wm-row:nth-child(5) .login-wm-track{animation-duration:70s;animation-delay:-26s;}
+      .login-wm-row:nth-child(6) .login-wm-track{animation-duration:88s;animation-delay:-63s;}
+      .login-wm-row:nth-child(7) .login-wm-track{animation-duration:74s;animation-delay:-33s;}
+      .login-wm-row:nth-child(8) .login-wm-track{animation-duration:96s;animation-delay:-71s;}
+      .login-wm-row:nth-child(9) .login-wm-track{animation-duration:72s;animation-delay:-19s;}
+      .login-wm-row:nth-child(10) .login-wm-track{animation-duration:86s;animation-delay:-48s;}
+      @keyframes loginWmScroll{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
+      @media (prefers-reduced-motion: reduce){.login-wm-track{animation:none;}}
       .login-hero{position:relative;padding:22px 16px 2px;text-align:center;overflow:hidden;}
       .cover-brand{font-family:var(--disp);font-weight:900;font-size:14px;color:var(--ink);letter-spacing:.42em;margin:0 0 14px;text-shadow:0 2px 12px rgba(122,14,30,.6);}
       /* Moldura da capa: a placa do símbolo oficial do DANTE inteira e
@@ -1594,6 +1638,20 @@
 
     <!-- ================= LOGIN ================= -->
     <section id="screen-login">
+      <div class="login-wm" aria-hidden="true">
+        <div class="login-wm-plane">
+        <div class="login-wm-row"><div class="login-wm-track"><div class="login-wm-seq"><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span></div><div class="login-wm-seq"><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span></div></div></div>
+        <div class="login-wm-row wine"><div class="login-wm-track"><div class="login-wm-seq"><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span></div><div class="login-wm-seq"><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span></div></div></div>
+        <div class="login-wm-row soft"><div class="login-wm-track"><div class="login-wm-seq"><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span></div><div class="login-wm-seq"><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span></div></div></div>
+        <div class="login-wm-row wine"><div class="login-wm-track"><div class="login-wm-seq"><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span></div><div class="login-wm-seq"><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span></div></div></div>
+        <div class="login-wm-row"><div class="login-wm-track"><div class="login-wm-seq"><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span></div><div class="login-wm-seq"><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span></div></div></div>
+        <div class="login-wm-row soft"><div class="login-wm-track"><div class="login-wm-seq"><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span></div><div class="login-wm-seq"><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span></div></div></div>
+        <div class="login-wm-row wine"><div class="login-wm-track"><div class="login-wm-seq"><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span></div><div class="login-wm-seq"><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span></div></div></div>
+        <div class="login-wm-row"><div class="login-wm-track"><div class="login-wm-seq"><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span></div><div class="login-wm-seq"><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span></div></div></div>
+        <div class="login-wm-row wine"><div class="login-wm-track"><div class="login-wm-seq"><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span></div><div class="login-wm-seq"><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span></div></div></div>
+        <div class="login-wm-row soft"><div class="login-wm-track"><div class="login-wm-seq"><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span></div><div class="login-wm-seq"><span>UM DIA DE CADA VEZ</span><span>VOCÊ CONSEGUE</span><span>SEM VÍCIO</span><span>MENTE LIVRE</span><span>LIBERDADE</span><span>RECOMEÇO</span><span>CORAGEM</span><span>FORÇA</span><span>CONTROLE</span><span>SUPERAÇÃO</span><span>ESPERANÇA</span><span>SAÚDE</span><span>FOCO</span><span>RESPIRA</span><span>VIDA NOVA</span><span>FUTURO</span><span>FAMÍLIA</span></div></div></div>
+        </div>
+      </div>
       <div class="login-hero">
         <p class="cover-brand">D A N T E</p>
         <div class="cover-frame">
@@ -2222,8 +2280,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ2In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ2In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ3In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjQ3In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
