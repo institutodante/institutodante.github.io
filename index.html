@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.51" />
+    <meta name="dante-build" content="20261218.52" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1675,8 +1675,17 @@
       .adm-user .au-name{font-weight:800;font-size:15px;}
       .adm-user .au-mail{font-size:13px;color:var(--muted);word-break:break-all;}
       .adm-user .au-meta{font-size:12px;color:var(--faint);margin-top:3px;}
-      .soon-row{display:flex;justify-content:space-between;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:11px 13px;margin-top:9px;font-size:14.5px;}
-      .soon-tag{font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;color:var(--gold-l);border:2px solid var(--gold);border-radius:999px;padding:5px 9px;line-height:1.4;white-space:nowrap;}
+      .field textarea{width:100%;background:rgba(12,8,6,.65);border:2px solid var(--line);color:var(--ink);font-size:16px;padding:11px 13px;outline:none;border-radius:10px;font-family:inherit;line-height:1.5;resize:vertical;}
+      .field textarea:focus{border-color:var(--gold);}
+      .adm-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;}
+      .adm-stat{border:2px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);padding:11px 13px;}
+      .adm-stat .as-num{font-family:var(--disp);font-weight:900;font-size:25px;color:var(--gold-l);line-height:1.15;}
+      .adm-stat .as-lab{font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px;}
+      .adm-bc-item{border:2px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);padding:11px 13px;margin-top:9px;}
+      .adm-bc-item .bc-title{font-weight:800;font-size:14.5px;}
+      .adm-bc-item .bc-date{font-size:12px;color:var(--faint);margin-top:1px;}
+      .adm-bc-item .bc-text{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:4px;white-space:pre-wrap;word-break:break-word;}
+      .b-tag{display:block;width:fit-content;font-family:var(--disp);font-weight:800;font-size:10.5px;letter-spacing:.09em;color:#20140a;background:var(--gold);border-radius:999px;padding:3px 8px;line-height:1.3;margin-bottom:6px;}
 
       /* ---------- aviso de atualização (nova versão publicada) ---------- */
       .update-banner{
@@ -2277,7 +2286,7 @@
     <div id="admCodeModal" class="modal-veil hidden">
       <div class="modal fade-in">
         <h2>PAINEL DO ADMINISTRADOR</h2>
-        <p id="admCodeText">Digite o código de ADM para abrir o painel. Ele protege a lista de usuários cadastrados neste aparelho.</p>
+        <p id="admCodeText">Digite o código de ADM para abrir o painel. Ele protege a lista de contas de todos os aparelhos e as ferramentas da administração.</p>
         <div id="admCodeError" class="form-err hidden"></div>
         <div class="field">
           <label for="admCodeInput" id="admCodeLabel">Código de ADM</label>
@@ -2298,16 +2307,27 @@
     <div id="admModal" class="modal-veil hidden">
       <div class="modal fade-in">
         <h2 style="color:var(--gold-l);">PAINEL ADM · DANTE</h2>
-        <div class="adm-total" id="admTotal">0</div>
-        <div class="adm-total-label">USUÁRIOS CADASTRADOS NESTE APARELHO</div>
-        <p style="margin-top:12px;">Nesta versão publicada no GitHub Pages, cada cadastro fica salvo no navegador do próprio aparelho. A lista abaixo mostra as contas criadas <b>neste</b> aparelho. A lista unificada de todos os usuários chega quando o servidor gratuito do DANTE for ligado, sem mudar o endereço.</p>
+        <div class="adm-total" id="admTotal">…</div>
+        <div class="adm-total-label">CONTAS NO DANTE · TODOS OS APARELHOS</div>
+        <p style="margin-top:12px;">A lista é lida na hora, direto da nuvem do DANTE (Firestore), e junta todas as contas de todos os aparelhos com a jornada de cada pessoa.</p>
+        <div id="admCloudError" class="form-err hidden"></div>
+        <div class="adm-stats" id="admStats"></div>
         <div id="admUserList"></div>
-        <h2 style="margin-top:22px;font-size:14px;">PRÓXIMAS FUNÇÕES</h2>
-        <div class="soon-row"><span>Lista unificada de usuários (todos os aparelhos)</span><span class="soon-tag">EM BREVE</span></div>
-        <div class="soon-row"><span>Estatísticas da jornada dos usuários</span><span class="soon-tag">EM DESENV.</span></div>
-        <div class="soon-row"><span>Avisos e campanhas para usuários</span><span class="soon-tag">EM BREVE</span></div>
-        <div class="soon-row"><span>Login oficial com o Google</span><span class="soon-tag">EM DESENV.</span></div>
+        <h2 style="margin-top:22px;font-size:14px;">AVISOS E CAMPANHAS</h2>
+        <p>Escreva um aviso curto e envie para todo mundo. Ele chega uma única vez, como mensagem do Assistente DANTE com o selo de aviso, na próxima vez que cada pessoa abrir o app.</p>
+        <div class="field">
+          <label for="admBcTitle">Título do aviso</label>
+          <input id="admBcTitle" type="text" maxlength="90" placeholder="Ex.: Uma novidade para você" />
+        </div>
+        <div class="field">
+          <label for="admBcText">Texto do aviso</label>
+          <textarea id="admBcText" rows="3" maxlength="600" placeholder="Escreva acolhendo: sem culpa, sem vergonha, sempre do lado de quem está na jornada."></textarea>
+        </div>
+        <div id="admBcError" class="form-err hidden"></div>
+        <button class="btn" id="admBcSend" type="button" style="background:var(--gold);width:100%;">ENVIAR AVISO PARA TODOS</button>
+        <div id="admBcList"></div>
         <div class="m-actions">
+          <button class="btn btn-ghost" id="admRefresh" type="button">LER A NUVEM DE NOVO</button>
           <button class="btn btn-ghost" id="admClose" type="button">FECHAR</button>
         </div>
       </div>
@@ -2471,8 +2491,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUxIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUxIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUyIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUyIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2727,6 +2747,7 @@
             var u2 = findUser(cloud.email) || u;
             cloudPushUser(u2);
             cloudPullSocial(true);
+            if(typeof checkBroadcasts === "function") checkBroadcasts();
           });
           scheduleCloudSync();
         });
@@ -5416,6 +5437,56 @@
         if(wasOpen) renderChat();
         else showChatToast();
       }
+      /* ================= avisos do administrador =================
+         O painel ADM grava os avisos na coleção admin_broadcasts do
+         Firestore. Com a nuvem no ar, cada conta lê os avisos e
+         recebe UMA ÚNICA VEZ os que ainda não viu, como mensagem do
+         Assistente DANTE com o selo de aviso: entram na conversa,
+         somam no contador do sino e ficam salvos no histórico. O que
+         já foi entregue fica marcado nas flags da própria conta
+         (chatFlags, que viaja junto na nuvem), então o mesmo aviso
+         não se repete nem neste aparelho nem em outro. Aviso mais
+         antigo que a criação da conta é marcado como visto sem ser
+         mostrado: campanha velha não cai na conta de quem chegou
+         depois. */
+      var bcBusy = false, bcLastTry = 0;
+      function checkBroadcasts(){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        var user = currentUser(); if(!user) return;
+        var now = Date.now();
+        if(bcBusy || now - bcLastTry < 45000) return;
+        bcBusy = true; bcLastTry = now;
+        cloud.db.collection("admin_broadcasts").orderBy("ts", "desc").limit(30).get().then(function(qs){
+          bcBusy = false;
+          var u = currentUser(); if(!u) return;
+          ensureChat(u);
+          var flags = u.chatFlags || {};
+          var bornTs = u.createdAt ? new Date(u.createdAt + "T00:00:00").getTime() : 0;
+          var show = [], markOnly = [];
+          qs.forEach(function(d){
+            if(flags["bc_" + d.id]) return;
+            var x = d.data() || {};
+            var item = { id: d.id, title: x.title || "", text: x.text || "", ts: x.ts || now };
+            if(!item.text || (bornTs && item.ts < bornTs)) markOnly.push(item);
+            else show.push(item);
+          });
+          if(!show.length && !markOnly.length) return;
+          show.reverse();
+          var wasOpen = chatOpen;
+          updateUser(function(uu){
+            ensureChat(uu);
+            markOnly.concat(show).forEach(function(b){ uu.chatFlags["bc_" + b.id] = 1; });
+            show.forEach(function(b){
+              uu.chat.push({ r: "a", t: (b.title ? b.title + "\n" : "") + b.text, ts: b.ts, k: "aviso" });
+            });
+            if(show.length && !wasOpen) uu.chatUnread = (uu.chatUnread || 0) + show.length;
+          });
+          if(show.length){
+            updateChatBadge();
+            if(wasOpen) renderChat(); else showChatToast();
+          }
+        }).catch(function(){ bcBusy = false; });
+      }
       function renderChat(){
         var user = currentUser(); if(!user) return;
         ensureChat(user);
@@ -5432,6 +5503,12 @@
           }
           var b = document.createElement("div");
           b.className = "bubble " + (m.r === "u" ? "u" : "a");
+          if(m.r === "a" && m.k === "aviso"){
+            var tag = document.createElement("span");
+            tag.className = "b-tag";
+            tag.textContent = "AVISO DO DANTE";
+            b.appendChild(tag);
+          }
           var span = document.createElement("span");
           span.textContent = m.t;
           var tm = document.createElement("span");
@@ -5742,6 +5819,7 @@
         var user = currentUser();
         if(!user || !user.quiz || $("screen-app").classList.contains("hidden")) return;
         ensureChat(user);
+        if(typeof checkBroadcasts === "function") checkBroadcasts();
         if(typeof socEngineTick === "function") socEngineTick();
         var flags = user.chatFlags || {};
         var today = todayKey();
@@ -5848,6 +5926,7 @@
         if(typeof socEngineTick === "function") socEngineTick();
         updateChatBadge();
         runProactiveChecks();
+        if(typeof checkBroadcasts === "function") checkBroadcasts();
         if(proactiveTimer) clearInterval(proactiveTimer);
         proactiveTimer = setInterval(runProactiveChecks, 60000);
         if(user.chatUnread > 0) showChatToast();
@@ -7425,7 +7504,7 @@
         /* Qualquer código antigo gravado neste aparelho é descartado:
            só vale o código fixo da conta administradora. */
         try { localStorage.removeItem(LS_ADM); } catch(e){}
-        $("admCodeText").textContent = "Digite o código de ADM para abrir o painel. Ele protege a lista de usuários cadastrados neste aparelho.";
+        $("admCodeText").textContent = "Digite o código de ADM para abrir o painel. Ele protege a lista de contas de todos os aparelhos e as ferramentas da administração.";
         $("admCodeLabel").textContent = "Código de ADM";
         $("admCodeConfirmField").classList.add("hidden");
         $("admCodeInput").value = ""; $("admCodeConfirm").value = "";
@@ -7443,25 +7522,198 @@
           $("admCodeModal").classList.add("hidden"); renderAdm();
         });
       });
-      function renderAdm(){
-        var users = loadUsers();
-        $("admTotal").textContent = users.length;
-        var list = $("admUserList"); list.innerHTML = "";
-        if(!users.length){
-          list.innerHTML = '<p style="text-align:center;">Nenhum usuário cadastrado neste aparelho ainda.</p>';
-        }
-        users.slice().reverse().forEach(function(u){
-          var div = document.createElement("div");
-          div.className = "adm-user";
-          var meta = "desde " + (u.createdAt || "o início") + (u.substance ? (isSugarId(u.substance) ? " · corta o açúcar" : " · fuma " + substanceById(u.substance).name) : " · ainda não respondeu o questionário") + (u.provider === "google" ? " · via Google" : "");
-          div.innerHTML = '<div class="au-name"></div><div class="au-mail"></div><div class="au-meta"></div>';
-          div.querySelector(".au-name").textContent = u.name;
-          div.querySelector(".au-mail").textContent = u.email;
-          div.querySelector(".au-meta").textContent = meta;
-          list.appendChild(div);
-        });
-        $("admModal").classList.remove("hidden");
+      /* ================= PAINEL ADM NA NUVEM =================
+         O painel lê a nuvem de verdade, na hora em que abre: a
+         coleção users (a regra do Firestore libera a leitura de
+         todas as contas para a conta administradora) fundida com
+         social_profiles, o cartão público de cada pessoa. Nada de
+         lista local disfarçada de unificada: se a leitura da nuvem
+         falhar, o painel avisa com clareza que não deu para ler a
+         nuvem e não mostra conta nenhuma. As estatísticas saem dos
+         mesmos documentos lidos, sem número inventado. Os avisos
+         são gravados na coleção admin_broadcasts, que o app de cada
+         pessoa lê ao abrir. */
+      function admCloudFail(msg){
+        $("admTotal").textContent = "—";
+        $("admStats").innerHTML = "";
+        $("admUserList").innerHTML = "";
+        var err = $("admCloudError");
+        err.textContent = msg;
+        err.classList.remove("hidden");
       }
+      function renderAdm(){
+        $("admModal").classList.remove("hidden");
+        $("admCloudError").classList.add("hidden");
+        $("admTotal").textContent = "…";
+        $("admStats").innerHTML = "";
+        $("admUserList").innerHTML = '<p style="text-align:center;">Lendo as contas na nuvem…</p>';
+        loadAdmBroadcasts();
+        if(!cloud.ready || !cloud.db || !cloud.uid){
+          admCloudFail("Não deu para ler a nuvem agora: a conta administradora não está conectada ao Firestore neste aparelho. Confira a conexão e toque em LER A NUVEM DE NOVO.");
+          return;
+        }
+        var byEmail = {};
+        function admEntry(email){
+          email = normEmail(email);
+          if(!email) return null;
+          if(!byEmail[email]) byEmail[email] = { email: email, name: "", danteId: null, substance: null, createdAt: null, startDate: null, damage: null, summary: null, updatedAt: 0, provider: "" };
+          return byEmail[email];
+        }
+        var usersJob = cloud.db.collection("users").get().then(function(qs){
+          qs.forEach(function(d){
+            var x = d.data() || {}, e = admEntry(x.email);
+            if(!e) return;
+            if(x.name) e.name = x.name;
+            if(x.danteId) e.danteId = x.danteId;
+            if(x.substance) e.substance = x.substance;
+            if(x.createdAt) e.createdAt = x.createdAt;
+            if(x.startDate) e.startDate = x.startDate;
+            if(x.damage) e.damage = x.damage;
+            if(x.summary) e.summary = x.summary;
+            if(x.provider) e.provider = x.provider;
+            if(x.updatedAt) e.updatedAt = Math.max(e.updatedAt, x.updatedAt);
+          });
+        });
+        var profJob = cloud.db.collection("social_profiles").get().then(function(qs){
+          qs.forEach(function(d){
+            var x = d.data() || {}, e = admEntry(x.email);
+            if(!e) return;
+            if(!e.name && x.name) e.name = x.name;
+            if(!e.danteId && x.danteId) e.danteId = x.danteId;
+            if(!e.substance && x.substance) e.substance = x.substance;
+            if(!e.createdAt && x.createdAt) e.createdAt = x.createdAt;
+            if(!e.startDate && x.startDate) e.startDate = x.startDate;
+            if(!e.damage && x.damageLevel != null) e.damage = { level: x.damageLevel };
+            if(!e.summary && x.summary) e.summary = x.summary;
+            if(x.updatedAt) e.updatedAt = Math.max(e.updatedAt, x.updatedAt);
+          });
+        });
+        Promise.all([usersJob, profJob]).then(function(){
+          var accounts = Object.keys(byEmail).map(function(k){ return byEmail[k]; });
+          accounts.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+          admRenderAccounts(accounts);
+          admRenderStats(accounts);
+        }).catch(function(){
+          admCloudFail("Não deu para ler a nuvem agora. Confira a conexão com a internet e toque em LER A NUVEM DE NOVO.");
+        });
+        /* publicações e apoios da rede, contados dos documentos da
+           coleção pública de publicações lidos neste momento */
+        cloud.db.collection("social_posts").limit(1000).get().then(function(qs){
+          var posts = 0, apoios = 0;
+          qs.forEach(function(d){
+            posts++;
+            var x = d.data() || {};
+            Object.keys(x.reactions || {}).forEach(function(k){
+              if(x.reactions[k] === "apoio" || x.reactions[k] === "curtir") apoios++;
+            });
+          });
+          var ep = $("admStatPosts"), ea = $("admStatApoios");
+          if(ep) ep.textContent = posts;
+          if(ea) ea.textContent = apoios;
+        }).catch(function(){
+          var ep = $("admStatPosts"), ea = $("admStatApoios");
+          if(ep) ep.textContent = "—";
+          if(ea) ea.textContent = "—";
+        });
+      }
+      function admRenderAccounts(accounts){
+        $("admTotal").textContent = accounts.length;
+        var list = $("admUserList");
+        if(!accounts.length){
+          list.innerHTML = '<p style="text-align:center;">A nuvem ainda não tem nenhuma conta.</p>';
+          return;
+        }
+        var today = new Date(); today.setHours(0,0,0,0);
+        var h = "";
+        accounts.forEach(function(e){
+          var sugar = isSugarId(e.substance);
+          var sum = e.summary || {};
+          var streak = typeof sum.streak === "number" ? sum.streak : 0;
+          var health = typeof sum.health === "number" ? sum.health : null;
+          var daysIn = null;
+          if(e.createdAt) daysIn = Math.max(0, dayDiff(new Date(e.createdAt + "T00:00:00"), today));
+          else if(typeof sum.totalDays === "number") daysIn = sum.totalDays;
+          var env = !e.substance ? "ainda não escolheu o ambiente"
+            : sugar ? "cortando o açúcar"
+            : "parando de fumar · " + substanceById(e.substance).name.toLowerCase();
+          var line1 = (daysIn === null ? "" : (daysIn === 0 ? "entrou hoje" : daysIn + (daysIn === 1 ? " dia no DANTE" : " dias no DANTE")) + " · ")
+            + streak + (streak === 1 ? (sugar ? " dia sem açúcar" : " dia limpo") : (sugar ? " dias sem açúcar" : " dias limpos"));
+          var line2 = env + (e.provider === "google" ? " · entrou com o Google" : "") + (e.updatedAt ? " · última atividade " + socTimeAgo(e.updatedAt) : "");
+          h += '<div class="soc-adm-user">' + socMiniEnvHTML(e)
+            + '<div class="ad-info"><div class="ad-name">' + socEsc(e.name || e.email) + '</div>'
+            + '<div class="ad-id">' + (e.danteId ? "@" + socEsc(e.danteId) : "sem @ID ainda") + '</div>'
+            + '<div class="ad-mail">' + socEsc(e.email) + '</div>'
+            + '<div class="ad-stats">' + socEsc(line1) + '<br/>' + socEsc(line2) + '</div></div>'
+            + (health === null ? "" : '<div class="ad-health">' + health + '%<small>' + (sugar ? "ESTABILIDADE" : "SAÚDE") + '</small></div>')
+            + '</div>';
+        });
+        list.innerHTML = h;
+      }
+      function admRenderStats(accounts){
+        var smoke = 0, sugar = 0, semAmb = 0, streakSum = 0, streakN = 0, inPhase = 0, pastPhase = 0;
+        accounts.forEach(function(e){
+          if(!e.substance) semAmb++;
+          else if(isSugarId(e.substance)) sugar++;
+          else smoke++;
+          var sum = e.summary || {};
+          if(typeof sum.streak === "number"){ streakSum += sum.streak; streakN++; }
+          if(e.substance && typeof sum.streak === "number"){
+            if(sum.streak >= 14) pastPhase++; else inPhase++;
+          }
+        });
+        var avg = streakN ? Math.round((streakSum / streakN) * 10) / 10 : 0;
+        var avgTxt = String(avg).replace(".", ",");
+        function stat(num, lab){ return '<div class="adm-stat"><div class="as-num">' + num + '</div><div class="as-lab">' + lab + '</div></div>'; }
+        $("admStats").innerHTML = stat(accounts.length, "contas no DANTE, de todos os aparelhos")
+          + stat(smoke, "no ambiente do pulmão, parando de fumar")
+          + stat(sugar, "no ambiente da glicose, cortando o açúcar")
+          + (semAmb ? stat(semAmb, semAmb === 1 ? "conta ainda sem ambiente escolhido" : "contas ainda sem ambiente escolhido") : "")
+          + stat(avgTxt, "média de dias limpos por conta")
+          + stat(inPhase, "na fase essencial, os primeiros 14 dias")
+          + stat(pastPhase, "já passaram da fase essencial")
+          + '<div class="adm-stat"><div class="as-num" id="admStatPosts">…</div><div class="as-lab">publicações na rede</div></div>'
+          + '<div class="adm-stat"><div class="as-num" id="admStatApoios">…</div><div class="as-lab">apoios dados na rede</div></div>';
+      }
+      /* ---------- avisos e campanhas do administrador ---------- */
+      function loadAdmBroadcasts(){
+        var box = $("admBcList");
+        if(!cloud.ready || !cloud.db){ box.innerHTML = ""; return; }
+        cloud.db.collection("admin_broadcasts").orderBy("ts", "desc").limit(30).get().then(function(qs){
+          if(!qs.size){ box.innerHTML = '<p style="margin-top:12px;">Nenhum aviso enviado ainda.</p>'; return; }
+          var h = '<h2 style="margin-top:18px;font-size:14px;">AVISOS JÁ ENVIADOS</h2>';
+          qs.forEach(function(d){
+            var x = d.data() || {};
+            var when = x.ts ? new Date(x.ts).toLocaleDateString("pt-BR") + " às " + msgTime(x.ts) : "";
+            h += '<div class="adm-bc-item">'
+              + (x.title ? '<div class="bc-title">' + socEsc(x.title) + '</div>' : "")
+              + '<div class="bc-date">' + socEsc(when) + '</div>'
+              + '<div class="bc-text">' + socEsc(x.text || "") + '</div></div>';
+          });
+          box.innerHTML = h;
+        }).catch(function(){
+          box.innerHTML = '<p style="margin-top:12px;">Não deu para ler os avisos enviados agora.</p>';
+        });
+      }
+      $("admBcSend").addEventListener("click", function(){
+        var user = currentUser();
+        if(!user || user.email !== ADMIN_EMAIL) return;
+        var title = $("admBcTitle").value.trim(), text = $("admBcText").value.trim(), err = $("admBcError");
+        if(!text){ err.textContent = "Escreva o texto do aviso antes de enviar."; err.classList.remove("hidden"); return; }
+        if(!cloud.ready || !cloud.db){ err.textContent = "A nuvem não respondeu agora. Confira a conexão e tente de novo."; err.classList.remove("hidden"); return; }
+        err.classList.add("hidden");
+        var btn = $("admBcSend");
+        btn.disabled = true; btn.textContent = "ENVIANDO…";
+        cloud.db.collection("admin_broadcasts").add({ title: title, text: text, ts: Date.now(), from: ADMIN_EMAIL }).then(function(){
+          btn.disabled = false; btn.textContent = "ENVIAR AVISO PARA TODOS";
+          $("admBcTitle").value = ""; $("admBcText").value = "";
+          loadAdmBroadcasts();
+        }).catch(function(){
+          btn.disabled = false; btn.textContent = "ENVIAR AVISO PARA TODOS";
+          err.textContent = "Não deu para enviar o aviso agora. Confira a conexão e tente de novo.";
+          err.classList.remove("hidden");
+        });
+      });
+      $("admRefresh").addEventListener("click", function(){ renderAdm(); });
       $("admClose").addEventListener("click", function(){ $("admModal").classList.add("hidden"); });
 
       /* ================= REDE SOCIAL DO DANTE =================
