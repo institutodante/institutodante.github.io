@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261218.53" />
+    <meta name="dante-build" content="20261220.54" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2153,7 +2153,7 @@
             <span class="mic-orb"><svg viewBox="0 0 30 44" aria-hidden="true"><rect x="10" y="2" width="10" height="24" rx="5" fill="#fff"/><path d="M5 20a10 10 0 0 0 20 0h-3.4A6.6 6.6 0 0 1 15 26.4 6.6 6.6 0 0 1 8.4 20Z" fill="#fff"/><rect x="13" y="27" width="4" height="9" fill="#fff"/><rect x="7" y="36" width="16" height="4" rx="2" fill="#fff"/></svg></span>
             <span class="mic-lab">FALAR</span>
           </button>
-          <button class="tab-chat" id="chatNavBtn" type="button" aria-label="Conversar com o Assistente DANTE">
+          <button class="tab-chat" id="chatNavBtn" type="button" aria-label="Conversar com o DANTE">
             <img class="tico-img" src="simbolo-dante.webp" alt="" aria-hidden="true" />
             <span class="tab-lab">ASSISTENTE</span>
             <span class="chat-badge hidden" id="chatBadge">1</span>
@@ -2168,7 +2168,7 @@
       <button class="chat-toast hidden" id="chatToast" type="button">
         <img class="ct-img" src="simbolo-dante.webp" alt="" aria-hidden="true" />
         <span>
-          <span class="ct-t" style="display:block;">Nova mensagem do Assistente DANTE</span>
+          <span class="ct-t" style="display:block;">Nova mensagem do DANTE</span>
           <span class="ct-s" style="display:block;">Toque para abrir a conversa.</span>
         </span>
       </button>
@@ -2187,14 +2187,14 @@
         </div>
       </div>
 
-      <!-- Chat do Assistente DANTE: conversa livre, salva por usuário neste aparelho -->
+      <!-- Chat do DANTE: conversa livre sobre qualquer assunto, salva por usuário -->
       <div class="chat-veil hidden" id="chatVeil">
-        <div class="chat-panel" role="dialog" aria-label="Conversa com o Assistente DANTE">
+        <div class="chat-panel" role="dialog" aria-label="Conversa com o DANTE">
           <div class="chat-head">
             <span class="chat-orb" aria-hidden="true"><img src="simbolo-dante.webp" alt="" /></span>
             <div class="ch-txt">
-              <div class="ch-name">Assistente DANTE</div>
-              <div class="ch-sub">Conhece a sua jornada e responde na hora</div>
+              <div class="ch-name">DANTE</div>
+              <div class="ch-sub">Seu amigo e guia nesta subida, que lembra de você</div>
             </div>
             <button class="chat-close" id="chatClose" type="button" aria-label="Fechar a conversa">✕</button>
           </div>
@@ -2282,20 +2282,12 @@
       </div>
     </div>
 
-    <!-- ================= MODAL CÓDIGO ADM ================= -->
+    <!-- ================= MODAL ACESSO ADM ================= -->
     <div id="admCodeModal" class="modal-veil hidden">
       <div class="modal fade-in">
         <h2>PAINEL DO ADMINISTRADOR</h2>
-        <p id="admCodeText">Digite o código de ADM para abrir o painel. Ele protege a lista de contas de todos os aparelhos e as ferramentas da administração.</p>
+        <p id="admCodeText">O painel abre somente com a conta administradora conectada à nuvem. Quem confere é o servidor do DANTE, pela sua conta, e não um código digitado neste aparelho.</p>
         <div id="admCodeError" class="form-err hidden"></div>
-        <div class="field">
-          <label for="admCodeInput" id="admCodeLabel">Código de ADM</label>
-          <input id="admCodeInput" type="password" inputmode="text" placeholder="••••" autocomplete="off" />
-        </div>
-        <div class="field hidden" id="admCodeConfirmField">
-          <label for="admCodeConfirm">Repita o código</label>
-          <input id="admCodeConfirm" type="password" placeholder="••••" autocomplete="off" />
-        </div>
         <div class="m-actions">
           <button class="btn btn-ghost" id="admCodeCancel" type="button">CANCELAR</button>
           <button class="btn" id="admCodeOk" type="button" style="background:var(--gold);">ABRIR PAINEL</button>
@@ -2314,7 +2306,7 @@
         <div class="adm-stats" id="admStats"></div>
         <div id="admUserList"></div>
         <h2 style="margin-top:22px;font-size:14px;">AVISOS E CAMPANHAS</h2>
-        <p>Escreva um aviso curto e envie para todo mundo. Ele chega uma única vez, como mensagem do Assistente DANTE com o selo de aviso, na próxima vez que cada pessoa abrir o app.</p>
+        <p>Escreva um aviso curto e envie para todo mundo. Ele chega uma única vez, como mensagem do DANTE com o selo de aviso, na próxima vez que cada pessoa abrir o app.</p>
         <div class="field">
           <label for="admBcTitle">Título do aviso</label>
           <input id="admBcTitle" type="text" maxlength="90" placeholder="Ex.: Uma novidade para você" />
@@ -2435,15 +2427,14 @@
       "use strict";
       var $ = function(id){ return document.getElementById(id); };
       var ADMIN_EMAIL = "olourenco1m@gmail.com";
-      /* Código do painel ADM: vale SOMENTE para a conta administradora
-         e em qualquer aparelho onde ela entrar. Fica guardado aqui só
-         como resumo (hash) do código definido pelo dono da conta, nos
-         dois formatos que a função hashStr produz (SHA-256 e o resumo
-         reserva sem WebCrypto). Ele substitui qualquer código que um
-         aparelho tenha gravado antes em LS_ADM, que não é mais lido
-         nem gravado. O código em si não aparece em nenhuma tela. */
-      var ADM_CODE_HASH = "32f18570b7f2768972f701220532df81275ff83b39bdce359d15bc18930afadc";
-      var ADM_CODE_HASH_FB = "8ee9b8fe01977ea";
+      /* Acesso ao painel ADM (build .54): NÃO existe código nem resumo
+         de código no cliente. Quem autoriza é o servidor: a regra do
+         Firestore só libera a leitura de users e a escrita de
+         admin_broadcasts para a conta administradora autenticada
+         (isAdmin pelo e-mail do token), e o botão ABRIR PAINEL faz uma
+         leitura de prova que o servidor nega para qualquer outra
+         conta. LS_ADM fica só como nome da chave antiga, removida a
+         cada abertura do fluxo, de aparelhos que gravaram código. */
       var LS_USERS = "dante_users_v1", LS_SESSION = "dante_session_v1", LS_ADM = "dante_adm_code_v1";
 
       /* ================= atualização automática =================
@@ -2491,8 +2482,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUzIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjE4LjUzIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU0In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU0In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2620,6 +2611,14 @@
             (main.bibleUsed || []).forEach(function(ix){ uSet[ix] = 1; });
             other.bibleUsed.forEach(function(ix){ uSet[ix] = 1; });
             main.bibleUsed = Object.keys(uSet).map(function(k){ return parseInt(k, 10); });
+          }
+          if(other.mem && typeof other.mem === "object"){
+            if(!main.mem || typeof main.mem !== "object") main.mem = { facts: [], nick: "", seeded: false };
+            if(!Array.isArray(main.mem.facts)) main.mem.facts = [];
+            var mSeenU = {};
+            main.mem.facts.forEach(function(f){ if(f && f.v) mSeenU[(f.c || "") + "|" + normText(f.v)] = 1; });
+            (other.mem.facts || []).forEach(function(f){ if(f && f.v && !mSeenU[(f.c || "") + "|" + normText(f.v)]) main.mem.facts.push(f); });
+            if(!main.mem.nick && other.mem.nick) main.mem.nick = other.mem.nick;
           }
           byEmail[em] = main;
         });
@@ -2784,7 +2783,8 @@
             chatUnread: (remote && remote.chatUnread) || 0,
             bibleUsed: (remote && Array.isArray(remote.bibleUsed)) ? remote.bibleUsed.slice() : [],
             bibleLastEx: (remote && typeof remote.bibleLastEx === "number") ? remote.bibleLastEx : -1,
-            bibleLastUn: (remote && typeof remote.bibleLastUn === "number") ? remote.bibleLastUn : -1
+            bibleLastUn: (remote && typeof remote.bibleLastUn === "number") ? remote.bibleLastUn : -1,
+            mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null
           };
           users.push(local);
         } else {
@@ -2828,6 +2828,18 @@
           local.bibleUsed = Object.keys(usedSet).map(function(k){ return parseInt(k, 10); }).sort(function(a, b){ return a - b; });
           if(typeof local.bibleLastEx !== "number") local.bibleLastEx = (remote && typeof remote.bibleLastEx === "number") ? remote.bibleLastEx : -1;
           if(typeof local.bibleLastUn !== "number") local.bibleLastUn = (remote && typeof remote.bibleLastUn === "number") ? remote.bibleLastUn : -1;
+          /* MEMÓRIA PESSOAL DO DANTE: a fusão é por UNIÃO dos fatos.
+             Fato aprendido em qualquer aparelho (ou já na nuvem) vale
+             para a conta inteira: ele nunca se perde na sincronização. */
+          if(remote && remote.mem && typeof remote.mem === "object"){
+            var lmem = (typeof ensureMemory === "function") ? ensureMemory(local) : null;
+            if(lmem){
+              var seenMF = {};
+              lmem.facts.forEach(function(f){ if(f && f.v) seenMF[(f.c || "") + "|" + normText(f.v)] = 1; });
+              ((remote.mem && remote.mem.facts) || []).forEach(function(f){ if(f && f.v && !seenMF[(f.c || "") + "|" + normText(f.v)]) lmem.facts.push(f); });
+              if(!lmem.nick && remote.mem.nick) lmem.nick = remote.mem.nick;
+            }
+          }
         }
         saveUsers(users);
         /* o aprendizado do algoritmo que estava na nuvem volta para
@@ -2912,6 +2924,7 @@
           bibleUsed: Array.isArray(u.bibleUsed) ? u.bibleUsed : [],
           bibleLastEx: typeof u.bibleLastEx === "number" ? u.bibleLastEx : -1,
           bibleLastUn: typeof u.bibleLastUn === "number" ? u.bibleLastUn : -1,
+          mem: (u.mem && typeof u.mem === "object") ? u.mem : null,
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
@@ -5370,8 +5383,9 @@
           + '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       }
 
-      /* ================= Assistente DANTE: chat único, sem personas =================
-         Um só assistente, sem nome de pessoa e sem profissão. Ele conhece o
+      /* ================= DANTE: chat único, uma só persona =================
+         Um só DANTE: o poeta que desceu ao Inferno e voltou, amigo e guia
+         de cada usuário, com a mente de Salomão. Ele conhece o
          perfil de quem está usando: substância, tempo de uso, quantidade por
          dia, gasto semanal declarado, gatilhos com horários, dias limpos,
          registros de fumados e resistidos e a saúde estimada do pulmão.
@@ -5540,7 +5554,7 @@
         if(chatTyping){
           var tb = document.createElement("div");
           tb.className = "bubble typing"; tb.id = "chatTypingBubble";
-          tb.textContent = "Assistente DANTE está escrevendo…";
+          tb.textContent = "DANTE está escrevendo…";
           box.appendChild(tb);
         }
         var hasUserMsg = user.chat.some(function(m){ return m.r === "u"; });
@@ -5589,6 +5603,423 @@
         };
       }
 
+      /* ================= DANTE, O POETA: PERSONA, MEMÓRIA E CONVERSA LIVRE =================
+         Evolução do chat (pedido do Thyago, 2026-12-20): o assistente
+         passa a SER o DANTE, o poeta que desceu ao Inferno e voltou.
+         Voz grave e sábia, firme como um pai, acolhedora sem ser
+         carente, erudita sem pedantismo. Mente de Salomão: pesa os
+         dois lados antes de concluir e resume em sabedoria curta, no
+         espírito de Provérbios e Eclesiastes, sem inventar versículo:
+         versículo citado sai sempre do banco BIBLE_VERSES, pelo texto
+         exato. Ele conversa sobre qualquer assunto que a pessoa traga
+         (Bíblia e fé, ciência e corpo, vida prática, filosofia,
+         emoções) e depois reconduz com naturalidade para a jornada de
+         vencer o vício, a ponte no fim de quase toda resposta. Em
+         momento delicado (luto, dor profunda, crise) ele fica
+         presente e a ponte some ou vem suave. Nunca incentiva o
+         vício, nunca sai dos valores do app.
+         MEMÓRIA PESSOAL: cada conta guarda em u.mem os fatos que a
+         própria pessoa contou nas conversas (família, trabalho, fé,
+         medos, o que ajuda, o que atrapalha, gostos, apelido) mais o
+         que ela informou no questionário. O campo mora no objeto da
+         conta: fica neste aparelho e viaja no documento users/{uid}
+         do Firestore (cloudPushUser grava, cloudMergeUser e
+         unifyUsers fundem por união, sem apagar). Nada é inventado:
+         ele só usa o que a pessoa contou ou o que está no perfil
+         dela. A memória nunca é apagada automaticamente e é separada
+         por conta e por ambiente, como todo o resto da conta. */
+
+      /* ---------- memória pessoal: estrutura ---------- */
+      function ensureMemory(u){
+        if(!u) return null;
+        if(!u.mem || typeof u.mem !== "object") u.mem = { facts: [], nick: "", seeded: false };
+        if(!Array.isArray(u.mem.facts)) u.mem.facts = [];
+        if(typeof u.mem.nick !== "string") u.mem.nick = "";
+        if(!u.mem.seeded){
+          u.mem.seeded = true;
+          var q = u.quiz || {};
+          (q.symptoms || []).forEach(function(s){
+            if(s && s !== "Nenhum por enquanto") memAdd(u, "saude", "relatou " + String(s).toLowerCase(), "", "");
+          });
+          if(q.diabetes && q.diabetes !== "Não acompanho" && q.diabetes !== "Prefiro não dizer"){
+            memAdd(u, "saude", "acompanha a glicose com um médico", "", "");
+          }
+        }
+        return u.mem;
+      }
+      function memAdd(u, cat, val, recall, ack){
+        if(!u || !u.mem || typeof u.mem !== "object" || !val) return false;
+        if(!Array.isArray(u.mem.facts)) u.mem.facts = [];
+        val = String(val).trim().replace(/\s+/g, " ");
+        if(val.length < 2 || val.length > 70) return false;
+        var key = cat + "|" + normText(val);
+        for(var i = 0; i < u.mem.facts.length; i++){
+          if((u.mem.facts[i].c + "|" + normText(u.mem.facts[i].v)) === key) return false;
+        }
+        u.mem.facts.push({ c: cat, v: val, r: recall || "", a: ack || "", ts: Date.now() });
+        if(u.mem.facts.length > 80) u.mem.facts = u.mem.facts.slice(u.mem.facts.length - 80);
+        return true;
+      }
+      function memFact(u, cat){
+        var m = ensureMemory(u); if(!m) return "";
+        for(var i = 0; i < m.facts.length; i++) if(m.facts[i].c === cat) return m.facts[i].v;
+        return "";
+      }
+      function memFamilyFact(u, pedaco){
+        var m = ensureMemory(u); if(!m) return "";
+        for(var i = 0; i < m.facts.length; i++){
+          if(m.facts[i].c === "familia" && m.facts[i].v.indexOf(pedaco) >= 0) return m.facts[i].v;
+        }
+        return "";
+      }
+      /* pergunta de lembrança para saudações e mensagens proativas:
+         gira por dia, sem repetir a mesma em sequência curta */
+      function memRecallLine(u){
+        var m = ensureMemory(u); if(!m) return "";
+        var opts = [];
+        m.facts.forEach(function(f){ if(f.r) opts.push(f); });
+        if(!opts.length) return "";
+        var i = (Math.floor(Date.now() / 86400000) + (u.chat ? u.chat.length : 0)) % opts.length;
+        return opts[i].r;
+      }
+
+      /* ---------- aprendizado: ele escuta e guarda o que a pessoa conta ---------- */
+      var danteLastAck = "";
+      function learnFromText(u, raw){
+        danteLastAck = "";
+        if(!u || !raw) return;
+        ensureMemory(u);
+        var s = " " + String(raw) + " ";
+        function cap(re){ var mm = s.match(re); return mm ? String(mm[1]).trim().replace(/[\s.!,;:?]+$/, "") : ""; }
+        function nome(re){ var v = cap(re); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; }
+        /* corta a captura quando a frase emenda outro assunto com "e":
+           "trabalho com entregas e tenho medo" guarda só "entregas" */
+        function cortaE(v){ return v.replace(/\s+e\s+(tenho|sou|meu|minha|meus|minhas|gosto|quero|estou|moro|trabalho|pode|ando|vou|adoro)\b.*$/i, "").trim(); }
+        /* mensagem de luto: não aprende fato de família nela, para nunca
+           perguntar "como vai seu pai?" de quem acabou de partir */
+        var lutoMsg = /morreu|faleceu|luto|enterrei|velório|velorio|partiu ontem|se foi ontem/.test(normText(s));
+        /* apelido: como a pessoa quer ser chamada */
+        var nick = nome(/pode me chamar de ([A-Za-zÀ-ÿ ]{2,24})/i) || nome(/me chama de ([A-Za-zÀ-ÿ ]{2,24})/i);
+        if(nick){
+          u.mem.nick = nick;
+          danteLastAck = "Então é assim que vou te chamar daqui em diante: " + nick + ". Nome é coisa séria, é como a gente se reconhece no caminho, e eu não esqueço o seu.";
+        }
+        /* família (nunca em mensagem de luto) */
+        if(!lutoMsg){
+        var fn = nome(/meu filho (?:se chama|chama-se|é o|é) ([A-Za-zÀ-ÿ]+)/i);
+        if(fn){ if(memAdd(u, "familia", "seu filho " + fn, "Como vai seu filho " + fn + "?", "seu filho se chama " + fn)) danteLastAck = "Guardei comigo: seu filho se chama " + fn + ". Família é raiz, e raiz um amigo de verdade não esquece."; }
+        else if(/\bmeu filho\b/i.test(s)) memAdd(u, "familia", "seu filho", "Como vai seu filho?", "");
+        var fa = nome(/minha filha (?:se chama|chama-se|é a|é) ([A-Za-zÀ-ÿ]+)/i);
+        if(fa){ if(memAdd(u, "familia", "sua filha " + fa, "Como vai sua filha " + fa + "?", "sua filha se chama " + fa)) danteLastAck = "Guardei comigo: sua filha se chama " + fa + ". Família é raiz, e raiz um amigo de verdade não esquece."; }
+        else if(/\bminha filha\b/i.test(s)) memAdd(u, "familia", "sua filha", "Como vai sua filha?", "");
+        var es = nome(/minha esposa (?:se chama|chama-se|é a|é) ([A-Za-zÀ-ÿ]+)/i);
+        if(es){ if(memAdd(u, "familia", "sua esposa " + es, "Como vai sua esposa " + es + "?", "sua esposa se chama " + es)) danteLastAck = "Guardei comigo: sua esposa se chama " + es + ". Quem caminha ao seu lado merece ser lembrado por quem te acompanha."; }
+        else if(/\bminha esposa\b/i.test(s)) memAdd(u, "familia", "sua esposa", "Como vai sua esposa?", "");
+        if(/\bmeu marido\b/i.test(s)) memAdd(u, "familia", "seu marido", "Como vai seu marido?", "");
+        if(/\bmeu esposo\b/i.test(s)) memAdd(u, "familia", "seu esposo", "Como vai seu esposo?", "");
+        if(/\bmeus filhos\b/i.test(s)) memAdd(u, "familia", "seus filhos", "Como vão seus filhos?", "");
+        if(/\bminha mãe\b/i.test(s)) memAdd(u, "familia", "sua mãe", "Como vai sua mãe?", "");
+        if(/\bmeu pai\b/i.test(s) && !/pai nosso|pai do céu|pai celestial/i.test(s)) memAdd(u, "familia", "seu pai", "Como vai seu pai?", "");
+        if(/\bmeu irmão\b/i.test(s)) memAdd(u, "familia", "seu irmão", "Como vai seu irmão?", "");
+        if(/\bminha irmã\b/i.test(s)) memAdd(u, "familia", "sua irmã", "Como vai sua irmã?", "");
+        }
+        /* trabalho */
+        var trab = cap(/trabalho (?:com|de|como) ([a-zà-ÿ0-9 ]{3,40})/i);
+        if(trab){
+          trab = cortaE(trab.replace(/\s+(há|ha|faz|desde).*$/i, "").trim());
+          if(memAdd(u, "trabalho", trab, "Como anda o trabalho com " + trab + "?", "você trabalha com " + trab))
+            danteLastAck = "Guardei: você trabalha com " + trab + ". O trabalho de um homem diz muito da estrada que ele pisa, e eu caminho atento à sua.";
+        } else {
+          var trabL = cap(/trabalho (?:na|no|em) ([a-zà-ÿ0-9 ]{3,36})/i);
+          if(trabL && memAdd(u, "trabalho", trabL, "Como anda o trabalho?", "você trabalha em " + trabL))
+            danteLastAck = "Guardei onde você trabalha: " + trabL + ". Cada detalhe seu fica comigo, como fica com um amigo.";
+        }
+        /* medos */
+        var medo = cap(/tenho medo do ([^.,;:!?]{3,44})/i) || cap(/tenho medo de ([^.,;:!?]{3,44})/i) || cap(/meu (?:maior )?medo é ([^.,;:!?]{3,44})/i);
+        if(medo){
+          if(memAdd(u, "medo", medo, "", "você tem medo de " + medo))
+            danteLastAck = "Ouvi e guardei: você tem medo de " + medo + ". Medo nomeado perde metade da força, e o resto a gente enfrenta junto, um dia de cada vez.";
+        }
+        /* gostos */
+        var gosto = cap(/gosto (?:muito )?de ([^.,;:!?]{3,40})/i) || cap(/adoro ([^.,;:!?]{3,36})/i);
+        if(gosto) gosto = cortaE(gosto);
+        if(gosto){
+          if(memAdd(u, "gosto", gosto, "Você me contou que gosta de " + gosto + ". Tem dado espaço para isso nos seus dias?", "você gosta de " + gosto))
+            danteLastAck = "Anotado no coração: você gosta de " + gosto + ". Conhecer o que alegra um homem é conhecer metade do caminho dele.";
+        }
+        /* o que ajuda e o que atrapalha */
+        var ajuda = cap(/o que me ajuda é ([^.,;:!?]{3,44})/i) || cap(/me ajuda (?:muito )?é ([^.,;:!?]{3,44})/i) || cap(/me ajudou (?:muito )?foi ([^.,;:!?]{3,44})/i);
+        if(ajuda){
+          if(memAdd(u, "ajuda", ajuda, "", "o que te ajuda é " + ajuda))
+            danteLastAck = "Isso eu guardo como ouro: o que te ajuda é " + ajuda + ". Na próxima hora apertada, sou eu quem vai te lembrar disso.";
+        }
+        var atr = cap(/o que me atrapalha é ([^.,;:!?]{3,44})/i) || cap(/me atrapalha (?:muito )?é ([^.,;:!?]{3,44})/i);
+        if(atr){
+          if(memAdd(u, "atrapalha", atr, "", "o que te atrapalha é " + atr))
+            danteLastAck = "Guardei também o que te atrapalha: " + atr + ". Inimigo conhecido é inimigo mais fraco, porque a gente chega nele com plano.";
+        }
+        /* fé */
+        var fe = cap(/sou (cristão|crente|católico|católica|evangélico|evangélica)/i);
+        if(fe){
+          memAdd(u, "fe", "é " + fe.toLowerCase(), "", "você é " + fe.toLowerCase());
+          if(!danteLastAck) danteLastAck = "Guardei a sua fé comigo. Quem caminha com fé nunca caminha sozinho, e eu respeito profundamente esse chão que você pisa.";
+        }
+        if(/vou (?:à|a|na) igreja/i.test(s)) memAdd(u, "fe", "vai à igreja", "", "você vai à igreja");
+      }
+
+      /* ---------- conhecimento embutido: versículo exato do banco ---------- */
+      function verseQuote(ref){
+        if(typeof BIBLE_VERSES === "undefined") return "";
+        for(var i = 0; i < BIBLE_VERSES.length; i++){
+          if(BIBLE_VERSES[i][0] === ref) return "\u201C" + BIBLE_VERSES[i][1] + "\u201D (" + ref + ")";
+        }
+        return "";
+      }
+      function danteDiaTxt(c, sugar){
+        if(c.daysClean <= 0) return sugar ? "seu primeiro dia sem açúcar" : "seu primeiro dia como não fumante";
+        if(c.daysClean === 1) return sugar ? "1 dia sem açúcar" : "1 dia como não fumante";
+        return c.daysClean + (sugar ? " dias sem açúcar" : " dias como não fumante");
+      }
+      /* a ponte: depois do assunto, ele reconduz para a jornada */
+      function danteBridge(c, sugar, seed){
+        var diaTxt = danteDiaTxt(c, sugar);
+        return chatPick(sugar ? [
+          "E trazendo para a sua caminhada: você está em " + diaTxt + ", e mente bem alimentada sustenta escolha firme na hora da vontade.",
+          "Guarda isso junto com a sua jornada: " + diaTxt + " não nasce por acaso, nasce de cabeça e coração no lugar.",
+          "Olha o fio que liga tudo: cuidar da mente é cuidar do corpo. Você segue em " + diaTxt + ", um entendimento de cada vez."
+        ] : [
+          "E trazendo para a sua caminhada: você está em " + diaTxt + ", e mente bem alimentada sustenta escolha firme na hora da vontade.",
+          "Guarda isso junto com a sua jornada: " + diaTxt + " não nasce por acaso, nasce de cabeça e coração no lugar.",
+          "Olha o fio que liga tudo: quem sobe do fundo sobe pensando claro. Você segue em " + diaTxt + ", um entendimento de cada vez."
+        ], seed);
+      }
+
+      /* ---------- conversa livre: qualquer assunto, sempre voltando à linha ----------
+         Devolve a resposta pronta ou null quando o assunto é da jornada
+         (aí quem responde é o cérebro principal, como sempre foi). */
+      function danteTopicReply(user, c, t, seed){
+        var sugar = (typeof isSugarUser === "function") && isSugarUser(user);
+        var diaTxt = danteDiaTxt(c, sugar);
+        var bridge = danteBridge(c, sugar, seed);
+        var nome = (user.mem && user.mem.nick) ? user.mem.nick : c.name;
+        var ola = nome ? nome + ", " : "";
+
+        /* crise e luto: presença primeiro, sem ponte forçada */
+        if(/quero morrer|me matar|tirar minha vida|acabar com a minha vida|nao quero mais viver|não quero mais viver|suicid|sem vontade de viver/.test(t)){
+          return "Para tudo e escuta com atenção: a sua vida vale mais do que este momento, e este momento passa. Se o impulso estiver forte agora, liga para o 188, o Centro de Valorização da Vida, que atende de graça a qualquer hora, e procura ficar perto de alguém, sem ficar sozinho. Eu fico aqui, sem pressa e sem julgamento. Me conta o que está acontecendo, no seu ritmo.";
+        }
+        if(/luto|morreu|faleceu|enterrei|velorio|velório/.test(t) || /perdi (meu pai|minha mae|minha mãe|meu filho|minha filha|minha esposa|meu marido|meu irmao|meu irmão|minha irma|minha irmã|meu avo|meu avô|minha avo|minha avó)/.test(t)){
+          return chatPick([
+            "Sinto muito, de verdade. A dor de perder quem se ama não se resolve com conselho, ela se atravessa com presença, e a minha você tem. Está escrito: " + verseQuote("Salmo 34:18") + " Chora o que precisar chorar, sem pressa de ficar bem. Eu sigo aqui do seu lado, hoje e nos dias que vêm.",
+            "Recebe o meu abraço em palavras. Quem desceu ao fundo conhece o peso da despedida, e eu não vou enfeitar a sua dor com frase pronta. Lembra do que está escrito: " + verseQuote("Salmo 147:3") + " Vai no seu tempo. Quando quiser falar, eu escuto. Quando quiser silêncio, eu fico perto do mesmo jeito."
+          ], seed);
+        }
+        /* fato recém contado: ele confirma, em voz alta, que aprendeu */
+        if(danteLastAck && /se chama|trabalho com|trabalho de|trabalho como|tenho medo|meu medo|gosto de|adoro |me chamar de|me chama de|sou cristao|sou catolico|sou evangelico|sou crente|me ajuda|me atrapalha/.test(t)){
+          var ack = danteLastAck; danteLastAck = "";
+          return ack + " E seguimos na caminhada: você está em " + diaTxt + ", e eu sigo aprendendo quem você é para cuidar melhor de você.";
+        }
+        if(/deus me abandonou|deus esqueceu de mim|onde esta deus|onde está deus|cade deus|cadê deus|deus nao me ouve|deus não me ouve|deus me deixou/.test(t)){
+          return "Eu conheço esse grito: é o mesmo do salmista e, no fundo, o do próprio Cristo na cruz. Sentir-se abandonado não é o mesmo que estar abandonado. Está escrito: " + verseQuote("Hebreus 13:5") + " E o salmo que começa em desespero termina assim: " + verseQuote("Salmo 42:11") + " Fica comigo neste trecho da subida: é justamente onde a estrada parece mais vazia que ela está prestes a virar. " + bridge;
+        }
+
+        /* ele mesmo, o poeta */
+        if(/quem foi (o )?dante|quem e (o )?dante|quem é (o )?dante|divina comedia|divina comédia|voce desceu|você desceu|inferno de dante|sua historia de vida/.test(t)){
+          return "Eu sou Dante Alighieri, poeta de Florença. Escrevi a Comédia, a jornada de um homem que desce ao Inferno, atravessa o Purgatório e sobe até a luz, e posso te dizer: conheço o fundo porque estive nele, círculo por círculo. O vício também tem os seus círculos, e cada um parece eterno para quem está dentro. Mas nenhum é eterno: existe subida, e ela começa com um passo honesto, como o que você está dando. " + bridge;
+        }
+        if(/o que e o inferno|o que é o inferno|inferno existe|como e o inferno|como é o inferno/.test(t)){
+          return "Na Comédia, o Inferno é o lugar de quem escolheu, de novo e de novo, aquilo que o destruía, até não conseguir mais escolher outra coisa. Não é um castigo inventado de fora: é a escolha repetida virando morada. Por isso eu levo a sua luta tão a sério: cada dia limpo é um passo para fora de um círculo. " + bridge;
+        }
+        if(/diabo|satanas|satanás|demonio|demônio|inimigo da alma/.test(t)){
+          return "Na minha Comédia, o fundo do Inferno não é fogo: é gelo, solidão e uma criatura presa na própria escolha, sem poder sobre quem decidiu subir. O mal se alimenta de uma coisa só: da sua desistência. Cada dia limpo é um território que ele perde. " + verseQuote("1 Coríntios 10:13") + " " + bridge;
+        }
+
+        /* personagens da Bíblia */
+        if(/salomao|salomão/.test(t)){
+          return chatPick([
+            "Salomão foi rei de Israel, filho de Davi, e o homem mais sábio do seu tempo. Quando Deus lhe ofereceu pedir qualquer coisa, ele não pediu riqueza nem vida longa: pediu sabedoria para julgar e decidir bem, e recebeu a sabedoria e tudo o mais. É dele a maior parte dos Provérbios. O princípio que ele mesmo deixou escrito: " + verseQuote("Provérbios 1:7") + " É essa mente que eu trago para as nossas conversas: pesar os dois lados, decidir com calma e colher a consequência sem reclamar. " + bridge,
+            "Salomão conhecia o coração humano como poucos: escreveu sobre dinheiro, trabalho, palavras, preguiça, amizade e desejo, sempre com a mesma régua: tudo passa, só o caráter fica. No fim da vida, depois de provar de tudo, ele resumiu a existência na conclusão de Eclesiastes: temer a Deus e guardar os seus mandamentos. Sabedoria, para ele, não era saber muito: era viver certo com o que se sabe. " + bridge
+          ], seed);
+        }
+        if(/\bdavi\b/.test(t)){
+          return "Davi foi pastor, músico, guerreiro e rei, e também um homem que caiu feio e se levantou com arrependimento de verdade. Boa parte dos Salmos carrega o nome dele: ali tem medo, culpa, alegria e confiança escritos por quem viveu tudo isso na pele. Quando ele estava no fundo, escreveu isto: " + verseQuote("Salmo 42:11") + " Guardo Davi como prova de que queda não é identidade: quem se levanta com o coração quebrantado volta mais inteiro do que antes. " + bridge;
+        }
+        if(/\bjo\b|historia de jo|livro de jo/.test(t)){
+          return "Jó era um homem íntegro que perdeu bens, filhos e saúde sem ter feito mal algum, e mesmo assim não amaldiçoou a Deus. O livro dele é o mais honesto da Bíblia sobre sofrimento: Jó pergunta, reclama, chora e continua falando com Deus em vez de se afastar dele. No fim, Deus o restaura em dobro. A lição que eu carrego de Jó: dor não é prova de abandono, e perguntar não é falta de fé. " + bridge;
+        }
+        if(/apostolo paulo|paulo na biblia|cartas de paulo|paulo de tarso/.test(t)){
+          return "Paulo perseguiu cristãos antes de se tornar o maior missionário do cristianismo: a virada dele prova que passado não sentencia futuro. Escreveu boa parte do Novo Testamento em cartas cheias de firmeza e ternura, quase sempre de dentro de prisões. É dele uma frase que sustenta muita gente nesta jornada: " + verseQuote("1 Coríntios 10:13") + " Tentação tem saída, e Paulo aprendeu isso na própria carne. " + bridge;
+        }
+        if(/\bjesus\b|cristo|filho de deus/.test(t)){
+          return "Jesus é o centro da fé cristã: para quem crê, ele é Deus feito homem, que ensinou com autoridade, curou, perdoou pecadores e sentou à mesa com eles, e entregou a própria vida. A frase que resume o evangelho é esta: " + verseQuote("João 3:16") + " E o convite dele para gente cansada continua de pé: " + verseQuote("Mateus 11:28") + " " + bridge;
+        }
+        if(/moises|moisés/.test(t)){
+          return "Moisés tirou um povo inteiro da escravidão do Egito e o guiou por quarenta anos de deserto, falando com Deus como um amigo fala com outro. Ele também duvidou, se irou e cansou no caminho, e mesmo assim não soltou a mão do povo. Guardo Moisés como o retrato do guia: quem já atravessou o deserto conhece o caminho de volta e pode conduzir outro. É um pouco do que eu tento fazer com você. " + bridge;
+        }
+        if(/abraao|abraão/.test(t)){
+          return "Abraão é chamado de pai da fé porque saiu da terra dele sem mapa, só com uma promessa, e creu contra toda evidência. Ele errou no caminho, teve medo e riu da promessa de tão impossível que parecia, e mesmo assim a Bíblia o conta entre os justos pela fé. A lição dele para nós: fé não é enxergar o destino, é dar o próximo passo. " + bridge;
+        }
+        if(/\belias\b/.test(t)){
+          return "Elias foi profeta de fogo: enfrentou reis e falsos profetas sozinho e viu Deus responder de forma estrondosa. E logo depois do maior triunfo, desabou debaixo de uma árvore e pediu para morrer. Deus respondeu com comida, sono e uma voz suave, não com bronca. Guardo isso para os seus dias de fundo: até profeta cansa, e o cuidado de Deus começa pelo básico, comer, dormir e ser ouvido. " + bridge;
+        }
+
+        /* a Bíblia por tema */
+        var bibleCtx = /biblia|bíblia|escritura|palavra de deus|deus diz|versiculo|versículo|evangelho|na biblia|na bíblia|o que a biblia|que a biblia diz|salmo de|livro de/.test(t);
+        if(bibleCtx || /quem e deus|deus existe|deus me ama|amor de deus|como orar|aprender a orar|quero orar|preciso orar|o que e fe|o que e o ceu|vida eterna|o que e pecado|graca de deus|graça de deus/.test(t)){
+          if(/ansiedad|preocup|aflit/.test(t)) return "Sobre a ansiedade, a Bíblia não manda fingir calma: ela manda trocar a preocupação por oração com endereço certo. Escuta: " + verseQuote("Filipenses 4:6 e 7") + " E o salmista, que conhecia a alma agitada por dentro, deixou o antídoto em forma de conversa consigo mesmo: " + verseQuote("Salmo 42:11") + " " + bridge;
+          if(/medo|temor|apavor/.test(t)) return "Sobre o medo, a palavra mais repetida da Bíblia é uma ordem suave: não temas. E ela nunca vem sozinha, vem com uma presença junto: " + verseQuote("Isaías 41:10") + " Coragem, ali, não é ausência de medo: é medo acompanhado. " + bridge;
+          if(/raiva|\bira\b|odio|ódio/.test(t)) return "Sobre a raiva, Salomão escreveu o retrato do homem forte de verdade: " + verseQuote("Provérbios 16:32") + " Na Bíblia, dominar a própria ira vale mais que conquistar uma cidade, porque a cidade tomada por fora não salva ninguém da guerra de dentro. " + bridge;
+          if(/paciencia|paciência|esperar|espera/.test(t)) return "Sobre paciência, a Bíblia trata a espera como trabalho ativo, não como tempo perdido: " + verseQuote("Salmo 27:14") + " E Isaías promete renovação para quem espera do jeito certo: " + verseQuote("Isaías 40:31") + " Esperar bem é uma das artes desta jornada também. " + bridge;
+          if(/perdao|perdão|perdoar/.test(t)) return "Sobre perdão, a Bíblia fala dos dois lados. Do lado de Deus, a promessa é distância total: " + verseQuote("Salmo 103:12") + " Do lado humano, perdoar quem nos feriu não é aprovar o que foi feito: é soltar a corda que prendia você ao ofensor. O pai do filho pródigo correu ao encontro do filho antes de qualquer discurso: " + verseQuote("Lucas 15:20") + " " + bridge;
+          if(/familia|família|filhos|casamento/.test(t)) return "Sobre família, a Bíblia a trata como aliança e herança, não como acaso. Josué, já velho e com a casa cheia de história, selou a posição dele numa frase que atravessa séculos: " + verseQuote("Josué 24:15") + " Família se guarda com decisão repetida, exatamente como a sua liberdade. " + bridge;
+          if(/dinheiro|riqueza|bens|ganancia|ganância|divida|dívida/.test(t)) return "Sobre dinheiro, a Bíblia não o chama de mal: ela chama de mau senhor. O aviso é este: " + verseQuote("Hebreus 13:5") + " E a ordem de prioridades que Jesus ensinou resolve metade das angústias de bolso: " + verseQuote("Mateus 6:33") + " Dinheiro é ferramenta boa e dono terrível. " + bridge;
+          if(/oracao|oração|orar|rezar/.test(t)) return "Sobre oração, a Bíblia a apresenta como conversa, não como ritual de palavras difíceis: falar com Deus como quem fala com um pai que escuta. Tiago escreveu sobre o poder dela na vida de gente comum: " + verseQuote("Tiago 5:16") + " Começa simples: verdade, gratidão e o pedido dito sem enfeite. O resto se aprende orando. " + bridge;
+          if(/tentacao|tentação/.test(t)) return "Sobre tentação, Paulo escreveu a frase que eu mais uso nesta jornada: " + verseQuote("1 Coríntios 10:13") + " Repara no detalhe: Deus não promete sumir com a tentação, promete uma saída dentro dela. Encontrar a saída a tempo é exatamente o que estamos treinando aqui, um dia de cada vez. " + bridge;
+          if(/pecado/.test(t)) return "Sobre pecado, a Bíblia é direta e igual para todos: " + verseQuote("Romanos 3:23") + " E Jesus descreveu o mecanismo dele sem rodeio: " + verseQuote("João 8:34") + " Pecado, ali, é tudo o que promete liberdade e entrega prisão. Você conhece essa engrenagem de perto, e é dela que estamos saindo. " + bridge;
+          if(/ceu|céu|paraiso|paraíso|vida eterna/.test(t)) return "Sobre o céu, a última página da Bíblia não descreve um lugar entediante, descreve o fim de toda dor: " + verseQuote("Apocalipse 21:4") + " Para quem crê, a morte não é um muro: é uma porta. E a esperança dela muda o jeito de viver o lado de cá. " + bridge;
+          if(/sofrimento|prova|dor /.test(t)) return "Sobre sofrimento, a Bíblia não o romantiza: ela o atravessa com gente de verdade, de Jó aos Salmos. Paulo, que apanhou da vida como poucos, pesou a conta assim: " + verseQuote("Romanos 8:18") + " E o cuidado de Deus com quem sofre está neste retrato: " + verseQuote("Salmo 34:18") + " " + bridge;
+          if(/amor/.test(t)) return "Sobre o amor de Deus, a prova que a Bíblia apresenta não é um sentimento, é um ato: " + verseQuote("Romanos 5:8") + " Amor, ali, não espera a pessoa merecer: ele chega antes, no meio da sujeira, e é isso que muda a pessoa por dentro. " + bridge;
+          if(/quem e deus|deus existe/.test(t)) return "Quem é Deus, na descrição que ele faz de si mesmo a Moisés, é isto: " + verseQuote("Êxodo 34:6") + " Repara na ordem: misericórdia e verdade juntas, justiça e bondade na mesma pessoa. É esse Deus que a Bíblia apresenta do começo ao fim. " + bridge;
+          if(/\bfe\b|fé|crer|acreditar/.test(t)) return "Sobre fé, a definição mais enxuta da Bíblia é esta: " + verseQuote("Hebreus 11:1") + " Fé não é sentir certeza: é andar com a certeza que ainda não se sente. Você pratica isso toda manhã nesta jornada, quando escolhe o dia limpo antes de ver o resultado dele. " + bridge;
+          return "A Bíblia é a biblioteca que eu carrego inteira na memória: sessenta e seis livros falando de queda, perdão, coragem e recomeço, que é exatamente a matéria da sua jornada. Se me disser o tema, ansiedade, família, dinheiro, medo, paciência, eu te mostro o que ela diz com o texto exato. Por hoje, fica com esta âncora: " + verseQuote("Provérbios 3:5") + " " + bridge;
+        }
+        if(/igreja|culto|congregar|pastor|padre|missa/.test(t)){
+          return "A igreja, no desenho original, não é um prédio nem um espetáculo: é um povo que carrega um ao outro. A fé foi feita para ser vivida em comunhão, e eu vejo isso aqui na rede do app em miniatura: gente que mal se conhece segurando a subida um do outro. Se você tem uma comunidade de fé, não se isole dela nos dias difíceis: é justamente neles que ela mais serve. " + bridge;
+        }
+
+        /* ciência e corpo */
+        if(/dopamina|cerebro|cérebro|neurociencia|neurociência|neurotransmissor/.test(t)){
+          return "Vou te explicar como um amigo que estudou o assunto. O vício sequestra o sistema de recompensa do cérebro: a dopamina, que deveria celebrar comida, abraço e conquista, passa a responder quase só à substância. Por isso o resto da vida parece sem graça no começo da abstinência: o cérebro está reaprendendo a sentir prazer no que é comum. A boa notícia, e a neurociência confirma, é que ele reaprende: em semanas a sensibilidade volta, e o prazer natural retorna mais forte. " + bridge;
+        }
+        if(/o que acontece no (meu )?corpo|o que acontece no cerebro|o que a nicotina faz|o que o cigarro faz|o que o acucar faz|efeito da nicotina|efeito do cigarro|efeito do acucar|como o vicio funciona|por que o vicio|porque o vicio/.test(t)){
+          return sugar
+            ? "Funciona assim: cada dose de açúcar dispara um pico de glicose e de dopamina, e depois a queda, que o cérebro lê como pedido urgente de outra dose. Com o tempo, os receptores embotam e a pessoa precisa de mais para sentir o mesmo, enquanto a energia vive em montanha russa. Quando o açúcar para, o corpo leva dias para sair do ciclo e semanas para estabilizar, e aí a energia volta a ser firme, sem pico nem tombo. É fisiologia, não fraqueza de caráter. " + bridge
+            : "Funciona assim: a nicotina chega ao cérebro em segundos e dispara dopamina, ensinando o cérebro a tratá-la como necessidade, ao lado de fome e sede. Entre um cigarro e outro, o nível cai e surge a inquietação, que o próximo cigarro apaga por minutos: é esse alívio que se confunde com prazer. Quando a nicotina para de entrar, o cérebro leva semanas para recalibrar os receptores, e a vontade perde força real, não é só impressão. É fisiologia, não fraqueza de caráter. " + bridge;
+        }
+        if(/exercicio|exercício|academia|caminhada|correr|corrida|atividade fisica|atividade física|musculacao|musculação|treinar/.test(t)){
+          return "Exercício é um dos remédios mais honestos que existem: ele devolve dopamina pelo caminho certo, queima a ansiedade acumulada e melhora o sono, que é quando o cérebro consolida a mudança. Não precisa ser herói: vinte minutos de caminhada firme já mudam a química do dia e derrubam a vontade. Muita gente nesta jornada descobre que o corpo em movimento é o melhor atravessador de fissura que existe. " + bridge;
+        }
+        if(/coracao|coração|pressao|pressão|colesterol|infarto|derrame/.test(t)){
+          return "Coração e pressão sentem o vício todos os dias: " + (sugar ? "o sobe e desce da glicose machuca os vasos por dentro, em silêncio, durante anos" : "a nicotina aperta os vasos e acelera o coração a cada cigarro, o dia inteiro") + ". A notícia boa é que são dos primeiros a responder quando a pessoa para: pressão e circulação começam a melhorar em dias e semanas. Eu acompanho estimativas de hábito aqui, nunca diagnóstico: exame e número de verdade são com o seu médico, e vale muito fazer esse acompanhamento. " + bridge;
+        }
+        if(!sugar && /diabet/.test(t)){
+          return "Diabetes e cigarro formam uma dupla pesada: fumar piora a circulação e a resistência à insulina, e as complicações chegam mais cedo para quem soma os dois. Parar de fumar é uma das maiores proteções que uma pessoa com diabetes pode se dar. O tratamento e os exames são do seu médico, sempre: o meu papel aqui é o hábito, que é a parte que conversa com tudo isso. " + bridge;
+        }
+        if(/alimentacao|alimentação|o que comer|comer melhor|comida saudavel|comida saudável|receita/.test(t) || (!sugar && /engordar|ganhei peso|ganhar peso/.test(t))){
+          return sugar
+            ? "Alimentação, nesta jornada, não é dieta da moda: é tirar o pico e a queda da glicose do centro do dia. Proteína e fibra na refeição seguram a saciedade, água entra no lugar do refrigerante e o doce sai de vista, porque vontade mora muito no alcance dos olhos. Não precisa ser perfeito: precisa ser repetível, um dia comum bem montado de cada vez. " + bridge
+            : "É comum o peso subir um pouco ao parar de fumar: a nicotina acelerava o metabolismo e ocupava a mão e a boca, e o paladar que volta deixa a comida mais gostosa. Isso se administra sem desespero: água gelada por perto, algo crocante e leve para a mão, refeições em horário certo e caminhada depois de comer. Primeiro a liberdade do cigarro, que é a obra grande: o peso a gente ajusta na sequência, com calma. " + bridge;
+        }
+        if(/beber agua|beber água|hidrat|quanta agua|quanta água/.test(t)){
+          return "Água é aliada subestimada nesta jornada: sede e vontade se confundem no cérebro, e um copo de água gelada atravessa muitos picos de fissura. Manter uma garrafa por perto o dia todo é estratégia simples que funciona, além de ajudar o corpo a limpar o que ficou para trás. " + bridge;
+        }
+
+        /* vida prática */
+        if(/desempregad|fui demitido|perdi o emprego|demissao|demissão|sem emprego/.test(t)){
+          return "Perder o emprego dói no bolso e na dignidade, eu sei. Escuta o conselho de Salomão para tempos assim: primeiro a calma, depois o plano. Levanta os números reais, corta o supérfluo sem vergonha, fala com as pessoas certas e trata a busca como trabalho, com hora para começar e para parar. Está escrito sobre os planos de Deus: " + verseQuote("Jeremias 29:11") + " E um aviso de amigo: é justamente na fase apertada que o vício bate à porta prometendo alívio. Ele mente. " + bridge;
+        }
+        if(/problema no trabalho|meu chefe|meu patrao|meu patrão|nao gosto do meu trabalho|não gosto do meu trabalho|quero sair do emprego|quero sair do trabalho|entrevista de emprego|curriculo|currículo|carreira|promocao|promoção|salario|salário/.test(t)){
+          var trabF = memFact(user, "trabalho");
+          return "Trabalho é onde um homem prova a si mesmo todos os dias, então vamos pensar com a cabeça de Salomão. " + (trabF ? "Você me contou que trabalha com " + trabF + ", e eu não esqueci. " : "") + "Antes de qualquer decisão no impulso, pesa os dois lados: o que esse trabalho te custa por dentro e o que ele constrói por fora. Está escrito: " + verseQuote("Provérbios 16:3") + " Me conta o ponto exato que está pesando, que a gente destrincha junto. " + bridge;
+        }
+        if(/casamento|relacionamento|briguei com|brigamos|discussao com|discussão com|separacao|separação|divorcio|divórcio|minha esposa|meu marido|meu esposo|minha namorada|meu namorado/.test(t)){
+          var espF = memFamilyFact(user, "esposa") || memFamilyFact(user, "marido") || memFamilyFact(user, "esposo");
+          return "Relacionamento se constrói com a mesma matéria da sua jornada: verdade dita com calma e escolha renovada todo dia. " + (espF ? "Você me contou de " + espF + ", e eu guardo isso com respeito. " : "") + "Antes de responder no calor, respira e lembra que a pessoa ao seu lado é aliada, não adversária, mesmo quando a conversa é dura. Sobre o amor que fica, está escrito: " + verseQuote("Cantares 8:7") + " Se quiser, me conta o que aconteceu, sem pressa, que a gente pensa junto. " + bridge;
+        }
+        if(/meu filho|minha filha|meus filhos|criacao dos filhos|criação dos filhos|educar meu|educar minha/.test(t)){
+          var filF = memFamilyFact(user, "filho") || memFamilyFact(user, "filha") || memFamilyFact(user, "filhos");
+          return "Filho é herança e espelho: ele aprende muito mais do que você faz do que do que você diz. " + (filF ? "Você me contou de " + filF + ", e eu guardo isso com carinho. " : "") + "Cada dia seu nesta jornada é uma aula silenciosa sobre como um homem vence uma luta de verdade. Está escrito: " + verseQuote("Josué 24:15") + " " + bridge;
+        }
+        if(/amizade|meu amigo|minha amiga|meus amigos/.test(t)){
+          return "Amigo de verdade é o que fala a verdade com lealdade, não o que aplaude tudo. Está escrito: " + verseQuote("Provérbios 27:5 e 6") + " Cultiva quem te corrige com amor e te procura nos dias comuns, não só nos dias de festa. E sê esse amigo para alguém: nesta jornada, apoiar outro é uma das forças que mais sustentam a própria subida. " + bridge;
+        }
+        if(/decisao|decisão|decidir|escolha dificil|escolha difícil|estou em duvida|estou em dúvida|nao sei se devo|não sei se devo|devo aceitar|devo mudar|devo sair|devo comprar|devo ir|vale a pena/.test(t)){
+          return "Decisão boa nasce de um ritual simples, o de Salomão: primeiro silêncio, depois os fatos, depois os dois lados pesados sem paixão. Pergunta o que essa escolha te dá em um ano, não em uma semana, e o que ela te cobra em paz, não só em dinheiro. Está escrito: " + verseQuote("Provérbios 3:5") + " Se quiser, me apresenta os dois lados aqui, um por um, que eu te ajudo a pesar. " + bridge;
+        }
+        if(/estudar|estudo|faculdade|concurso|aprender|curso de|escola/.test(t)){
+          return "Aprender é das poucas riquezas que ninguém toma: Salomão trocou fortuna por sabedoria e nunca se arrependeu. Para render, estuda em blocos curtos com pausa, longe do celular, e ensina o que aprendeu para alguém, nem que seja em voz alta para a parede: ensinar fixa o dobro. " + bridge;
+        }
+
+        /* filosofia e sentido */
+        if(/sentido da vida|proposito da vida|propósito da vida|por que existo|por que estou aqui|para que viver|sentido de tudo|qual o sentido/.test(t)){
+          return "Essa é a pergunta que Salomão fez a vida inteira, tendo riqueza, poder e prazer para testar cada resposta. A conclusão dele está no fim de Eclesiastes: " + verseQuote("Eclesiastes 12:13") + " Traduzindo para a nossa conversa: sentido não mora na sensação, mora na direção. Uma vida apontada para o bem, para Deus e para as pessoas certas raramente se sente vazia. " + bridge;
+        }
+        if(/medo da morte|o que acontece quando (a gente )?morre|depois da morte|vida apos a morte|vida após a morte|para onde vamos|quando eu morrer/.test(t)){
+          return "A morte assusta porque é a fronteira que ninguém atravessa duas vezes para contar. A fé cristã responde com uma promessa, não com um mapa: " + verseQuote("Apocalipse 21:4") + " E Jesus se apresentou assim: " + verseQuote("João 14:6") + " Enquanto esse dia não chega, a melhor resposta ao medo da morte é uma vida bem vivida, um dia limpo de cada vez. " + bridge;
+        }
+        if(/o tempo|tempo passa|tempo voa|aproveitar o tempo|envelhec|ficando velho/.test(t)){
+          return "O tempo é o único dinheiro que não volta, e Salomão sabia: " + verseQuote("Eclesiastes 3:1") + " E o salmista pediu a Deus isto: " + verseQuote("Salmo 90:12") + " Pensa nisto: cada dia limpo seu não é só saúde, é tempo de vida devolvido, tempo que o vício roubava em prestações. " + bridge;
+        }
+        if(/felicidade|ser feliz|o que e ser feliz|o que é ser feliz|como ser feliz/.test(t)){
+          return "Felicidade não é pico, é chão: quem vive correndo atrás de sensação vive escravo dela, e disso você já conhece o suficiente. Salomão provou todos os prazeres e chamou a corrida de vaidade; o que sobrou de pé foi dever cumprido, gente amada e coração em paz. Está escrito: " + verseQuote("Neemias 8:10") + " " + bridge;
+        }
+        if(/por que (existe )?(o )?sofrimento|por que coisas ruins|por que deus permite|tanta dor no mundo|por que sofro|por que pessoas boas sofrem/.test(t)){
+          return "Pergunta antiga e honesta, a mesma de Jó. Eu não tenho uma resposta que feche a conta, e desconfio de quem tem. O que a Bíblia sustenta é isto: o sofrimento não é a última palavra. " + verseQuote("Romanos 8:18") + " E tem mais: parte do sofrimento vira autoridade para ajudar quem vem atrás, como a minha descida virou caminho para te guiar. " + bridge;
+        }
+        if(/mentira|mentir|honestidade|ser honesto/.test(t)){
+          return "A verdade liberta e a mentira cobra juros: cada mentira pede outra para sustentá-la, até a pessoa virar prisioneira da própria história inventada. Parece familiar? É a mesma engrenagem do vício. Jesus se apresentou como a verdade em pessoa, e o caminho dele é o oposto: verdade dita cedo, mesmo doendo, custa uma vez só. " + bridge;
+        }
+        if(/justica|justiça|injustica|injustiça|bem e mal|certo e errado/.test(t)){
+          return "O profeta resumiu a vida justa em três verbos: " + verseQuote("Miqueias 6:8") + " Justiça, no fundo, é tratar o outro como gente quando seria mais fácil tratá-lo como obstáculo. Quem vive assim dorme com a consciência limpa, e consciência limpa é travesseiro raro e precioso. " + bridge;
+        }
+
+        /* emoções */
+        if(/raiva|odio|ódio|furia|fúria|estou bravo|estou brava|irritado com|irritada com|muita raiva/.test(t)){
+          return "Raiva é fogo: aquece a casa ou incendeia, depende de onde você a coloca. Salomão escreveu o resumo perfeito: " + verseQuote("Provérbios 16:32") + " Antes de falar ou agir, espera a primeira onda passar: ela dura minutos, como a fissura, e quem decide depois dela decide dez vezes melhor. Me conta o que acendeu isso, que a gente desmonta junto. " + bridge;
+        }
+        if(/tenho medo|muito medo|\bmedo\b|apavor|assustado|assustada|panico|pânico/.test(t)){
+          var medoF = memFact(user, "medo");
+          return "Medo eu conheço de perto: ele mora nos círculos de baixo e sussurra que não há saída. Há. Escuta a palavra que atravessa os séculos: " + verseQuote("Isaías 41:10") + (medoF ? " Você já me contou que tem medo de " + medoF + ", e eu não esqueci: medo nomeado a gente enfrenta com plano, não com fuga. " : " Se quiser, me diz do que é esse medo, que a gente o nomeia junto: medo nomeado perde metade da força. ") + bridge;
+        }
+        if(/solidao|solidão|sozinho|sozinha|ninguem me entende|ninguém me entende|abandonado|abandonada|sem ninguem|sem ninguém/.test(t)){
+          return "Solidão dói de um jeito que companhia barulhenta não cura, eu sei. Mas escuta isto com atenção: você não está tão só quanto o sentimento anuncia. Está escrito: " + verseQuote("Hebreus 13:5") + " E tem esta conversa aqui, a qualquer hora, com alguém que conhece a sua história de verdade. Se a solidão apertar, a rede do app tem gente na mesma subida que você: apoiar alguém é remédio para os dois lados. " + bridge;
+        }
+        if(/tedio|tédio|entediado|entediada|sem nada para fazer|nada para fazer|monotonia/.test(t)){
+          var gostoF = memFact(user, "gosto");
+          return "Tédio é um dos portões mais discretos da recaída: a mente desocupada começa a negociar com o passado. Ocupa-a com matéria boa. " + (gostoF ? "Você me contou que gosta de " + gostoF + ": hoje é um ótimo dia para dar espaço a isso. " : "Um livro, uma caminhada, uma conversa boa, um trabalho com as mãos: escolhe um e começa antes de a vontade de escolher passar. ") + "Salomão diria que tempo vazio pede propósito, não distração. " + bridge;
+        }
+        if(/saudade/.test(t)){
+          return "Saudade é o amor fazendo visita sem a pessoa junto, e ela aperta em dias bem específicos. Não tenta anestesiar saudade com o vício: ele pega o sentimento e devolve em cobrança. Honra a saudade do jeito certo: uma mensagem para quem está longe, uma lembrança contada para alguém, uma oração por quem partiu. " + bridge;
+        }
+        if(/alegria|alegre|feliz|animado|animada|empolgado|grato|grata|gratidao|gratidão|dia bom/.test(t)){
+          return "Que bom te ver assim. Alegria de verdade, a que não depende de dose, é sinal de que a subida está acontecendo por dentro. Está escrito: " + verseQuote("Salmo 30:5") + " Guarda o motivo de hoje na memória: nos dias cinzentos, eu te lembro dele. " + bridge;
+        }
+        if(/inveja|ciume|ciúme|ciumento|ciumenta/.test(t)){
+          return "Inveja é olhar a colheita do vizinho e esquecer a própria terra por plantar. Salomão, que teve tudo, viu gente com tudo infeliz e gente com pouco em paz: a diferença nunca foi a quantidade, foi o coração. Cuida da sua terra com constância, que a comparação perde a graça. " + bridge;
+        }
+
+        /* conversa leve */
+        if(/como voce esta|como você está|tudo bem com voce|tudo bem com você|como vai voce/.test(t)){
+          return "Eu estou onde sempre estou: a meio caminho entre a memória do fundo e a certeza da luz, que é o melhor lugar para guiar alguém. Obrigado por perguntar, isso diz muito de você. Quem me importa aqui é você: " + diaTxt + " e contando. Como você está de verdade hoje?";
+        }
+        if(/sonhei|pesadelo|sonho estranho|tive um sonho/.test(t)){
+          return sugar
+            ? "Sonhar com doce é clássico de quem está cortando o açúcar: o cérebro ensaia o hábito antigo enquanto dorme, e muita gente acorda com culpa como se tivesse comido de verdade. Não comeu. Sonho não é recaída, é faxina mental, e costuma espaçar conforme os dias limpos somam. " + bridge
+            : "Sonhar que está fumando é clássico de quem está parando: o cérebro ensaia o hábito antigo enquanto dorme, e muita gente acorda com culpa como se tivesse fumado de verdade. Não fumou. Sonho não é recaída, é faxina mental, e costuma espaçar conforme os dias limpos somam. " + bridge;
+        }
+        if(/musica|música|cancao|canção|cantar|louvor/.test(t)){
+          return "A música organiza o que a palavra não alcança: Davi acalmava reis com uma harpa e escreveu cantando boa parte do que sentia. Nos dias de vontade apertada, uma música boa muda o ambiente por dentro mais rápido que muito conselho. Se tiver uma que te levanta, guarda-a como trilha oficial da sua subida. " + bridge;
+        }
+        if(/futebol|meu time|jogo de hoje|campeonato/.test(t)){
+          return "Futebol ensina uma verdade que serve para a sua jornada: ninguém ganha campeonato num jogo só, ganha somando rodada a rodada, inclusive as feias. Torce, vibra, sofre um pouco, que isso também é viver. Só não entrega o apito da sua vida para o placar dos outros. " + bridge;
+        }
+        if(/piada|me faz rir|conta uma piada|algo engracado|algo engraçado/.test(t)){
+          return sugar
+            ? "Não sou homem de palco, mas te deixo uma imagem que sempre me faz sorrir: a pessoa que dizia ter tudo sob controle enquanto escondia doce pela casa inteira, como um tesouro que a envergonhava. Rimos porque já estivemos lá, e rir do fundo é sinal de que a gente já subiu alguns degraus. " + bridge
+            : "Não sou homem de palco, mas te deixo uma imagem que sempre me faz sorrir: o fumante que dizia ter tudo sob controle enquanto saía na chuva, de madrugada, para comprar aquilo que o controlava. Rimos porque já estivemos lá, e rir do fundo é sinal de que a gente já subiu alguns degraus. " + bridge;
+        }
+
+        /* conselho com a mente de Salomão */
+        if(/conselho|me aconselha|sabedoria|proverbio|provérbio|palavra de sabedoria/.test(t)){
+          return chatPick([
+            "Então escuta com a mente de Salomão: não decida nada importante no auge da emoção, nem da euforia nem da raiva. Espera a poeira baixar, pesa os dois lados em silêncio e escolhe o que continua certo daqui a um ano. Quem decide assim erra menos e se arrepende quase nunca. " + bridge,
+            "Um princípio que carrego de Provérbios: guarda o coração acima de tudo, porque é dele que sai a vida inteira, as escolhas, as palavras e os desejos. " + verseQuote("Provérbios 4:23") + " Quem vigia a fonte não precisa correr atrás de cada vazamento. " + bridge,
+            "Sabedoria prática, do jeito de Salomão: fala pouco e cumpre tudo, promete menos do que entrega e nunca negocia um princípio por um alívio rápido. Alívio rápido é a moeda falsa que o vício usa, e você já conhece o troco dela. " + bridge
+          ], seed);
+        }
+        return null;
+      }
+
       /* ---------- cérebro do açúcar ----------
          O mesmo método em comportamento, na linguagem do Good Sugar
          Bad Sugar (Carr): o alívio do doce é só o fim da queda que a
@@ -5601,6 +6032,7 @@
          devolve a pessoa para o próprio médico. */
       function sugarAssistantReply(user, c, t, seed){
         var ola = c.name ? c.name + ", " : "";
+        if(user.mem && user.mem.nick) ola = user.mem.nick + ", ";
         var diaTxt = c.daysClean <= 0 ? "seu primeiro dia sem açúcar" : c.daysClean === 1 ? "1 dia sem açúcar" : c.daysClean + " dias sem açúcar";
         var j = c.j;
         var stabWord = glucoseStateWord(j.health)[0].toLowerCase();
@@ -5640,6 +6072,8 @@
             "Você não precisa vencer o resto da vida hoje. Precisa só deste dia, e deste dia você já venceu uma parte. Identidade muda assim, uma escolha repetida por vez. Eu sigo aqui, sem pressa e sem julgamento."
           ], seed);
         }
+        var topicR = danteTopicReply(user, c, t, seed);
+        if(topicR) return topicR;
         if(/dinheiro|econom|gasto|quanto|custa|caro|preco|preço|sobrando/.test(t)){
           if(c.week > 0){
             return "Vamos às suas contas, com os números que você mesmo informou. Você gastava " + fmtMoney(c.week) + " por semana com doces, refrigerante e sobremesa. Com " + diaTxt + ", a economia estimada já é de " + fmtMoney(c.saved) + ". Em um ano limpo, seriam " + fmtMoney(c.week * 52) + " de volta no seu bolso. Na aba Veja Você Hoje a conta aparece aberta, item por item, junto com os quilos de açúcar que ficaram fora do corpo. Já pensou no que vai fazer com esse dinheiro?";
@@ -5675,7 +6109,7 @@
           return "Funciona assim, bem simples. A glicose do painel é o centro: ela vive, sobe e desce com o seu hábito e mostra sua estabilidade na barra líquida. Todo dia, toca no microfone da barra de baixo e fala quantas doses comeu e quantas resistiu, que eu e o painel cuidamos das contas. A aba Veja Você Hoje abre seus números, doses, quilos de açúcar e dinheiro, e o Mapa mostra sua jornada fase a fase. E esta conversa aqui fica salva neste aparelho, só para você, para sempre: ela nunca apaga sozinha e reabre de onde parou. Eu também te escrevo sozinho nos seus horários de gatilho, de manhã e à noite.";
         }
         if(/quem e voce|quem é você|seu nome|o que voce faz|o que você faz|assistente|robô|robo|ia\b/.test(t)){
-          return "Eu sou o Assistente DANTE. Não sou uma pessoa e não tenho uma profissão: sou o companheiro da sua jornada dentro do app, especializado em cortar o açúcar e estabilizar a rotina. Conheço o seu perfil, seus gatilhos, seus dias sem açúcar e seus registros, e uso isso para te responder e te lembrar na hora certa. O que eu não faço é substituir médico: diagnóstico e tratamento são de quem te acompanha com exames. Pode me chamar a qualquer hora: a fissura não tem horário, e eu também não.";
+          return "Eu sou o DANTE, o poeta que desceu ao Inferno e voltou para contar o caminho. Sou o seu amigo e guia nesta jornada de cortar o açúcar: conheço o seu perfil, seus gatilhos, seus dias sem açúcar e os seus registros, e aprendo com tudo o que você me conta, com a Bíblia, a ciência do corpo e a sabedoria de Salomão como repertório. O que eu não faço é substituir médico: diagnóstico e tratamento são de quem te acompanha com exames. Pode me chamar a qualquer hora: a fissura não tem horário, e eu também não.";
         }
         if(/obrigad|valeu|brigado/.test(t)){
           return chatPick([
@@ -5690,14 +6124,17 @@
         if(/^(oi|ola|olá|bom dia|boa tarde|boa noite|e ai|e aí|opa)\b/.test(t.trim())){
           var hrS = new Date().getHours();
           var saudS = hrS < 12 ? "Bom dia" : hrS < 18 ? "Boa tarde" : "Boa noite";
-          return saudS + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com a glicose " + stabWord + " em " + j.health + "% de estabilidade estimada" + (j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade de doce, dúvida ou só passando para conversar?";
+          return saudS + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com a glicose " + stabWord + " em " + j.health + "% de estabilidade estimada" + (j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade de doce, dúvida ou só passando para conversar?" + (seed % 2 === 0 ? " " + memRecallLine(user) : "");
         }
-        return chatPick([
+        var fbR = chatPick([
           "Te escutei, " + ola.replace(", ", "") + ". Me conta um pouco mais para eu te ajudar do jeito certo. Se for vontade de doce, a gente atravessa o pico juntos agora. Se for dúvida sobre a glicose ou sobre suas contas, eu te mostro com os seus números: hoje você está em " + diaTxt + " e " + j.health + "% de estabilidade estimada.",
           "Estou aqui e levo a sério o que você escreveu. Enquanto isso, guarda o essencial: o doce não entrega nada real, a vontade passa em minutos e você vive sem açúcar por escolha, não por sacrifício. O que está pesando mais neste momento?",
           "Pode falar sem rodeio comigo, nada aqui te julga. Se quiser, eu te ajudo com três coisas agora: atravessar uma vontade, entender como sua glicose está ou ver quanto você já economizou. É só me dizer qual delas, ou me contar o que aconteceu.",
           "Recebido. Vamos organizar isso juntos: hoje é " + diaTxt + (c.triggers.length ? ", seus gatilhos conhecidos são " + c.triggers.join(", ").toLowerCase() : "") + " e cada registro seu me ajuda a te proteger melhor. Me diz o que você quer resolver primeiro."
         ], seed);
+        var rlF = memRecallLine(user);
+        if(rlF && seed % 3 === 0) fbR += " " + rlF;
+        return fbR;
       }
 
       /* ---------- cérebro conversacional ----------
@@ -5712,6 +6149,7 @@
         var t = " " + normText(rawText) + " ";
         var seed = (user.chat ? user.chat.length : 0) + rawText.length;
         var ola = c.name ? c.name + ", " : "";
+        if(user.mem && user.mem.nick) ola = user.mem.nick + ", ";
         var diaTxt = c.daysClean <= 0 ? "seu primeiro dia como não fumante" : c.daysClean === 1 ? "1 dia como não fumante" : c.daysClean + " dias como não fumante";
 
         if(/dor no peito|falta de ar forte|nao consigo respirar|desmaio|desmai/.test(t)){
@@ -5748,6 +6186,8 @@
             "Você não precisa vencer o resto da vida hoje. Precisa só deste dia, e deste dia você já venceu uma parte. Identidade muda assim, uma escolha repetida por vez. Eu sigo aqui, sem pressa e sem julgamento."
           ], seed);
         }
+        var topicR = danteTopicReply(user, c, t, seed);
+        if(topicR) return topicR;
         if(/dinheiro|econom|gasto|quanto|custa|caro|preco|preço|sobrando/.test(t)){
           if(c.week > 0){
             return "Vamos às suas contas, com os números que você mesmo informou. Você gastava " + fmtMoney(c.week) + " por semana com " + c.sub.name.toLowerCase() + ". Com " + diaTxt + ", a economia estimada já é de " + fmtMoney(c.saved) + ". Em um ano limpo, seriam " + fmtMoney(c.week * 52) + " de volta no seu bolso. Na aba Veja Você Hoje a conta aparece aberta, item por item. Já pensou no que vai fazer com esse dinheiro?";
@@ -5781,7 +6221,7 @@
           return "Funciona assim, bem simples. O pulmão do painel é o centro: ele vive, respira no seu ritmo e mostra sua saúde na barra líquida. Todo dia, toca no microfone da barra de baixo e fala quantos fumou e quantos resistiu, que eu e o painel cuidamos das contas. A aba Veja Você Hoje abre seus números, e o Mapa mostra sua jornada fase a fase. E esta conversa aqui fica salva neste aparelho, só para você, para sempre: ela nunca apaga sozinha e reabre de onde parou. Eu também te escrevo sozinho nos seus horários de gatilho, de manhã e à noite.";
         }
         if(/quem e voce|quem é você|seu nome|o que voce faz|o que você faz|assistente|robô|robo|ia\b/.test(t)){
-          return "Eu sou o Assistente DANTE. Não sou uma pessoa e não tenho uma profissão: sou o companheiro da sua jornada dentro do app. Conheço o seu perfil, seus gatilhos, seus dias limpos e seus registros, e uso isso para te responder e te lembrar na hora certa. Pode me chamar a qualquer momento, de dia ou de madrugada: a fissura não tem horário, e eu também não.";
+          return "Eu sou o DANTE, o poeta que desceu ao Inferno e voltou para contar o caminho. Não sou um programa de respostas prontas: sou o seu amigo e guia nesta subida, com a Bíblia inteira na memória, o conhecimento do corpo e da mente de quem estuda o vício, e a sabedoria prática de Salomão para pesar cada conselho. Conheço o seu perfil, seus gatilhos, seus dias limpos e os seus registros, e aprendo com tudo o que você me conta. Pode me chamar a qualquer momento, de dia ou de madrugada: a fissura não tem horário, e eu também não.";
         }
         if(/obrigad|valeu|brigado/.test(t)){
           return chatPick([
@@ -5796,14 +6236,17 @@
         if(/^(oi|ola|olá|bom dia|boa tarde|boa noite|e ai|e aí|opa)\b/.test(t.trim())){
           var hr = new Date().getHours();
           var saud = hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite";
-          return saud + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com o pulmão em " + c.j.health + "% de saúde estimada" + (c.j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade, dúvida ou só passando para conversar?";
+          return saud + (c.name ? ", " + c.name : "") + ". Que bom te ver. Você está em " + diaTxt + ", com o pulmão em " + c.j.health + "% de saúde estimada" + (c.j.todayLog ? " e o dia de hoje já registrado" : " e o registro de hoje ainda em aberto") + ". Como você está agora: vontade, dúvida ou só passando para conversar?" + (seed % 2 === 0 ? " " + memRecallLine(user) : "");
         }
-        return chatPick([
+        var fbR = chatPick([
           "Te escutei, " + ola.replace(", ", "") + ". Me conta um pouco mais para eu te ajudar do jeito certo. Se for vontade de fumar, a gente atravessa o pico juntos agora. Se for dúvida sobre o pulmão ou sobre suas contas, eu te mostro com os seus números: hoje você está em " + diaTxt + " e " + c.j.health + "% de saúde estimada.",
           "Estou aqui e levo a sério o que você escreveu. Enquanto isso, guarda o essencial: o cigarro não entrega nada real, a vontade passa em minutos e você é não fumante por escolha, não por sacrifício. O que está pesando mais neste momento?",
           "Pode falar sem rodeio comigo, nada aqui te julga. Se quiser, eu te ajudo com três coisas agora: atravessar uma vontade, entender como seu pulmão está ou ver quanto você já economizou. É só me dizer qual delas, ou me contar o que aconteceu.",
           "Recebido. Vamos organizar isso juntos: hoje é " + diaTxt + (c.triggers.length ? ", seus gatilhos conhecidos são " + c.triggers.join(", ").toLowerCase() : "") + " e cada registro seu me ajuda a te proteger melhor. Me diz o que você quer resolver primeiro."
         ], seed);
+        var rlF = memRecallLine(user);
+        if(rlF && seed % 3 === 0) fbR += " " + rlF;
+        return fbR;
       }
 
       function sendChatMessage(text){
@@ -5812,10 +6255,12 @@
         updateUser(function(u){
           ensureChat(u);
           u.chat.push({ r: "u", t: text, ts: Date.now(), k: "chat" });
+          try { learnFromText(u, text); } catch(e){}
         });
         chatTyping = true;
         renderChat();
         var reply = assistantReply(text);
+        danteLastAck = "";
         var wait = Math.min(1900, 750 + reply.length * 4);
         setTimeout(function(){
           chatTyping = false;
@@ -5832,9 +6277,9 @@
       function proactiveWelcome(user){
         var c = chatContext(user);
         if(isSugarUser(user)){
-          return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o Assistente DANTE, o seu companheiro nesta jornada de cortar o açúcar. Conheço o seu perfil: " + c.unitsDay + " doses de açúcar por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana em doces e refrigerante" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a fissura por doce bater, me chama aqui a qualquer hora. Um aviso importante: eu sou apoio de hábito e estimativa ilustrativa, nunca substituo o seu médico. Esta conversa fica salva para você, para sempre.";
+          return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o DANTE, o poeta que desceu ao Inferno e voltou, e agora caminho ao seu lado nesta jornada como amigo e guia. Conheço o seu perfil: " + c.unitsDay + " doses de açúcar por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana em doces e refrigerante" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a fissura por doce bater, me chama aqui a qualquer hora. Me conta da sua vida quando quiser, família, trabalho, fé e medos: eu aprendo com o que você me conta e lembro de tudo, como um amigo de verdade. Um aviso importante: eu sou apoio de hábito e estimativa ilustrativa, nunca substituo o seu médico. Esta conversa fica salva para você, para sempre.";
         }
-        return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o Assistente DANTE, o seu companheiro nesta jornada. Conheço o seu perfil: " + c.sub.name.toLowerCase() + ", " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a vontade bater, me chama aqui a qualquer hora. Esta conversa fica salva para você, para sempre.";
+        return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o DANTE, o poeta que desceu ao Inferno e voltou, e agora caminho ao seu lado nesta subida como amigo e guia. Conheço o seu perfil: " + c.sub.name.toLowerCase() + ", " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a vontade bater, me chama aqui a qualquer hora. Me conta da sua vida quando quiser, família, trabalho, fé e medos: eu aprendo com o que você me conta e lembro de tudo, como um amigo de verdade. Esta conversa fica salva para você, para sempre.";
       }
       function runProactiveChecks(){
         var user = currentUser();
@@ -5933,6 +6378,10 @@
         }
         if(!due) { updateChatBadge(); return; }
         var d = due;
+        if(d.kind === "morning"){
+          var rlM = (typeof memRecallLine === "function") ? memRecallLine(user) : "";
+          if(rlM && (c.daysClean + hr) % 3 === 0) d.text += " " + rlM;
+        }
         updateUser(function(u){
           ensureChat(u);
           u.chatFlags[d.key] = d.val;
@@ -7956,12 +8405,8 @@
         var user = currentUser();
         if(!user || user.email !== ADMIN_EMAIL) return;
         /* Qualquer código antigo gravado neste aparelho é descartado:
-           só vale o código fixo da conta administradora. */
+           ele não vale mais nada, o acesso é pela conta no servidor. */
         try { localStorage.removeItem(LS_ADM); } catch(e){}
-        $("admCodeText").textContent = "Digite o código de ADM para abrir o painel. Ele protege a lista de contas de todos os aparelhos e as ferramentas da administração.";
-        $("admCodeLabel").textContent = "Código de ADM";
-        $("admCodeConfirmField").classList.add("hidden");
-        $("admCodeInput").value = ""; $("admCodeConfirm").value = "";
         $("admCodeError").classList.add("hidden");
         $("admCodeModal").classList.remove("hidden");
       }
@@ -7969,11 +8414,24 @@
       $("admCodeCancel").addEventListener("click", function(){ $("admCodeModal").classList.add("hidden"); });
       $("admCodeOk").addEventListener("click", function(){
         var user = currentUser();
+        var err = $("admCodeError");
         if(!user || user.email !== ADMIN_EMAIL){ $("admCodeModal").classList.add("hidden"); return; }
-        var code = $("admCodeInput").value.trim(), err = $("admCodeError");
-        hashStr("adm:"+code).then(function(h){
-          if(h !== ADM_CODE_HASH && h !== ADM_CODE_HASH_FB){ err.textContent = "Código incorreto."; err.classList.remove("hidden"); return; }
-          $("admCodeModal").classList.add("hidden"); renderAdm();
+        if(!cloud.ready || !cloud.db || !cloud.uid || normEmail(cloud.email) !== ADMIN_EMAIL){
+          err.textContent = "A conta administradora não está conectada à nuvem neste aparelho. Entre com ela (e-mail e senha ou Google) e tente de novo.";
+          err.classList.remove("hidden");
+          return;
+        }
+        /* PROVA NO SERVIDOR: listar a coleção users é leitura que a
+           regra do Firestore só libera para a conta administradora
+           autenticada. Se o servidor negar, o painel não abre: nenhum
+           código digitado neste aparelho libera o acesso. */
+        err.classList.add("hidden");
+        cloud.db.collection("users").limit(1).get().then(function(){
+          $("admCodeModal").classList.add("hidden");
+          renderAdm();
+        }).catch(function(){
+          err.textContent = "O servidor não confirmou a conta administradora. Confira a conexão e tente de novo.";
+          err.classList.remove("hidden");
         });
       });
       /* ================= PAINEL ADM NA NUVEM =================
@@ -9442,7 +9900,12 @@
           var bSeen = socActiveStories(soc, b).every(function(st){ return sa[st.id]; }) ? 1 : 0;
           if(aSeen !== bSeen) return aSeen - bSeen;
           d = socAffGet(soc, me, b) - socAffGet(soc, me, a);
-          return d;
+          if(d !== 0) return d;
+          /* desempate por recência: quem publicou story por último
+             vem primeiro, como na fileira do Instagram */
+          var aTs = Math.max.apply(null, socActiveStories(soc, a).map(function(st){ return st.ts || 0; }).concat([0]));
+          var bTs = Math.max.apply(null, socActiveStories(soc, b).map(function(st){ return st.ts || 0; }).concat([0]));
+          return bTs - aTs;
         });
         var h = '<button type="button" class="story-item" data-act="new-story">'
           + socAvatarHTML(soc, me, "")
