@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261220.55" />
+    <meta name="dante-build" content="20261220.56" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -433,6 +433,53 @@
       .lung-stage.seal-pulse #lungArt{animation:lungSealPulse 1.15s ease-out;}
       @keyframes lungSealPulse{0%{filter:brightness(1);}30%{filter:brightness(1.45) drop-shadow(0 0 26px rgba(240,205,126,.55));}100%{filter:brightness(1);}}
       @media (prefers-reduced-motion: reduce){.seal.stamp{animation:none;}.lung-stage.seal-pulse #lungArt{animation:none;}}
+      /* ---------- CALENDÁRIO DE SELOS (build .56) ----------
+         Primeiro bloco de VEJA VOCÊ HOJE: a grade do mês com o
+         histórico de dias selados da própria pessoa. Dia selado
+         mostra a MOEDA (o mesmo medalhão de bronze do Selo do Dia)
+         com o número do dia logo abaixo; dia sem selo fica apagado,
+         só com o número fraco. A grade usa minmax(0,1fr) nas sete
+         colunas para caber inteira em 320, 360 e 412 px. */
+      .seal-cal{margin:14px auto 0;width:100%;max-width:430px;padding:16px 14px 14px;}
+      .sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+      .sc-title{font-family:var(--disp);font-weight:900;font-size:14px;letter-spacing:.1em;color:var(--ink);margin:0;}
+      .sc-nav{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+      .sc-month{font-family:var(--disp);font-weight:800;font-size:12.5px;letter-spacing:.06em;color:var(--gold-l);min-width:118px;text-align:center;}
+      .sc-arrow{
+        width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:2px solid var(--line);background:var(--panel2);
+        color:var(--ink);font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px;
+      }
+      .sc-arrow:active{transform:translateY(1px);}
+      .sc-arrow.off{opacity:.28;cursor:default;}
+      .sc-arrow.off:active{transform:none;}
+      .sc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;}
+      .sc-week span{font-family:var(--disp);font-weight:800;font-size:10.5px;letter-spacing:.05em;color:var(--faint);text-align:center;}
+      .sc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:5px;}
+      .sc-cell{
+        min-width:0;aspect-ratio:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        border-radius:9px;padding:3px 0;
+      }
+      .sc-cell .sc-num{font-family:var(--disp);font-weight:800;font-size:12.5px;line-height:1;color:var(--faint);}
+      .sc-cell.sealed{background:rgba(217,164,65,.09);box-shadow:inset 0 0 0 1px rgba(217,164,65,.35);}
+      .sc-cell.sealed .sc-num{color:var(--gold-l);font-weight:900;}
+      .sc-coin{
+        width:74%;max-width:32px;aspect-ratio:1/1;border-radius:50%;flex:0 0 auto;
+        background:radial-gradient(circle at 34% 30%, #6d5133, #3a2a16 58%, #241708);
+        border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;overflow:hidden;
+        box-shadow:inset 0 2px 7px rgba(240,205,126,.3), inset 0 -6px 12px rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.4), 0 0 10px rgba(217,164,65,.22);
+      }
+      .sc-coin img{width:84%;height:84%;object-fit:contain;pointer-events:none;}
+      .sc-cell.today{box-shadow:inset 0 0 0 2px rgba(240,205,126,.55);}
+      .sc-cell.today .sc-num{color:var(--ink);}
+      .sc-cell.pre .sc-num,.sc-cell.future .sc-num{opacity:.32;}
+      .sc-cell.empty{background:none;box-shadow:none;}
+      /* telas bem estreitas: a navegação do mês desce para a linha
+         de baixo, alinhada à direita, sem apertar o título */
+      @media (max-width:360px){
+        .sc-head{flex-wrap:wrap;}
+        .sc-nav{margin-left:auto;}
+        .sc-month{min-width:104px;font-size:11.5px;}
+      }
       .trigger-card{margin:14px auto 0;width:100%;max-width:430px;padding:14px 17px;}
       .trigger-card h4{font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.05em;color:var(--muted);margin:0 0 9px;}
       .trig-chips{display:flex;flex-wrap:wrap;gap:7px;}
@@ -2104,6 +2151,18 @@
             <h1 id="vvTitle">VEJA VOCÊ HOJE</h1>
             <p id="vvSub">Seu quadro completo: o passado estimado, o presente registrado e o futuro projetado. Cada número mostra de onde veio.</p>
           </div>
+          <div class="pxbox seal-cal" id="sealCalCard">
+            <div class="sc-head">
+              <h2 class="sc-title">CALENDÁRIO DE SELOS</h2>
+              <div class="sc-nav">
+                <button type="button" class="sc-arrow" id="sealCalPrev" aria-label="Mês anterior">‹</button>
+                <span class="sc-month" id="sealCalMonth"></span>
+                <button type="button" class="sc-arrow" id="sealCalNext" aria-label="Mês seguinte">›</button>
+              </div>
+            </div>
+            <div class="sc-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+            <div class="sc-grid" id="sealCalGrid"></div>
+          </div>
           <div class="pxbox cig-stage">
             <canvas id="cigCanvas" class="px" width="400" height="220"></canvas>
             <div class="cig-count" id="cigCountLabel"></div>
@@ -2514,8 +2573,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU1In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU1In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU2In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIwLjU2In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -2637,6 +2696,12 @@
           if(other.logs){
             main.logs = main.logs || {};
             Object.keys(other.logs).forEach(function(k){ if(!(k in main.logs)) main.logs[k] = other.logs[k]; });
+          }
+          if(other.commits){
+            /* dias selados da conta duplicada entram por união:
+               selo gravado em qualquer uma das cópias vale na conta */
+            main.commits = main.commits || {};
+            Object.keys(other.commits).forEach(function(k){ if(other.commits[k]) main.commits[k] = true; });
           }
           if(Array.isArray(other.bibleUsed)){
             /* VERSÍCULOS USADOS (build .55): a fusão é por UNIÃO de
@@ -2820,6 +2885,7 @@
             chatFlags: (remote && remote.chatFlags) || {},
             chatUnread: (remote && remote.chatUnread) || 0,
             bibleUsed: (remote && Array.isArray(remote.bibleUsed)) ? remote.bibleUsed.slice() : [],
+            commits: (remote && remote.commits && typeof remote.commits === "object") ? remote.commits : {},
             bibleLastEx: (remote && typeof remote.bibleLastEx === "number") ? remote.bibleLastEx : -1,
             bibleLastUn: (remote && typeof remote.bibleLastUn === "number") ? remote.bibleLastUn : -1,
             mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null
@@ -2844,6 +2910,14 @@
           Object.keys(remoteLogs || {}).forEach(function(k){ mergedLogs[k] = remoteLogs[k]; });
           Object.keys(local.logs || {}).forEach(function(k){ mergedLogs[k] = local.logs[k]; });
           local.logs = mergedLogs;
+          /* DIAS SELADOS (build .56): a fusão é por UNIÃO, como os
+             versículos. Dia selado em qualquer aparelho (ou já na
+             nuvem) conta como selado na conta inteira: o Calendário
+             de Selos nunca perde um dia na sincronização. */
+          var mergedCommits = {};
+          Object.keys((remote && remote.commits) || {}).forEach(function(k){ if(remote.commits[k]) mergedCommits[k] = true; });
+          Object.keys(local.commits || {}).forEach(function(k){ if(local.commits[k]) mergedCommits[k] = true; });
+          local.commits = mergedCommits;
           var seenChat = {}, mergedChat = [];
           ((remote && remote.chat) || []).concat(local.chat || []).forEach(function(m){
             var key = (m.ts || 0) + "|" + (m.r || "") + "|" + String(m.t || "").slice(0, 60);
@@ -2966,6 +3040,7 @@
           createdAt: u.createdAt || todayKey(), provider: u.provider || "firebase",
           chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: u.chatUnread || 0,
           bibleUsed: Array.isArray(u.bibleUsed) ? u.bibleUsed : [],
+          commits: (u.commits && typeof u.commits === "object") ? u.commits : {},
           bibleLastEx: typeof u.bibleLastEx === "number" ? u.bibleLastEx : -1,
           bibleLastUn: typeof u.bibleLastUn === "number" ? u.bibleLastUn : -1,
           mem: (u.mem && typeof u.mem === "object") ? u.mem : null,
@@ -3915,6 +3990,10 @@
               if(d.status === "accepted"){
                 if(!soc.follows[from]) soc.follows[from] = [];
                 if(soc.follows[from].indexOf(to) < 0){ soc.follows[from].push(to); changedR = true; }
+                /* amizade é mútua: o aceite também faz o dono do
+                   perfil seguir quem convidou, já nesta fusão */
+                if(!soc.follows[to]) soc.follows[to] = [];
+                if(soc.follows[to].indexOf(from) < 0){ soc.follows[to].push(from); changedR = true; }
               }
             });
           });
@@ -10635,6 +10714,73 @@
           if(ev.key === " " || ev.key === "Enter") release();
         });
       })();
+      /* CALENDÁRIO DE SELOS (build .56): a grade mensal no topo de
+         VEJA VOCÊ HOJE, lida do MESMO estado do Selo do Dia
+         (user.commits, chave do dia em AAAA-MM-DD). Esse estado viaja
+         na conta: cloudPushUser grava o campo commits no documento
+         users/{uid} e cloudMergeUser funde por união ao puxar, então
+         o calendário é o da conta, em qualquer aparelho, nos dois
+         ambientes (cada conta vive um ambiente e tem o seu commits).
+         Dia selado mostra a moeda de bronze com o número abaixo;
+         dia passado sem selo, dia anterior ao cadastro e dia futuro
+         ficam apagados, só com o número fraco; hoje sem selo ganha
+         um contorno discreto de espera. A navegação vai do mês do
+         cadastro ao mês atual, sem sair desse intervalo. */
+      var SEAL_CAL_MONTHS = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+      var sealCalCursor = null;
+      function sealCalMonthIdx(y, m){ return y * 12 + m; }
+      function renderSealCalendar(user){
+        var grid = $("sealCalGrid"), monthEl = $("sealCalMonth");
+        if(!grid || !monthEl || !user) return;
+        var now = new Date();
+        var curIdx = sealCalMonthIdx(now.getFullYear(), now.getMonth());
+        if(!sealCalCursor || sealCalCursor > curIdx) sealCalCursor = curIdx;
+        var regRaw = user.createdAt || user.startDate || todayKey();
+        var regParts = String(regRaw).split("-");
+        var regIdx = curIdx;
+        if(regParts.length === 3){
+          var ry = parseInt(regParts[0], 10), rm = parseInt(regParts[1], 10);
+          if(ry && rm) regIdx = sealCalMonthIdx(ry, rm - 1);
+        }
+        if(sealCalCursor < regIdx) sealCalCursor = regIdx;
+        var cy = Math.floor(sealCalCursor / 12), cm = sealCalCursor % 12;
+        monthEl.textContent = SEAL_CAL_MONTHS[cm] + " " + cy;
+        var prev = $("sealCalPrev"), next = $("sealCalNext");
+        if(prev) prev.classList.toggle("off", sealCalCursor <= regIdx);
+        if(next) next.classList.toggle("off", sealCalCursor >= curIdx);
+        var todayK = todayKey();
+        var startDay = new Date(cy, cm, 1).getDay();
+        var daysInMonth = new Date(cy, cm + 1, 0).getDate();
+        var mm = String(cm + 1).padStart(2, "0");
+        var cells = "";
+        for(var i = 0; i < startDay; i++) cells += '<div class="sc-cell empty"></div>';
+        for(var d = 1; d <= daysInMonth; d++){
+          var key = cy + "-" + mm + "-" + String(d).padStart(2, "0");
+          var sealed = !!(user.commits && user.commits[key]);
+          var cls = "sc-cell";
+          if(key < regRaw) cls += " pre";
+          else if(sealed) cls += " sealed";
+          else if(key === todayK) cls += " today";
+          else if(key > todayK) cls += " future";
+          cells += '<div class="' + cls + '">'
+            + (sealed ? '<span class="sc-coin"><img src="simbolo-dante.webp" alt="" aria-hidden="true" /></span>' : '')
+            + '<span class="sc-num">' + d + '</span></div>';
+        }
+        grid.innerHTML = cells;
+      }
+      (function(){
+        var prev = $("sealCalPrev"), next = $("sealCalNext");
+        if(prev) prev.addEventListener("click", function(){
+          if(sealCalCursor == null) return;
+          sealCalCursor -= 1;
+          var u = currentUser(); if(u) renderSealCalendar(u);
+        });
+        if(next) next.addEventListener("click", function(){
+          if(sealCalCursor == null) return;
+          sealCalCursor += 1;
+          var u = currentUser(); if(u) renderSealCalendar(u);
+        });
+      })();
       /* frases curtas do método, rodando no cartão */
       var METHOD_PHRASES = [
         "O cigarro não te dá nada. Ele só cobra a próxima vontade.",
@@ -11154,7 +11300,11 @@
           painRow("cal", fmtNum(years * 365) + " dias de ritual", "acordando com o mesmo primeiro doce há " + years + anoTxt + ". A partir de agora o DANTE conta os dias ao contrário: cada dia sem açúcar é um dia seu de volta.");
       }
       function renderVeja(){
-        var user = currentUser(); if(!user || !user.quiz) return;
+        var user = currentUser(); if(!user) return;
+        /* o Calendário de Selos é o primeiro bloco da tela, nos dois
+           ambientes: ele se desenha antes das contas de cada um */
+        renderSealCalendar(user);
+        if(!user.quiz) return;
         var sub = substanceById(user.substance), quiz = user.quiz;
         if(sub.id === "acucar"){ renderVejaSugar(user, sub, quiz); return; }
         $("vvTitle").textContent = "VEJA VOCÊ HOJE";
@@ -12432,15 +12582,29 @@
       function socFollowing(soc, email){ return soc.follows[email] || []; }
       function socIsFollowing(soc, me, email){ return socFollowing(soc, me).indexOf(email) >= 0; }
       /* ---------- perfil aberto ou privado ----------
-         ABERTO é o padrão de sempre: seguir é imediato e o conteúdo
-         aparece para toda a rede. PRIVADO muda duas coisas: tocar em
-         seguir vira uma SOLICITAÇÃO pendente, e o conteúdo (publicações,
-         stories e destaques) só aparece para seguidor aceito. Quem não
-         é seguidor aceito vê foto, nome, selo do ambiente e contadores.
-         A aba Amigos continua listando todo mundo, com nome e selo. */
+         ABERTO é o padrão de sempre: o conteúdo aparece para toda a
+         rede. PRIVADO muda o acesso: o conteúdo (publicações, stories
+         e destaques) só aparece para amigo aceito. Quem não é amigo
+         aceito de um perfil privado vê foto, nome, selo do ambiente
+         e contadores. A aba Amigos continua listando todo mundo, com
+         nome e selo. */
       function socIsPrivate(soc, email){ var p = soc.profiles[email]; return !!(p && p.private); }
       function socRequestsTo(soc, email){ return soc.requests[email] || []; }
       function socHasRequest(soc, from, to){ return socRequestsTo(soc, to).indexOf(from) >= 0; }
+      /* ---------- CONVITES DE AMIZADE (build .56) ----------
+         Não existe sistema paralelo: o convite de amizade É a
+         solicitação que já existia (soc.requests no aparelho e a
+         coleção social_requests na nuvem), agora valendo para todo
+         perfil, aberto ou privado. Mandar o convite deixa o estado
+         CONVITE ENVIADO (tocar de novo cancela). O dono do perfil
+         responde ACEITAR ou RECUSAR na própria notificação ou na
+         área de convites do perfil dele. Aceitar nasce a AMIZADE:
+         os dois passam a seguir um ao outro no mesmo soc.follows de
+         sempre, sem contador duplicado, e o acesso ao perfil fica
+         liberado para quem convidou. Recusar encerra em silêncio. */
+      function socIsFriend(soc, a, b){
+        return socIsFollowing(soc, a, b) && socIsFollowing(soc, b, a);
+      }
       function socCanSeeContent(soc, viewer, owner){
         if(!viewer || !owner) return false;
         if(viewer === owner) return true;
@@ -12450,9 +12614,11 @@
       function socFollowBtnHTML(soc, me, email, main){
         var cls = main ? "follow-main" : "follow-btn";
         var esc = socEsc(email);
+        if(socHasRequest(soc, email, me)) return '<button type="button" class="' + cls + ' pending" data-act="req-accept" data-email="' + esc + '">' + (main ? "Aceitar convite" : "ACEITAR") + '</button>';
+        if(socHasRequest(soc, me, email)) return '<button type="button" class="' + cls + ' pending" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Convite enviado" : "CONVITE ENVIADO") + '</button>';
+        if(socIsFriend(soc, me, email)) return '<button type="button" class="' + cls + ' following" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Amigos" : "AMIGOS") + '</button>';
         if(socIsFollowing(soc, me, email)) return '<button type="button" class="' + cls + ' following" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Seguindo" : "SEGUINDO") + '</button>';
-        if(socHasRequest(soc, me, email)) return '<button type="button" class="' + cls + ' pending" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Solicitado" : "SOLICITADO") + '</button>';
-        return '<button type="button" class="' + cls + '" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Seguir" : "SEGUIR") + '</button>';
+        return '<button type="button" class="' + cls + '" data-act="toggle-follow" data-email="' + esc + '">' + (main ? "Convite de amizade" : "CONVITE DE AMIZADE") + '</button>';
       }
       function socAcceptRequest(soc, me, requester){
         var list = (soc.requests[me] || []).slice();
@@ -12460,11 +12626,20 @@
         if(ix < 0) return false;
         list.splice(ix, 1);
         soc.requests[me] = list;
+        /* AMIZADE MÚTUA: quem convidou passa a me seguir E eu passo a
+           seguir quem convidou, no mesmo soc.follows de sempre, com
+           trava contra duplicar. Os dois pares também sobem para
+           social_follows, para os dois aparelhos convergirem. */
         if(!soc.follows[requester]) soc.follows[requester] = [];
         if(soc.follows[requester].indexOf(me) < 0) soc.follows[requester].push(me);
+        if(!soc.follows[me]) soc.follows[me] = [];
+        if(soc.follows[me].indexOf(requester) < 0) soc.follows[me].push(requester);
         socNotify(soc, requester, "aceite", me, null, "");
         if(typeof cloudPushRequest === "function") cloudPushRequest(requester, me, "accepted");
-        if(typeof cloudPushFollowPair === "function") cloudPushFollowPair(requester, me);
+        if(typeof cloudPushFollowPair === "function"){
+          cloudPushFollowPair(requester, me);
+          cloudPushFollowPair(me, requester);
+        }
         return true;
       }
       function socDeclineRequest(soc, me, requester){
@@ -13038,8 +13213,8 @@
           return "<b>" + socEsc(nome) + "</b> comentou na sua publicação" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
         }
         if(n.type === "seguir") return quem + (extra > 0 ? " começaram" : " começou") + " a seguir você.";
-        if(n.type === "solicitacao") return "<b>" + socEsc(nome) + "</b> pediu para seguir você.";
-        if(n.type === "aceite") return "<b>" + socEsc(nome) + "</b> aceitou a sua solicitação. Agora você segue este perfil.";
+        if(n.type === "solicitacao") return "<b>" + socEsc(nome) + "</b> mandou um convite de amizade para você.";
+        if(n.type === "aceite") return "<b>" + socEsc(nome) + "</b> aceitou o seu convite de amizade. Agora vocês são amigos.";
         if(n.type === "marcacao") return "<b>" + socEsc(nome) + "</b> marcou você em uma publicação.";
         if(n.type === "post") return quem + (extra > 0 ? " publicaram" : " publicou") + " algo novo.";
         if(n.type === "story") return "<b>" + socEsc(nome) + "</b> publicou um story novo.";
@@ -13076,7 +13251,7 @@
         soc.lastSeen[me.email] = Date.now();
         saveSocial(soc);
         if(!list.length){
-          h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, começar a te seguir, pedir para seguir você ou publicar algo novo, aparece aqui.</div>';
+          h = '<div class="soc-empty">Nenhuma notificação ainda.<br/>Quando alguém apoiar o seu post, comentar, marcar você, mandar um convite de amizade ou publicar algo novo, aparece aqui.</div>';
         } else {
           h = list.map(function(n){
             /* solicitação de seguir pendente: os botões de aceitar e
@@ -13504,6 +13679,14 @@
             + '<button type="button" data-act="reload-app">Recarregar o app</button>'
             + '</div>'
             + '<div class="app-ver" id="appReloadStatus">Versão ' + RUNNING_BUILD + ' instalada. Toque em Recarregar o app para entrar na versão mais nova.</div>';
+        } else if(socHasRequest(soc, email, me.email)){
+          /* quem me mandou convite: respondo aqui mesmo, no perfil
+             da pessoa, com aceitar e recusar lado a lado */
+          h += '<div class="ig-prof-btns">'
+            + '<button type="button" class="req-btn accept" data-act="req-accept" data-email="' + socEsc(email) + '">ACEITAR</button>'
+            + '<button type="button" class="req-btn decline" data-act="req-decline" data-email="' + socEsc(email) + '">RECUSAR</button>'
+            + '<button type="button" data-act="share-profile" data-email="' + socEsc(email) + '">Compartilhar perfil</button>'
+            + '</div>';
         } else {
           h += '<div class="ig-prof-btns">'
             + socFollowBtnHTML(soc, me.email, email, true)
@@ -13524,8 +13707,8 @@
             + '<button type="button" class="btn btn-mint btn-sm" style="flex:1;" data-act="save-profile">SALVAR</button></div>'
             + '<div class="field" style="margin:14px 0 0;"><label>Privacidade do perfil</label>'
             + '<div class="priv-opts">'
-            + '<button type="button" class="priv-opt' + (prof.private ? "" : " on") + '" data-act="set-privacy" data-mode="open">PERFIL ABERTO<span>Suas publicações aparecem para toda a rede e seguir você é imediato.</span></button>'
-            + '<button type="button" class="priv-opt' + (prof.private ? " on" : "") + '" data-act="set-privacy" data-mode="private">PERFIL PRIVADO<span>Só vê suas publicações, stories e destaques quem você aceitar como seguidor.</span></button>'
+            + '<button type="button" class="priv-opt' + (prof.private ? "" : " on") + '" data-act="set-privacy" data-mode="open">PERFIL ABERTO<span>Suas publicações aparecem para toda a rede. Amizades nascem por convite aceito.</span></button>'
+            + '<button type="button" class="priv-opt' + (prof.private ? " on" : "") + '" data-act="set-privacy" data-mode="private">PERFIL PRIVADO<span>Só vê suas publicações, stories e destaques quem você aceitar como amigo.</span></button>'
             + '</div></div></div>';
         }
         if(socPendingPostImg && mine){
@@ -13547,15 +13730,16 @@
             + '<div class="cp-msg hidden" id="socStoryMsg"></div></div>';
         }
         if(socAudioOpen && mine) h += socAudioComposerHTML();
-        /* solicitações pendentes: área própria no perfil de quem recebe */
+        /* convites de amizade pendentes: área própria no perfil de
+           quem recebe, com aceitar e recusar em cada convite */
         if(mine){
           var myReqs = socRequestsTo(soc, me.email);
           if(myReqs.length){
-            h += '<div class="soc-sec-title">SOLICITAÇÕES PARA SEGUIR · ' + myReqs.length + '</div>';
+            h += '<div class="soc-sec-title">CONVITES DE AMIZADE · ' + myReqs.length + '</div>';
             myReqs.forEach(function(r){
               h += '<div class="soc-person">' + socAvatarHTML(soc, r, "")
                 + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(r) + '"><div class="pe-name">' + socEsc(socName(r)) + '</div>'
-                + '<div class="pe-sub">Pediu para seguir você</div></div>'
+                + '<div class="pe-sub">Mandou um convite de amizade para você</div></div>'
                 + '<span style="display:flex;gap:8px;flex:0 0 auto;"><button type="button" class="req-btn accept" data-act="req-accept" data-email="' + socEsc(r) + '">ACEITAR</button>'
                 + '<button type="button" class="req-btn decline" data-act="req-decline" data-email="' + socEsc(r) + '">RECUSAR</button></span>'
                 + '</div>';
@@ -13600,7 +13784,7 @@
           /* perfil privado para quem não é seguidor aceito: só foto,
              nome, selo do ambiente e contadores, sem conteúdo algum */
           h += '<div class="soc-priv-note"><div class="pv-ico">' + IG.lock + '</div><div class="pv-t">ESTE PERFIL É PRIVADO</div>'
-            + '<p style="margin:6px 0 0;">Envie uma solicitação para acompanhar as publicações, os stories e os destaques desta pessoa.</p></div>';
+            + '<p style="margin:6px 0 0;">Mande um convite de amizade: quando a pessoa aceitar, as publicações, os stories e os destaques dela abrem para você.</p></div>';
         }
         if(mine) h += socAdmHTML(soc, me);
         $("socProfileView").innerHTML = h;
@@ -13692,7 +13876,7 @@
       function openHighlight(email, hlId){
         var soc = loadSocial();
         var meHl = currentUser();
-        if(meHl && !socCanSeeContent(soc, meHl.email, email)){ socToast("Perfil privado. Envie uma solicitação para ver os destaques."); return; }
+        if(meHl && !socCanSeeContent(soc, meHl.email, email)){ socToast("Perfil privado. Mande um convite de amizade para ver os destaques."); return; }
         var hl = socHighlightsOf(soc, email).filter(function(x){ return x.id === hlId; })[0];
         if(!hl) return;
         var byId = {};
@@ -13711,7 +13895,7 @@
       function openStoryViewer(email){
         var soc = loadSocial();
         var meSv = currentUser();
-        if(meSv && !socCanSeeContent(soc, meSv.email, email)){ socToast("Perfil privado. Envie uma solicitação para ver os stories."); return; }
+        if(meSv && !socCanSeeContent(soc, meSv.email, email)){ socToast("Perfil privado. Mande um convite de amizade para ver os stories."); return; }
         storyQueue = socActiveStories(soc, email);
         if(!storyQueue.length) return;
         storyIdx = 0;
@@ -14107,36 +14291,27 @@
             if(saveSocial(soc4)) socRerender();
             return;
           }
-          /* solicitação pendente: tocar de novo cancela o pedido */
+          /* convite pendente: tocar de novo cancela o convite */
           if(socHasRequest(soc4, me.email, target3)){
             var rl = (soc4.requests[target3] || []).slice();
             rl.splice(rl.indexOf(me.email), 1);
             soc4.requests[target3] = rl;
             if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "cancelled");
-            if(saveSocial(soc4)){ socRerender(); socToast("Solicitação cancelada."); }
+            if(saveSocial(soc4)){ socRerender(); socToast("Convite cancelado."); }
             return;
           }
-          /* perfil privado: seguir vira solicitação, com aviso de
-             prioridade alta para a pessoa dona do perfil */
-          if(socIsPrivate(soc4, target3)){
-            if(!soc4.requests[target3]) soc4.requests[target3] = [];
-            soc4.requests[target3].push(me.email);
-            socAlgoOnFollow(soc4, me.email, target3);
-            socNotify(soc4, target3, "solicitacao", me.email, null, "");
-            if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
-            if(saveSocial(soc4)){ socRerender(); socToast("Solicitação enviada. Quando a pessoa aceitar, você passa a seguir o perfil."); }
-            return;
-          }
-          /* perfil aberto: seguir é imediato, como sempre foi.
-             Seguir também alimenta o aprendizado: os pesos dos
-             sinais que apontavam para esta pessoa sobem */
-          var list2 = socFollowing(soc4, me.email).slice();
-          list2.push(target3);
-          socLearn(soc4, me.email, target3, "seguir");
+          /* CONVITE DE AMIZADE: vale para todo perfil, aberto ou
+             privado. O convite é a solicitação de sempre
+             (soc.requests e social_requests): fica pendente até o
+             dono do perfil aceitar ou recusar, avisado com
+             prioridade alta na central dele. Aceito, nasce a
+             amizade mútua e o acesso ao perfil abre. */
+          if(!soc4.requests[target3]) soc4.requests[target3] = [];
+          soc4.requests[target3].push(me.email);
           socAlgoOnFollow(soc4, me.email, target3);
-          socNotify(soc4, target3, "seguir", me.email, null, "");
-          soc4.follows[me.email] = list2;
-          if(saveSocial(soc4)) socRerender();
+          socNotify(soc4, target3, "solicitacao", me.email, null, "");
+          if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
+          if(saveSocial(soc4)){ socRerender(); socToast("Convite de amizade enviado. Quando a pessoa aceitar, vocês serão amigos aqui."); }
           return;
         }
         if(act === "req-accept"){
@@ -14144,7 +14319,7 @@
           var socR = loadSocial();
           if(socAcceptRequest(socR, me.email, reqFrom) && saveSocial(socR)){
             socAfterReqChange();
-            socToast(socName(reqFrom) + " agora segue você.");
+            socToast("Você e " + socName(reqFrom) + " agora são amigos.");
           }
           return;
         }
@@ -14153,7 +14328,7 @@
           var socR2 = loadSocial();
           if(socDeclineRequest(socR2, me.email, reqFrom2) && saveSocial(socR2)){
             socAfterReqChange();
-            socToast("Solicitação encerrada.");
+            socToast("Convite encerrado.");
           }
           return;
         }
@@ -14165,13 +14340,13 @@
           if(saveSocial(socP)){
             renderSocProfile(me.email);
             socToast(pMode === "private"
-              ? "Perfil privado. Só quem você aceitar vê suas publicações, stories e destaques."
-              : "Perfil aberto. Todo mundo pode ver suas publicações e seguir você.");
+              ? "Perfil privado. Só quem você aceitar como amigo vê suas publicações, stories e destaques."
+              : "Perfil aberto. Todo mundo pode ver suas publicações. Amizades nascem por convite aceito.");
           }
           return;
         }
         if(act === "priv-locked"){
-          socToast("Perfil privado. Envie uma solicitação para ver o conteúdo.");
+          socToast("Perfil privado. Mande um convite de amizade para ver o conteúdo.");
           return;
         }
         if(act === "react"){
