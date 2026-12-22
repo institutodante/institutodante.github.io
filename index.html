@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.63" />
+    <meta name="dante-build" content="20261222.64" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3125,8 +3125,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYzIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYzIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY0In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY0In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3301,6 +3301,11 @@
             main.mem.facts.forEach(function(f){ if(f && f.v) mSeenU[(f.c || "") + "|" + normText(f.v)] = 1; });
             (other.mem.facts || []).forEach(function(f){ if(f && f.v && !mSeenU[(f.c || "") + "|" + normText(f.v)]) main.mem.facts.push(f); });
             if(!main.mem.nick && other.mem.nick) main.mem.nick = other.mem.nick;
+          }
+          if(other.intel && typeof other.intel === "object"){
+            /* INTELIGÊNCIA DO DANTE (build .64): união dos eventos e
+               das janelas já avisadas, como nas demais memórias */
+            main.intel = (typeof intelFuse === "function") ? intelFuse(main.intel, other.intel) : (main.intel || other.intel);
           }
           byEmail[em] = main;
         });
@@ -3515,7 +3520,8 @@
             bibleUsedEx: (remote && Array.isArray(remote.bibleUsedEx)) ? remote.bibleUsedEx.slice() : [],
             bibleUsedUn: (remote && Array.isArray(remote.bibleUsedUn)) ? remote.bibleUsedUn.slice() : [],
             chatMem: (remote && remote.chatMem && typeof remote.chatMem === "object") ? remote.chatMem : null,
-            mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null
+            mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null,
+            intel: (remote && remote.intel && typeof remote.intel === "object") ? remote.intel : null
           };
           users.push(local);
         } else {
@@ -3622,6 +3628,13 @@
               if(!lmem.nick && remote.mem.nick) lmem.nick = remote.mem.nick;
             }
           }
+          /* INTELIGÊNCIA DO DANTE (build .64): os eventos de horário
+             aprendidos se fundem por UNIÃO, como os versículos: o
+             padrão de uma aparelho vale para a conta inteira e nunca
+             se perde na sincronização */
+          if(remote && remote.intel && typeof remote.intel === "object"){
+            local.intel = (typeof intelFuse === "function") ? intelFuse(local.intel, remote.intel) : (local.intel || remote.intel);
+          }
         }
         /* build .55: o que veio da nuvem pode trazer bibleUsed antigo
            por índice; normaliza para referências antes de salvar */
@@ -3721,6 +3734,7 @@
           bibleUsedUn: Array.isArray(u.bibleUsedUn) ? u.bibleUsedUn : [],
           chatMem: (u.chatMem && typeof u.chatMem === "object") ? u.chatMem : null,
           mem: (u.mem && typeof u.mem === "object") ? u.mem : null,
+          intel: (u.intel && typeof u.intel === "object") ? u.intel : null,
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
@@ -7417,7 +7431,8 @@
           name: firstName(user),
           unitsDay: user.damage ? Math.round(user.damage.unitsPerDay) : Math.round(dailyUnits(sub, quiz)),
           years: quiz.years || 0,
-          triggers: (typeof userTriggers === "function") ? userTriggers(user) : []
+          triggers: (typeof userTriggers === "function") ? userTriggers(user) : [],
+          level: (typeof intelLevelOf === "function") ? intelLevelOf(user).level : ""
         };
       }
 
@@ -7904,6 +7919,10 @@
           if(act) devFS.push("Seu gatilho de agora costuma ser {GAT}. O plano para ele é este: {PLANO}");
           else devFS.push("Levanta, bebe água gelada, escova os dentes e muda de lugar por três minutos.");
           if(ajudaFS) devFS.push("Você mesmo me contou o que te ajuda: {AJUDA}. Usa isso agora, é a sua própria sabedoria falando.");
+          /* o nível medido orienta o tom por dentro (build .64) */
+          var lvFissS = intelLevelOf(user).level;
+          if(lvFissS === "INICIANTE") devFS.push("E eu te explico cada passo assim, com calma, porque no começo entender o ciclo do açúcar é metade da força.");
+          else if(lvFissS === "AVANÇADO") devFS.push("Com você eu vou direto, sem rodeio: você conhece esse ciclo e sabe onde ele quer te pegar.");
           return composeNR(user, "sug_fissura", {
             open: [
               "Estou aqui{N}.",
@@ -8163,6 +8182,9 @@
           l.smoked = Math.min(999, (l.smoked || 0) + 1);
           u.logs[key] = l;
         });
+        /* aprendizado de horários (build .64): o relato de fumo no
+           chat entra no padrão aprendido com o horário em que chegou */
+        try { intelLearn("s"); } catch(e){}
         if(typeof refreshAfterQuick === "function") refreshAfterQuick();
       }
 
@@ -8215,6 +8237,12 @@
           else devF.push("Levanta, bebe água gelada e muda de lugar por três minutos: corpo em movimento atravessa pico.");
           if(ajudaF) devF.push("Você mesmo me contou o que te ajuda: {AJUDA}. Usa isso agora, é a sua própria sabedoria falando.");
           if(c.saved > 0) devF.push("Pensa na conta que você já virou: {ECON} que não viraram fumaça. Este minuto vale mais que um cigarro.");
+          /* o nível medido orienta o tom por dentro (build .64):
+             INICIANTE recebe mais explicação e acolhimento;
+             AVANÇADO, fala mais direta e firme */
+          var lvFiss = intelLevelOf(user).level;
+          if(lvFiss === "INICIANTE") devF.push("E eu te explico cada passo assim, com calma, porque no começo entender o que acontece dentro de você é metade da força.");
+          else if(lvFiss === "AVANÇADO") devF.push("Com você eu vou direto, sem rodeio: você conhece esse terreno e já provou que atravessa.");
           return composeNR(user, "smk_fissura", {
             open: [
               "Estou aqui{N}.",
@@ -8423,6 +8451,18 @@
           u.chat.push({ r: "u", t: text, ts: Date.now(), k: "chat" });
           try { learnFromText(u, text); } catch(e){}
         });
+        /* aprendizado de horários (build .64): relato de consumo no
+           chat do açúcar e relato de vontade nas duas faixas entram
+           no padrão aprendido com o horário em que a pessoa escreveu.
+           O relato de fumo no chat aprende no próprio registro
+           (registerChatSmoke), por isso fica fora daqui. */
+        try {
+          var tnI = " " + normText(text) + " ";
+          var meI = currentUser();
+          if(isChatSmokeReport(tnI)){ /* já aprende em registerChatSmoke */ }
+          else if(meI && isSugarUser(meI) && /\bcomi\b|escorreg|recai|docinho/.test(tnI)) intelLearn("s");
+          else if(intelCravingText(tnI)) intelLearn("c");
+        } catch(e){}
         chatTyping = true;
         renderChat();
         var reply = assistantReply(text);
@@ -8455,10 +8495,365 @@
         }
         return "Olá" + (c.name ? ", " + c.name : "") + ". Eu sou o DANTE, o poeta que desceu ao Inferno e voltou, e agora caminho ao seu lado nesta subida como amigo e guia. Conheço o seu perfil: " + c.sub.name.toLowerCase() + ", " + c.unitsDay + " " + c.sub.unit + " por dia" + (c.years ? ", há cerca de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + (c.week ? ", e " + fmtMoney(c.week) + " por semana" : "") + ". Vou te escrever nos momentos certos: de manhã, antes dos seus gatilhos e à noite. E quando a vontade bater, me chama aqui a qualquer hora. Me conta da sua vida quando quiser, família, trabalho, fé e medos: eu aprendo com o que você me conta e lembro de tudo, como um amigo de verdade. Esta conversa fica salva para você, para sempre.";
       }
+      /* ================= INTELIGÊNCIA DO DANTE: NÍVEL, HORÁRIOS E ANTECIPAÇÃO (build .64) =================
+         Pedido do Thyago (2026-12-22): o DANTE passa a medir o NÍVEL DE
+         VÍCIO de cada pessoa, APRENDER os horários reais em que ela
+         fuma/consome e sente vontade, e escrever ANTES desses horários
+         críticos, para a pessoa parar e pensar antes de agir. Vale
+         igual nas duas faixas (fumo e açúcar). Nada disso vira texto
+         novo nas telas: é inteligência interna, que mora em u.intel,
+         no objeto da conta (neste aparelho e no documento users/{uid}
+         do Firestore, como chatMem e mem: cloudPushUser grava,
+         cloudMergeUser e unifyUsers fundem por união).
+
+         1) NÍVEL (intelLevelOf): calculado dos dados reais da própria
+         pessoa: anos de uso e quantidade por dia do questionário,
+         tentativas anteriores de parar, média dos registros recentes
+         (últimos 14 dias) e progresso (sequência de dias limpos, que
+         REDUZ a medição conforme a jornada avança). Três níveis:
+         INICIANTE, MÉDIO e AVANÇADO. O nível orienta o assistente por
+         dentro: o tom das respostas de fissura (quem começa recebe
+         mais acolhimento e explicação; quem está avançado recebe
+         mensagem mais direta e firme), a antecedência e o estilo das
+         mensagens antecipatórias.
+
+         2) APRENDIZADO DOS HORÁRIOS (intelLearn/intelLearnN): cada
+         registro de fumo/dose e cada relato de vontade, de qualquer
+         caminho (botão +1, voz e registro manual via saveDay, relato
+         no chat de fumo, de consumo de açúcar ou de vontade, e a
+         vontade vencida no SOS), entra como evento {m: minuto do dia,
+         k: "s" fumou/consumiu ou "c" vontade, ts} em u.intel.ev
+         (teto de 500 eventos, os mais recentes). intelWindowsOf monta
+         o padrão: eventos agrupados em faixas de 30 minutos (fumo
+         pesa 2, vontade pesa 1), faixas vizinhas se fundem e o centro
+         ponderado vira a janela crítica, guardada em u.intel.win. Os
+         gatilhos declarados no questionário são o ponto de partida;
+         com peso real suficiente (10+), as janelas aprendidas passam
+         a valer sozinhas e substituem os horários declarados.
+
+         3) MENSAGENS ANTECIPATÓRIAS (anticipatoryDue): a cada ciclo
+         do motor proativo, se uma janela crítica aprendida está a
+         poucos minutos (antecedência por nível: 15, 12 ou 10 min),
+         o DANTE escreve no chat pelos mesmos canais das outras
+         proativas (pushAssistant: conta no contador de não lidas,
+         toca o Som 3 e marca o ícone). Na faixa do fumo, ALTERNAM
+         versículo bíblico CURTO (do banco que nunca repete para esta
+         conta, marcado em bibleUsed na hora) e palavras do próprio
+         DANTE pelo motor que nunca repete formulações (composeNR),
+         sempre com os dados reais da pessoa (dias limpos, economia,
+         o momento nomeado com naturalidade). No açúcar, só palavras
+         do DANTE, sem versículo. Travas: horário de silêncio das
+         22h às 08h (o mesmo socIsQuietHour do motor), no máximo UMA
+         por janela por dia, no máximo 3 por dia, intervalo mínimo de
+         45 minutos entre antecipatórias, e nenhuma antecipatória na
+         janela que a mensagem de gatilho declarado do dia já cobriu.
+         Nenhum texto de culpa ou vergonha: a exortação firme continua
+         existindo só depois de um cigarro registrado, como já era. */
+      function ensureIntel(u){
+        if(!u) return null;
+        if(!u.intel || typeof u.intel !== "object") u.intel = { ev: [], win: [], sent: {}, alt: 0, lvl: "", lvlScore: 0, lastCalc: 0, lastAnte: 0 };
+        if(!Array.isArray(u.intel.ev)) u.intel.ev = [];
+        if(!Array.isArray(u.intel.win)) u.intel.win = [];
+        if(!u.intel.sent || typeof u.intel.sent !== "object") u.intel.sent = {};
+        if(typeof u.intel.alt !== "number") u.intel.alt = 0;
+        if(typeof u.intel.lastCalc !== "number") u.intel.lastCalc = 0;
+        if(typeof u.intel.lastAnte !== "number") u.intel.lastAnte = 0;
+        return u.intel;
+      }
+      /* fusão por UNIÃO de dois objetos intel (aparelho x nuvem,
+         conta duplicada x conta principal): evento nunca se perde,
+         janela já avisada continua avisada, e nível/janelas valem os
+         do cálculo mais recente */
+      function intelFuse(a, b){
+        var out = { ev: [], win: [], sent: {}, alt: 0, lvl: "", lvlScore: 0, lastCalc: 0, lastAnte: 0 };
+        var seen = {};
+        [a, b].forEach(function(x){
+          if(!x || typeof x !== "object") return;
+          (Array.isArray(x.ev) ? x.ev : []).forEach(function(e){
+            if(!e || typeof e.m !== "number") return;
+            var k = (e.ts || 0) + "|" + e.m + "|" + (e.k || "");
+            if(seen[k]) return;
+            seen[k] = 1;
+            out.ev.push({ m: e.m, k: e.k === "c" ? "c" : "s", ts: e.ts || 0 });
+          });
+          if(x.sent && typeof x.sent === "object") Object.keys(x.sent).forEach(function(k){ out.sent[k] = 1; });
+          if(typeof x.alt === "number" && x.alt > out.alt) out.alt = x.alt;
+          if(typeof x.lastAnte === "number" && x.lastAnte > out.lastAnte) out.lastAnte = x.lastAnte;
+          if(typeof x.lastCalc === "number" && x.lastCalc >= out.lastCalc){
+            out.lastCalc = x.lastCalc;
+            if(x.lvl) out.lvl = x.lvl;
+            if(typeof x.lvlScore === "number") out.lvlScore = x.lvlScore;
+            if(Array.isArray(x.win) && x.win.length) out.win = x.win.slice();
+          }
+        });
+        out.ev.sort(function(p, q){ return (p.ts || 0) - (q.ts || 0); });
+        if(out.ev.length > 500) out.ev = out.ev.slice(out.ev.length - 500);
+        return out;
+      }
+      /* o nível de vício desta pessoa, calculado só dos dados dela.
+         Função pura: quem chama persiste o resultado em u.intel. */
+      function intelLevelOf(u){
+        var quiz = (u && u.quiz) || {};
+        var sub = substanceById((u && u.substance) || "cigarro");
+        var perDay = (u && u.damage && typeof u.damage.unitsPerDay === "number") ? u.damage.unitsPerDay : (u && u.quiz ? dailyUnits(sub, quiz) : 0);
+        var years = Math.max(0, Number(quiz.years) || 0);
+        var score = 0;
+        score += years >= 15 ? 3 : years >= 8 ? 2 : years >= 3 ? 1 : 0;
+        score += perDay >= 20 ? 3 : perDay >= 10 ? 2 : perDay >= 5 ? 1 : 0;
+        var att = String(quiz.attempts || "");
+        score += att.indexOf("4 vezes") === 0 ? 3 : att.indexOf("2 ou 3") === 0 ? 2 : att.indexOf("1 vez") === 0 ? 1 : 0;
+        /* média dos registros recentes: últimos 14 dias com registro */
+        var logs = (u && u.logs) || {}, sum = 0, days = 0;
+        var base = new Date(); base.setHours(0, 0, 0, 0);
+        for(var i = 0; i < 14; i++){
+          var d = new Date(base); d.setDate(d.getDate() - i);
+          var lg = logs[todayKey(d)];
+          if(lg){ sum += (lg.smoked || 0); days++; }
+        }
+        var avg = days ? sum / days : 0;
+        if(perDay > 0 && days >= 2){
+          var ratio = avg / perDay;
+          score += ratio >= 0.8 ? 3 : ratio >= 0.45 ? 2 : ratio > 0 ? 1 : 0;
+        } else if(avg > 0){
+          score += avg >= 10 ? 2 : 1;
+        }
+        /* progresso: dias limpos reduzem a medição, o nível evolui
+           com a jornada em vez de ficar preso ao passado */
+        var clean = 0;
+        try { var jj = journey(u); clean = jj.streak + (jj.todayLog && jj.todayLog.smoked === 0 ? 1 : 0); } catch(e){}
+        score -= clean >= 30 ? 3 : clean >= 14 ? 2 : clean >= 7 ? 1 : 0;
+        if(score < 0) score = 0;
+        return { level: score <= 3 ? "INICIANTE" : score <= 7 ? "MÉDIO" : "AVANÇADO", score: score, perDay: perDay, years: years, avg: avg, clean: clean };
+      }
+      /* o padrão de horários aprendido: centros (minuto do dia) das
+         janelas críticas. Função pura: quem chama persiste em
+         u.intel.win. */
+      function intelWindowsOf(u){
+        var it = (u && u.intel && typeof u.intel === "object") ? u.intel : null;
+        var ev = (it && Array.isArray(it.ev)) ? it.ev : [];
+        var slots = {}, totalW = 0;
+        ev.forEach(function(e){
+          if(!e || typeof e.m !== "number") return;
+          var s = Math.floor(e.m / 30);
+          var w = e.k === "c" ? 1 : 2;
+          slots[s] = (slots[s] || 0) + w;
+          totalW += w;
+        });
+        var learned = [];
+        Object.keys(slots).forEach(function(k){ if(slots[k] >= 3) learned.push({ slot: parseInt(k, 10), w: slots[k] }); });
+        learned.sort(function(a, b){ return a.slot - b.slot; });
+        var wins = [];
+        learned.forEach(function(L){
+          var last = wins[wins.length - 1];
+          if(last && L.slot - last.lastSlot <= 1){ last.sum += (L.slot * 30 + 15) * L.w; last.w += L.w; last.lastSlot = L.slot; }
+          else wins.push({ sum: (L.slot * 30 + 15) * L.w, w: L.w, lastSlot: L.slot });
+        });
+        var centers = wins.map(function(w){ return Math.round(w.sum / w.w); });
+        if(totalW >= 10 && centers.length) return centers;
+        /* ponto de partida: os gatilhos declarados no questionário,
+           somados ao que o comportamento real já mostrou */
+        var out = centers.slice();
+        try {
+          userTriggers(u || {}).forEach(function(name){
+            var t = TRIGGERS[name]; if(!t) return;
+            var cMin = Math.round(((t.h[0] + t.h[1]) / 2) * 60);
+            var dup = false;
+            out.forEach(function(x){ if(Math.abs(x - cMin) < 45) dup = true; });
+            if(!dup) out.push(cMin);
+          });
+        } catch(e){}
+        out.sort(function(a, b){ return a - b; });
+        return out;
+      }
+      function intelAddEvents(u, kind, n, ts, mins){
+        var it = ensureIntel(u); if(!it) return;
+        for(var i = 0; i < n; i++) it.ev.push({ m: mins, k: kind === "c" ? "c" : "s", ts: ts });
+        if(it.ev.length > 500) it.ev = it.ev.slice(it.ev.length - 500);
+        var lv = intelLevelOf(u);
+        it.lvl = lv.level; it.lvlScore = lv.score;
+        it.win = intelWindowsOf(u);
+        it.lastCalc = Date.now();
+      }
+      function intelLearn(kind){ intelLearnN(kind, 1); }
+      function intelLearnN(kind, n){
+        try {
+          n = Math.max(1, Math.min(30, n || 1));
+          var d = new Date();
+          var ts = d.getTime(), mins = d.getHours() * 60 + d.getMinutes();
+          updateUser(function(u){ intelAddEvents(u, kind, n, ts, mins); });
+        } catch(e){}
+      }
+      /* recalcula nível e janelas de tempos em tempos, porque o
+         progresso (dias limpos) muda mesmo sem registro novo */
+      function intelRefresh(user){
+        if(!user) return;
+        var it = (user.intel && typeof user.intel === "object") ? user.intel : null;
+        if(it && it.lastCalc && Date.now() - it.lastCalc < 10 * 60000) return;
+        updateUser(function(u){
+          var ii = ensureIntel(u); if(!ii) return;
+          var lv = intelLevelOf(u);
+          ii.lvl = lv.level; ii.lvlScore = lv.score;
+          ii.win = intelWindowsOf(u);
+          ii.lastCalc = Date.now();
+        });
+      }
+      /* relato de vontade no chat (as duas faixas): vontade dita é
+         horário aprendido. Negação, vitória e "quase" não contam. */
+      function intelCravingText(t){
+        if(!t) return false;
+        if(/resisti|venci|consegui|nao fumei|nao comi|sem vontade|a vontade passou|passou a vontade|quase fumei|quase comi/.test(t)) return false;
+        return /vontade|fissura|quero fumar|quer fumar|quero um doce|quero doce|doce agora|socorro|aperto|nao aguento|segura/.test(t);
+      }
+      function intelMomentPhrase(center){
+        var h = Math.floor(center / 60);
+        if(h >= 11 && h < 14) return "depois do almoço";
+        if(h >= 16 && h < 19) return "no fim da tarde";
+        if(h >= 5 && h < 9) return "logo cedo, perto das " + h + "h";
+        if(h >= 9 && h < 11) return "no meio da manhã, perto das " + h + "h";
+        if(h >= 14 && h < 16) return "no começo da tarde, perto das " + h + "h";
+        if(h >= 19 && h < 22) return "à noite, perto das " + h + "h";
+        return "perto das " + h + "h";
+      }
+      /* versículo CURTO do banco que nunca repete para esta conta:
+         marca a referência em bibleUsed no mesmo instante. Chamar
+         dentro de updateUser. Devolve null se não houver versículo
+         curto livre nas camadas 1 e 2 (aí a antecipatória sai só
+         com palavras do DANTE). */
+      function intelPickShortVerse(u){
+        if(typeof BIBLE_VERSES === "undefined") return null;
+        ensureBible(u);
+        var usedSet = {};
+        u.bibleUsed.forEach(function(r){ usedSet[r] = 1; });
+        function pickShort(arr){
+          if(!arr || !arr.length) return null;
+          var free = [];
+          for(var i = 0; i < arr.length; i++){
+            if(usedSet[arr[i][0]]) continue;
+            if(String(arr[i][1] || "").length <= 120) free.push(arr[i]);
+          }
+          return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+        }
+        var v = pickShort(BIBLE_VERSES) || (typeof BIBLE_VERSES_2 !== "undefined" ? pickShort(BIBLE_VERSES_2) : null);
+        if(v) u.bibleUsed.push(v[0]);
+        return v;
+      }
+      function anticipatoryText(user, c, sugarP, center, level){
+        var mom = intelMomentPhrase(center);
+        var diaTxt = danteDiaTxt(c, sugarP);
+        var nome = c.name ? ", " + c.name : "";
+        if(!sugarP){
+          var it0 = (user.intel && typeof user.intel === "object") ? user.intel : null;
+          if(((it0 ? it0.alt : 0) % 2) === 0){
+            var verse = null;
+            updateUser(function(u){ verse = intelPickShortVerse(u); });
+            if(verse){
+              var openV = pickNR(user, "antecip_v_open", [
+                "Para um instante comigo" + nome + ": eu sei que " + mom + " é a sua hora difícil.",
+                "Chego antes dela" + nome + ": " + mom + " a vontade costuma bater na porta.",
+                "Um aviso de quem te conhece" + nome + ": a sua hora apertada, " + mom + ", está chegando.",
+                "Antes de qualquer decisão" + nome + ", escuta: eu sei que " + mom + " o aperto costuma vir."
+              ]);
+              return openV + " Guarda esta palavra curta: \u201C" + verse[1] + "\u201D (" + verse[0] + ") Você está em " + diaTxt + (c.saved > 0 ? " e já guardou " + fmtMoney(c.saved) + " que não viraram fumaça" : "") + ". Respira, muda de lugar e deixa o pico passar: ele passa.";
+            }
+          }
+        }
+        var opens = [
+          "Sei que essa é a sua hora difícil" + nome + ": " + mom + " a vontade costuma chegar.",
+          "Chego um pouco antes dela" + nome + ", de propósito: " + mom + " é quando ela costuma bater.",
+          "Antes de ela aparecer" + nome + ": " + mom + " é um dos seus horários críticos, e eu já estou aqui.",
+          "Passando antes da hora" + nome + ": " + mom + " o costume antigo costuma chamar."
+        ];
+        var devs, closes;
+        if(sugarP){
+          devs = [
+            "Você está em " + diaTxt + (c.saved > 0 ? " e já reteve " + fmtMoney(c.saved) + " que não viraram doce" : "") + ". O doce dessa hora só acabaria com a queda que o anterior criou: não é energia, é cobrança.",
+            "Lembra do fato antes de ela chegar: a vontade faz pico e desce em minutos, comendo ou não. Água gelada e dentes escovados atravessam esse pico.",
+            "Chega nesse momento já decidido: a dose de hoje não entra. Quem decide antes não negocia na hora.",
+            "Sua glicose agradece cada hora dessas atravessada. O pico da vontade é curto; a estabilidade que você construiu fica."
+          ];
+          closes = [
+            "Estou aqui se apertar: me chama que a gente atravessa junto.",
+            "Segura esses minutos e o resto do dia fica mais leve.",
+            "Um dia de cada vez, e este você já começou vencendo."
+          ];
+        } else if(level === "AVANÇADO"){
+          devs = [
+            "Direto ao ponto: você está em " + diaTxt + (c.saved > 0 ? ", com " + fmtMoney(c.saved) + " já guardados" : "") + ". Não negocia com o pico: muda de lugar, água gelada e segue.",
+            "Você conhece esse roteiro de cor: ela sobe, faz pico e desce. Não entrega " + diaTxt + " por minutos de alívio falso.",
+            "Sem rodeio: o cigarro dessa hora não te dá nada, só religa a cobrança. Você já provou que atravessa.",
+            "Você já venceu esta mesma hora outras vezes. Repete o que funcionou e segue."
+          ];
+          closes = [
+            "Atravessa e segue.",
+            "Estou aqui. Nem precisa responder: só não acende.",
+            "Quem manda nesta hora é você."
+          ];
+        } else if(level === "MÉDIO"){
+          devs = [
+            "Você está em " + diaTxt + (c.saved > 0 ? " e já somou " + fmtMoney(c.saved) + " economizados" : "") + ". O plano para esta hora você conhece: muda de lugar, água gelada e o pico passa em minutos.",
+            "Ela vai tentar o roteiro de sempre, e você já sabe o final dele: pico curto e descida. Não troca " + diaTxt + " por isso.",
+            "Chega nessa hora já decidido, como quem você é agora. Se apertar, abre o SOS ou me chama aqui.",
+            "Cada vez que você atravessa esta hora, ela fica mais fraca na próxima. É treino acontecendo."
+          ];
+          closes = [
+            "Estou por aqui, como sempre.",
+            "Atravessa este pico e ele vira prova.",
+            "Segue: o próximo minuto é seu."
+          ];
+        } else {
+          devs = [
+            "Deixa eu te explicar o que vai acontecer dentro de você: a vontade sobe, faz um pico curto e desce sozinha em poucos minutos, você fumando ou não. Ela não é uma ordem, é o hábito antigo perdendo força.",
+            "Você está em " + diaTxt + ", e cada hora difícil atravessada ensina ao seu cérebro um caminho novo. Respira devagar comigo: quatro tempos para dentro, seis para fora.",
+            "Esse cigarro não te daria prazer de verdade: ele só acabaria com a vontade que o anterior criou. É cobrança disfarçada de recompensa, e você não deve nada a ele.",
+            "No começo é assim mesmo, e está tudo bem: a gente prevê a hora, chega nela com plano e atravessa junto. Você não está sozinho nisto."
+          ];
+          closes = [
+            "Fica comigo nestes minutos: eu não saio daqui.",
+            "Bebe água gelada, muda de lugar e me chama se apertar.",
+            "Um dia de cada vez, e eu caminho cada um deles com você."
+          ];
+        }
+        return composeNR(user, sugarP ? "antecip_sug" : "antecip_smk", { open: opens, dev: devs, close: closes }, {});
+      }
+      /* devolve a mensagem antecipatória devida neste minuto, ou
+         null. Todas as travas do motor valem aqui: silêncio das 22h
+         às 08h, uma por janela por dia, teto de 3 por dia, intervalo
+         mínimo de 45 minutos entre antecipatórias. */
+      function anticipatoryDue(user, c, sugarP){
+        if(typeof socIsQuietHour === "function" && socIsQuietHour(new Date())) return null;
+        var fresh = currentUser() || user;
+        var it = (fresh.intel && typeof fresh.intel === "object") ? fresh.intel : null;
+        var wins = (it && Array.isArray(it.win) && it.win.length) ? it.win : intelWindowsOf(fresh);
+        if(!wins.length) return null;
+        var lv = intelLevelOf(fresh);
+        var lead = lv.level === "INICIANTE" ? 15 : lv.level === "MÉDIO" ? 12 : 10;
+        var now = new Date();
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        var today = todayKey();
+        var sentToday = 0;
+        if(it && it.sent) Object.keys(it.sent).forEach(function(k){ if(k.indexOf(today + "|") === 0) sentToday++; });
+        if(sentToday >= 3) return null;
+        if(it && it.lastAnte && Date.now() - it.lastAnte < 45 * 60000) return null;
+        var flags = fresh.chatFlags || {};
+        var trigName = flags["trig_" + today];
+        var trigRange = (trigName && typeof TRIGGERS !== "undefined" && TRIGGERS[trigName]) ? TRIGGERS[trigName].h : null;
+        for(var i = 0; i < wins.length; i++){
+          var center = wins[i];
+          var diff = center - nowMin;
+          if(diff < 1 || diff > lead) continue;
+          var skey = today + "|" + center;
+          if(it && it.sent && it.sent[skey]) continue;
+          if(trigRange && center >= trigRange[0] * 60 && center < trigRange[1] * 60) continue;
+          return { key: "antecip_" + today + "_" + center, val: "1", kind: "antecip", intelKey: skey,
+            text: anticipatoryText(fresh, c, sugarP, center, lv.level) };
+        }
+        return null;
+      }
       function runProactiveChecks(){
         var user = currentUser();
         if(!user || !user.quiz || $("screen-app").classList.contains("hidden")) return;
         ensureChat(user);
+        try { intelRefresh(user); } catch(e){}
         if(typeof checkBroadcasts === "function") checkBroadcasts();
         if(typeof socEngineTick === "function") socEngineTick();
         var flags = user.chatFlags || {};
@@ -8470,6 +8865,13 @@
 
         if(!flags.welcome){
           due = { key: "welcome", val: "1", text: proactiveWelcome(user), kind: "welcome" };
+        }
+        if(!due){
+          /* ANTECIPATÓRIA (build .64): janela crítica aprendida a
+             poucos minutos tem prioridade sobre as demais proativas
+             do dia, para chegar ANTES da hora difícil da pessoa */
+          var anteDue = anticipatoryDue(user, c, sugarP);
+          if(anteDue) due = anteDue;
         }
         if(!due){
           var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
@@ -8565,6 +8967,13 @@
         updateUser(function(u){
           ensureChat(u);
           u.chatFlags[d.key] = d.val;
+          if(d.intelKey){
+            /* antecipatória entregue: marca a janela como avisada
+               hoje, fixa o intervalo mínimo e alterna a próxima
+               entre versículo e palavras do DANTE (build .64) */
+            var itA = ensureIntel(u);
+            if(itA){ itA.sent[d.intelKey] = 1; itA.lastAnte = Date.now(); itA.alt = (itA.alt || 0) + 1; }
+          }
         });
         pushAssistant(d.text, d.kind);
       }
@@ -12482,7 +12891,18 @@
         smoked = Math.max(0, Math.min(300, smoked || 0)); resisted = Math.max(0, Math.min(300, resisted || 0));
         var key = todayKey();
         var streakBefore = journey(currentUser()).streak;
+        var prevLogDay = todayLogOf(currentUser());
         updateUser(function(u){ if(!u.logs) u.logs = {}; u.logs[key] = { smoked: smoked, resisted: resisted }; });
+        /* aprendizado de horários (build .64): voz e registro manual
+           passam por aqui; o que o dia ganhou de fumados/doses entra
+           como evento de consumo e o que ganhou de resistidos entra
+           como evento de vontade, no horário da confirmação */
+        try {
+          var dSmk = smoked - (prevLogDay.smoked || 0);
+          if(dSmk > 0) intelLearnN("s", dSmk);
+          var dRes = resisted - (prevLogDay.resisted || 0);
+          if(dRes > 0) intelLearnN("c", dRes);
+        } catch(e){}
         $("confirmCard").classList.add("hidden");
         renderPanel();
         var jNow = journey(currentUser());
@@ -12555,6 +12975,9 @@
         });
         refreshAfterQuick();
         if(delta > 0){
+          /* aprendizado de horários (build .64): cada toque no +1
+             entra no padrão aprendido com o horário do toque */
+          try { intelLearn("s"); } catch(e){}
           var btn = $("plusBtn");
           btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
           var pc = $("plusCount");
@@ -13023,6 +13446,10 @@
             closeSOS();
             var key = todayKey();
             updateUser(function(u){ if(!u.logs) u.logs = {}; var lg = u.logs[key] || { smoked: 0, resisted: 0 }; lg.resisted = (lg.resisted || 0) + 1; u.logs[key] = lg; });
+            /* aprendizado de horários (build .64): a vontade que
+               acabou de ser vencida no SOS marca o horário dela no
+               padrão aprendido */
+            try { intelLearn("c"); } catch(e){}
             renderPanel();
             assistantOnResist();
             $("logDoneBox").innerHTML = '<div class="log-done">✓ Vontade vencida e registrada como resistida. Cada pico atravessado deixa o próximo mais fraco.</div>';
