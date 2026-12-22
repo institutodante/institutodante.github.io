@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.69" />
+    <meta name="dante-build" content="20261222.70" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3126,8 +3126,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY5In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY5In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjcwIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjcwIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -6901,6 +6901,20 @@
          touchstart, click ou tecla), sem nenhum botão extra. */
       var NOTIF_FREQ = 2093, NOTIF_PULSES = 5, NOTIF_ON_MS = 90, NOTIF_GAP_MS = 70, NOTIF_MIN_INTERVAL_MS = 4000;
       var notifCtx = null, notifPrevTotal = null, notifLastPlayAt = 0, notifUnlockBound = false;
+      /* CONFIABILIDADE DO SOM (build .70): o gatilho do som tem
+         linha de base PRÓPRIA (notifSoundBase), separada de
+         notifPrevTotal, que continua cuidando do selo e de
+         maybeSystemNotify exatamente como antes. Se um aumento não
+         toca porque o contexto de áudio não está "running" naquele
+         instante, a base do som NÃO avança: fica registrada uma
+         pendência (notifSoundPending) com o total mais recente, e
+         ela é reavaliada UMA vez quando o contexto passar a rodar
+         (promessa do resume resolvida, onstatechange ou o próximo
+         gesto de desbloqueio). A trava de 4 segundos só é gravada
+         (notifLastPlayAt) no instante em que os pulsos são
+         agendados de verdade sobre um contexto "running":
+         tentativa silenciosa não consome a trava. */
+      var notifSoundBase = null, notifSoundPending = null, notifFlushArmed = false;
       function notifIsQuiet(){
         try { if(typeof socIsQuietHour === "function") return socIsQuietHour(new Date()); } catch(e){}
         var h = new Date().getHours();
@@ -6910,12 +6924,41 @@
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
           if(!AC) return null;
-          if(!notifCtx) notifCtx = new AC();
-          if(notifCtx.state === "suspended") notifCtx.resume();
+          if(!notifCtx){
+            notifCtx = new AC();
+            try { notifCtx.onstatechange = function(){ notifOnCtxRunning(); }; } catch(e){}
+          }
+          if(notifCtx.state !== "running"){
+            try { notifCtx.resume(); } catch(e){}
+          }
           return notifCtx;
         } catch(e){ return null; }
       }
-      function unlockNotifAudio(){ notifEnsureCtx(); }
+      /* O contexto chegou a "running": se uma reavaliação do som
+         estiver armada, ela roda UMA vez só. A promessa do resume e
+         o onstatechange disputam; quem chegar primeiro desarma a
+         flag e o outro vira no-op, sem duplicar a tentativa. */
+      function notifOnCtxRunning(){
+        if(!notifCtx || notifCtx.state !== "running") return;
+        if(!notifFlushArmed) return;
+        notifFlushArmed = false;
+        notifFlushPending();
+      }
+      function notifArmRunningRetry(){
+        var ctx = notifCtx;
+        if(ctx){
+          try {
+            var p = ctx.resume();
+            if(p && typeof p.then === "function") p.then(function(){ notifOnCtxRunning(); }, function(){});
+          } catch(e){}
+        }
+        notifFlushArmed = true;
+      }
+      function unlockNotifAudio(){
+        var ctx = notifEnsureCtx();
+        if(ctx && ctx.state === "running") notifFlushPending();
+        else if(notifSoundPending !== null) notifArmRunningRetry();
+      }
       (function bindNotifUnlock(){
         if(notifUnlockBound) return;
         notifUnlockBound = true;
@@ -6923,14 +6966,21 @@
           document.addEventListener(evName, unlockNotifAudio, { passive: true });
         });
       })();
+      /* Retorna "played" quando os cinco pulsos foram agendados
+         sobre um contexto "running"; "covered" quando o aumento
+         está coberto sem tocar (horário de silêncio ou trava de
+         4 segundos de uma reprodução real); "pending" quando o
+         contexto não estava "running": nada tocou, a trava NÃO é
+         gravada e uma nova tentativa é armada para quando o
+         contexto rodar, reconferindo silêncio e trava na hora. */
       function playNotifSound(){
         var now = Date.now();
-        if(notifIsQuiet()) return false;
-        if(now - notifLastPlayAt < NOTIF_MIN_INTERVAL_MS) return false;
+        if(notifIsQuiet()) return "covered";
+        if(now - notifLastPlayAt < NOTIF_MIN_INTERVAL_MS) return "covered";
         var ctx = notifEnsureCtx();
-        if(!ctx) return false;
+        if(!ctx) return "pending";
+        if(ctx.state !== "running"){ notifArmRunningRetry(); return "pending"; }
         try {
-          if(ctx.state !== "running") return false;
           notifLastPlayAt = now;
           var t0 = ctx.currentTime + 0.02;
           var osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -6949,14 +6999,40 @@
           var end = t0 + (NOTIF_PULSES - 1) * period + on;
           osc.connect(gain); gain.connect(ctx.destination);
           osc.start(t0); osc.stop(end + 0.05);
-          return true;
-        } catch(e){ return false; }
+          return "played";
+        } catch(e){ return "pending"; }
+      }
+      /* Reavaliação ÚNICA da pendência do som, chamada quando o
+         contexto chega a "running": pendente maior que a base, fora
+         do silêncio e fora da trava, toca UMA vez pelo lote inteiro
+         e avança a base; silêncio ou trava contam como coberto
+         (avança a base sem tocar); total que já voltou a ficar
+         menor ou igual à base cancela a pendência em silêncio. */
+      function notifFlushPending(){
+        if(notifSoundPending === null) return;
+        var total = notifSoundPending;
+        if(notifSoundBase !== null && total <= notifSoundBase){ notifSoundPending = null; return; }
+        var res = playNotifSound();
+        if(res !== "pending"){ notifSoundBase = total; notifSoundPending = null; }
       }
       function notifTotalChanged(total){
-        if(notifPrevTotal === null){ notifPrevTotal = total; return; }
+        if(notifPrevTotal === null){ notifPrevTotal = total; notifSoundBase = total; notifSoundPending = null; return; }
         var increased = total > notifPrevTotal;
         notifPrevTotal = total;
-        if(increased){ playNotifSound(); maybeSystemNotify(total); }
+        /* base própria do som: a primeira medição só fixa a base;
+           diminuir nunca toca e a base acompanha para baixo,
+           cancelando qualquer pendência já lida */
+        if(notifSoundBase === null){ notifSoundBase = total; }
+        else if(total <= notifSoundBase){ notifSoundBase = total; notifSoundPending = null; }
+        else if(notifSoundPending !== null){ notifSoundPending = total; }
+        if(increased){
+          if(total > notifSoundBase){
+            var res = playNotifSound();
+            if(res === "pending"){ notifSoundPending = total; }
+            else { notifSoundBase = total; notifSoundPending = null; }
+          }
+          maybeSystemNotify(total);
+        }
       }
       function syncAppBadge(total){
         try {
