@@ -58,15 +58,56 @@ function danteCloseNotifications() {
   }).catch(function () {});
 }
 
+/* CONTADOR PRÓPRIO DO SELO (build .68): o push do servidor nem
+   sempre traz o total de não lidas de quem recebe (quem dispara
+   não conhece o total do outro aparelho). Sem total no push, era
+   aqui que o número do ícone falhava: a notificação chegava e o
+   selo não aparecia. Agora o service worker guarda o último total
+   conhecido (no Cache Storage, que sobrevive ao worker dormir) e,
+   a cada push sem total, soma um e grava o selo. A página, sempre
+   que roda, manda o total verdadeiro recalculado (dante-badge) e
+   corrige qualquer diferença; ao zerar, o dante-clear limpa tudo. */
+var BADGE_CACHE = "dante-badge-v1";
+var BADGE_KEY = "https://dante.local/badge-count";
+function badgeStoredGet() {
+  return caches.open(BADGE_CACHE).then(function (c) { return c.match(BADGE_KEY); })
+    .then(function (r) { return r ? r.text() : "0"; })
+    .then(function (t) { var n = parseInt(t, 10); return (isFinite(n) && n > 0) ? n : 0; })
+    .catch(function () { return 0; });
+}
+function badgeStoredSet(n) {
+  return caches.open(BADGE_CACHE).then(function (c) {
+    return c.put(BADGE_KEY, new Response(String(Math.max(0, Math.floor(Number(n) || 0)))));
+  }).catch(function () {});
+}
+
 self.addEventListener("message", function (event) {
   var d = (event && event.data) || {};
   if (d.type === "dante-badge") {
     danteSetBadge(d.total);
+    event.waitUntil(badgeStoredSet(d.total).then(function () {
+      /* a notificação que já está na gaveta acompanha o total
+         novo em silêncio (sem apitar de novo): leu uma parte, o
+         texto dela já mostra só o que falta */
+      return self.registration.getNotifications({ tag: "dante-aviso" });
+    }).then(function (list) {
+      if (!list.length) return;
+      var n = Math.max(0, Math.floor(Number(d.total) || 0));
+      return self.registration.showNotification("DANTE", {
+        body: n === 1 ? "Você tem 1 aviso não lido no DANTE." : "Você tem " + n + " avisos não lidos no DANTE.",
+        icon: "assets/icon-192.png",
+        badge: "assets/icon-192.png",
+        tag: "dante-aviso",
+        silent: true,
+        data: list[0].data || { target: "chat" }
+      }).catch(function () {});
+    }).catch(function () {}));
   } else if (d.type === "dante-clear") {
     danteSetBadge(0);
-    event.waitUntil(danteCloseNotifications());
+    event.waitUntil(badgeStoredSet(0).then(function () { return danteCloseNotifications(); }));
   } else if (d.type === "dante-notify") {
     danteSetBadge(d.total);
+    event.waitUntil(badgeStoredSet(d.total));
     event.waitUntil(
       self.registration.showNotification("DANTE", {
         body: d.text || "Você tem avisos novos no DANTE.",
@@ -129,7 +170,18 @@ self.addEventListener("push", function (event) {
     try { payload = { body: event.data ? event.data.text() : "" }; } catch (e2) { payload = {}; }
   }
   var total = (typeof payload.count === "number") ? payload.count : payload.total;
-  if (typeof total === "number") danteSetBadge(total);
+  if (typeof total === "number") {
+    danteSetBadge(total);
+    event.waitUntil(badgeStoredSet(total));
+  } else {
+    /* push sem total: o selo sobe um a partir do último total
+       conhecido, para o número do ícone aparecer sempre */
+    event.waitUntil(badgeStoredGet().then(function (prev) {
+      var n = prev + 1;
+      danteSetBadge(n);
+      return badgeStoredSet(n);
+    }));
+  }
   var target = payload.target || "";
   var url = payload.url || "";
   if (url && !/^https?:\/\//i.test(url) && url.charAt(0) !== "." && url.charAt(0) !== "/") {

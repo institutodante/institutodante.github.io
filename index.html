@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.67" />
+    <meta name="dante-build" content="20261222.68" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1525,6 +1525,7 @@
       }
       .people-search input:focus{border-color:var(--gold);}
       .people-note{font-size:13px;color:var(--faint);line-height:1.5;margin:2px 14px 6px;}
+      .people-count{font-size:13px;color:var(--muted);line-height:1.5;margin:0 14px 6px;}
       /* ---------- motor de engajamento: cartões vivos ---------- */
       .soc-away{
         border:2px solid var(--gold);border-radius:14px;background:rgba(29,24,7,.4);
@@ -3125,8 +3126,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY3In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY3In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi42OCJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi42OCJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3512,6 +3513,7 @@
             chat: (remote && remote.chat) || [],
             chatFlags: (remote && remote.chatFlags) || {},
             chatUnread: (remote && remote.chatUnread) || 0,
+            chatSeenBase: (remote && typeof remote.chatSeenBase === "number") ? remote.chatSeenBase : 0,
             chatBall: (remote && remote.chatBall && typeof remote.chatBall === "object") ? remote.chatBall : null,
             chatWp: (remote && typeof remote.chatWp === "string" && remote.chatWp) ? remote.chatWp : "estacao",
             calMin: !!(remote && remote.calMin),
@@ -3569,12 +3571,26 @@
           var seenChat = {}, mergedChat = [];
           ((remote && remote.chat) || []).concat(local.chat || []).forEach(function(m){
             var key = (m.ts || 0) + "|" + (m.r || "") + "|" + String(m.t || "").slice(0, 60);
-            if(seenChat[key]) return;
-            seenChat[key] = true;
+            var prevIx = seenChat[key];
+            if(typeof prevIx === "number"){
+              /* a mesma mensagem dos dois lados: vale a cópia LIDA —
+                 ler num aparelho marca como lida em todo lugar, e a
+                 não lida nunca ressuscita pela fusão (build .68) */
+              if(mergedChat[prevIx] && mergedChat[prevIx].seen !== true && m.seen === true) mergedChat[prevIx] = m;
+              return;
+            }
+            seenChat[key] = mergedChat.length;
             mergedChat.push(m);
           });
           mergedChat.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
           local.chat = mergedChat;
+          /* BASE DE LEITURA DO ASSISTENTE (build .68): a maior base
+             entre este aparelho e a nuvem manda, então ler a
+             conversa em qualquer aparelho zera a parte do
+             Assistente em todos */
+          var csbL = typeof local.chatSeenBase === "number" ? local.chatSeenBase : 0;
+          var csbR = (remote && typeof remote.chatSeenBase === "number") ? remote.chatSeenBase : 0;
+          if(csbR > csbL) local.chatSeenBase = csbR;
           var flags = {};
           Object.keys((remote && remote.chatFlags) || {}).forEach(function(k){ flags[k] = remote.chatFlags[k]; });
           Object.keys(local.chatFlags || {}).forEach(function(k){ flags[k] = local.chatFlags[k]; });
@@ -3741,7 +3757,7 @@
           substance: u.substance || null, quiz: u.quiz || null,
           damage: u.damage || null, startDate: u.startDate || null,
           createdAt: u.createdAt || todayKey(), provider: u.provider || "firebase",
-          chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: u.chatUnread || 0,
+          chat: (u.chat || []).slice(-300), chatFlags: u.chatFlags || {}, chatUnread: chatUnreadCount(u), chatSeenBase: chatSeenBaseOf(u),
           chatBall: (u.chatBall && typeof u.chatBall === "object") ? u.chatBall : null,
           chatWp: (typeof u.chatWp === "string" && u.chatWp) ? u.chatWp : "estacao",
           calMin: !!u.calMin,
@@ -6953,13 +6969,54 @@
             target: pend && pend.target ? pend.target : "chat" });
         } catch(e){}
       }
+      /* ---------- NÃO LIDAS DO ASSISTENTE: DERIVADAS DAS MENSAGENS (build .68) ----------
+         FONTE ÚNICA DA VERDADE: a parte do Assistente no total de
+         não lidas NÃO é mais um contador somado e subtraído à mão
+         (o antigo chatUnread dessincronizava: mensagem lida num
+         aparelho continuava contando no outro, número fantasma
+         sobrevivia ao recarregar e o ícone ficava errado). Agora
+         ela é RECALCULADA a cada vez, das mensagens de verdade:
+         - cada mensagem do DANTE nasce com a marca de vista ou não
+           vista (seen), conforme a conversa estava aberta ou não
+           na hora em que ela chegou;
+         - abrir a conversa marca todas como vistas e levanta a
+           base de leitura (chatSeenBase) até a última mensagem;
+         - mensagem antiga sem a marca (de antes desta correção)
+           é decidida pela base, e a base nasce do contador antigo
+           na primeira leitura, sem inventar nem perder nenhuma.
+         O campo chatUnread continua gravado, mas só como ESPELHO
+         do valor derivado, para um aparelho com versão antiga ler
+         um número são; quem manda no total é esta derivação. */
+      function chatSeenBaseOf(user){
+        if(!user) return 0;
+        if(typeof user.chatSeenBase === "number") return user.chatSeenBase;
+        var asst = [];
+        (user.chat || []).forEach(function(m){ if(m && m.r === "a") asst.push(m); });
+        var n = (typeof user.chatUnread === "number" && user.chatUnread > 0) ? Math.floor(user.chatUnread) : 0;
+        if(!asst.length || n <= 0) return asst.length ? (asst[asst.length - 1].ts || 0) : 0;
+        if(n >= asst.length) return 0;
+        return asst[asst.length - 1 - n].ts || 0;
+      }
+      function chatUnreadCount(user){
+        if(!user || !Array.isArray(user.chat)) return 0;
+        var base = chatSeenBaseOf(user);
+        var c = 0;
+        user.chat.forEach(function(m){
+          if(!m || m.r !== "a" || m.seen === true) return;
+          if(m.seen === false || (typeof m.ts === "number" && m.ts > base)) c++;
+        });
+        return c;
+      }
       function totalUnreadCount(user){
         if(!user) return 0;
         var socUnread = 0;
         try { socUnread = socUnreadNotifCount(loadSocial(), user.email); } catch(e){ socUnread = 0; }
         var dmUnread = 0;
         try { dmUnread = dmUnreadTotal(); } catch(e){ dmUnread = 0; }
-        return (user.chatUnread || 0) + socUnread + dmUnread;
+        /* o total é a SOMA DAS PARTES RECALCULADAS dos itens reais
+           (mensagens do Assistente, notificações da rede e conversas
+           diretas), nunca um número pronto guardado (build .68) */
+        return chatUnreadCount(user) + socUnread + dmUnread;
       }
       function updateChatBadge(){
         var user = currentUser(); if(!user){ notifPrevTotal = null; syncAppBadge(0); return; }
@@ -7017,15 +7074,19 @@
          e gatilhos), mesmo geradas com o app aberto em outra tela.
          Gerar a mensagem NÃO marca como lida: ela só sai da contagem
          quando a pessoa ABRE a conversa do assistente e lê, que é
-         quando o openChat zera o chatUnread. Se a conversa estiver
+         quando o openChat marca as mensagens como vistas e o total
+         derivado zera (build .68). Se a conversa estiver
          visível na tela na hora em que a mensagem nasce, a pessoa
          está lendo ao vivo e ela não entra na contagem. */
       function pushAssistant(text, kind){
         var wasOpen = chatIsOpen();
         updateUser(function(u){
           ensureChat(u);
-          u.chat.push({ r: "a", t: text, ts: Date.now(), k: kind || "chat" });
-          if(!wasOpen) u.chatUnread = (u.chatUnread || 0) + 1;
+          /* a mensagem nasce vista ou não vista conforme a conversa
+             estava aberta quando ela chegou: o total derivado a
+             conta sozinho, sem soma manual (build .68) */
+          u.chat.push({ r: "a", t: text, ts: Date.now(), k: kind || "chat", seen: wasOpen });
+          u.chatUnread = chatUnreadCount(u);
         });
         sysNotifyPending = { text: String(text || "").split("\n")[0].slice(0, 90), target: "chat" };
         updateChatBadge();
@@ -7094,9 +7155,11 @@
               markOnly.forEach(function(b){ uu.chatFlags["bc_" + b.id] = 1; });
               show.forEach(function(b){
                 uu.chatFlags["bc_" + b.id] = 1;
-                uu.chat.push({ r: "a", t: (b.title ? b.title + "\n" : "") + b.text, ts: b.ts, k: "aviso" });
+                /* o anúncio nasce não visto mesmo com a data dele
+                   antiga: quem conta é a marca, não a data */
+                uu.chat.push({ r: "a", t: (b.title ? b.title + "\n" : "") + b.text, ts: b.ts, k: "aviso", seen: wasOpen });
               });
-              if(!wasOpen) uu.chatUnread = (uu.chatUnread || 0) + show.length;
+              uu.chatUnread = chatUnreadCount(uu);
             });
             show.forEach(function(b){ if(b.win) pendingWin.push(b); });
             var lastBc = show[show.length - 1];
@@ -7187,7 +7250,18 @@
         box.scrollTop = box.scrollHeight;
       }
       var chatFromBall = false, chatCloseTimer = null;
+      /* trava curta anti repetição da conversa, COMPARTILHADA entre a
+         abertura e o fechamento: abrir arma a trava, e fechar a
+         REARMA ancorada no instante do fechamento (substituindo a da
+         abertura), para o mesmo gesto nunca gerar dois comandos e um
+         toque novo, passado o instante curto, sempre funcionar. */
+      var chatToggleLockUntil = 0;
+      var CHAT_TOGGLE_LOCK_MS = 450;
       function openChat(fromBall){
+        /* já aberto: abrir de novo não faz nada. Sem render duplicado,
+           sem animação repetida e, principalmente, sem chance de um
+           segundo comando do mesmo gesto alternar a conversa. */
+        if(chatOpen) return;
         chatOpen = true;
         chatFromBall = !!fromBall;
         if(chatCloseTimer){ clearTimeout(chatCloseTimer); chatCloseTimer = null; }
@@ -7209,7 +7283,22 @@
           }
         }
         $("chatToast").classList.add("hidden");
-        updateUser(function(u){ ensureChat(u); u.chatUnread = 0; });
+        updateUser(function(u){
+          ensureChat(u);
+          /* LER A CONVERSA: toda mensagem do DANTE vira vista e a
+             base de leitura sobe até a última mensagem. O total
+             derivado zera na hora, na navegação, na bolinha, no
+             ícone do aparelho e na notificação do sistema (build .68) */
+          var base = typeof u.chatSeenBase === "number" ? u.chatSeenBase : 0;
+          u.chat.forEach(function(m){
+            if(m && m.r === "a"){
+              m.seen = true;
+              if(typeof m.ts === "number" && m.ts > base) base = m.ts;
+            }
+          });
+          u.chatSeenBase = base;
+          u.chatUnread = 0;
+        });
         applyChatWp();
         renderChat();
         updateChatBadge();
@@ -7219,6 +7308,13 @@
            chat. Ele só aparece quando a pessoa toca no campo para digitar. */
       }
       function closeChat(){
+        /* já fechado: fechar de novo não faz nada. O recolhimento
+           acontece UMA única vez por ação explícita de fechar. */
+        if(!chatOpen) return;
+        /* a trava anti repetição passa a contar do FECHAMENTO (e a
+           trava da abertura é descartada): ciclos rápidos de abrir e
+           fechar funcionam iguais, um comando por gesto. */
+        chatToggleLockUntil = Date.now() + CHAT_TOGGLE_LOCK_MS;
         chatOpen = false;
         chatFxStop();
         var veil = $("chatVeil");
@@ -7281,38 +7377,126 @@
       }
       (function(){
         var ball = $("chatBall"); if(!ball) return;
+        /* CORREÇÃO DO BUG "ABRE E FECHA SOZINHO" (build .68):
+           o toque na bolinha era tratado no pointerup, mas o clique
+           companheiro que o navegador dispara logo depois do mesmo
+           toque caía sobre a conversa recém aberta (no véu ao redor
+           do painel ou até no botão de fechar, conforme o lugar da
+           bolinha) e recolhia tudo na hora: por isso "às vezes"
+           fechava. Agora:
+           - o gesto é tratado UMA única vez, no pointerup, e o
+             primeiro clique que chegar no ponto do toque dentro da
+             janela curta seguinte é reconhecido como companheiro
+             desse gesto e engolido, não importa onde ele caia;
+           - trava curta anti repetição depois de abrir pela bolinha:
+             o mesmo gesto nunca gera dois comandos;
+           - toque x arrastar com folga firme de 12px em distância
+             direta: o tremor natural do dedo continua sendo toque e
+             abre a conversa; só movimento de verdade arrasta;
+           - o arrastar anda por transform em quadro de animação
+             (requestAnimationFrame), sem recalcular o layout da
+             página a cada movimento; a posição final entra uma vez,
+             ao soltar, e fica salva na conta como sempre foi.
+           Os ouvintes são registrados UMA vez, aqui, e nunca mais. */
+        var TAP_SLOP = 12;
         var drag = null;
+        var lastGestureAt = 0;
+        var shield = null; /* {x, y, until}: o clique companheiro do toque que abriu */
+        document.addEventListener("click", function(ev){
+          if(!shield) return;
+          if(Date.now() > shield.until){ shield = null; return; }
+          var dx = ev.clientX - shield.x, dy = ev.clientY - shield.y;
+          if(dx * dx + dy * dy <= 56 * 56){
+            /* o escudo fica armado durante toda a janela curta: um
+               toque gera no máximo um gesto, e qualquer clique que
+               caia no ponto dele dentro da janela é parte desse
+               gesto, nunca um segundo comando */
+            ev.preventDefault();
+            ev.stopPropagation();
+          }
+        }, true);
+        function armShield(x, y){
+          shield = { x: x, y: y, until: Date.now() + 600 };
+        }
+        function ballTap(x, y){
+          lastGestureAt = Date.now();
+          if(lastGestureAt < chatToggleLockUntil) return;
+          chatToggleLockUntil = lastGestureAt + CHAT_TOGGLE_LOCK_MS;
+          armShield(x, y);
+          openChat(true);
+        }
         ball.addEventListener("pointerdown", function(ev){
+          if(ev.button !== undefined && ev.button > 0) return;
           ev.preventDefault();
           var r = ball.getBoundingClientRect();
-          drag = { id: ev.pointerId, dx: ev.clientX - r.left, dy: ev.clientY - r.top, sx: ev.clientX, sy: ev.clientY, moved: false };
+          drag = { id: ev.pointerId, dx: ev.clientX - r.left, dy: ev.clientY - r.top, sx: ev.clientX, sy: ev.clientY, ox: r.left, oy: r.top, nx: r.left, ny: r.top, moved: false, raf: 0 };
           try { ball.setPointerCapture(ev.pointerId); } catch(e){}
           ball.classList.add("dragging");
         });
         ball.addEventListener("pointermove", function(ev){
           if(!drag || ev.pointerId !== drag.id) return;
+          if(!drag.moved){
+            var mx = ev.clientX - drag.sx, my = ev.clientY - drag.sy;
+            if(mx * mx + my * my <= TAP_SLOP * TAP_SLOP) return; /* tremor do dedo: ainda é toque, a bolinha nem se mexe */
+            drag.moved = true;
+          }
           var p = chatBallClamp(ev.clientX - drag.dx, ev.clientY - drag.dy);
-          ball.style.left = p.x + "px";
-          ball.style.top = p.y + "px";
-          if(Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) > 7) drag.moved = true;
+          drag.nx = p.x; drag.ny = p.y;
+          if(!drag.raf){
+            var d = drag;
+            d.raf = requestAnimationFrame(function(){
+              d.raf = 0;
+              ball.style.transform = "translate3d(" + Math.round(d.nx - d.ox) + "px," + Math.round(d.ny - d.oy) + "px,0)";
+            });
+          }
         });
+        function commitDragPos(d){
+          /* fim de um arrastar de verdade: a bolinha fica no lugar
+             novo e a posição é salva na conta, como sempre foi */
+          ball.style.left = d.nx + "px";
+          ball.style.top = d.ny + "px";
+          var fx = d.nx / Math.max(1, window.innerWidth || 360);
+          var fy = d.ny / Math.max(1, window.innerHeight || 640);
+          updateUser(function(u){ u.chatBall = { x: Math.round(fx * 10000) / 10000, y: Math.round(fy * 10000) / 10000 }; });
+        }
         function endDrag(ev){
           if(!drag || (ev && ev.pointerId !== drag.id)) return;
-          var wasDrag = drag.moved;
-          drag = null;
+          var d = drag; drag = null;
+          if(d.raf) cancelAnimationFrame(d.raf);
           ball.classList.remove("dragging");
-          if(wasDrag){
-            var r = ball.getBoundingClientRect();
-            var fx = r.left / Math.max(1, window.innerWidth || 360);
-            var fy = r.top / Math.max(1, window.innerHeight || 640);
-            updateUser(function(u){ u.chatBall = { x: Math.round(fx * 10000) / 10000, y: Math.round(fy * 10000) / 10000 }; });
+          ball.style.transform = "";
+          if(d.moved){
+            /* arrastar termina sem abrir nem fechar nada: só muda o
+               lugar da bolinha e salva a posição, como sempre foi */
+            commitDragPos(d);
+            lastGestureAt = Date.now();
           } else {
-            openChat(true);
+            /* TOQUE: tratado uma única vez, aqui */
+            ballTap(ev ? ev.clientX : d.sx, ev ? ev.clientY : d.sy);
           }
         }
+        function cancelDrag(ev){
+          /* gesto INTERROMPIDO pelo sistema (pointercancel) não é
+             toque: nunca abre a conversa. Só limpa o arrasto e, se a
+             bolinha já tinha se movido de verdade, guarda o lugar. */
+          if(!drag || (ev && ev.pointerId !== drag.id)) return;
+          var d = drag; drag = null;
+          if(d.raf) cancelAnimationFrame(d.raf);
+          ball.classList.remove("dragging");
+          ball.style.transform = "";
+          lastGestureAt = Date.now();
+          if(d.moved) commitDragPos(d);
+        }
         ball.addEventListener("pointerup", endDrag);
-        ball.addEventListener("pointercancel", endDrag);
-        ball.addEventListener("click", function(ev){ ev.preventDefault(); });
+        ball.addEventListener("pointercancel", cancelDrag);
+        ball.addEventListener("click", function(ev){
+          ev.preventDefault();
+          /* o clique companheiro do gesto de ponteiro já foi tratado
+             no pointerup (e o escudo acima o engole onde ele cair);
+             clique SEM gesto de ponteiro, como o do teclado, abre. */
+          if(Date.now() - lastGestureAt < 700) return;
+          ballTap(ev.clientX, ev.clientY);
+        });
         window.addEventListener("resize", function(){ if(!$("chatBall").classList.contains("hidden")) applyChatBallPos(); });
       })();
 
@@ -9208,7 +9392,7 @@
          não o apaga, porque a verdade dele é o servidor. */
       var danteSrv = {
         profKey: "", profAt: 0,
-        dirBusy: false, dirQ: null, dirAt: 0,
+        dirBusy: false, dirQ: null, dirAt: 0, dirTotal: null,
         feedBusy: false, feedAt: 0, feedOrder: null,
         suggBusy: false, suggAt: 0, suggKey: "", suggList: null, suggReasons: {}
       };
@@ -9430,7 +9614,15 @@
           danteSrv.dirBusy = false;
           if(!ok || !data || data.ok === false || !Array.isArray(data.people)) return;
           danteSrv.dirQ = q; danteSrv.dirAt = Date.now();
-          if(danteSrvMergePeople(data.people, !q)) danteSrvRerenderSocial();
+          /* o total da rede vem do campo total da resposta completa
+             (sem busca); a linha de contagem da aba Amigos lê daqui e
+             cai para a lista local quando o servidor não responde */
+          var totalChanged = false;
+          if(!q && typeof data.total === "number" && isFinite(data.total) && data.total >= 0){
+            var t = Math.floor(data.total);
+            if(danteSrv.dirTotal !== t){ danteSrv.dirTotal = t; totalChanged = true; }
+          }
+          if(danteSrvMergePeople(data.people, !q) || totalChanged) danteSrvRerenderSocial();
         });
       }
       /* FEED PELO SERVIDOR (POST /social/feed): guarda a ordem dos
@@ -9552,7 +9744,11 @@
             chatTyping = false;
             updateUser(function(u){
               ensureChat(u);
-              u.chat.push({ r: "a", t: reply, ts: Date.now(), k: "chat" });
+              /* a resposta nasce vista se a conversa estiver aberta
+                 na hora em que ela pousa; se a pessoa já saiu, ela
+                 entra no total derivado como qualquer mensagem dele */
+              u.chat.push({ r: "a", t: reply, ts: Date.now(), k: "chat", seen: chatIsOpen() });
+              u.chatUnread = chatUnreadCount(u);
             });
             renderChat();
             updateChatBadge();
@@ -10079,7 +10275,7 @@
         if(typeof checkBroadcasts === "function") checkBroadcasts();
         if(proactiveTimer) clearInterval(proactiveTimer);
         proactiveTimer = setInterval(runProactiveChecks, 60000);
-        if(user.chatUnread > 0) showChatToast();
+        if(chatUnreadCount(user) > 0) showChatToast();
       }
       /* ================= BÍBLIA NO DANTE: exortação a cada cigarro =================
          REGRA DO AMBIENTE DO FUMO (pedido do Thyago, 2026-12-20): quando a
@@ -13819,7 +14015,11 @@
         }
       });
       $("chatClose").addEventListener("click", closeChat);
-      $("chatVeil").addEventListener("click", function(ev){ if(ev.target === $("chatVeil")) closeChat(); });
+      /* tocar em qualquer ponto da conversa aberta, inclusive no véu
+         ao redor do painel, NUNCA fecha o chat (build .68): ele só
+         recolhe para a bolinha pelo botão de fechar acima, e por
+         nenhuma outra ação. Era o toque no véu que fazia a conversa
+         fechar sozinha logo depois de abrir pela bolinha. */
       $("chatForm").addEventListener("submit", function(ev){
         ev.preventDefault();
         var inp = $("chatInput");
@@ -17419,9 +17619,25 @@
           var bTs = Math.max.apply(null, socActiveStories(soc, b).map(function(st){ return st.ts || 0; }).concat([0]));
           return bTs - aTs;
         });
-        var h = '<button type="button" class="story-item" data-act="new-story">'
-          + socAvatarHTML(soc, me, "")
-          + '<span class="story-add-badge">+</span><span class="story-name">Seu story</span></button>';
+        /* a MINHA bolinha vem na frente da fileira: com story ativo
+           no ar, ela mostra o ANEL, igual à bolinha de qualquer
+           pessoa, e tocar nela abre o MEU story no visualizador; o
+           selo + dentro dela continua criando um story novo com um
+           toque só nele. Sem story ativo, a bolinha é a de criar de
+           sempre. Era aqui que o story recém publicado "sumia" da
+           home: o grupo do próprio usuário era montado e ordenado
+           em primeiro, mas a fileira pulava o dono no desenho e só
+           mostrava o botão de criar, sem anel e sem abrir o story. */
+        var h;
+        if(socActiveStories(soc, me).length){
+          h = '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(me) + '">'
+            + socRingAvatarHTML(soc, me, "")
+            + '<span class="story-add-badge" data-act="new-story" role="button" aria-label="Criar um novo story">+</span><span class="story-name">Seu story</span></button>';
+        } else {
+          h = '<button type="button" class="story-item" data-act="new-story">'
+            + socAvatarHTML(soc, me, "")
+            + '<span class="story-add-badge">+</span><span class="story-name">Seu story</span></button>';
+        }
         groups.forEach(function(email){
           if(email === me) return;
           var first = (socName(email) || "").split(" ")[0];
@@ -17576,6 +17792,10 @@
         }) : all;
         var h = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
           + '<input type="text" id="socPeopleSearchInput" placeholder="Pesquisar por nome ou @ID" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome ou @ID" /></div></div>';
+        /* contagem total da rede: o total do servidor quando ele
+           respondeu; sem resposta, a contagem da lista local */
+        var netTotal = (danteSrv.dirTotal != null) ? danteSrv.dirTotal : all.length;
+        h += '<p class="people-count">' + netTotal + (netTotal === 1 ? " pessoa no DANTE" : " pessoas no DANTE") + '</p>';
         if(!q){
           var suggP = socSuggestionsHTML(soc, me.email, 6);
           if(suggP){
