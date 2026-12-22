@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.60" />
+    <meta name="dante-build" content="20261222.61" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -425,7 +425,7 @@
          antes esvazia de volta com suavidade, sem culpa e sem
          mensagem. Os textos do selo NÃO mudam. */
       .seal-card{margin:14px auto 0;width:100%;max-width:430px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;}
-      .seal{position:relative;width:clamp(132px,44vw,180px);max-width:100%;aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;--p:0;}
+      .seal{position:relative;width:clamp(132px,44vw,180px);max-width:100%;aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;--p:0;perspective:620px;}
       .seal:focus-visible{outline:2px solid var(--gold-l);outline-offset:4px;}
       .seal-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
       .seal-track{fill:none;stroke:rgba(215,38,61,.15);stroke-width:13;}
@@ -449,7 +449,17 @@
         background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,205,214,.34), rgba(255,255,255,0));
         animation:sheenMove 3.4s ease-in-out infinite;
       }
-      .seal-disc{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 34% 30%, #6d5133, #3a2a16 58%, #241708);border:2px solid var(--bronze-d);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 2px 10px rgba(240,205,126,.25), inset 0 -8px 18px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.45);pointer-events:none;}
+      /* ROSTO VIRANDO PARA FRENTE (pedido do Thyago, 2026-12-22): o
+         medalhão gira em 3D no eixo vertical como função pura do
+         progresso do segurar (--p, o mesmo que enche o líquido
+         vermelho): parado, ele descansa virado; segurando, gira
+         acompanhando o enchimento, como o rosto do DANTE se virando
+         para a pessoa; ao completar (--p = 1) termina DE FRENTE e
+         descansa assim enquanto o dia estiver selado; soltando antes,
+         o esvaziar leva --p de volta a 0 e o medalhão gira de volta
+         junto, no mesmo ritmo do líquido. Nenhum outro elemento,
+         texto ou comportamento do selo muda. */
+      .seal-disc{position:absolute;inset:11%;border-radius:50%;background:radial-gradient(circle at 34% 30%, #6d5133, #3a2a16 58%, #241708);border:2px solid var(--bronze-d);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 2px 10px rgba(240,205,126,.25), inset 0 -8px 18px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.45);pointer-events:none;transform:rotateY(calc((1 - var(--p)) * 58deg));will-change:transform;}
       .seal-disc img{width:84%;height:84%;object-fit:contain;pointer-events:none;filter:brightness(calc(.82 + var(--p)*.38)) saturate(calc(.9 + var(--p)*.3));}
       .seal-card.is-sealed .seal{cursor:default;}
       .seal-card.is-sealed .seal-disc{border-color:var(--gold);}
@@ -1633,6 +1643,156 @@
       .soc-adm-user .ad-stats{font-size:13px;color:var(--muted);line-height:1.55;margin-top:3px;}
       .soc-adm-user .ad-health{font-family:var(--disp);font-weight:900;font-size:17px;color:var(--mint);text-align:center;flex:0 0 auto;}
       .soc-adm-user .ad-health small{display:block;font-size:10px;color:var(--muted);letter-spacing:.05em;font-weight:700;}
+      /* ---------- ÁREA DO ADMINISTRADOR (build .61) ----------
+         Área PRÓPRIA dentro do app, só da conta administradora (a
+         trava continua no servidor: só entra quem o Firestore
+         confirma como administrador). Tela cheia com barra de
+         navegação própria embaixo, diferente da barra do app, com
+         duas funções somente: INÍCIO e ANÚNCIO. O botão de sair
+         fica discreto no topo. Tipografia corporativa do app
+         (Nunito), responsiva, sem hífens como pontuação. */
+      .adm-veil{position:fixed;inset:0;background:var(--bg);z-index:98;display:block;}
+      .adm-panel{
+        position:relative;background:#0d0b10;width:100%;max-width:560px;margin:0 auto;
+        height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;
+        animation:pageIn .26s ease both;
+      }
+      @media (prefers-reduced-motion: reduce){ .adm-panel{animation:none !important;} }
+      .adm-head{
+        display:flex;align-items:center;gap:10px;flex:0 0 auto;
+        padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+        border-bottom:1px solid var(--line);background:rgba(13,11,16,.97);
+      }
+      .adm-head-txt{flex:1;min-width:0;}
+      .adm-head-title{font-family:var(--disp);font-weight:900;font-size:15.5px;letter-spacing:.04em;color:var(--gold-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .adm-head-sub{font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .adm-exit{
+        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--muted);
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.05em;cursor:pointer;
+        padding:0 13px;min-height:40px;display:flex;align-items:center;gap:7px;
+      }
+      .adm-exit svg{width:15px;height:15px;display:block;}
+      .adm-exit:active{color:var(--ink);border-color:var(--gold);}
+      .adm-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 0 calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));-webkit-overflow-scrolling:touch;}
+      .adm-body .adm-total{margin-top:2px;}
+      .adm-pad{padding:0 14px;}
+      /* barra própria da área do administrador: só INÍCIO e ANÚNCIO */
+      .adm-nav{
+        flex:0 0 auto;display:grid !important;grid-template-columns:1fr 1fr;position:relative;z-index:40;
+        border-top:1px solid var(--line);background:rgba(13,11,16,.98);
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      .adm-nav button{
+        background:none;border:none;cursor:pointer;color:var(--muted);min-height:56px;padding:8px 0 7px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;
+        font-family:var(--disp);font-weight:800;font-size:11.5px;letter-spacing:.07em;
+      }
+      .adm-nav button svg{width:25px;height:25px;display:block;}
+      .adm-nav button.on{color:var(--gold-l);}
+      .adm-nav button.on svg{filter:drop-shadow(0 0 6px rgba(240,205,126,.35));}
+      /* busca e lista de usuários */
+      .adm-search{padding:14px 14px 2px;}
+      .adm-search input{
+        width:100%;background:rgba(255,255,255,.06);border:2px solid var(--line);color:var(--ink);
+        font-size:15.5px;padding:11px 14px;border-radius:12px;outline:none;min-height:50px;
+      }
+      .adm-search input:focus{border-color:var(--gold);}
+      .adm-user-card{cursor:pointer;}
+      .adm-user-card:active{border-color:var(--gold);}
+      .adm-avatar{
+        width:52px;height:52px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+        background:var(--panel2);border:2px solid var(--gold);
+        display:flex;align-items:center;justify-content:center;
+        color:var(--gold-l);font-family:var(--disp);font-weight:900;font-size:21px;
+      }
+      .adm-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+      .adm-avatar.big{width:76px;height:76px;font-size:30px;border-width:3px;}
+      .adm-user-chev{flex:0 0 auto;color:var(--faint);font-size:22px;font-family:var(--disp);font-weight:900;line-height:1;padding-left:2px;}
+      /* ficha do usuário */
+      .adm-back{
+        display:inline-flex;align-items:center;gap:3px;background:none;border:none;color:var(--ink);
+        cursor:pointer;font-family:var(--disp);font-weight:900;font-size:21px;padding:0 14px;min-height:44px;line-height:1;
+      }
+      .adm-back span{font-size:12.5px;letter-spacing:.05em;color:var(--gold-l);}
+      .adm-prof-head{display:flex;gap:14px;align-items:center;padding:6px 14px 0;}
+      .adm-prof-head .ph-info{flex:1;min-width:0;}
+      .adm-prof-head .ph-name{font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.3;word-break:break-word;}
+      .adm-prof-head .ph-id{font-size:13.5px;color:var(--gold-l);font-weight:700;}
+      .adm-prof-head .ph-mail{font-size:13px;color:var(--faint);word-break:break-all;line-height:1.4;}
+      .adm-prof-env{display:flex;align-items:center;gap:11px;margin:14px 14px 0;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:11px 13px;}
+      .adm-prof-env .pe-txt{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.5;}
+      .adm-prof-env .pe-txt b{color:var(--ink);font-family:var(--disp);}
+      .adm-sec{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.06em;color:var(--gold-l);margin:22px 14px 0;}
+      .adm-sec-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:5px 14px 0;}
+      .adm-chat{display:flex;flex-direction:column;gap:8px;padding:12px 14px 4px;}
+      .adm-chat .bubble{max-width:86%;}
+      .adm-empty{color:var(--muted);font-size:14px;line-height:1.55;text-align:center;padding:22px 18px;}
+      /* formulário de anúncio */
+      .adm-img-pick{
+        display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+        background:rgba(255,255,255,.04);border:2px dashed var(--bronze);border-radius:14px;color:var(--gold-l);
+        cursor:pointer;font-family:var(--disp);font-weight:800;font-size:14px;padding:12px 13px;min-height:56px;
+      }
+      .adm-img-pick svg{width:23px;height:23px;flex:0 0 auto;}
+      .adm-img-pick .ip-sub{display:block;font-family:var(--body);font-weight:600;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4;}
+      .adm-img-prev{margin-top:11px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#000;}
+      .adm-img-prev img{width:100%;max-height:300px;object-fit:contain;display:block;background:#000;}
+      .adm-img-meta{display:flex;align-items:center;gap:10px;margin-top:9px;}
+      .adm-img-meta .im-name{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .adm-img-meta button{
+        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:9px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:12px;padding:0 11px;cursor:pointer;min-height:38px;
+      }
+      .adm-bc-item .bc-row{display:flex;gap:11px;align-items:flex-start;}
+      .adm-bc-item .bc-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto;display:block;background:#000;border:1px solid var(--line);}
+      .adm-bc-item .bc-main{flex:1;min-width:0;}
+      .adm-bc-item .bc-link{font-size:12.5px;color:var(--gold-l);word-break:break-all;line-height:1.4;margin-top:3px;}
+      /* ---------- JANELA DE ANÚNCIO (build .61) ----------
+         A notificação principal do DANTE: quando chega anúncio novo,
+         além de somar no contador de não lidas, no selo do ícone do
+         aparelho e de tocar o som escolhido, abre esta janela por cima
+         do app, com a imagem em destaque, título, descrição, o botão
+         do link escolhido, a MOEDA DO DANTE GIRANDO (as duas faces
+         leem DANTE certo: o verso é a placa girada sem espelhar) e um
+         X no canto para fechar. Fechar no X marca o anúncio como
+         visto na conta da pessoa na nuvem e ele não abre de novo. */
+      .bc-veil{
+        position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.78);
+        display:flex;align-items:center;justify-content:center;padding:18px 14px;
+        padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      }
+      .bc-card{
+        position:relative;width:100%;max-width:430px;max-height:92dvh;overflow-y:auto;overflow-x:hidden;
+        background:linear-gradient(180deg, rgba(32,22,14,.98), rgba(15,12,10,.98));
+        border:2px solid var(--gold);border-radius:20px;box-shadow:0 30px 70px rgba(0,0,0,.65);
+        padding:20px 18px 20px;text-align:center;-webkit-overflow-scrolling:touch;
+      }
+      .bc-x{
+        position:absolute;top:10px;right:10px;z-index:5;width:38px;height:38px;min-height:38px;border-radius:50%;
+        background:rgba(10,6,5,.82);border:2px solid var(--gold);color:var(--gold-l);cursor:pointer;
+        display:flex;align-items:center;justify-content:center;padding:0;
+        box-shadow:0 6px 16px rgba(0,0,0,.5);
+      }
+      .bc-x svg{width:16px;height:16px;display:block;}
+      .bc-x:active{background:var(--gold);color:#20140a;}
+      .bc-tag{
+        display:inline-block;font-family:var(--disp);font-weight:900;font-size:10.5px;letter-spacing:.12em;
+        color:#20140a;background:var(--gold);border-radius:999px;padding:4px 11px;line-height:1.3;
+      }
+      .bc-coin{width:86px;height:86px;margin:12px auto 2px;perspective:700px;position:relative;}
+      .bc-coin-in{position:absolute;inset:0;transform-style:preserve-3d;animation:bcCoinSpin 3.4s linear infinite;will-change:transform;}
+      @keyframes bcCoinSpin{from{transform:rotateX(5deg) rotateY(0deg);}to{transform:rotateX(5deg) rotateY(360deg);}}
+      @media (prefers-reduced-motion: reduce){ .bc-coin-in{animation:none !important;} }
+      .bc-img{width:100%;height:auto;max-height:44dvh;object-fit:contain;display:block;border-radius:14px;background:#000;margin-top:12px;}
+      .bc-title{font-family:var(--disp);font-weight:900;font-size:20px;line-height:1.3;color:var(--ink);margin:14px 0 0;word-break:break-word;}
+      .bc-desc{font-size:15px;line-height:1.6;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;word-break:break-word;text-align:center;}
+      .bc-link-btn{
+        display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px;
+        background:var(--gold);color:#20140a;border:2px solid rgba(0,0,0,.35);border-radius:13px;
+        font-family:var(--disp);font-weight:900;font-size:15.5px;letter-spacing:.02em;
+        padding:13px 14px;min-height:54px;text-decoration:none;cursor:pointer;
+      }
+      .bc-link-btn svg{width:19px;height:19px;flex:0 0 auto;}
       /* aviso curto dentro da rede */
       .soc-toast{
         position:absolute;left:16px;right:16px;z-index:30;
@@ -2650,33 +2810,125 @@
       </div>
     </div>
 
-    <!-- ================= MODAL PAINEL ADM ================= -->
-    <div id="admModal" class="modal-veil hidden">
-      <div class="modal fade-in">
-        <h2 style="color:var(--gold-l);">PAINEL ADM · DANTE</h2>
-        <div class="adm-total" id="admTotal">…</div>
-        <div class="adm-total-label">CONTAS NO DANTE · TODOS OS APARELHOS</div>
-        <p style="margin-top:12px;">A lista é lida na hora, direto da nuvem do DANTE (Firestore), e junta todas as contas de todos os aparelhos com a jornada de cada pessoa.</p>
-        <div id="admCloudError" class="form-err hidden"></div>
-        <div class="adm-stats" id="admStats"></div>
-        <div id="admUserList"></div>
-        <h2 style="margin-top:22px;font-size:14px;">AVISOS E CAMPANHAS</h2>
-        <p>Escreva um aviso curto e envie para todo mundo. Ele chega uma única vez, como mensagem do DANTE com o selo de aviso, na próxima vez que cada pessoa abrir o app.</p>
-        <div class="field">
-          <label for="admBcTitle">Título do aviso</label>
-          <input id="admBcTitle" type="text" maxlength="90" placeholder="Ex.: Uma novidade para você" />
+    <!-- ================= ÁREA DO ADMINISTRADOR (build .61) =================
+         Área PRÓPRIA dentro do app, só da conta administradora: a
+         trava continua no servidor (o Firestore só confirma o acesso
+         para a conta administradora autenticada). Tela cheia com
+         barra de navegação própria embaixo, diferente da barra do
+         app, com duas funções somente: INÍCIO (a lista de todos os
+         usuários da nuvem, com a ficha de progresso e a conversa de
+         cada um com o DANTE) e ANÚNCIO (o disparo com imagem,
+         título, descrição e link, que vira a janela de anúncio na
+         tela de todos os usuários). O botão de sair fica discreto
+         no topo e devolve ao app normal. -->
+    <div class="adm-veil hidden" id="admVeil">
+      <div class="adm-panel" role="dialog" aria-label="Área do administrador">
+        <div class="adm-head">
+          <div class="adm-head-txt">
+            <div class="adm-head-title">ÁREA DO ADMINISTRADOR</div>
+            <div class="adm-head-sub" id="admHeadSub">Usuários do DANTE</div>
+          </div>
+          <button type="button" class="adm-exit" id="admExit" aria-label="Sair da área do administrador e voltar ao app">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            SAIR
+          </button>
         </div>
-        <div class="field">
-          <label for="admBcText">Texto do aviso</label>
-          <textarea id="admBcText" rows="3" maxlength="600" placeholder="Escreva acolhendo: sem culpa, sem vergonha, sempre do lado de quem está na jornada."></textarea>
+        <div class="adm-body" id="admBody">
+          <div id="admHomeView">
+            <div class="adm-total" id="admTotal">…</div>
+            <div class="adm-total-label">CONTAS NO DANTE · TODOS OS APARELHOS</div>
+            <p style="margin:12px 14px 0;">A lista é lida na hora, direto da nuvem do DANTE, e junta a conta e o perfil social de cada pessoa, de todos os aparelhos. Toque em um usuário para abrir a ficha dele.</p>
+            <div id="admCloudError" class="form-err hidden" style="margin:12px 14px 0;"></div>
+            <div class="adm-stats" id="admStats" style="margin-left:14px;margin-right:14px;"></div>
+            <div class="adm-search">
+              <input type="text" id="admSearch" placeholder="Buscar por nome ou @arroba" aria-label="Buscar por nome ou arroba" autocomplete="off" />
+            </div>
+            <div id="admUserList"></div>
+            <div class="adm-pad" style="margin-top:16px;">
+              <button class="btn btn-ghost" id="admRefresh" type="button" style="width:100%;">LER A NUVEM DE NOVO</button>
+            </div>
+          </div>
+          <div id="admUserView" class="hidden"></div>
+          <div id="admBcView" class="hidden">
+            <div class="adm-pad">
+              <h2 style="font-family:var(--disp);font-weight:900;font-size:17px;margin:2px 0 6px;">DISPARAR ANÚNCIO</h2>
+              <p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0;">Monte o anúncio com imagem, título, descrição e link. Ao disparar, ele vira a notificação principal do DANTE: soma no contador de não lidas e no ícone do aparelho de cada usuário, toca o som de notificação e abre a janela de anúncio na tela de todo mundo, com a moeda do DANTE girando.</p>
+              <div class="field" style="margin-top:16px;">
+                <label>Imagem do anúncio</label>
+                <button type="button" class="adm-img-pick" id="admBcPick">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="9" cy="9.5" r="1.8"/><path d="m5 19 5.2-5.2 3.3 3.3 2.7-2.7L21 19"/></svg>
+                  <span>Escolher a imagem<span class="ip-sub">Foto, PNG, WebP, GIF e demais formatos de imagem. Pode ser um arquivo grande: o app prepara sozinho uma versão leve para a entrega, mantendo a qualidade na tela do celular.</span></span>
+                </button>
+                <div id="admBcPrevWrap" class="hidden">
+                  <div class="adm-img-prev"><img id="admBcPrev" alt="Prévia da imagem do anúncio" /></div>
+                  <div class="adm-img-meta">
+                    <span class="im-name" id="admBcPrevName"></span>
+                    <button type="button" id="admBcPrevRemove">REMOVER</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="admBcTitle">Título do anúncio</label>
+                <input id="admBcTitle" type="text" maxlength="90" placeholder="Ex.: Uma novidade para você" />
+              </div>
+              <div class="field">
+                <label for="admBcText">Descrição do anúncio</label>
+                <textarea id="admBcText" rows="3" maxlength="600" placeholder="Escreva acolhendo: sem culpa, sem vergonha, sempre do lado de quem está na jornada."></textarea>
+              </div>
+              <div class="field">
+                <label for="admBcLink">Link do botão</label>
+                <input id="admBcLink" type="url" inputmode="url" placeholder="Ex.: https://seulink.com.br" />
+              </div>
+              <div id="admBcError" class="form-err hidden"></div>
+              <button class="btn" id="admBcSend" type="button" style="background:var(--gold);width:100%;">DISPARAR ANÚNCIO PARA TODOS</button>
+              <div id="admBcList"></div>
+            </div>
+          </div>
         </div>
-        <div id="admBcError" class="form-err hidden"></div>
-        <button class="btn" id="admBcSend" type="button" style="background:var(--gold);width:100%;">ENVIAR AVISO PARA TODOS</button>
-        <div id="admBcList"></div>
-        <div class="m-actions">
-          <button class="btn btn-ghost" id="admRefresh" type="button">LER A NUVEM DE NOVO</button>
-          <button class="btn btn-ghost" id="admClose" type="button">FECHAR</button>
+        <nav class="adm-nav" id="admNav" aria-label="Navegação da área do administrador">
+          <button type="button" id="admNavHome" class="on" aria-label="Início: lista de usuários">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+            INÍCIO
+          </button>
+          <button type="button" id="admNavBc" aria-label="Anúncio: disparar para todos os usuários">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-6-4.5 14.5L13 13z"/><path d="M13 13 21 5"/><path d="M7 20.5c.8.5 1.8.5 2.6 0"/></svg>
+            ANÚNCIO
+          </button>
+        </nav>
+      </div>
+    </div>
+    <input type="file" id="admBcFile" accept="image/*" class="hidden" aria-hidden="true" />
+
+    <!-- ================= JANELA DE ANÚNCIO (build .61) =================
+         A notificação principal do DANTE. Abre por cima do app
+         quando existe anúncio novo ainda não visto por esta conta:
+         imagem em destaque (a janela se molda à proporção dela),
+         título, descrição, o botão que leva ao link escolhido, a
+         MOEDA DO DANTE GIRANDO com as duas faces lendo DANTE certo
+         e o X no canto para fechar. Fechar no X marca o anúncio
+         como visto na conta da pessoa na nuvem. -->
+    <div id="bcVeil" class="bc-veil hidden">
+      <div class="bc-card fade-in" role="dialog" aria-label="Anúncio do DANTE">
+        <button type="button" class="bc-x" id="bcClose" aria-label="Fechar o anúncio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+        <span class="bc-tag">ANÚNCIO DO DANTE</span>
+        <div class="bc-coin" aria-hidden="true">
+          <div class="bc-coin-in">
+            <div class="coin-face coin-front"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+            <div class="coin-core c1"></div>
+            <div class="coin-core c2"></div>
+            <div class="coin-core c3"></div>
+            <div class="coin-face coin-back"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+          </div>
         </div>
+        <img id="bcImg" class="bc-img hidden" alt="Imagem do anúncio" />
+        <h2 class="bc-title" id="bcTitle"></h2>
+        <p class="bc-desc" id="bcText"></p>
+        <a id="bcLinkBtn" class="bc-link-btn hidden" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>
+          <span id="bcLinkLabel">ABRIR</span>
+        </a>
       </div>
     </div>
 
@@ -2843,8 +3095,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYwIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYwIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYxIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYxIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -6453,11 +6705,15 @@
         if(notifPrevTotal === null){ notifPrevTotal = total; return; }
         var increased = total > notifPrevTotal;
         notifPrevTotal = total;
-        if(increased) playNotifSound();
+        if(increased){ playNotifSound(); maybeSystemNotify(total); }
       }
       function syncAppBadge(total){
         try {
           var n = Math.max(0, Math.floor(Number(total) || 0));
+          /* o service worker recebe o mesmo total: ele grava o selo
+             pela Badging API do lado dele e, ao zerar, fecha as
+             notificações do DANTE que ainda estiverem na gaveta */
+          swPost(n > 0 ? { type: "dante-badge", total: n } : { type: "dante-clear" });
           if(n > 0){
             if(navigator && typeof navigator.setAppBadge === "function"){
               var p = navigator.setAppBadge(n);
@@ -6472,6 +6728,76 @@
               if(r && typeof r.catch === "function") r.catch(function(){});
             }
           }
+        } catch(e){}
+      }
+      /* ---------- SERVICE WORKER E NOTIFICAÇÃO REAL DO SISTEMA (build .61) ----------
+         Diagnóstico do Thyago no POCO dele: em aparelhos Xiaomi com
+         HyperOS e em boa parte dos Android, o lançador NÃO desenha a
+         bolinha no ícone de um app web só com o setAppBadge chamado
+         da página: o selo aparece quando o app instalado posta uma
+         NOTIFICAÇÃO REAL do sistema. Por isso o DANTE registra um
+         service worker de verdade (o arquivo sw.js, publicado na
+         raiz do site, junto do index.html) responsável pelo selo e
+         pelas notificações do sistema:
+         - a página segue calculando o total unificado de não lidas
+           e chamando setAppBadge a cada mudança (syncAppBadge), e
+           avisa o mesmo total ao service worker (dante-badge), que
+           também grava o selo por conta própria;
+         - quando chega aviso novo e o app NÃO está visível (segundo
+           plano, minimizado ou tela apagada com o app vivo), a
+           página pede ao service worker uma notificação real do
+           sistema (dante-notify): título DANTE, texto curto do
+           aviso, ícone do app e o selo com o total. Com o app
+           visível, NADA de notificação do sistema: vale o som e o
+           contador interno, sem duplicar;
+         - tocar na notificação do sistema abre o app já na conversa
+           ou na central correspondente (dante-open);
+         - o selo só sai quando a pessoa abre o app e LÊ por dentro:
+           quando o total zera, a página manda dante-clear e o
+           service worker limpa o selo e fecha as notificações do
+           DANTE que ainda estiverem na gaveta;
+         - a permissão do sistema é pedida UMA única vez, de forma
+           discreta, na primeira vez em que um aviso precisaria dela;
+           se a pessoa recusar, o app não insiste nunca mais. */
+      var swReg = null, sysNotifyPending = null;
+      var LS_NOTIF_PERM = "dante_notif_perm_v1";
+      function swPost(msg){
+        try {
+          if(!("serviceWorker" in navigator)) return;
+          var target = navigator.serviceWorker.controller || (swReg && swReg.active);
+          if(target) target.postMessage(msg);
+        } catch(e){}
+      }
+      (function registerDanteSW(){
+        try {
+          if(!("serviceWorker" in navigator)) return;
+          navigator.serviceWorker.register("sw.js").then(function(reg){ swReg = reg; }).catch(function(){ /* sem o arquivo no ar, o app segue como está */ });
+          navigator.serviceWorker.addEventListener("message", function(ev){
+            var d = (ev && ev.data) || {};
+            if(d.type === "dante-open" && d.target === "chat"){
+              try { openChat(false); } catch(e){}
+            }
+          });
+        } catch(e){}
+      })();
+      function maybeSystemNotify(total){
+        var pend = sysNotifyPending; sysNotifyPending = null;
+        try {
+          if(!("Notification" in window)) return;
+          if(Notification.permission === "default"){
+            var asked = false;
+            try { asked = !!localStorage.getItem(LS_NOTIF_PERM); } catch(e){}
+            if(!asked){
+              try { localStorage.setItem(LS_NOTIF_PERM, "1"); } catch(e){}
+              try { var pr = Notification.requestPermission(); if(pr && typeof pr.catch === "function") pr.catch(function(){}); } catch(e){}
+            }
+            return;
+          }
+          if(Notification.permission !== "granted") return;
+          if(!(document.hidden || document.visibilityState === "hidden")) return;
+          swPost({ type: "dante-notify", total: total,
+            text: pend && pend.text ? pend.text : "Você tem avisos novos no DANTE.",
+            target: pend && pend.target ? pend.target : "chat" });
         } catch(e){}
       }
       function totalUnreadCount(user){
@@ -6495,7 +6821,7 @@
            uma vez (a função aplica horário de silêncio e o intervalo
            mínimo entre toques). Diminuir ou manter o total nunca toca. */
         notifTotalChanged(total);
-        var show = total > 0 && !chatOpen;
+        var show = total > 0 && !chatIsOpen();
         var label = total > 99 ? "99+" : String(total);
         var b = $("chatBadge");
         if(b){
@@ -6513,36 +6839,69 @@
         syncAppBadge(total);
       }
       function showChatToast(){
-        if(chatOpen) return;
+        if(chatIsOpen()) return;
         var t = $("chatToast"); if(!t) return;
         t.classList.remove("hidden");
         if(chatToastTimer) clearTimeout(chatToastTimer);
         chatToastTimer = setTimeout(function(){ t.classList.add("hidden"); }, 7000);
       }
-      /* grava uma mensagem do assistente; se o chat estiver fechado, vira não lida */
+      /* O chat só conta como ABERTO se a conversa estiver DE FATO
+         visível na tela neste instante. A trava interna sozinha não
+         basta: se o véu da conversa estiver escondido por qualquer
+         caminho, a mensagem nova CONTA como não lida do mesmo jeito. */
+      function chatIsOpen(){
+        if(!chatOpen) return false;
+        var v = $("chatVeil");
+        return !v || !v.classList.contains("hidden");
+      }
+      /* REGRA ÚNICA DAS NOTIFICAÇÕES (correção do Thyago, 2026-12-22):
+         TODA mensagem que o DANTE gera para a pessoa conta no total
+         unificado de não lidas, aparece no contador vermelho do
+         Assistente e da bolinha, grava o selo no ícone do aparelho e
+         dispara o som escolhido, inclusive a EXORTAÇÃO do cigarro
+         registrado (botão +1, voz, manual ou relato no chat) e as
+         demais automáticas (avisos da administração, marcos, revisão
+         e gatilhos), mesmo geradas com o app aberto em outra tela.
+         Gerar a mensagem NÃO marca como lida: ela só sai da contagem
+         quando a pessoa ABRE a conversa do assistente e lê, que é
+         quando o openChat zera o chatUnread. Se a conversa estiver
+         visível na tela na hora em que a mensagem nasce, a pessoa
+         está lendo ao vivo e ela não entra na contagem. */
       function pushAssistant(text, kind){
-        var wasOpen = chatOpen;
+        var wasOpen = chatIsOpen();
         updateUser(function(u){
           ensureChat(u);
           u.chat.push({ r: "a", t: text, ts: Date.now(), k: kind || "chat" });
           if(!wasOpen) u.chatUnread = (u.chatUnread || 0) + 1;
         });
+        sysNotifyPending = { text: String(text || "").split("\n")[0].slice(0, 90), target: "chat" };
         updateChatBadge();
         if(wasOpen) renderChat();
         else showChatToast();
       }
-      /* ================= avisos do administrador =================
-         O painel ADM grava os avisos na coleção admin_broadcasts do
-         Firestore. Com a nuvem no ar, cada conta lê os avisos e
-         recebe UMA ÚNICA VEZ os que ainda não viu, como mensagem do
-         Assistente DANTE com o selo de aviso: entram na conversa,
-         somam no contador do Assistente e do ícone do aparelho e ficam salvos no histórico. O que
-         já foi entregue fica marcado nas flags da própria conta
-         (chatFlags, que viaja junto na nuvem), então o mesmo aviso
-         não se repete nem neste aparelho nem em outro. Aviso mais
-         antigo que a criação da conta é marcado como visto sem ser
-         mostrado: campanha velha não cai na conta de quem chegou
-         depois. */
+      /* ================= anúncios e avisos do administrador =================
+         A área do administrador grava os anúncios na coleção
+         admin_broadcasts do Firestore, agora com imagem, título,
+         descrição e link. Com a nuvem no ar, cada conta lê os
+         anúncios e recebe UMA ÚNICA VEZ os que ainda não viu:
+         entram na conversa como mensagem do Assistente DANTE com o
+         selo de aviso, somam no contador unificado de não lidas, no
+         selo do ícone do aparelho e disparam o som escolhido, como
+         qualquer outra notificação. O que já foi entregue fica
+         marcado nas flags da própria conta (chatFlags, que viaja
+         junto na nuvem), então o mesmo anúncio não se repete nem
+         neste aparelho nem em outro. Anúncio mais antigo que a
+         criação da conta é marcado como visto sem ser mostrado:
+         campanha velha não cai na conta de quem chegou depois.
+         JANELA DE ANÚNCIO (build .61): o anúncio disparado pela
+         nova área do administrador (marca win, ou com imagem ou
+         link) é a NOTIFICAÇÃO PRINCIPAL do DANTE: além de contar e
+         tocar, ele abre a JANELA DE ANÚNCIO por cima do app, com a
+         imagem em destaque, o título, a descrição, o botão do link
+         e a moeda do DANTE girando. A janela só para de abrir para
+         aquela conta quando a pessoa fecha no X: aí a flag bcw_ é
+         gravada na conta dela na nuvem e o anúncio não abre de
+         novo, em nenhum aparelho. */
       var bcBusy = false, bcLastTry = 0;
       function checkBroadcasts(){
         if(!cloud.ready || !cloud.db || !cloud.uid) return;
@@ -6556,31 +6915,85 @@
           ensureChat(u);
           var flags = u.chatFlags || {};
           var bornTs = u.createdAt ? new Date(u.createdAt + "T00:00:00").getTime() : 0;
-          var show = [], markOnly = [];
+          var show = [], markOnly = [], pendingWin = [];
           qs.forEach(function(d){
-            if(flags["bc_" + d.id]) return;
             var x = d.data() || {};
-            var item = { id: d.id, title: x.title || "", text: x.text || "", ts: x.ts || now };
-            if(!item.text || (bornTs && item.ts < bornTs)) markOnly.push(item);
-            else show.push(item);
-          });
-          if(!show.length && !markOnly.length) return;
-          show.reverse();
-          var wasOpen = chatOpen;
-          updateUser(function(uu){
-            ensureChat(uu);
-            markOnly.concat(show).forEach(function(b){ uu.chatFlags["bc_" + b.id] = 1; });
-            show.forEach(function(b){
-              uu.chat.push({ r: "a", t: (b.title ? b.title + "\n" : "") + b.text, ts: b.ts, k: "aviso" });
-            });
-            if(show.length && !wasOpen) uu.chatUnread = (uu.chatUnread || 0) + show.length;
+            var item = { id: d.id, title: x.title || "", text: x.text || "", link: x.link || "", image: x.image || "", ts: x.ts || now };
+            item.win = x.win === true || !!item.image || !!item.link;
+            if(bornTs && item.ts < bornTs){
+              if(!flags["bc_" + d.id]) markOnly.push(item);
+              return;
+            }
+            if(!flags["bc_" + d.id]){
+              if(!item.text && !item.image) markOnly.push(item);
+              else show.push(item);
+            } else if(item.win && !flags["bcw_" + d.id]){
+              /* já entregue na conversa, mas a janela ainda não foi
+                 fechada no X por esta conta: ela abre de novo */
+              pendingWin.push(item);
+            }
           });
           if(show.length){
+            show.reverse();
+            var wasOpen = chatIsOpen();
+            updateUser(function(uu){
+              ensureChat(uu);
+              markOnly.forEach(function(b){ uu.chatFlags["bc_" + b.id] = 1; });
+              show.forEach(function(b){
+                uu.chatFlags["bc_" + b.id] = 1;
+                uu.chat.push({ r: "a", t: (b.title ? b.title + "\n" : "") + b.text, ts: b.ts, k: "aviso" });
+              });
+              if(!wasOpen) uu.chatUnread = (uu.chatUnread || 0) + show.length;
+            });
+            show.forEach(function(b){ if(b.win) pendingWin.push(b); });
+            var lastBc = show[show.length - 1];
+            sysNotifyPending = { text: (lastBc.title || lastBc.text || "Novo anúncio do DANTE").split("\n")[0].slice(0, 90), target: "chat" };
             updateChatBadge();
             if(wasOpen) renderChat(); else showChatToast();
+          } else if(markOnly.length){
+            updateUser(function(uu){
+              ensureChat(uu);
+              markOnly.forEach(function(b){ uu.chatFlags["bc_" + b.id] = 1; });
+            });
           }
+          if(pendingWin.length) bcQueueWindows(pendingWin);
         }).catch(function(){ bcBusy = false; });
       }
+      /* ---------- a janela de anúncio ---------- */
+      var bcWinQueue = [], bcWinCurrent = null;
+      function bcQueueWindows(items){
+        items.slice().sort(function(a, b){ return a.ts - b.ts; }).forEach(function(it){
+          if(bcWinCurrent && bcWinCurrent.id === it.id) return;
+          for(var i = 0; i < bcWinQueue.length; i++) if(bcWinQueue[i].id === it.id) return;
+          bcWinQueue.push(it);
+        });
+        bcShowNextWindow();
+      }
+      function bcShowNextWindow(){
+        if(bcWinCurrent) return;
+        var veil = $("bcVeil"); if(!veil) return;
+        var it = bcWinQueue.shift();
+        if(!it){ veil.classList.add("hidden"); return; }
+        bcWinCurrent = it;
+        var img = $("bcImg");
+        var bcSrc = it.image ? admSafeImgSrc(it.image) : "";
+        if(bcSrc){ img.src = bcSrc; img.classList.remove("hidden"); }
+        else { img.removeAttribute("src"); img.classList.add("hidden"); }
+        $("bcTitle").textContent = it.title || "Aviso do DANTE";
+        $("bcText").textContent = it.text || "";
+        var btn = $("bcLinkBtn");
+        if(it.link){ btn.setAttribute("href", it.link); btn.classList.remove("hidden"); }
+        else { btn.removeAttribute("href"); btn.classList.add("hidden"); }
+        veil.classList.remove("hidden");
+      }
+      $("bcClose").addEventListener("click", function(){
+        var cur = bcWinCurrent; bcWinCurrent = null;
+        /* fechar no X marca o anúncio como visto NA CONTA da pessoa
+           (chatFlags viaja na nuvem): ele não abre de novo para ela */
+        if(cur) updateUser(function(u){ ensureChat(u); u.chatFlags["bcw_" + cur.id] = 1; });
+        $("bcVeil").classList.add("hidden");
+        setTimeout(bcShowNextWindow, 220);
+      });
       function renderChat(){
         var user = currentUser(); if(!user) return;
         ensureChat(user);
@@ -13530,8 +13943,26 @@
         err.textContent = msg;
         err.classList.remove("hidden");
       }
+      /* ---------- navegação da área do administrador ----------
+         Três telas internas: a lista (INÍCIO), a ficha de um
+         usuário e o disparo (ANÚNCIO). A barra de baixo tem só
+         INÍCIO e ANÚNCIO; a ficha é aberta da lista e o INÍCIO
+         volta para a lista. */
+      var admAccounts = [], admCurrentEmail = null;
+      function admShowView(which){
+        $("admHomeView").classList.toggle("hidden", which !== "home");
+        $("admUserView").classList.toggle("hidden", which !== "user");
+        $("admBcView").classList.toggle("hidden", which !== "bc");
+        $("admNavHome").classList.toggle("on", which === "home" || which === "user");
+        $("admNavBc").classList.toggle("on", which === "bc");
+        $("admHeadSub").textContent = which === "bc" ? "Disparar anúncio para todos"
+          : which === "user" ? "Ficha do usuário"
+          : "Usuários do DANTE";
+        var body = $("admBody"); if(body) body.scrollTop = 0;
+      }
       function renderAdm(){
-        $("admModal").classList.remove("hidden");
+        $("admVeil").classList.remove("hidden");
+        admShowView("home");
         $("admCloudError").classList.add("hidden");
         $("admTotal").textContent = "…";
         $("admStats").innerHTML = "";
@@ -13545,19 +13976,22 @@
         function admEntry(email){
           email = normEmail(email);
           if(!email) return null;
-          if(!byEmail[email]) byEmail[email] = { email: email, name: "", danteId: null, substance: null, createdAt: null, startDate: null, damage: null, summary: null, updatedAt: 0, provider: "" };
+          if(!byEmail[email]) byEmail[email] = { email: email, uid: null, name: "", danteId: null, photo: null, substance: null, createdAt: null, startDate: null, damage: null, quiz: null, chat: null, summary: null, updatedAt: 0, provider: "" };
           return byEmail[email];
         }
         var usersJob = cloud.db.collection("users").get().then(function(qs){
           qs.forEach(function(d){
             var x = d.data() || {}, e = admEntry(x.email);
             if(!e) return;
+            e.uid = d.id;
             if(x.name) e.name = x.name;
             if(x.danteId) e.danteId = x.danteId;
             if(x.substance) e.substance = x.substance;
             if(x.createdAt) e.createdAt = x.createdAt;
             if(x.startDate) e.startDate = x.startDate;
             if(x.damage) e.damage = x.damage;
+            if(x.quiz) e.quiz = x.quiz;
+            if(Array.isArray(x.chat)) e.chat = x.chat;
             if(x.summary) e.summary = x.summary;
             if(x.provider) e.provider = x.provider;
             if(x.updatedAt) e.updatedAt = Math.max(e.updatedAt, x.updatedAt);
@@ -13567,7 +14001,9 @@
           qs.forEach(function(d){
             var x = d.data() || {}, e = admEntry(x.email);
             if(!e) return;
+            if(!e.uid) e.uid = d.id;
             if(!e.name && x.name) e.name = x.name;
+            if(x.photo) e.photo = x.photo;
             if(!e.danteId && x.danteId) e.danteId = x.danteId;
             if(!e.substance && x.substance) e.substance = x.substance;
             if(!e.createdAt && x.createdAt) e.createdAt = x.createdAt;
@@ -13580,6 +14016,7 @@
         Promise.all([usersJob, profJob]).then(function(){
           var accounts = Object.keys(byEmail).map(function(k){ return byEmail[k]; });
           accounts.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+          admAccounts = accounts;
           admRenderAccounts(accounts);
           admRenderStats(accounts);
         }).catch(function(){
@@ -13605,11 +14042,33 @@
           if(ea) ea.textContent = "—";
         });
       }
+      /* endereço de imagem vindo da nuvem só entra na tela se for
+         imagem de verdade (data URL de imagem ou https): qualquer
+         outro valor é descartado, e o que passa ainda é escapado
+         antes de ir para o HTML */
+      function admSafeImgSrc(v){
+        var s = String(v || "").trim();
+        return (/^data:image\//i.test(s) || /^https:\/\//i.test(s)) ? s : "";
+      }
+      function admAvatarHTML(e, big){
+        var cls = "adm-avatar" + (big ? " big" : "");
+        var ps = e.photo ? admSafeImgSrc(e.photo) : "";
+        if(ps) return '<span class="' + cls + '"><img src="' + socEsc(ps) + '" alt="" /></span>';
+        var ini = (e.name || e.email || "?").trim().charAt(0).toUpperCase() || "?";
+        return '<span class="' + cls + '">' + socEsc(ini) + '</span>';
+      }
       function admRenderAccounts(accounts){
         $("admTotal").textContent = accounts.length;
+        admRenderUserCards(accounts);
+      }
+      function admRenderUserCards(accounts){
         var list = $("admUserList");
-        if(!accounts.length){
+        if(!admAccounts.length){
           list.innerHTML = '<p style="text-align:center;">A nuvem ainda não tem nenhuma conta.</p>';
+          return;
+        }
+        if(!accounts.length){
+          list.innerHTML = '<p style="text-align:center;">Nenhum usuário encontrado para essa busca.</p>';
           return;
         }
         var today = new Date(); today.setHours(0,0,0,0);
@@ -13628,15 +14087,127 @@
           var line1 = (daysIn === null ? "" : (daysIn === 0 ? "entrou hoje" : daysIn + (daysIn === 1 ? " dia no DANTE" : " dias no DANTE")) + " · ")
             + streak + (streak === 1 ? (sugar ? " dia sem açúcar" : " dia limpo") : (sugar ? " dias sem açúcar" : " dias limpos"));
           var line2 = env + (e.provider === "google" ? " · entrou com o Google" : "") + (e.updatedAt ? " · última atividade " + socTimeAgo(e.updatedAt) : "");
-          h += '<div class="soc-adm-user">' + socMiniEnvHTML(e)
+          h += '<div class="soc-adm-user adm-user-card" data-adm-email="' + socEsc(e.email) + '" role="button" tabindex="0" aria-label="Abrir a ficha de ' + socEsc(e.name || e.email) + '">'
+            + admAvatarHTML(e, false)
             + '<div class="ad-info"><div class="ad-name">' + socEsc(e.name || e.email) + '</div>'
             + '<div class="ad-id">' + (e.danteId ? "@" + socEsc(e.danteId) : "sem @ID ainda") + '</div>'
             + '<div class="ad-mail">' + socEsc(e.email) + '</div>'
             + '<div class="ad-stats">' + socEsc(line1) + '<br/>' + socEsc(line2) + '</div></div>'
+            + socMiniEnvHTML(e)
             + (health === null ? "" : '<div class="ad-health">' + health + '%<small>' + (sugar ? "ESTABILIDADE" : "SAÚDE") + '</small></div>')
+            + '<span class="adm-user-chev" aria-hidden="true">›</span>'
             + '</div>';
         });
         list.innerHTML = h;
+        list.querySelectorAll("[data-adm-email]").forEach(function(el){
+          el.addEventListener("click", function(){ admOpenUser(el.getAttribute("data-adm-email")); });
+          el.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); admOpenUser(el.getAttribute("data-adm-email")); } });
+        });
+      }
+      /* ---------- ficha do usuário: progresso e conversa ----------
+         O progresso é calculado dos registros diários da própria
+         conta na nuvem (users/{uid}/logs, que a regra do servidor
+         libera para a conta administradora), com as MESMAS contas
+         do app (journey e chatContext): dias no DANTE, dias limpos,
+         sequência atual, saúde do pulmão ou estabilidade da glicose,
+         dinheiro economizado, total de registros e vontades
+         vencidas. A conversa é o histórico que a conta guarda no
+         documento dela (users/{uid}, campo chat), em ordem, no
+         visual de conversa, SOMENTE LEITURA para o administrador. */
+      function admOpenUser(email){
+        var e = null;
+        admAccounts.forEach(function(a){ if(a.email === email) e = a; });
+        if(!e) return;
+        admCurrentEmail = email;
+        admShowView("user");
+        var sugar = isSugarId(e.substance);
+        var sub = e.substance ? substanceById(e.substance) : null;
+        var envTxt = !e.substance ? "Ainda não escolheu o ambiente"
+          : sugar ? "Ambiente da glicose · cortando o açúcar"
+          : "Ambiente do pulmão · parando de fumar · " + sub.name;
+        var sinceTxt = e.createdAt ? new Date(e.createdAt + "T00:00:00").toLocaleDateString("pt-BR") : "";
+        var view = $("admUserView");
+        view.innerHTML = '<button type="button" class="adm-back" id="admUserBack">‹ <span>VOLTAR</span></button>'
+          + '<div class="adm-prof-head">' + admAvatarHTML(e, true)
+          + '<div class="ph-info"><div class="ph-name">' + socEsc(e.name || e.email) + '</div>'
+          + '<div class="ph-id">' + (e.danteId ? "@" + socEsc(e.danteId) : "sem @ID ainda") + '</div>'
+          + '<div class="ph-mail">' + socEsc(e.email) + '</div></div></div>'
+          + '<div class="adm-prof-env">' + socMiniEnvHTML(e)
+          + '<div class="pe-txt"><b>' + socEsc(envTxt) + '</b>'
+          + (sinceTxt ? '<br/>No DANTE desde ' + socEsc(sinceTxt) : "")
+          + (e.provider === "google" ? '<br/>Entrou com o Google' : "")
+          + (e.updatedAt ? '<br/>Última atividade ' + socEsc(socTimeAgo(e.updatedAt)) : "")
+          + '</div></div>'
+          + '<div class="adm-sec">PROGRESSO</div>'
+          + '<div class="adm-stats" id="admUserStats" style="margin-left:14px;margin-right:14px;"><p style="grid-column:1/-1;text-align:center;color:var(--muted);">Lendo os registros desta conta na nuvem…</p></div>'
+          + '<div class="adm-sec">CONVERSA COM O DANTE</div>'
+          + '<p class="adm-sec-sub">O histórico de mensagens entre esta pessoa e o Assistente DANTE, em ordem. Somente leitura.</p>'
+          + '<div id="admUserChat"></div>';
+        $("admUserBack").addEventListener("click", function(){ admShowView("home"); });
+        admRenderUserChat(e);
+        var base = { name: e.name, email: e.email, substance: e.substance, quiz: e.quiz, damage: e.damage, startDate: e.startDate, createdAt: e.createdAt, logs: {} };
+        function fillStats(logs, fromCloud){
+          var box = $("admUserStats"); if(!box) return;
+          var today = new Date(); today.setHours(0,0,0,0);
+          var daysIn = e.createdAt ? Math.max(0, dayDiff(new Date(e.createdAt + "T00:00:00"), today)) + 1 : null;
+          function stat(num, lab){ return '<div class="adm-stat"><div class="as-num">' + num + '</div><div class="as-lab">' + lab + '</div></div>'; }
+          var h = "";
+          if(daysIn !== null) h += stat(daysIn, daysIn === 1 ? "dia no DANTE" : "dias no DANTE");
+          if(fromCloud){
+            var c = null;
+            try { c = chatContext(base); } catch(err){ c = null; }
+            if(c){
+              h += stat(c.daysClean, sugar ? (c.daysClean === 1 ? "dia sem açúcar" : "dias sem açúcar") : (c.daysClean === 1 ? "dia limpo" : "dias limpos"));
+              h += stat(c.j.streak, sugar ? "sequência atual sem açúcar, em dias" : "sequência atual de dias limpos");
+              h += stat(c.j.health + "%", sugar ? "estabilidade da glicose" : "saúde do pulmão");
+              if(e.quiz) h += stat(fmtMoney(c.saved), "economizados na jornada");
+              var nLogs = Object.keys(base.logs || {}).length;
+              h += stat(nLogs, nLogs === 1 ? "dia com registro" : "dias com registro");
+              h += stat(c.totalResisted, c.totalResisted === 1 ? "vontade vencida" : "vontades vencidas");
+              h += stat(c.totalSmoked, sugar ? "doses de açúcar registradas no total" : "unidades registradas no total");
+              if(e.quiz) h += stat(fmtMoney(c.week), "de gasto por semana antes da jornada");
+            }
+          } else if(e.summary){
+            var sm = e.summary;
+            if(typeof sm.streak === "number") h += stat(sm.streak, sugar ? "sequência atual sem açúcar, em dias" : "sequência atual de dias limpos");
+            if(typeof sm.health === "number") h += stat(sm.health + "%", sugar ? "estabilidade da glicose" : "saúde do pulmão");
+            if(typeof sm.totalDays === "number") h += stat(sm.totalDays, "dias de jornada contados pelo app");
+            h += '<p style="grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.5;margin:2px 0 0;">Os registros diários desta conta não puderam ser lidos agora, então o dinheiro economizado e os totais de registro não aparecem nesta abertura.</p>';
+          }
+          box.innerHTML = h || '<p style="grid-column:1/-1;text-align:center;color:var(--muted);">Esta conta ainda não tem progresso para mostrar.</p>';
+        }
+        if(e.uid && cloud.ready && cloud.db){
+          cloud.db.collection("users").doc(e.uid).collection("logs").get().then(function(qs){
+            var logs = {};
+            qs.forEach(function(d){ logs[d.id] = d.data() || {}; });
+            base.logs = logs;
+            fillStats(logs, true);
+          }).catch(function(){ fillStats(null, false); });
+        } else {
+          fillStats(null, false);
+        }
+      }
+      function admRenderUserChat(e){
+        var box = $("admUserChat"); if(!box) return;
+        var chat = Array.isArray(e.chat) ? e.chat : [];
+        if(!chat.length){
+          box.innerHTML = '<div class="adm-empty">Esta conta ainda não conversou com o Assistente DANTE.</div>';
+          return;
+        }
+        var h = '<div class="adm-chat">', lastDay = "";
+        chat.forEach(function(m){
+          var day = m.ts ? msgDay(m.ts) : "";
+          if(day && day !== lastDay){
+            lastDay = day;
+            h += '<div class="chat-day">' + socEsc(day) + '</div>';
+          }
+          h += '<div class="bubble ' + (m.r === "u" ? "u" : "a") + '">'
+            + (m.r === "a" && m.k === "aviso" ? '<span class="b-tag">AVISO DO DANTE</span>' : "")
+            + '<span>' + socEsc(m.t || "") + '</span>'
+            + '<span class="b-time">' + (m.ts ? msgTime(m.ts) : "") + '</span></div>';
+        });
+        h += '</div>';
+        box.innerHTML = h;
       }
       function admRenderStats(accounts){
         var smoke = 0, sugar = 0, semAmb = 0, streakSum = 0, streakN = 0, inPhase = 0, pastPhase = 0;
@@ -13663,47 +14234,147 @@
           + '<div class="adm-stat"><div class="as-num" id="admStatPosts">…</div><div class="as-lab">publicações na rede</div></div>'
           + '<div class="adm-stat"><div class="as-num" id="admStatApoios">…</div><div class="as-lab">apoios dados na rede</div></div>';
       }
-      /* ---------- avisos e campanhas do administrador ---------- */
+      /* ---------- anúncios do administrador ---------- */
       function loadAdmBroadcasts(){
         var box = $("admBcList");
         if(!cloud.ready || !cloud.db){ box.innerHTML = ""; return; }
         cloud.db.collection("admin_broadcasts").orderBy("ts", "desc").limit(30).get().then(function(qs){
-          if(!qs.size){ box.innerHTML = '<p style="margin-top:12px;">Nenhum aviso enviado ainda.</p>'; return; }
-          var h = '<h2 style="margin-top:18px;font-size:14px;">AVISOS JÁ ENVIADOS</h2>';
+          if(!qs.size){ box.innerHTML = '<p style="margin-top:12px;">Nenhum anúncio disparado ainda.</p>'; return; }
+          var h = '<h2 style="margin-top:20px;font-size:14px;">ANÚNCIOS JÁ DISPARADOS</h2>';
           qs.forEach(function(d){
             var x = d.data() || {};
             var when = x.ts ? new Date(x.ts).toLocaleDateString("pt-BR") + " às " + msgTime(x.ts) : "";
-            h += '<div class="adm-bc-item">'
+            var bcThumb = x.image ? admSafeImgSrc(x.image) : "";
+            h += '<div class="adm-bc-item"><div class="bc-row">'
+              + (bcThumb ? '<img class="bc-thumb" src="' + socEsc(bcThumb) + '" alt="" />' : "")
+              + '<div class="bc-main">'
               + (x.title ? '<div class="bc-title">' + socEsc(x.title) + '</div>' : "")
               + '<div class="bc-date">' + socEsc(when) + '</div>'
-              + '<div class="bc-text">' + socEsc(x.text || "") + '</div></div>';
+              + '<div class="bc-text">' + socEsc(x.text || "") + '</div>'
+              + (x.link ? '<div class="bc-link">' + socEsc(x.link) + '</div>' : "")
+              + '</div></div></div>';
           });
           box.innerHTML = h;
         }).catch(function(){
-          box.innerHTML = '<p style="margin-top:12px;">Não deu para ler os avisos enviados agora.</p>';
+          box.innerHTML = '<p style="margin-top:12px;">Não deu para ler os anúncios disparados agora.</p>';
         });
       }
+      /* A IMAGEM DO ANÚNCIO: o administrador pode escolher um arquivo
+         grande e em qualquer formato de imagem. Arquivo já leve
+         (até cerca de 600 KB) viaja no formato original, inclusive
+         GIF animado. Arquivo grande é preparado pelo próprio app:
+         a foto é redesenhada em tela com o lado maior reduzido em
+         degraus e a qualidade ajustada até a versão leve caber no
+         limite por registro da base de dados (1 MB por documento),
+         mantendo a nitidez na tela do celular. É essa versão leve
+         que é gravada no anúncio e entregue a todos. */
+      var admBcImage = null;
+      function admPrepareImage(file, cb){
+        if(file.size <= 600 * 1024){
+          var r0 = new FileReader();
+          r0.onload = function(){ cb(String(r0.result || "") || null); };
+          r0.onerror = function(){ cb(null); };
+          r0.readAsDataURL(file);
+          return;
+        }
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){
+          var out = null;
+          try {
+            var w = img.naturalWidth || img.width, hgt = img.naturalHeight || img.height;
+            if(!w || !hgt) throw new Error("imagem");
+            var dims = [1080, 880, 720, 560, 440], quals = [0.82, 0.72, 0.62, 0.52];
+            for(var i = 0; i < dims.length && !out; i++){
+              var scale = Math.min(1, dims[i] / Math.max(w, hgt));
+              var cv = document.createElement("canvas");
+              cv.width = Math.max(1, Math.round(w * scale));
+              cv.height = Math.max(1, Math.round(hgt * scale));
+              cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+              for(var j = 0; j < quals.length; j++){
+                var cand = cv.toDataURL("image/jpeg", quals[j]);
+                if(cand.length <= 700000){ out = cand; break; }
+              }
+            }
+            if(!out){
+              var cv2 = document.createElement("canvas");
+              var sc2 = Math.min(1, 440 / Math.max(w, hgt));
+              cv2.width = Math.max(1, Math.round(w * sc2));
+              cv2.height = Math.max(1, Math.round(hgt * sc2));
+              cv2.getContext("2d").drawImage(img, 0, 0, cv2.width, cv2.height);
+              out = cv2.toDataURL("image/jpeg", 0.5);
+            }
+          } catch(e){ out = null; }
+          URL.revokeObjectURL(url);
+          cb(out);
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+        img.src = url;
+      }
+      function admBcClearImage(){
+        admBcImage = null;
+        $("admBcPrevWrap").classList.add("hidden");
+        $("admBcPrev").removeAttribute("src");
+        $("admBcPrevName").textContent = "";
+      }
+      $("admBcPick").addEventListener("click", function(){ $("admBcFile").click(); });
+      $("admBcFile").addEventListener("change", function(){
+        var f = this.files && this.files[0];
+        this.value = "";
+        if(!f) return;
+        var err = $("admBcError");
+        err.classList.add("hidden");
+        admPrepareImage(f, function(dataUrl){
+          if(!dataUrl){
+            err.textContent = "Não deu para preparar essa imagem. Tente outra, em qualquer formato de imagem.";
+            err.classList.remove("hidden");
+            return;
+          }
+          admBcImage = dataUrl;
+          $("admBcPrev").src = dataUrl;
+          $("admBcPrevName").textContent = f.name + " · versão leve pronta para a entrega";
+          $("admBcPrevWrap").classList.remove("hidden");
+        });
+      });
+      $("admBcPrevRemove").addEventListener("click", function(){ admBcClearImage(); });
       $("admBcSend").addEventListener("click", function(){
         var user = currentUser();
         if(!user || user.email !== ADMIN_EMAIL) return;
         var title = $("admBcTitle").value.trim(), text = $("admBcText").value.trim(), err = $("admBcError");
-        if(!text){ err.textContent = "Escreva o texto do aviso antes de enviar."; err.classList.remove("hidden"); return; }
+        var linkRaw = $("admBcLink").value.trim();
+        if(!text && !admBcImage){ err.textContent = "Escreva a descrição do anúncio ou escolha uma imagem antes de disparar."; err.classList.remove("hidden"); return; }
         if(!cloud.ready || !cloud.db){ err.textContent = "A nuvem não respondeu agora. Confira a conexão e tente de novo."; err.classList.remove("hidden"); return; }
+        var link = "";
+        if(linkRaw) link = /^https?:\/\//i.test(linkRaw) ? linkRaw : "https://" + linkRaw;
         err.classList.add("hidden");
         var btn = $("admBcSend");
-        btn.disabled = true; btn.textContent = "ENVIANDO…";
-        cloud.db.collection("admin_broadcasts").add({ title: title, text: text, ts: Date.now(), from: ADMIN_EMAIL }).then(function(){
-          btn.disabled = false; btn.textContent = "ENVIAR AVISO PARA TODOS";
-          $("admBcTitle").value = ""; $("admBcText").value = "";
+        btn.disabled = true; btn.textContent = "DISPARANDO…";
+        cloud.db.collection("admin_broadcasts").add({ title: title, text: text, link: link, image: admBcImage || "", win: true, ts: Date.now(), from: ADMIN_EMAIL }).then(function(){
+          btn.disabled = false; btn.textContent = "DISPARAR ANÚNCIO PARA TODOS";
+          $("admBcTitle").value = ""; $("admBcText").value = ""; $("admBcLink").value = "";
+          admBcClearImage();
           loadAdmBroadcasts();
         }).catch(function(){
-          btn.disabled = false; btn.textContent = "ENVIAR AVISO PARA TODOS";
-          err.textContent = "Não deu para enviar o aviso agora. Confira a conexão e tente de novo.";
+          btn.disabled = false; btn.textContent = "DISPARAR ANÚNCIO PARA TODOS";
+          err.textContent = "Não deu para disparar o anúncio agora. Confira a conexão e tente de novo.";
           err.classList.remove("hidden");
         });
       });
+      /* ---------- barra própria e saída da área do administrador ---------- */
       $("admRefresh").addEventListener("click", function(){ renderAdm(); });
-      $("admClose").addEventListener("click", function(){ $("admModal").classList.add("hidden"); });
+      $("admExit").addEventListener("click", function(){ $("admVeil").classList.add("hidden"); });
+      $("admNavHome").addEventListener("click", function(){ admShowView("home"); });
+      $("admNavBc").addEventListener("click", function(){ admShowView("bc"); });
+      $("admSearch").addEventListener("input", function(){
+        var q = normText(this.value).trim();
+        if(!q){ admRenderUserCards(admAccounts); return; }
+        var qId = q.replace(/^@+/, "");
+        admRenderUserCards(admAccounts.filter(function(e){
+          return normText(e.name || "").indexOf(q) >= 0
+            || normText(e.email || "").indexOf(q) >= 0
+            || (e.danteId && normText(e.danteId).indexOf(qId) >= 0);
+        }));
+      });
 
       /* ================= REDE SOCIAL DO DANTE =================
          Estrutura e funcionamento do Instagram, com a dinâmica do
