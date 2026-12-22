@@ -81,8 +81,26 @@ self.addEventListener("message", function (event) {
 });
 
 self.addEventListener("notificationclick", function (event) {
-  var target = (event.notification && event.notification.data && event.notification.data.target) || "chat";
+  var ndata = (event.notification && event.notification.data) || {};
+  var target = ndata.target || "chat";
+  var clickUrl = ndata.url || "";
   event.notification.close();
+  if (clickUrl) {
+    event.waitUntil(
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          var client = list[i];
+          if ("focus" in client) {
+            return client.focus().then(function (focused) {
+              try { (focused || client).postMessage({ type: "dante-open", target: target }); } catch (e) {}
+            });
+          }
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(clickUrl);
+      })
+    );
+    return;
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
@@ -98,22 +116,34 @@ self.addEventListener("notificationclick", function (event) {
   );
 });
 
-/* Push real (quando um servidor de push existir no futuro): mostra a
-   notificação recebida e grava o selo com o total que vier nela. */
+/* Push real do servidor próprio (build .66, Rota B): o Worker do
+   DANTE envia o payload { title, body, url, count } e este receptor
+   mostra a notificação com esse título e esse texto, grava o selo
+   do ícone com o total recebido e guarda o destino (url) para o
+   toque abrir o app no lugar certo. Um url curto sem cara de
+   endereço (ex.: "social", "chat") é tratado como destino interno
+   da página, no mesmo espírito do target do dante-notify. */
 self.addEventListener("push", function (event) {
   var payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (e) {
-    try { payload = { text: event.data ? event.data.text() : "" }; } catch (e2) { payload = {}; }
+    try { payload = { body: event.data ? event.data.text() : "" }; } catch (e2) { payload = {}; }
   }
-  if (typeof payload.total === "number") danteSetBadge(payload.total);
+  var total = (typeof payload.count === "number") ? payload.count : payload.total;
+  if (typeof total === "number") danteSetBadge(total);
+  var target = payload.target || "";
+  var url = payload.url || "";
+  if (url && !/^https?:\/\//i.test(url) && url.charAt(0) !== "." && url.charAt(0) !== "/") {
+    if (!target) target = url;
+    url = "";
+  }
   event.waitUntil(
-    self.registration.showNotification("DANTE", {
-      body: payload.text || "Você tem avisos novos no DANTE.",
+    self.registration.showNotification(payload.title || "DANTE", {
+      body: payload.body || payload.text || "Você tem avisos novos no DANTE.",
       icon: "assets/icon-192.png",
       badge: "assets/icon-192.png",
       tag: "dante-aviso",
       renotify: true,
-      data: { target: payload.target || "chat" }
+      data: { target: target || "chat", url: url || "" }
     }).catch(function () {})
   );
 });

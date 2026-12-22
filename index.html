@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.65" />
+    <meta name="dante-build" content="20261222.66" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3125,8 +3125,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY1In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY1In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY2In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY2In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3457,6 +3457,9 @@
         cloud.uid = fbu.uid;
         cloud.email = normEmail(fbu.email);
         if(cloud.email) cloudUidByEmail[cloud.email] = fbu.uid;
+        /* assinatura de push do servidor próprio: reenvia a cada
+           login (build .66); sem permissão concedida, nem tenta */
+        try { dantePushSubscribe(true); } catch(e){}
         /* sessão do Auth viva: a entrega do perfil social é obrigatória.
            A conta entra na fila de saída e a fila roda já, sem depender
            de nenhum outro passo desta cadeia */
@@ -4250,6 +4253,14 @@
           actorUid: cloud.uid, actorEmail: actorEmail,
           post: postId || null, text: text || "", ts: Date.now(), read: false
         }).catch(function(){});
+        /* o mesmo aviso também dispara o push pelo servidor próprio
+           (build .66), para chegar com o app fechado; cobre mensagem
+           direta e todos os avisos da rede que passam por aqui.
+           Falha no disparo não muda nada no app */
+        try {
+          var pt = dantePushTextFor(type, actorEmail, text);
+          dantePushNotify(tuid, pt.title, pt.body, pt.url);
+        } catch(e){}
       }
       /* ================= MENSAGENS DIRETAS DA REDE (build .58) =================
          As pessoas conversam de verdade dentro da rede, na lógica do
@@ -6915,11 +6926,18 @@
             try { asked = !!localStorage.getItem(LS_NOTIF_PERM); } catch(e){}
             if(!asked){
               try { localStorage.setItem(LS_NOTIF_PERM, "1"); } catch(e){}
-              try { var pr = Notification.requestPermission(); if(pr && typeof pr.catch === "function") pr.catch(function(){}); } catch(e){}
+              try {
+                var pr = Notification.requestPermission();
+                if(pr && typeof pr.then === "function") pr.then(function(res){ if(res === "granted"){ try { dantePushSubscribe(true); } catch(e){} } }).catch(function(){});
+                else if(pr && typeof pr.catch === "function") pr.catch(function(){});
+              } catch(e){}
             }
             return;
           }
           if(Notification.permission !== "granted") return;
+          /* permissão concedida e pessoa logada: garante a
+             assinatura de push do servidor próprio em dia (build .66) */
+          try { dantePushSubscribe(false); } catch(e){}
           if(!(document.hidden || document.visibilityState === "hidden")) return;
           swPost({ type: "dante-notify", total: total,
             text: pend && pend.text ? pend.text : "Você tem avisos novos no DANTE.",
@@ -8968,6 +8986,192 @@
         return convFinalize(user, c, rawText, core, sugar);
       }
 
+      /* ================= LIGAÇÃO COM O SERVIDOR PRÓPRIO (build .66) =================
+         Rota B: o servidor do DANTE (Cloudflare Worker) entrou no ar
+         em https://dante.olourenco1m.workers.dev e o app passa a
+         usá-lo em três frentes, SEM mudar nada visual e SEM texto
+         novo em nenhuma tela:
+
+         1) CHAT COM IA REAL: mensagem COMUM do Assistente tenta
+         primeiro o servidor (POST /chat com o token de login do
+         Firebase da pessoa, o histórico recente da conversa e o
+         contexto dela: faixa, nome, nível medido pela inteligência
+         .64, dias limpos, sequência, janelas críticas aprendidas e
+         fatos aprendidos). A resposta entra na conversa como
+         mensagem do DANTE, pelo mesmo caminho e contador das
+         respostas internas. QUALQUER falha (sem rede, erro, limite
+         ou demora acima de ~10s) devolve a palavra ao motor interno,
+         em silêncio, sem tela de erro. Os caminhos que NUNCA passam
+         pelo servidor são os mesmos que o assistantReply trata por
+         dentro: emergência de saúde, crise, luto, o RELATO DE
+         CIGARRO (registro + exortação firme com versículo do banco
+         que nunca repete) e a segurança do açúcar (remédio e mal
+         estar). Sem login do Firebase não há token, então nem tenta:
+         o motor interno responde como sempre respondeu.
+
+         2) ASSINATURA DE PUSH: com a permissão de notificação
+         concedida e a pessoa logada, o app assina o push do service
+         worker com a chave pública do servidor e envia a assinatura
+         para POST /push/subscribe (com o token de login). Reenvia a
+         cada login e quando a assinatura muda de endereço.
+
+         3) DISPARO DE PUSH: quando o app cria algo para OUTRA pessoa
+         (mensagem direta, aviso da rede, anúncio do administrador),
+         ele chama POST /push/notify sem travar a tela, com o token
+         de quem envia e o uid do destinatário. Falha no disparo não
+         muda nada no app: é sempre fogo e esquecimento. */
+      var DANTE_SERVER_URL = "https://dante.olourenco1m.workers.dev";
+      var DANTE_VAPID_PUBLIC = "BIgJb-nQACIHi2t0HeSdQjcTzPPGjT_blC18H9WNXy3K0W0I5u6pR-1p8XTYD9psw21BAGSWizC8cfwwcWlZ2Nw";
+      var dantePushSentEndpoint = null;
+      function danteIdToken(cb){
+        var called = false;
+        function done(t){ if(called) return; called = true; try { cb(t || null); } catch(e){} }
+        try {
+          var fbu = (cloud && cloud.auth && cloud.auth.currentUser) || null;
+          if(fbu && typeof fbu.getIdToken === "function"){
+            fbu.getIdToken().then(function(t){ done(t); }).catch(function(){ done(null); });
+            setTimeout(function(){ done(null); }, 4000);
+            return;
+          }
+        } catch(e){}
+        done(null);
+      }
+      function danteServerPost(path, payload, timeoutMs, cb){
+        var finished = false;
+        function done(ok, data){ if(finished) return; finished = true; try { cb(ok, data); } catch(e){} }
+        danteIdToken(function(tok){
+          if(!tok){ done(false, null); return; }
+          payload.idToken = tok;
+          var ctrl = null, timer = null;
+          try { if(typeof AbortController !== "undefined") ctrl = new AbortController(); } catch(e){}
+          timer = setTimeout(function(){ try { if(ctrl) ctrl.abort(); } catch(e){} done(false, null); }, timeoutMs || 10000);
+          var opts = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+          if(ctrl) opts.signal = ctrl.signal;
+          fetch(DANTE_SERVER_URL + path, opts).then(function(res){
+            if(!res || !res.ok){ clearTimeout(timer); done(false, null); return null; }
+            return res.json();
+          }).then(function(data){ if(data){ clearTimeout(timer); done(true, data); } }).catch(function(){ clearTimeout(timer); done(false, null); });
+        });
+      }
+      function danteServerContext(user){
+        var ctx = { track: "cigarro", name: "", level: "", cleanDays: 0, streak: 0, criticalWindows: [], learnedFacts: [] };
+        if(!user) return ctx;
+        try { ctx.track = isSugarUser(user) ? "acucar" : "cigarro"; } catch(e){}
+        try {
+          var c = chatContext(user);
+          ctx.name = c.name || "";
+          ctx.level = c.level || "";
+          ctx.cleanDays = c.daysClean || 0;
+          ctx.streak = (c.j && typeof c.j.streak === "number") ? c.j.streak : 0;
+        } catch(e){}
+        try {
+          var wins = intelWindowsOf(user) || [];
+          ctx.criticalWindows = wins.map(function(m){
+            var h = Math.floor(m / 60), mm = m % 60;
+            return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm;
+          });
+        } catch(e){}
+        try {
+          var facts = (user.mem && Array.isArray(user.mem.facts)) ? user.mem.facts : [];
+          ctx.learnedFacts = facts.slice(-30).map(function(f){ return String((f && f.v) || "").slice(0, 200); }).filter(function(s){ return !!s; });
+        } catch(e){}
+        return ctx;
+      }
+      function danteServerHistory(user){
+        var out = [];
+        try {
+          var chat = (user && Array.isArray(user.chat)) ? user.chat : [];
+          for(var i = 0; i < chat.length; i++){
+            var m = chat[i];
+            if(!m || !m.t) continue;
+            if(m.r !== "u" && m.r !== "a") continue;
+            out.push({ role: m.r === "u" ? "user" : "assistant", content: String(m.t).slice(0, 2000) });
+          }
+        } catch(e){}
+        return out.slice(-20);
+      }
+      /* mensagem comum é a que pode tentar o servidor; os assuntos
+         que o assistantReply resolve por dentro (emergência, crise,
+         luto, relato de fumo e segurança do açúcar) ficam fora */
+      function danteServerEligible(text, user){
+        if(!user) return false;
+        if(!cloud || !cloud.auth || !cloud.uid) return false;
+        if(typeof fetch !== "function") return false;
+        var sugar = false;
+        try { sugar = isSugarUser(user); } catch(e){}
+        var t = " " + normText(text) + " ";
+        if(/dor no peito|falta de ar forte|nao consigo respirar|desmaio|desmai/.test(t)) return false;
+        if(/quero morrer|me matar|tirar minha vida|acabar com a minha vida|nao quero mais viver|suicid|sem vontade de viver/.test(t)) return false;
+        if(/luto|morreu|faleceu|enterrei|velorio|velório/.test(t) || /perdi (meu pai|minha mae|minha mãe|meu filho|minha filha|minha esposa|meu marido|meu irmao|meu irmão|minha irma|minha irmã|meu avo|meu avô|minha avo|minha avó)/.test(t)) return false;
+        if(!sugar && isChatSmokeReport(t)) return false;
+        if(sugar && /remedio|insulina|metformina|tontura forte|suor frio|tremedeira|passando mal|confusao|visao turva/.test(t)) return false;
+        return true;
+      }
+      function danteAskServer(text, user, cb){
+        var payload = { messages: danteServerHistory(user), context: danteServerContext(user) };
+        danteServerPost("/chat", payload, 10000, function(ok, data){
+          var reply = (ok && data && typeof data.reply === "string") ? data.reply.trim() : "";
+          cb(reply ? reply : null);
+        });
+      }
+      function danteUrlB64ToUint8(base64String){
+        var padding = "=".repeat((4 - base64String.length % 4) % 4);
+        var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+        var rawData = window.atob(base64);
+        var outputArray = new Uint8Array(rawData.length);
+        for(var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+        return outputArray;
+      }
+      function dantePushSubscribe(force){
+        try {
+          if(!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+          if(typeof Notification === "undefined" || Notification.permission !== "granted") return;
+          if(!cloud || !cloud.uid) return;
+          navigator.serviceWorker.ready.then(function(reg){
+            if(!reg || !reg.pushManager) return null;
+            return reg.pushManager.getSubscription().then(function(existing){
+              if(existing) return existing;
+              return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: danteUrlB64ToUint8(DANTE_VAPID_PUBLIC) });
+            });
+          }).then(function(sub){
+            if(!sub) return;
+            var json = null;
+            try { json = sub.toJSON ? sub.toJSON() : null; } catch(e){}
+            if(!json || !json.endpoint) return;
+            if(!force && dantePushSentEndpoint === json.endpoint) return;
+            dantePushSentEndpoint = json.endpoint;
+            danteServerPost("/push/subscribe", { subscription: json }, 10000, function(){});
+          }).catch(function(){});
+        } catch(e){}
+      }
+      function dantePushNotify(toUid, title, body, url, count){
+        if(!toUid) return;
+        if(cloud && cloud.uid && toUid === cloud.uid) return;
+        var payload = { toUid: toUid, title: String(title || "DANTE").slice(0, 80), body: String(body || "").slice(0, 180), url: String(url || "") };
+        if(typeof count === "number" && isFinite(count)) payload.count = count;
+        danteServerPost("/push/notify", payload, 8000, function(){});
+      }
+      /* o texto do push da rede espelha, sem HTML, o que a central
+         de notificações mostra para o mesmo tipo de aviso */
+      function dantePushTextFor(type, actorEmail, text){
+        var nome = "Alguém";
+        try { nome = socName(actorEmail) || "Alguém"; } catch(e){}
+        switch(type){
+          case "dm": return { title: "DANTE", body: nome + " mandou uma mensagem para você" + (text ? ": “" + text + "”" : "."), url: "social" };
+          case "apoio": return { title: "DANTE", body: nome + " apoiou a sua publicação.", url: "social" };
+          case "comentario": return { title: "DANTE", body: nome + " comentou na sua publicação" + (text ? ": “" + text + "”" : "."), url: "social" };
+          case "seguir": return { title: "DANTE", body: nome + " começou a seguir você.", url: "social" };
+          case "solicitacao": return { title: "DANTE", body: nome + " mandou um convite de amizade para você.", url: "social" };
+          case "aceite": return { title: "DANTE", body: nome + " aceitou o seu convite de amizade. Agora vocês são amigos.", url: "social" };
+          case "marcacao": return { title: "DANTE", body: nome + " marcou você em uma publicação.", url: "social" };
+          case "post": return { title: "DANTE", body: nome + " publicou algo novo.", url: "social" };
+          case "story": return { title: "DANTE", body: nome + " publicou um story novo.", url: "social" };
+          case "destaque": return { title: "DANTE", body: nome + " criou um destaque novo no perfil.", url: "social" };
+          case "marco": return { title: "DANTE", body: nome + " " + (text || "alcançou um marco na jornada."), url: "social" };
+          default: return { title: "DANTE", body: nome + " interagiu com você na rede.", url: "social" };
+        }
+      }
+
       function sendChatMessage(text){
         text = String(text || "").trim();
         if(!text || chatTyping) return;
@@ -8990,26 +9194,46 @@
         } catch(e){}
         chatTyping = true;
         renderChat();
-        var reply = assistantReply(text);
-        danteLastAck = "";
-        if(reply === CHAT_DEFER){
-          /* a resposta já foi entregue por outro caminho (exortação da
-             camada 3, assíncrona): nada mais a escrever neste turno */
-          chatTyping = false;
-          renderChat();
-          updateChatBadge();
-          return;
-        }
-        var wait = Math.min(1900, 750 + reply.length * 4);
-        setTimeout(function(){
-          chatTyping = false;
-          updateUser(function(u){
-            ensureChat(u);
-            u.chat.push({ r: "a", t: reply, ts: Date.now(), k: "chat" });
+        /* entrega única da resposta, venha ela do servidor ou do
+           motor interno: entra na conversa como mensagem do DANTE
+           e passa pelo contador unificado como qualquer mensagem
+           dele (build .66) */
+        var deliverReply = function(reply){
+          danteLastAck = "";
+          if(reply === CHAT_DEFER){
+            /* a resposta já foi entregue por outro caminho (exortação da
+               camada 3, assíncrona): nada mais a escrever neste turno */
+            chatTyping = false;
+            renderChat();
+            updateChatBadge();
+            return;
+          }
+          var wait = Math.min(1900, 750 + reply.length * 4);
+          setTimeout(function(){
+            chatTyping = false;
+            updateUser(function(u){
+              ensureChat(u);
+              u.chat.push({ r: "a", t: reply, ts: Date.now(), k: "chat" });
+            });
+            renderChat();
+            updateChatBadge();
+          }, wait);
+        };
+        /* mensagem comum tenta primeiro o servidor (IA real); se o
+           servidor não responder a tempo ou falhar, o motor interno
+           responde como sempre, sem nenhum erro visível. O relato
+           de cigarro e os demais caminhos internos nem tentam o
+           servidor (danteServerEligible) */
+        var meNow = null;
+        try { meNow = currentUser(); } catch(e){}
+        if(danteServerEligible(text, meNow)){
+          danteAskServer(text, meNow, function(serverReply){
+            if(serverReply) deliverReply(serverReply);
+            else deliverReply(assistantReply(text));
           });
-          renderChat();
-          updateChatBadge();
-        }, wait);
+        } else {
+          deliverReply(assistantReply(text));
+        }
       }
 
       /* ---------- mensagens proativas: ele escreve sozinho ---------- */
@@ -15403,6 +15627,18 @@
         var btn = $("admBcSend");
         btn.disabled = true; btn.textContent = "DISPARANDO…";
         cloud.db.collection("admin_broadcasts").add({ title: title, text: text, link: link, image: admBcImage || "", win: true, ts: Date.now(), from: ADMIN_EMAIL }).then(function(){
+          /* anúncio publicado: dispara o push do servidor próprio
+             para todas as outras contas conhecidas (build .66), sem
+             travar a tela; quem não tiver uid conhecido é ignorado */
+          try {
+            var bcTargets = loadUsers() || [], bcSent = 0;
+            bcTargets.forEach(function(tu){
+              if(bcSent >= 500) return;
+              if(!tu || !tu.email || tu.email === ADMIN_EMAIL) return;
+              var tuid = dmUidOf(tu.email);
+              if(tuid){ dantePushNotify(tuid, title || "DANTE", text || "Você tem um aviso novo no DANTE.", "chat"); bcSent++; }
+            });
+          } catch(e){}
           btn.disabled = false; btn.textContent = "DISPARAR ANÚNCIO PARA TODOS";
           $("admBcTitle").value = ""; $("admBcText").value = ""; $("admBcLink").value = "";
           admBcClearImage();
