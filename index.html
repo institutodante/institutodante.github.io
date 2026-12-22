@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.59" />
+    <meta name="dante-build" content="20261222.60" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2843,8 +2843,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi41OCJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi41OCJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYwIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYwIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -6374,6 +6374,87 @@
          direta zera aquela mensagem. Sem suporte no navegador,
          a chamada é ignorada em silêncio e vale o contador
          vermelho dentro do app, no Assistente. */
+      /* ---------- SOM DAS NOTIFICAÇÕES: SOM 3, O URGENTE (build .60) ----------
+         Escolhido pelo Thyago em 2026-12-22 entre três exemplos: CINCO
+         pulsos de um tom senoidal de 2093 Hz, cada pulso com 90 ms de
+         som e 70 ms de silêncio entre eles, ataque e saída suaves de
+         5 ms para não estalar. O som é GERADO dentro do próprio app
+         com WebAudio, sem nenhum arquivo externo, e NÃO mexe no som
+         de toque dos botões (playTap continua exatamente como era,
+         com contexto e regra próprios).
+         QUANDO TOCA: uma única vez sempre que o TOTAL de não lidas
+         AUMENTA (mensagem nova do assistente, atividade nova da rede
+         ou mensagem direta nova), medido no ponto central onde todas
+         as origens se somam (updateChatBadge). Leva agrupada que faz
+         o total pular de uma vez toca UMA vez só, e um intervalo
+         mínimo de 4 segundos entre um toque e outro impede rajadas.
+         A primeira medição depois de abrir o app ou de entrar na
+         conta só fixa a base, sem tocar: aviso antigo já contado não
+         vira som novo. No HORÁRIO DE SILÊNCIO do motor de
+         notificações (22:00 às 08:00) o som NÃO toca, e o contador
+         continua contando normalmente. Se o navegador exigir
+         interação prévia para liberar áudio, o contexto é criado e
+         retomado no primeiro toque da pessoa no app (pointerdown,
+         touchstart, click ou tecla), sem nenhum botão extra. */
+      var NOTIF_FREQ = 2093, NOTIF_PULSES = 5, NOTIF_ON_MS = 90, NOTIF_GAP_MS = 70, NOTIF_MIN_INTERVAL_MS = 4000;
+      var notifCtx = null, notifPrevTotal = null, notifLastPlayAt = 0, notifUnlockBound = false;
+      function notifIsQuiet(){
+        try { if(typeof socIsQuietHour === "function") return socIsQuietHour(new Date()); } catch(e){}
+        var h = new Date().getHours();
+        return h >= 22 || h < 8;
+      }
+      function notifEnsureCtx(){
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC) return null;
+          if(!notifCtx) notifCtx = new AC();
+          if(notifCtx.state === "suspended") notifCtx.resume();
+          return notifCtx;
+        } catch(e){ return null; }
+      }
+      function unlockNotifAudio(){ notifEnsureCtx(); }
+      (function bindNotifUnlock(){
+        if(notifUnlockBound) return;
+        notifUnlockBound = true;
+        ["pointerdown", "touchstart", "click", "keydown"].forEach(function(evName){
+          document.addEventListener(evName, unlockNotifAudio, { passive: true });
+        });
+      })();
+      function playNotifSound(){
+        var now = Date.now();
+        if(notifIsQuiet()) return false;
+        if(now - notifLastPlayAt < NOTIF_MIN_INTERVAL_MS) return false;
+        var ctx = notifEnsureCtx();
+        if(!ctx) return false;
+        try {
+          if(ctx.state !== "running") return false;
+          notifLastPlayAt = now;
+          var t0 = ctx.currentTime + 0.02;
+          var osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(NOTIF_FREQ, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          var period = (NOTIF_ON_MS + NOTIF_GAP_MS) / 1000;
+          var on = NOTIF_ON_MS / 1000;
+          for(var i = 0; i < NOTIF_PULSES; i++){
+            var s = t0 + i * period;
+            gain.gain.setValueAtTime(0.0001, s);
+            gain.gain.exponentialRampToValueAtTime(0.5, s + 0.005);
+            gain.gain.setValueAtTime(0.5, s + on - 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0001, s + on);
+          }
+          var end = t0 + (NOTIF_PULSES - 1) * period + on;
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t0); osc.stop(end + 0.05);
+          return true;
+        } catch(e){ return false; }
+      }
+      function notifTotalChanged(total){
+        if(notifPrevTotal === null){ notifPrevTotal = total; return; }
+        var increased = total > notifPrevTotal;
+        notifPrevTotal = total;
+        if(increased) playNotifSound();
+      }
       function syncAppBadge(total){
         try {
           var n = Math.max(0, Math.floor(Number(total) || 0));
@@ -6402,13 +6483,18 @@
         return (user.chatUnread || 0) + socUnread + dmUnread;
       }
       function updateChatBadge(){
-        var user = currentUser(); if(!user){ syncAppBadge(0); return; }
+        var user = currentUser(); if(!user){ notifPrevTotal = null; syncAppBadge(0); return; }
         ensureChat(user);
         /* SEM sino no topo: o contador ÚNICO dentro do app mora no
            Assistente da barra inferior e na bolinha flutuante, os
            dois VERMELHOS com número branco, mostrando o TOTAL de
            não lidas de todas as origens juntas. */
         var total = totalUnreadCount(user);
+        /* SOM 3, O URGENTE: se o total de não lidas AUMENTOU neste
+           recálculo, chegou notificação nova: toca os cinco pulsos
+           uma vez (a função aplica horário de silêncio e o intervalo
+           mínimo entre toques). Diminuir ou manter o total nunca toca. */
+        notifTotalChanged(total);
         var show = total > 0 && !chatOpen;
         var label = total > 99 ? "99+" : String(total);
         var b = $("chatBadge");
