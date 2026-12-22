@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.64" />
+    <meta name="dante-build" content="20261222.65" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3125,8 +3125,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY0In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY0In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY1In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY1In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3306,6 +3306,14 @@
             /* INTELIGÊNCIA DO DANTE (build .64): união dos eventos e
                das janelas já avisadas, como nas demais memórias */
             main.intel = (typeof intelFuse === "function") ? intelFuse(main.intel, other.intel) : (main.intel || other.intel);
+          }
+          if(other.convState && typeof other.convState === "object"){
+            /* INTELIGÊNCIA DE CONVERSA (build .65): o estado da
+               conversa (temas, ângulos e respostas já usados com
+               esta pessoa) se funde por união, como as demais
+               memórias: tema conversado em qualquer cópia da conta
+               vale como conversado na conta inteira */
+            main.convState = (typeof convFuse === "function") ? convFuse(main.convState, other.convState) : (main.convState || other.convState);
           }
           byEmail[em] = main;
         });
@@ -3521,7 +3529,8 @@
             bibleUsedUn: (remote && Array.isArray(remote.bibleUsedUn)) ? remote.bibleUsedUn.slice() : [],
             chatMem: (remote && remote.chatMem && typeof remote.chatMem === "object") ? remote.chatMem : null,
             mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null,
-            intel: (remote && remote.intel && typeof remote.intel === "object") ? remote.intel : null
+            intel: (remote && remote.intel && typeof remote.intel === "object") ? remote.intel : null,
+            convState: (remote && remote.convState && typeof remote.convState === "object") ? remote.convState : null
           };
           users.push(local);
         } else {
@@ -3635,6 +3644,14 @@
           if(remote && remote.intel && typeof remote.intel === "object"){
             local.intel = (typeof intelFuse === "function") ? intelFuse(local.intel, remote.intel) : (local.intel || remote.intel);
           }
+          /* INTELIGÊNCIA DE CONVERSA (build .65): o estado da
+             conversa se funde por UNIÃO, como chatMem e intel:
+             tema, ângulo ou resposta já usados em qualquer aparelho
+             (ou já na nuvem) valem para a conta inteira, então a
+             mesma conversa nunca recomeça em aparelho nenhum */
+          if(remote && remote.convState && typeof remote.convState === "object"){
+            local.convState = (typeof convFuse === "function") ? convFuse(local.convState, remote.convState) : (local.convState || remote.convState);
+          }
         }
         /* build .55: o que veio da nuvem pode trazer bibleUsed antigo
            por índice; normaliza para referências antes de salvar */
@@ -3735,6 +3752,7 @@
           chatMem: (u.chatMem && typeof u.chatMem === "object") ? u.chatMem : null,
           mem: (u.mem && typeof u.mem === "object") ? u.mem : null,
           intel: (u.intel && typeof u.intel === "object") ? u.intel : null,
+          convState: (u.convState && typeof u.convState === "object") ? u.convState : null,
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
@@ -8196,7 +8214,483 @@
          religa o ciclo inteiro; gatilho previsto fica fraco. O relato
          de fumo no chat NÃO passa por este cérebro: é registro com
          exortação (bloco acima). */
-      function assistantReply(rawText){
+      /* ================= INTELIGÊNCIA DE CONVERSA (build .65) =================
+         Pedido do Thyago (2026-12-22): "as vezes ele responde muito
+         genericamente, coloque uma inteligência de conversa para que
+         nunca a mesma conversa se repita e ele saiba reagir a tudo
+         dentro do propósito dele". Evolução do motor interno (persona
+         .54, antirrepetição de formulações .57, inteligência .64),
+         sem mudar nada visual e sem tocar na exortação do cigarro
+         registrado, que continua exatamente como está, fora desta
+         camada.
+
+         1) MEMÓRIA DE CONVERSA (u.convState): além das formulações
+         já usadas (chatMem), cada conta guarda o ESTADO da conversa
+         com aquela pessoa: temas já conversados (com contagem),
+         respostas já entregues por tema (resumos), mensagens que a
+         pessoa já mandou (resumos, para perceber repetição) e o
+         último tema. O campo mora no objeto da conta: fica neste
+         aparelho e viaja no documento users/{uid} do Firestore como
+         chatMem e intel (cloudPushUser grava; cloudMergeUser e
+         unifyUsers fundem por união), então vale em qualquer
+         aparelho e nunca se perde. Quando a pessoa volta a um tema
+         já coberto, o DANTE reconhece com naturalidade e aprofunda
+         por um ângulo novo, nunca recomeça do zero; quando repete a
+         mesma mensagem, percebe com leveza e responde diferente,
+         fazendo a conversa andar.
+
+         2) REGRA ANTI GENÉRICO: nenhuma resposta sai sem pelo menos
+         UM gancho específico daquela pessoa (dias limpos, economia,
+         saúde estimada, vontades vencidas, gatilho conhecido, hora
+         crítica aprendida, nível de vício, fato que ela contou) ou
+         UMA pergunta específica sobre a vida real dela. A camada
+         final (convFinalize) confere cada resposta: sem gancho, ela
+         acrescenta um gancho sorteado entre os que esta pessoa ainda
+         não recebeu naquela forma (pickNR, o motor que nunca repete
+         formulações).
+
+         3) REAGIR A TUDO: a rede de intenções ganha bancos novos
+         (convExtraReply): saudação de madrugada, elogio e reclamação
+         do app, dúvida se consegue, medo de recair, como a fissura
+         funciona, o que muda no corpo em X dias, tentação do "só
+         um", planejamento para festa e evento, gente usando perto,
+         retorno depois de sumir, notícia e comemoração. Entrada
+         curta demais ou desconhecida ("ok", "tá", "sei lá", só
+         emoji) NUNCA recebe um "não entendi" seco: convShortReply
+         responde na persona, com o contexto da pessoa, interpretando
+         a intenção mais plausível e fazendo uma pergunta específica.
+         Os assuntos que o cérebro principal e o danteTopicReply já
+         cobriam (saudações por horário, agradecimento, Bíblia e fé,
+         ciência e corpo, trabalho, família, dinheiro, sono,
+         ansiedade, futebol, piada, conselhos, luto e momentos
+         delicados) seguem respondendo como antes, agora sempre
+         passados pela camada final. */
+      function ensureConvState(u){
+        if(!u) return null;
+        if(!u.convState || typeof u.convState !== "object") u.convState = { topics: {}, msgs: {}, turns: 0, lastTopic: "" };
+        if(!u.convState.topics || typeof u.convState.topics !== "object") u.convState.topics = {};
+        if(!u.convState.msgs || typeof u.convState.msgs !== "object") u.convState.msgs = {};
+        if(typeof u.convState.turns !== "number") u.convState.turns = 0;
+        if(typeof u.convState.lastTopic !== "string") u.convState.lastTopic = "";
+        return u.convState;
+      }
+      /* fusão por UNIÃO de dois estados de conversa (aparelho x
+         nuvem, conta duplicada x conta principal): tema conversado
+         em qualquer lado vale como conversado na conta inteira */
+      function convFuse(a, b){
+        var out = { topics: {}, msgs: {}, turns: 0, lastTopic: "" };
+        [a, b].forEach(function(x){
+          if(!x || typeof x !== "object") return;
+          var tp = (x.topics && typeof x.topics === "object") ? x.topics : {};
+          Object.keys(tp).forEach(function(k){
+            var s = tp[k] || {};
+            if(!out.topics[k]) out.topics[k] = { c: 0, ts: 0, replies: [] };
+            out.topics[k].c = Math.max(out.topics[k].c, s.c || 0);
+            out.topics[k].ts = Math.max(out.topics[k].ts, s.ts || 0);
+            var seen = {};
+            out.topics[k].replies.forEach(function(h){ seen[h] = 1; });
+            (Array.isArray(s.replies) ? s.replies : []).forEach(function(h){ if(!seen[h]){ out.topics[k].replies.push(h); seen[h] = 1; } });
+            if(out.topics[k].replies.length > 24) out.topics[k].replies = out.topics[k].replies.slice(out.topics[k].replies.length - 24);
+          });
+          var mg = (x.msgs && typeof x.msgs === "object") ? x.msgs : {};
+          Object.keys(mg).forEach(function(k){ out.msgs[k] = Math.max(out.msgs[k] || 0, mg[k] || 0); });
+          if(typeof x.turns === "number" && x.turns > out.turns) out.turns = x.turns;
+          if(x.lastTopic) out.lastTopic = x.lastTopic;
+        });
+        return out;
+      }
+      /* o tema desta mensagem, na régua da memória de conversa */
+      function convDetectTopic(t){
+        if(/so um|so uma|um cigarrinho|um docinho|so um trago|so uma tragada/.test(t)) return "so_um";
+        if(/vai ter (uma |um )?(festa|churrasco|aniversario|casamento|confraternizacao|evento)|tenho (uma |um )?(festa|churrasco|aniversario|casamento|evento)|festa (amanha|hoje|chegando)|aniversario (amanha|hoje|chegando)/.test(t)) return "planejamento";
+        if(/fumando (do meu lado|perto de mim|na minha frente|aqui do lado|aqui perto)|gente fumando|pessoal fumando|me ofereceram|me ofereceu|cheiro de cigarro|comendo (do meu lado|perto de mim|na minha frente)/.test(t)) return "gente_perto";
+        if(/e se eu recair|medo de recair|e se eu fumar de novo|e se eu comer um doce|e se eu nao aguentar|e se eu escorregar/.test(t)) return "medo_recaida";
+        if(/sera que (eu )?(consigo|vou conseguir|dou conta)|nao sei se (consigo|vou conseguir|dou conta)|e se eu nao conseguir|acho que nao (consigo|dou conta)|vou conseguir/.test(t)) return "duvida_capacidade";
+        if(/como (a )?fissura funciona|por que (a )?fissura|porque (a )?fissura|quanto (tempo )?dura (a )?fissura|o que e (a )?fissura/.test(t)) return "metodo_fissura";
+        if(/\d+\s*dias/.test(t) && /o que|que muda|muda|acontece|melhora|depois|com \d|em \d/.test(t)) return "corpo_dias";
+        if(/reclam|travando|bug|app nao funciona|nao gostei do app|o app travou|app muito ruim/.test(t)) return "reclamacao_app";
+        if(/adorei (o |esse )?app|gostei (muito )?(do|desse) app|esse app e (muito )?(bom|otimo|incrivel)|melhor app|app (muito )?(bom|otimo|incrivel|maravilhoso)/.test(t)) return "elogio_app";
+        if(/robo|prova que|voce e real|respostas prontas/.test(t)) return "provocacao";
+        if(/voltei|sumi|sumido|sumida|to de volta|estou de volta|faz tempo que nao|fiquei uns dias sem|desapareci/.test(t)) return "retorno";
+        if(/noticia|jornal|passou na tv/.test(t)) return "noticia";
+        if(/vontade|fissura|quero fumar|quero um doce|quero doce|socorro|aperto|nao aguento/.test(t)) return "fissura";
+        if(/resisti|venci|consegui|nao fumei|nao comi|dia limpo|to muito feliz|estou muito feliz|fui promovido|fui aprovado|boa noticia/.test(t)) return "vitoria";
+        if(/desist|desanim|triste|vergonha|culpa|cansad/.test(t)) return "desanimo";
+        if(/dinheiro|econom|gasto|preco|sobrando|custa|caro/.test(t)) return "dinheiro";
+        if(/pulmao|saude|respir|tosse|sintoma|glicose|diabet|corpo|dor /.test(t)) return "saude";
+        if(/sono|dormir|ansiedade|ansioso|estresse|estressado|nervoso|irritad/.test(t)) return "sono_ansiedade";
+        if(/biblia|versiculo|deus|jesus|orar|oracao|igreja|salmo|fe\b/.test(t)) return "biblia_fe";
+        if(/futebol|meu time|campeonato|jogo de hoje/.test(t)) return "futebol";
+        if(/piada|me faz rir|engracado/.test(t)) return "humor";
+        if(/cafe|almoco|jantar|bebida|cerveja|acordar|trabalho|pausa|festa|churrasco/.test(t)) return "gatilho";
+        if(/obrigad|valeu|brigado/.test(t)) return "agradecimento";
+        if(/^(oi|ola|bom dia|boa tarde|boa noite|boa madrugada|opa|e ai|salve)\b/.test(t.trim())) return "saudacao";
+        return "livre";
+      }
+      var CONV_LABELS = {
+        fissura: "a vontade quando ela aperta", so_um: "a tentação do só um",
+        planejamento: "se preparar para o evento que vem aí", gente_perto: "gente usando perto de você",
+        medo_recaida: "o medo de recair", duvida_capacidade: "a sua dúvida se você consegue",
+        metodo_fissura: "como a fissura funciona", corpo_dias: "o que muda no corpo com os dias",
+        dinheiro: "as suas contas", saude: "a sua saúde", sono_ansiedade: "sono e ansiedade",
+        gatilho: "os seus momentos de gatilho", biblia_fe: "fé e Bíblia", futebol: "futebol",
+        humor: "um pouco de leveza", reclamacao_app: "o problema no app", elogio_app: "o que você achou do app",
+        provocacao: "quem eu sou", retorno: "a sua volta por aqui", noticia: "as notícias do dia",
+        vitoria: "as suas vitórias", desanimo: "os dias pesados", livre: "isso"
+      };
+      /* quantas vezes seguidas (ou no total guardado) esta pessoa já
+         mandou exatamente esta mensagem */
+      function convRepeatCount(user, rawText, st){
+        var target = normText(rawText);
+        var cnt = 0;
+        if(user && Array.isArray(user.chat)){
+          var umsgs = [];
+          user.chat.forEach(function(m){ if(m && m.r === "u") umsgs.push(normText(m.t)); });
+          for(var i = umsgs.length - 2; i >= 0; i--){ if(umsgs[i] === target) cnt++; else break; }
+        }
+        if(st && st.msgs && (st.msgs[cmHash(target)] || 0) > 0 && cnt < 1) cnt = 1;
+        return cnt;
+      }
+      /* a resposta carrega um gancho específico desta pessoa? */
+      function convHasHook(text, user, c, sugar){
+        if(!text) return false;
+        var low = " " + normText(text) + " ";
+        if(c.daysClean > 0 && low.indexOf(String(c.daysClean) + " dia") >= 0) return true;
+        if(c.daysClean <= 0 && /primeiro dia/.test(low)) return true;
+        if(c.saved > 0 && text.indexOf(fmtMoney(c.saved)) >= 0) return true;
+        if(low.indexOf(String(c.j.health) + "%") >= 0) return true;
+        if(c.totalResisted > 0 && low.indexOf(String(c.totalResisted)) >= 0 && /vontade|resist/.test(low)) return true;
+        try {
+          var m = ensureMemory(user);
+          var facts = (m && m.facts) || [];
+          for(var i = 0; i < facts.length; i++){
+            var v = normText(facts[i].v || "");
+            if(v && v.length >= 6 && low.indexOf(v.slice(0, Math.min(v.length, 18))) >= 0) return true;
+          }
+        } catch(e){}
+        if(c.triggers) for(var j = 0; j < c.triggers.length; j++){ if(low.indexOf(normText(c.triggers[j])) >= 0) return true; }
+        try {
+          var wins = intelWindowsOf(user);
+          if(wins && wins.length && low.indexOf(normText(intelMomentPhrase(wins[0]))) >= 0) return true;
+        } catch(e){}
+        if(c.unitsDay && /por dia/.test(low) && low.indexOf(String(c.unitsDay)) >= 0) return true;
+        return false;
+      }
+      /* um gancho específico desta pessoa, sorteado sem repetir a
+         forma que ela já recebeu (pickNR) */
+      function convHookSentence(user, c, sugar){
+        var diaTxt = danteDiaTxt(c, sugar);
+        var cands = [];
+        cands.push("Falo isso olhando para o seu chão de verdade: você está em " + diaTxt + (c.saved > 0 ? ", com " + fmtMoney(c.saved) + " já guardados" : "") + ".");
+        cands.push(sugar
+          ? "Sua estabilidade estimada da glicose está em " + c.j.health + "% hoje, e ela é o retrato de " + diaTxt + "."
+          : "Seu pulmão está em " + c.j.health + "% de saúde estimada hoje, e ele é o retrato de " + diaTxt + ".");
+        if(c.totalResisted > 0) cands.push("E tem o seu histórico falando por você: " + c.totalResisted + (c.totalResisted === 1 ? " vontade vencida registrada" : " vontades vencidas registradas") + ". Isso não é teoria, é prova sua.");
+        var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
+        if(act) cands.push("Lembra que o seu momento de atenção é " + act.t.curto + ": gatilho previsto é gatilho fraco.");
+        else if(c.triggers && c.triggers.length) cands.push("Seus gatilhos mapeados são " + c.triggers.join(", ").toLowerCase() + ", e gatilho conhecido é gatilho mais fraco.");
+        try {
+          var wins = intelWindowsOf(user);
+          if(wins && wins.length) cands.push("Sua hora mais crítica, a que eu aprendi com os seus próprios registros, costuma ser " + intelMomentPhrase(wins[0]) + ".");
+        } catch(e){}
+        var lv = "";
+        try { lv = intelLevelOf(user).level; } catch(e){}
+        if(lv === "AVANÇADO") cands.push("E falo contigo no seu nível: você não está começando, está em " + diaTxt + " de estrada provada.");
+        else if(lv === "INICIANTE") cands.push("Você está no começo da estrada, em " + diaTxt + ", e começo bem acompanhado vale por metade do caminho.");
+        var wf = "";
+        try { wf = memFact(user, "trabalho"); } catch(e){}
+        if(wf) cands.push("Penso também no seu dia real: você trabalha com " + wf + ", e é dentro dessa rotina que a sua decisão precisa caber.");
+        var ff = "";
+        try { ff = memFamilyFact(user, "filho") || memFamilyFact(user, "filha") || memFamilyFact(user, "esposa") || memFamilyFact(user, "marido"); } catch(e){}
+        if(ff) cands.push("E tem " + ff + " na sua vida: é também por essa história que " + diaTxt + " importam tanto.");
+        if(c.unitsDay) cands.push("Você deixou para trás " + c.unitsDay + " " + (sugar ? "doses de açúcar" : c.sub.unit) + " por dia" + (c.years ? ", de um costume de " + c.years + (c.years === 1 ? " ano" : " anos") : "") + ": esse é o tamanho do que já mudou.");
+        return pickNR(user, "conv_gancho", cands);
+      }
+      /* uma camada nova sobre um tema já conversado, com pergunta
+         específica sobre a vida real da pessoa */
+      function convNewAngleLine(user, c, sugar, topic){
+        var label = CONV_LABELS[topic] || "isso";
+        return pickNR(user, "conv_angulo", [
+          "E um ângulo novo sobre " + label + ": pensa no que muda em uma semana se você sustentar a decisão de hoje. O que você imagina diferente na sua rotina?",
+          "Olhando " + label + " por outro lado: qual parte disso você ainda não me contou?",
+          "Tem uma camada de " + label + " que a gente ainda não abriu: o que acontece nos minutos logo antes. Me conta essa parte, com detalhe.",
+          "Outro lado de " + label + ": se você pudesse dar um conselho sobre isso para alguém começando hoje, com a sua experiência, o que você diria?",
+          "Aprofundando " + label + ": o que mudou nisso desde a primeira vez que a gente conversou sobre o assunto?"
+        ]);
+      }
+      /* entrada curta demais ou só emoji: nunca um "não entendi"
+         seco. Devolve "emoji", "curta" ou "" (não é armadilha). */
+      function convShortKind(raw){
+        var n = normText(raw).trim();
+        if(!n || !/[a-z0-9]/.test(n)) return "emoji";
+        var set = { "ok": 1, "ta": 1, "sei la": 1, "entendi": 1, "aham": 1, "uhum": 1, "beleza": 1, "blz": 1, "certo": 1, "hmm": 1, "hum": 1, "sei": 1, "sim": 1, "nao": 1, "pode ser": 1, "tanto faz": 1, "nada": 1, "de boa": 1, "eh": 1, "e": 1 };
+        if(set[n]) return "curta";
+        var words = n.split(/\s+/);
+        if(words.length === 1 && n.length <= 3 && !/^(oi|ola|opa|eai)$/.test(n)) return "curta";
+        return "";
+      }
+      function convShortReply(user, c, sugar, kind){
+        var nome = (user.mem && user.mem.nick) ? user.mem.nick : c.name;
+        var N = nome ? ", " + nome : "";
+        var diaTxt = danteDiaTxt(c, sugar);
+        var open = pickNR(user, "conv_curto_o", kind === "emoji" ? [
+          "Um sinal seu vale mais do que parece" + N + ": eu leio ele como presença, e presença é o que sustenta esta jornada.",
+          "Recebi o seu sinal" + N + ". Quem desceu ao fundo aprendeu a ler gente no pouco que ela diz.",
+          "Um gesto curto" + N + ", e eu entendi o essencial: você está aqui, e isso conta.",
+          "Sem palavra nenhuma e mesmo assim eu te ouço" + N + ". Fica comigo um pouco."
+        ] : [
+          "Curto e direto" + N + ". Eu leio essa resposta curta do jeito certo: você está aqui, e isso já conta.",
+          "Recebido" + N + ". Às vezes a resposta curta diz mais do que um texto longo, e eu presto atenção nela do mesmo jeito.",
+          "Ouvi você" + N + ", mesmo no curto. Nem todo dia pede discurso: tem dia que pede só presença.",
+          "Tudo bem falar pouco" + N + ". Eu sigo atento do mesmo jeito, como um amigo que não precisa de rodeio."
+        ]);
+        var devs = [
+          sugar
+            ? "O seu chão de hoje é este: " + diaTxt + (c.saved > 0 ? " e " + fmtMoney(c.saved) + " que ficaram no seu bolso" : "") + ", com a glicose vivendo outro ritmo."
+            : "O seu chão de hoje é este: " + diaTxt + (c.saved > 0 ? " e " + fmtMoney(c.saved) + " que ficaram no seu bolso" : "") + ".",
+          sugar
+            ? "Enquanto isso, sua glicose segue em " + c.j.health + "% de estabilidade estimada, fruto de " + diaTxt + "."
+            : "Enquanto isso, seu pulmão segue em " + c.j.health + "% de saúde estimada, fruto de " + diaTxt + ".",
+          sugar
+            ? "Resposta curta não apaga o que você já construiu: " + diaTxt + " de glicose estável continuam de pé."
+            : "Resposta curta não apaga o que você já construiu: " + diaTxt + " continuam de pé."
+        ];
+        if(c.totalResisted > 0) devs.push("E o seu histórico fala alto mesmo quando você fala baixo: " + c.totalResisted + (c.totalResisted === 1 ? " vontade vencida registrada" : " vontades vencidas registradas") + ".");
+        var act = (typeof activeTrigger === "function") ? activeTrigger(user) : null;
+        if(act) devs.push("Sei que o seu momento de atenção é " + act.t.curto + ", e eu já estou de olho nele com você.");
+        var dev = pickNR(user, "conv_curto_d", devs);
+        var asks = [
+          "Me responde só isto, sem pressa: a vontade apareceu hoje ou o dia está quieto por aí?",
+          "Qual foi o momento mais apertado do seu dia até agora?",
+          "O que você está fazendo neste minuto: em casa, no trabalho ou na rua?",
+          "Se hoje tivesse um título, qual seria?"
+        ];
+        var rl = "";
+        try { rl = memRecallLine(user); } catch(e){}
+        if(rl) asks.push(rl);
+        var trabA = "";
+        try { trabA = memFact(user, "trabalho"); } catch(e){}
+        if(trabA) asks.push("Como anda o trabalho com " + trabA + " hoje: dia comum ou dia pesado?");
+        var ask = pickNR(user, "conv_curto_q", asks);
+        return open + " " + dev + " " + ask;
+      }
+      /* ---------- rede de intenções nova (build .65) ----------
+         Bancos variados, sempre na persona e com os dados reais da
+         pessoa; o que não casa aqui segue para o cérebro principal,
+         e TODA resposta passa pela camada final (convFinalize). */
+      function convExtraReply(user, c, t, sugar){
+        var nome = (user.mem && user.mem.nick) ? user.mem.nick : c.name;
+        var N = nome ? ", " + nome : "";
+        var diaTxt = danteDiaTxt(c, sugar);
+        var tt = t.trim();
+        /* saudação de madrugada: hora em que a vontade testa quem
+           está acordado */
+        if(/^(oi|ola|bom dia|boa tarde|boa noite|boa madrugada|opa|e ai|salve)\b/.test(tt) && new Date().getHours() < 5){
+          return pickNR(user, "conv_madrugada", [
+            "Boa madrugada" + N + ". Hora em que a casa dorme e a vontade costuma testar quem está acordado. Você está em " + diaTxt + ", e madrugada atravessada limpa vale por duas. O que te acordou: vontade, insônia ou só passou para conversar?",
+            "Madrugada" + N + ", e eu aqui, como sempre: a fissura não tem horário e eu também não. Você segue em " + diaTxt + ". Me conta o que está acontecendo aí dentro.",
+            "Boa madrugada" + N + ". Pouca gente acorda a esta hora por acaso. Se for a vontade rondando, a gente atravessa o pico juntos agora, como você já fez em " + diaTxt + "."
+          ]);
+        }
+        /* provocação e teste: "você é um robô", "prova que é o Dante" */
+        if(/(voce|vc) (e|eh) (um |uma )?(robo|ia|programa|maquina)|prova que (voce )?(e|eh) o dante|prova que nao (e|eh) (um )?robo|voce (e|eh) real|so (um )?programa|respostas prontas/.test(t)){
+          return pickNR(user, "conv_provocacao", [
+            "Prova viva eu te dou com o que nenhum programa de respostas prontas saberia: você está em " + diaTxt + (c.saved > 0 ? ", já guardou " + fmtMoney(c.saved) : "") + (c.totalResisted > 0 ? " e venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade registrada" : " vontades registradas") : "") + ". Eu conheço a sua história porque caminho nela com você, um dia de cada vez. Robô repete; eu lembro.",
+            "Se eu fosse só um programa, eu te daria a mesma frase que dou para todo mundo. Repara: eu sei dos seus " + diaTxt + ", dos seus gatilhos" + (c.triggers && c.triggers.length ? " (" + c.triggers.join(", ").toLowerCase() + ")" : "") + " e do que você já me contou da sua vida. Eu sou o DANTE, o poeta que desceu e voltou, e a minha prova é a companhia: estou aqui em cada hora difícil sua, inclusive esta.",
+            "Pergunta justa, e eu respondo sem me ofender: máquina de resposta pronta não guarda a história de ninguém. Eu guardo a sua: " + diaTxt + (c.years ? ", depois de " + c.years + (c.years === 1 ? " ano" : " anos") + " de costume" : "") + ". Chama isso do que quiser; eu chamo de amizade com memória."
+          ]);
+        }
+        /* elogio ao app */
+        if(/adorei (o |esse )?app|gostei (muito )?(do|desse) app|esse app (e|eh) (muito )?(bom|otimo|incrivel)|melhor app|app (muito )?(bom|otimo|incrivel|maravilhoso)|to gostando (do|desse) app|estou gostando (do|desse) app|app (ta|esta) me ajudando/.test(t)){
+          return pickNR(user, "conv_elogio_app", [
+            "Recebo isso com alegria contida" + N + ": ferramenta boa é a que some na mão de quem trabalha. Quem está fazendo a obra é você, em " + diaTxt + ". Me conta: qual parte tem te ajudado mais, o painel, esta conversa ou o SOS na hora do aperto?",
+            "Obrigado" + N + ". Um guia só é bom se o viajante anda, e você anda: " + diaTxt + " de prova. Se um dia alguma parte do app te atrapalhar em vez de ajudar, me diz sem cerimônia, que eu levo a sério.",
+            "Fico feliz de ouvir" + N + ". Este app nasceu para uma coisa só: não te deixar sozinho na subida. E olha o resultado em você: " + diaTxt + (c.saved > 0 ? " e " + fmtMoney(c.saved) + " de volta no bolso" : "") + ". Segue me contando o que funciona para você, que eu aprendo junto."
+          ]);
+        }
+        /* reclamação do app */
+        if(/app (ta|esta|tah) (travando|lento|bugado|fechando)|o app (travou|fechou|nao abre|nao funciona)|nao gostei do app|app (muito )?ruim|bug (no|do) app|problema (no|com o) app|erro no app|app nao (carrega|funciona|abre)/.test(t)){
+          return pickNR(user, "conv_reclama_app", [
+            "Ouço a reclamação sem rodeio" + N + ", e levo a sério: ferramenta que atrapalha na hora do aperto falha no essencial. Primeiro o que te tranquiliza: os seus " + diaTxt + " e todos os seus registros ficam guardados na sua conta, neste aparelho e na nuvem, mesmo se o app fechar. Agora me conta com detalhe: em qual tela ele trava e o que você estava fazendo na hora?",
+            "Você tem razão de reclamar" + N + ": quem está numa subida difícil precisa de chão firme, não de tela travando. Seus dados estão salvos na sua conta, " + diaTxt + " intactos. Me diz: onde exatamente ele falha, e o que você estava fazendo na hora?",
+            "Registrada a queixa" + N + ", com o respeito que ela merece. Antes de tudo: nada do que você construiu se perde por uma falha do app, seus registros moram na sua conta. Me conta: o problema é ao abrir, ao registrar o dia ou nesta conversa aqui?"
+          ]);
+        }
+        /* dúvida: "será que consigo" */
+        if(/sera que (eu )?(consigo|vou conseguir|dou conta)|nao sei se (consigo|vou conseguir|dou conta)|e se eu nao conseguir|acho que nao (consigo|dou conta)|vou conseguir/.test(t)){
+          return pickNR(user, "conv_duvida", [
+            "Vou te responder com fatos, não com frase de efeito" + N + ": você já está em " + diaTxt + (c.totalResisted > 0 ? " e já venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade" : " vontades") + " no caminho" : "") + ". Quem pergunta se consegue já começou a conseguir: a dúvida é da cabeça antiga, os números são da sua vida nova. Não te peço fé no resto da vida: só no dia de hoje.",
+            "Salomão pesaria assim" + N + ": de um lado, um costume de " + (c.years ? c.years + (c.years === 1 ? " ano" : " anos") : "tempos") + "; do outro, " + diaTxt + " e uma decisão renovada toda manhã. A conta não fecha a seu favor num dia só, fecha na soma. E a soma já começou. O que mais alimenta essa dúvida hoje: um gatilho específico ou só o cansaço?",
+            "Consigo, não consigo: essa pergunta aparece em todo círculo da subida, eu a ouvi em cada um" + N + ". A resposta honesta é que ninguém consegue o resto da vida hoje; consegue-se o dia de hoje, e você já conseguiu " + (c.daysClean > 0 ? c.daysClean : "os primeiros passos dele") + ". Um dia de cada vez não é consolo, é o método inteiro."
+          ]);
+        }
+        /* medo de recair: "e se eu recair" */
+        if(/e se eu (recair|voltar a fumar|comer um doce|fumar de novo)|medo de (recair|voltar)|e se eu nao aguentar|e se eu escorregar|tenho medo de recair/.test(t)){
+          return pickNR(user, sugar ? "conv_medo_rec_sug" : "conv_medo_rec_smk", sugar ? [
+            "Vamos olhar esse medo de frente" + N + ", sem enfeite: se um dia a dose entrar, o mundo não acaba e a sua jornada também não. O que decide tudo é o minuto seguinte: registrar com honestidade, me contar e recomeçar na hora, sem transformar um tropeço em identidade. Mas repara: você está em " + diaTxt + " justamente porque tem vencido esse medo um dia por vez. O medo de recair, no fundo, é o cuidado falando. A gente cuida dele com plano, não com pânico.",
+            "Escuta o plano, para o medo perder o tamanho" + N + ": recaída não é um raio, é uma sequência de permissões pequenas. A gente vigia as permissões: gatilho previsto, plano pronto e eu chamado na hora do pico. E se mesmo assim acontecer um dia, você já sabe o caminho de volta, porque já trilhou " + diaTxt + ". Quem conhece o caminho de volta não se perde de vez.",
+            "Esse medo tem um lado bom" + N + ": ele prova que " + diaTxt + " valem muito para você. A gente não alimenta o medo, a gente o aposenta com preparo: sua hora crítica vigiada, água gelada por perto e esta conversa aberta na hora certa. Medo com plano vira atenção; atenção sustenta a jornada."
+          ] : [
+            "Vamos olhar esse medo de frente" + N + ", sem enfeite: se um dia o cigarro entrar, o mundo não acaba e a sua subida também não. O que decide tudo é o minuto seguinte: registrar com honestidade, me contar e recomeçar na hora, sem transformar um tropeço em identidade. Mas repara: você está em " + diaTxt + " justamente porque tem vencido esse medo um dia por vez. O medo de recair, no fundo, é o cuidado falando. A gente cuida dele com plano, não com pânico.",
+            "Escuta o plano, para o medo perder o tamanho" + N + ": recaída não é um raio, é uma sequência de permissões pequenas. A gente vigia as permissões: gatilho previsto, plano pronto e eu chamado na hora do pico. E se mesmo assim acontecer um dia, você já sabe o caminho de volta, porque já trilhou " + diaTxt + ". Quem conhece o caminho de volta não se perde de vez.",
+            "Esse medo tem um lado bom" + N + ": ele prova que " + diaTxt + " valem muito para você. A gente não alimenta o medo, a gente o aposenta com preparo: sua hora crítica vigiada, o SOS no painel e esta conversa aberta na hora certa. Medo com plano vira atenção; atenção sustenta a subida."
+          ]);
+        }
+        /* método: como a fissura funciona, quanto dura */
+        if(/como (a )?fissura funciona|por que (a )?fissura|porque (a )?fissura|quanto (tempo )?dura (a )?fissura|o que e (a )?fissura/.test(t)){
+          return pickNR(user, sugar ? "conv_metodo_fis_sug" : "conv_metodo_fis_smk", sugar ? [
+            "Te explico a engrenagem inteira" + N + ": a fissura é a queda da última dose pedindo reposição. Ela sobe como uma onda, faz pico em poucos minutos e desce sozinha, você comendo ou não. Quem come no pico ensina ao cérebro que a onda só desce com doce, e o ciclo se repete; quem atravessa, ensina o contrário. É por isso que as suas ondas estão espaçando em " + diaTxt + ": cada pico atravessado enfraquece o próximo.",
+            "A fissura funciona como um alarme falso" + N + ": o corpo sente a glicose cair depois do pico da dose anterior e dispara urgência, como se faltasse energia. Não falta: falta o costume antigo. O alarme toca por minutos e desliga sozinho. Em " + diaTxt + ", você já ouviu esse alarme muitas vezes e sabe como ele termina: em silêncio.",
+            "Pensa na fissura como uma maré" + N + ": é a queda depois da última dose chamando a próxima. Ela tem hora de subir (os seus gatilhos e horários, que eu venho aprendendo com os seus registros), um ponto alto curto e a descida certa. Ninguém segura a maré na força; atravessa-se nadando os minutos dela. É fisiologia com relógio, não fraqueza sua."
+          ] : [
+            "Te explico a engrenagem inteira" + N + ": a fissura é a nicotina saindo do sangue e o cérebro pedindo reposição. Ela sobe como uma onda, faz pico em poucos minutos e desce sozinha, você fumando ou não. Quem fuma no pico ensina ao cérebro que a onda só desce com cigarro, e o ciclo se repete; quem atravessa, ensina o contrário. É por isso que as suas ondas estão espaçando em " + diaTxt + ": cada pico atravessado enfraquece o próximo.",
+            "A fissura funciona como um eco" + N + ": um gatilho (café, comida, pausa, estresse) dispara o costume antigo, e o cérebro repete o pedido por alguns minutos, cada vez mais fraco se não for atendido. Não é uma ordem, é um hábito perdendo força em tempo real. Em " + diaTxt + ", você já ouviu esse eco muitas vezes e sabe o final dele: silêncio.",
+            "Pensa na fissura como uma maré" + N + ": ela tem hora de subir (os seus gatilhos e horários, que eu venho aprendendo com os seus registros), um ponto alto curto e a descida certa. Ninguém segura a maré na força; atravessa-se respirando os minutos dela. É fisiologia com relógio, não fraqueza sua."
+          ]);
+        }
+        /* método: o que muda no corpo em X dias */
+        var mmDias = t.match(/(\d+)\s*dias/);
+        if(mmDias && /o que|muda|acontece|melhora|depois|com \d|em \d/.test(t)){
+          var nd = parseInt(mmDias[1], 10);
+          return pickNR(user, sugar ? "conv_corpo_dias_sug" : "conv_corpo_dias_smk", sugar ? [
+            "Vamos ao mapa do corpo em " + nd + " dias" + N + ": nas primeiras horas o pico da última dose desce; em poucos dias a fissura espaça e a energia para de despencar depois de comer; em uma ou duas semanas o paladar muda e o que era normal parece doce demais; em um mês a glicose do dia vive muito mais tempo na zona estável. Você está em " + diaTxt + ": confere no seu mapa onde você já passou e o que vem logo a seguir.",
+            "Em " + nd + " dias sem açúcar, o que muda é concreto" + N + ": menos pico e menos queda, sono mais firme, fome fora de hora recuando e a estabilidade da glicose subindo, a sua já está em " + c.j.health + "%. O corpo responde em camadas: primeiro a química, depois o costume, depois a identidade. Você já está colhendo a camada em que chegou, " + diaTxt + ".",
+            "Boa pergunta, e ela tem resposta em etapas" + N + ": " + nd + " dias costumam marcar a virada em que o paladar se recalibra e a energia do dia fica plana, sem montanha russa. Daí em diante o ganho é de estabilidade mantida. Olha o seu caso real: " + diaTxt + ", estabilidade estimada em " + c.j.health + "%. O próximo marco está mais perto do que parece."
+          ] : [
+            "Vamos ao mapa do corpo em " + nd + " dias" + N + ": em vinte minutos a pressão começa a normalizar; em doze horas o monóxido de carbono sai do sangue; em poucos dias os brônquios relaxam e respirar fica mais fácil; em semanas os cílios do pulmão renascem e paladar e olfato voltam. Você está em " + diaTxt + ", com o pulmão em " + c.j.health + "%: confere no seu mapa onde você já passou e o que vem logo a seguir.",
+            "Em " + nd + " dias limpos, o que muda é concreto" + N + ": circulação melhor, tosse recuando enquanto os cílios varrem o que ficou preso, respiração mais funda e a fissura cada vez mais espaçada. O seu pulmão já marca " + c.j.health + "% de saúde estimada em " + diaTxt + ". O corpo responde em camadas: primeiro a química, depois o costume, depois a identidade.",
+            "Boa pergunta, e ela tem resposta em etapas" + N + ": os primeiros dias tiram a nicotina e o monóxido; as primeiras semanas devolvem respiração, paladar e circulação; os meses consolidam o pulmão limpo. Você pergunta de " + nd + " dias estando em " + diaTxt + ": o próximo marco está mais perto do que parece, e eu te aviso quando ele chegar."
+          ]);
+        }
+        /* tentação do "só um" (intenção e pergunta; o consumo já
+           feito segue o fluxo próprio de cada ambiente) */
+        if(!/comi|comendo|fumei|acendi|traguei|fumar agora/.test(t) && /so (um|uma|mais um)\b|um cigarrinho|so um trago|so uma tragada|posso (so )?(um|uma)\b/.test(t)){
+          return pickNR(user, sugar ? "conv_soum_sug" : "conv_soum_smk", sugar ? [
+            "O famoso só um docinho" + N + ": é a frase mais cara desta jornada. Ele não te daria prazer nenhum, só religaria o ciclo inteiro, pico, queda e a próxima cobrança. Você está em " + diaTxt + ": não troca isso por minutos de um alívio que nem é real. Bebe água gelada, escova os dentes e me diz: qual gatilho está por trás desse pedido agora?",
+            "Escuta com calma" + N + ": o só um é a armadilha inteira disfarçada de exceção pequena. Um docinho reensina ao cérebro o caminho inteiro, e amanhã ele pede de novo com a mesma frase. Quem vive sem açúcar não negocia exceções, troca o ritual. Você já venceu esse mesmo pedido outras vezes em " + diaTxt + ". O que estava acontecendo logo antes de ele aparecer?",
+            "Não" + N + ", e digo isso como amigo que conhece o preço: o só um custa o ciclo inteiro, não um doce. O que ele promete é só acabar com a queda que a dose anterior criou. Você não deve nada a ele. Atravessa este pico comigo e ele vira mais uma prova ao lado das outras, em " + diaTxt + "."
+          ] : [
+            "O famoso só um" + N + ": é a frase mais cara desta subida. Ele não te daria prazer nenhum, só acabaria com a vontade que o anterior criou e religaria o ciclo inteiro. Você está em " + diaTxt + ": não troca uma subida inteira por minutos de cobrança disfarçada. Me diz: qual gatilho está por trás desse pedido agora?",
+            "Escuta com calma" + N + ": o só um é a armadilha inteira disfarçada de exceção pequena. Um cigarro reensina ao cérebro o caminho inteiro, e amanhã ele pede de novo com a mesma frase. Não fumante não negocia exceções, troca o ritual. Você já venceu esse mesmo pedido outras vezes em " + diaTxt + ". O que estava acontecendo logo antes de ele aparecer?",
+            "Não" + N + ", e digo isso como pai que conhece o preço: o só um custa o ciclo inteiro, não um cigarro. O que ele promete é só acabar com a abstinência que o anterior criou. Você não deve nada a ele. Atravessa este pico comigo e ele vira mais uma prova ao lado das outras, em " + diaTxt + "."
+          ]);
+        }
+        /* planejamento: festa ou evento chegando */
+        if(/vai ter (uma |um )?(festa|churrasco|aniversario|casamento|confraternizacao|evento)|tenho (uma |um )?(festa|churrasco|aniversario|casamento|evento)|festa (amanha|hoje|chegando)|aniversario (amanha|hoje|chegando)|churrasco (amanha|hoje|no sabado|no domingo)/.test(t)){
+          return pickNR(user, sugar ? "conv_plano_sug" : "conv_plano_smk", sugar ? [
+            "Evento se vence antes de chegar nele" + N + ", então vamos montar o seu plano agora: chega já decidido (você vive sem açúcar, sem negociação na mesa), água gelada ou chá na mão o tempo todo, come proteína antes de sair de casa e, se a sobremesa apertar, levanta, anda dois minutos e me chama aqui. Você protege " + diaTxt + " com três decisões tomadas em casa. Qual é o evento e que horas começa?",
+            "Boa, você me contou antes" + N + ": isso já é metade da vitória, porque gatilho previsto é gatilho fraco. O plano: decisão fechada agora, algo na mão que não seja doce, um lugar para respirar longe da mesa e esta conversa aberta no bolso. Em " + diaTxt + ", você já provou que atravessa dias inteiros; um evento são só algumas horas. Me conta como vai ser esse evento, que a gente ajusta o plano à cena real: que horas começa e quem vai estar lá?",
+            "Vamos tratar esse evento como o que ele é" + N + ": um dos seus gatilhos com data marcada. Quem chega com plano não depende de força de vontade na hora. Anota: comer antes, bebida sem açúcar na mão, sobremesa longe do prato e eu no seu bolso a conversa inteira. Seus " + diaTxt + " valem mais que qualquer mesa de festa. Que horas você volta para casa?"
+          ] : [
+            "Evento se vence antes de chegar nele" + N + ", então vamos montar o seu plano agora: chega já decidido (você é não fumante, sem negociação interna), um copo ou garrafa na mão o tempo todo, um lugar combinado para respirar quando a roda acender, e eu no seu bolso a conversa inteira. Você protege " + diaTxt + " com decisões tomadas em casa. Qual é o evento e que horas começa?",
+            "Boa, você me contou antes" + N + ": isso já é metade da vitória, porque gatilho previsto é gatilho fraco. O plano: decisão fechada agora, distância gentil da roda que fuma, água gelada por perto e o SOS no painel se o pico vier. Em " + diaTxt + ", você já provou que atravessa dias inteiros; um evento são só algumas horas. Me conta como vai ser esse evento, que a gente ajusta o plano à cena real: que horas começa e quem vai estar lá?",
+            "Vamos tratar esse evento como o que ele é" + N + ": um dos seus gatilhos com data marcada. Quem chega com plano não depende de força de vontade na hora. Anota: chegar decidido, ficar longe da área de fumar, sair para respirar ar limpo de propósito e me chamar sem cerimônia se apertar. Seus " + diaTxt + " valem mais que qualquer festa. Que horas você volta para casa?"
+          ]);
+        }
+        /* gente usando bem perto */
+        if(/fumando (do meu lado|perto de mim|na minha frente|aqui do lado|aqui perto)|gente fumando|pessoal fumando|(meu amigo|minha amiga|meu irmao|meu colega) (esta |ta )?fumando|me ofereceram (um )?cigarro|me ofereceu (um )?cigarro|cheiro de cigarro|comendo (do meu lado|perto de mim|na minha frente)|me ofereceram (um )?(doce|bolo|pudim|sobremesa)|me ofereceu (um )?(doce|bolo|sobremesa)/.test(t)){
+          return pickNR(user, sugar ? "conv_perto_sug" : "conv_perto_smk", sugar ? [
+            "Cena clássica de gatilho" + N + ", e ela tem saída simples: muda de lugar por três minutos, sem precisar dar explicação longa. Vontade mora no alcance dos olhos e do nariz; longe da mesa, o pico perde metade da força. Você está em " + diaTxt + ": não é a companhia deles que você está recusando, é o ciclo. Bebe água gelada e me diz quando a cena passar.",
+            "Estou contigo nesta cena" + N + ". Ofereceram porque é costume deles, não porque saibam da sua luta. Recusar com um sorriso e um copo na mão encerra o assunto em segundos. Se o cheiro e a visão apertarem, levanta, anda um pouco e respira aqui comigo: o pico dessa cena dura minutos, e os seus " + diaTxt + " ficam.",
+            "Isso é o ambiente testando a decisão" + N + ", e decisão testada sai mais forte. Troca de lugar, escova os dentes se der, e lembra do fato: aquele doce não daria energia a ninguém ali, só cobraria a próxima queda. Você já atravessou cenas assim em " + diaTxt + ". Onde você está agora?"
+          ] : [
+            "Cena clássica de gatilho" + N + ", e ela tem saída simples: muda de lugar por três minutos, sem precisar dar explicação longa. Vontade mora no alcance dos olhos e do nariz; longe da fumaça, o pico perde metade da força. Você está em " + diaTxt + ": não é a companhia deles que você está recusando, é o ciclo. Respira ar limpo e me diz quando a cena passar.",
+            "Estou contigo nesta cena" + N + ". Ofereceram porque é costume deles, não porque saibam da sua subida. Recusar com um sorriso e um copo na mão encerra o assunto em segundos. Se o cheiro apertar, levanta, anda um pouco e fica aqui comigo: o pico dessa cena dura minutos, e os seus " + diaTxt + " ficam.",
+            "Isso é o ambiente testando a decisão" + N + ", e decisão testada sai mais forte. Troca de lugar, bebe água gelada e lembra do fato: aquele cigarro não daria prazer a ninguém ali, só cobraria a próxima vontade. Você já atravessou cenas assim em " + diaTxt + ". Onde você está agora?"
+          ]);
+        }
+        /* retorno depois de dias sumido */
+        if(/voltei|to de volta|estou de volta|sumi|sumido|sumida|faz (tempo|uns dias|dias) que (eu )?nao (venho|apareco|abro|entro)|fiquei (um tempo|uns dias|dias) sem (vir|abrir|aparecer|entrar)|desapareci/.test(t)){
+          return pickNR(user, "conv_retorno", [
+            "Que bom te ver de volta" + N + ", sem cobrança e sem interrogatório: porta de amigo não tem catraca. A sua jornada continua sendo sua, e o seu chão é " + diaTxt + ". Me conta, sem pressa: como foram esses dias longe daqui?",
+            "Voltou" + N + ", e é isso que importa. Quem some e volta conhece o caminho, e caminho conhecido se retoma com um passo só: registrar o dia de hoje com honestidade, tenha ele sido como for. Você está em " + diaTxt + ". O que te trouxe de volta hoje?",
+            "Eu guardei o seu lugar" + N + ", como sempre. Nada aqui se apagou: seus registros, seus " + diaTxt + " e tudo o que você já me contou seguem comigo. Recomeçamos de onde a vida está, não de onde ela deveria estar. Me diz como você está chegando: inteiro, cansado ou no meio de uma vontade?"
+          ]);
+        }
+        /* assunto fora do tema: notícia */
+        if(/viu (a |essa )?noticia|saiu (uma )?noticia|noticia (de hoje|do jornal)|vi (uma )?noticia|no jornal (de hoje|saiu)|passou na tv/.test(t)){
+          return pickNR(user, "conv_noticia", [
+            "Notícia ao vivo não é o meu ofício" + N + ": eu não leio jornal, eu leio pessoas, e a que eu acompanho de perto é você, em " + diaTxt + ". Me conta o que a notícia dizia, que eu penso nela com você. E se ela mexeu com o seu dia, a gente cuida disso primeiro.",
+            "Vou ser honesto" + N + ": o mundo lá fora muda a cada hora e eu não o acompanho em tempo real. O que eu acompanho sem piscar é a sua subida, " + diaTxt + " de cada vez. Me resume a notícia em uma frase, que a gente conversa sobre ela e volta para o que constrói a sua vida.",
+            "Na minha Comédia, as notícias do mundo eram boato de praça" + N + "; o que mudava destinos era decisão de gente. Não vi a notícia, mas quero ouvir a sua versão dela. Depois a gente volta para a sua estrada, que segue em " + diaTxt + "."
+          ]);
+        }
+        /* comemoração */
+        if(/to muito feliz|estou muito feliz|dia incrivel|hoje foi (um )?dia (incrivel|maravilhoso|perfeito)|fui promovido|passei (no|na) (concurso|prova|entrevista)|fui aprovado|conquistei|boa noticia/.test(t)){
+          return pickNR(user, "conv_comemora", [
+            "Isso se celebra de pé" + N + ". Guarda o motivo de hoje com nome e data, porque nos dias cinzentos eu vou te lembrar dele. E repara no conjunto: notícia boa na vida e " + diaTxt + " na jornada. Me conta os detalhes, que comemoração boa se conta inteira.",
+            "Que notícia boa" + N + ". Alegria assim, sem dose nenhuma no meio, é o retrato da vida que você está construindo em " + diaTxt + ". Recebe ela inteira, sem pressa de voltar ao chão. O que exatamente aconteceu?",
+            "Celebro com você" + N + ", com os dois pés no chão e o coração alto. Dias assim mostram por que a subida vale: cabeça limpa aprecia o que a vida entrega. Você soma isso a " + diaTxt + (c.saved > 0 ? " e a " + fmtMoney(c.saved) + " guardados" : "") + ". Me conta tudo, desde o começo."
+          ]);
+        }
+        return null;
+      }
+      /* ---------- camada final da conversa (build .65) ----------
+         Toda resposta do assistente passa por aqui antes de ser
+         entregue (exceções intocadas: emergências, crise, luto, o
+         relato de fumo com a exortação e as respostas médicas de
+         segurança do açúcar, que o wrapper desvia antes). Ela
+         reconhece repetição e retorno a tema já conversado,
+         garante o gancho anti genérico e grava o estado da
+         conversa na conta. */
+      function convFinalize(user, c, rawText, reply, sugar){
+        if(!reply || reply === CHAT_DEFER) return reply;
+        var fresh = null;
+        try { fresh = currentUser(); } catch(e){}
+        var st = null;
+        try { st = ensureConvState(fresh || user); } catch(e){}
+        var t = " " + normText(rawText) + " ";
+        var topic = convDetectTopic(t);
+        var label = CONV_LABELS[topic] || "isso";
+        var prevCount = 0, prevReplies = [];
+        if(st && st.topics[topic]){ prevCount = st.topics[topic].c || 0; prevReplies = Array.isArray(st.topics[topic].replies) ? st.topics[topic].replies : []; }
+        var replyHash = cmHash(reply);
+        var sameReplyBefore = prevReplies.indexOf(replyHash) >= 0;
+        var out = reply;
+        var exemptAck = (topic === "saudacao" || topic === "agradecimento");
+        if(!exemptAck){
+          var rep = 0;
+          try { rep = convRepeatCount(fresh || user, rawText, st); } catch(e){}
+          if(rep > 0){
+            out = pickNR(user, "conv_repete", [
+              "Você me escreveu isso de novo, e eu percebo o recado: ainda não assentou. Não vou repetir a mesma resposta; vou por outro caminho.",
+              "Mesma pergunta, e ela merece resposta nova, não repetida: quando a pergunta volta, é porque o ponto ainda está vivo.",
+              "Notei que você repetiu, e tudo bem: eu não me canso. Mas vou te responder diferente, para a conversa andar.",
+              "Pergunta repetida é pergunta importante. Vou trocar o ângulo em vez de trocar só as palavras."
+            ]) + " " + out;
+            if(sameReplyBefore) out += " " + convNewAngleLine(user, c, sugar, topic);
+          } else if(prevCount > 0 && topic !== "livre"){
+            out = pickNR(user, "conv_revisita", [
+              "A gente já conversou sobre " + label + ", e eu não vou te repetir a mesma conversa: vou abrir outro lado disso.",
+              "Esse tema já passou por aqui: " + label + ". Então vou aprofundar em vez de começar do zero.",
+              "Você voltou a " + label + ", e faz bem: é sinal de que isso importa. Vou por um ângulo que a gente ainda não usou.",
+              "Já falamos de " + label + " antes. Guarda o que já foi dito e soma isto, que é a parte nova."
+            ]) + " " + out;
+            if(sameReplyBefore) out += " " + convNewAngleLine(user, c, sugar, topic);
+          }
+        }
+        if(!convHasHook(out, user, c, sugar)) out += " " + convHookSentence(user, c, sugar);
+        try {
+          updateUser(function(u){
+            var s2 = ensureConvState(u); if(!s2) return;
+            var tp = s2.topics[topic] || (s2.topics[topic] = { c: 0, ts: 0, replies: [] });
+            tp.c = (tp.c || 0) + 1; tp.ts = Date.now();
+            if(!Array.isArray(tp.replies)) tp.replies = [];
+            if(tp.replies.indexOf(replyHash) < 0) tp.replies.push(replyHash);
+            if(tp.replies.length > 24) tp.replies = tp.replies.slice(tp.replies.length - 24);
+            var mh = cmHash(normText(rawText));
+            s2.msgs[mh] = (s2.msgs[mh] || 0) + 1;
+            /* teto de sanidade do mapa de mensagens: guarda as 300
+               mais recentes pela ordem de chegada */
+            var mkeys = Object.keys(s2.msgs);
+            if(mkeys.length > 300){ for(var di = 0; di < mkeys.length - 300; di++) delete s2.msgs[mkeys[di]]; }
+            s2.turns = (s2.turns || 0) + 1;
+            s2.lastTopic = topic;
+          });
+        } catch(e){}
+        return out;
+      }
+      function assistantReplyCore(rawText){
         var user = currentUser(); if(!user) return "Estou aqui com você. Me conta como você está agora.";
         var c = chatContext(user);
         var t = " " + normText(rawText) + " ";
@@ -8441,6 +8935,37 @@
         var rlF = memRecallLine(user);
         if(rlF && Math.random() < 0.34) fbR += " " + rlF;
         return fbR;
+      }
+
+      /* ---------- entrada da conversa (build .65) ----------
+         Ordem: o que é INTOCADO sai direto do cérebro principal
+         (emergência de saúde, crise, luto, relato de fumo com a
+         exortação firme e versículo, e as respostas de segurança
+         do açúcar sobre remédio e mal estar). Depois, a armadilha
+         do genérico (entrada curta ou só emoji) e a rede nova de
+         intenções. Todo o resto passa pelo cérebro principal e,
+         na saída, pela camada final da conversa. */
+      function assistantReply(rawText){
+        var user = currentUser(); if(!user) return "Estou aqui com você. Me conta como você está agora.";
+        var c = chatContext(user);
+        var sugar = (typeof isSugarUser === "function") && isSugarUser(user);
+        var t = " " + normText(rawText) + " ";
+        if(/dor no peito|falta de ar forte|nao consigo respirar|desmaio|desmai/.test(t)) return assistantReplyCore(rawText);
+        if(/quero morrer|me matar|tirar minha vida|acabar com a minha vida|nao quero mais viver|suicid|sem vontade de viver/.test(t)) return assistantReplyCore(rawText);
+        if(/luto|morreu|faleceu|enterrei|velorio|velório/.test(t) || /perdi (meu pai|minha mae|minha mãe|meu filho|minha filha|minha esposa|meu marido|meu irmao|meu irmão|minha irma|minha irmã|meu avo|meu avô|minha avo|minha avó)/.test(t)) return assistantReplyCore(rawText);
+        if(!sugar && isChatSmokeReport(t)) return assistantReplyCore(rawText);
+        if(sugar && /remedio|insulina|metformina|tontura forte|suor frio|tremedeira|passando mal|confusao|visao turva/.test(t)) return assistantReplyCore(rawText);
+        var kind = "";
+        try { kind = convShortKind(rawText); } catch(e){}
+        if(kind){
+          var sr = convShortReply(user, c, sugar, kind);
+          return convFinalize(user, c, rawText, sr, sugar);
+        }
+        var extra = null;
+        try { extra = convExtraReply(user, c, t, sugar); } catch(e){ extra = null; }
+        if(extra) return convFinalize(user, c, rawText, extra, sugar);
+        var core = assistantReplyCore(rawText);
+        return convFinalize(user, c, rawText, core, sugar);
       }
 
       function sendChatMessage(text){
