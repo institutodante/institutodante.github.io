@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.66" />
+    <meta name="dante-build" content="20261222.67" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3125,8 +3125,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY2In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY2In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY3In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY3In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3851,6 +3851,11 @@
         if(!found) q.push({ kind:"social_profile", email: email, payload: payload, queuedAt: Date.now(), attempts: 0, lastTry: 0, lastError: "" });
         outboxSave(q);
         outboxFlush();
+        /* build .67: o agente da rede no servidor recebe o mesmo
+           perfil neste mesmo ponto (login e abertura do app) e a
+           entrega dele é confirmada por leitura de volta no
+           servidor; a fila acima continua existindo como reserva */
+        try { danteSrvDeliverProfile(u); } catch(e){}
       }
       function outboxDrop(email){
         outboxSave(outboxLoad().filter(function(it){ return !(it && it.kind === "social_profile" && it.email === email); }));
@@ -4694,6 +4699,10 @@
             try { sessionEmail = normEmail(localStorage.getItem(LS_SESSION)); } catch(e){}
             function hasLocalAccountData(u){
               if(!u) return false;
+              /* pessoa vinda do diretório do servidor (build .67):
+                 o espelho dela é mantido pelo agente da rede, então
+                 esta reconciliação não apaga o registro dela */
+              if(u.srvDir) return true;
               if(u.passHash) return true;
               if(u.quiz) return true;
               if(u.logs && Object.keys(u.logs).length) return true;
@@ -9170,6 +9179,336 @@
           case "marco": return { title: "DANTE", body: nome + " " + (text || "alcançou um marco na jornada."), url: "social" };
           default: return { title: "DANTE", body: nome + " interagiu com você na rede.", url: "social" };
         }
+      }
+
+      /* ================= AGENTE DA REDE NO SERVIDOR (build .67) =================
+         A rede social ganhou um agente no servidor próprio (o mesmo
+         Worker da Rota B da build .66), especialista no algoritmo de
+         descoberta: entrega de perfil confirmada pelo servidor,
+         diretório único de pessoas, feed ordenado pelo algoritmo
+         dele e sugestões com o grafo real da rede. O padrão é o
+         mesmo do chat da .66: o servidor é a PRIMEIRA tentativa e
+         QUALQUER falha (sem rede, erro, demora acima de ~10s) cai
+         em silêncio para os motores locais que já existem — a fila
+         de saída do perfil, o espelho da nuvem e os algoritmos
+         locais de feed e de sugestões. Nada visual muda e nenhum
+         texto novo aparece em tela: os cartões, a busca, a abertura
+         de perfil e os motivos das sugestões são os de sempre; o
+         que muda é de onde os dados vêm primeiro.
+
+         A rede local é organizada por e-mail e o servidor responde
+         por uid, então cada pessoa do servidor é fundida no espelho
+         local pelo uid: quem já tem registro neste aparelho é
+         atualizado; quem ainda não tem ganha um registro espelho
+         marcado (srvDir), com uma chave própria derivada do uid,
+         para os mesmos cartões e a mesma abertura de perfil
+         funcionarem sem diferença. O registro srvDir pertence ao
+         diretório do servidor: ele some quando o servidor não o
+         lista mais, e a reconciliação do espelho da nuvem (.45)
+         não o apaga, porque a verdade dele é o servidor. */
+      var danteSrv = {
+        profKey: "", profAt: 0,
+        dirBusy: false, dirQ: null, dirAt: 0,
+        feedBusy: false, feedAt: 0, feedOrder: null,
+        suggBusy: false, suggAt: 0, suggKey: "", suggList: null, suggReasons: {}
+      };
+      function danteSrvPersonKey(uid){
+        return "uid." + String(uid || "").toLowerCase().replace(/[^a-z0-9]/g, "") + "@dante.rede";
+      }
+      function danteSrvEmailOfUid(uid){
+        if(!uid) return null;
+        var users = loadUsers(), fallback = null;
+        for(var i = 0; i < users.length; i++){
+          var u = users[i];
+          if(u && u.uid === uid){ if(!u.srvDir) return u.email; fallback = fallback || u.email; }
+        }
+        if(fallback) return fallback;
+        var em = null;
+        try { Object.keys(cloudUidByEmail || {}).forEach(function(e){ if(cloudUidByEmail[e] === uid) em = e; }); } catch(e){}
+        return em;
+      }
+      function danteSrvUidOfEmail(email){
+        if(!email) return null;
+        var u = null;
+        try { u = userByEmail(email); } catch(e){}
+        if(u && u.uid) return u.uid;
+        try { return (cloudUidByEmail && cloudUidByEmail[normEmail(email)]) || null; } catch(e){ return null; }
+      }
+      function danteSrvDateKey(v){
+        if(v == null || v === "") return todayKey();
+        if(typeof v === "number" && isFinite(v)) return new Date(v).toISOString().slice(0, 10);
+        var s = String(v);
+        if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        var t = Date.parse(s);
+        return isNaN(t) ? todayKey() : new Date(t).toISOString().slice(0, 10);
+      }
+      /* o perfil que sobe para o agente é montado do MESMO objeto
+         que o app já grava no Firestore (cloudProfilePayload),
+         traduzido para os nomes de campo do servidor */
+      function danteSrvProfilePayload(u){
+        var p = null;
+        try { p = cloudProfilePayload(u); } catch(e){ p = null; }
+        if(!p) return null;
+        var prof = {};
+        if(p.name) prof.name = p.name;
+        if(p.danteId) prof.danteId = p.danteId;
+        prof.bio = p.bio || "";
+        if(p.photo) prof.photoUrl = p.photo;
+        prof.isPrivate = !!p.isPrivate;
+        if(p.instagram) prof.instagram = p.instagram;
+        try { prof.track = isSugarUser(u) ? "acucar" : "cigarro"; } catch(e){}
+        if(p.substance) prof.substance = p.substance;
+        try { prof.env = envFamilyOf(u.substance); } catch(e){}
+        /* o selo do dia e os percentuais são os que o próprio
+           objeto já carrega: o tipo do selo segue o ambiente da
+           pessoa (pulmão ou glicose) e o percentual é o summary
+           que o app já grava no Firestore — saúde do pulmão para
+           quem fuma, estabilidade da glicose para o açúcar */
+        try {
+          var sugarP = isSugarUser(u);
+          prof.sealType = sugarP ? "glicose" : "pulmao";
+          var hp = (p.summary && typeof p.summary.health === "number") ? p.summary.health : null;
+          if(hp != null){ if(sugarP) prof.glucosePct = hp; else prof.healthPct = hp; }
+        } catch(e){}
+        if(p.createdAt) prof.createdAt = p.createdAt;
+        prof.updatedAt = p.updatedAt || Date.now();
+        return prof;
+      }
+      /* ENTREGA DO PERFIL PELO SERVIDOR (POST /social/profile):
+         roda nos mesmos pontos da fila de saída — outboxEnqueueProfile
+         chama esta função a cada cadastro, login e abertura do app.
+         O servidor grava em social_profiles e lê de volta; a
+         resposta confirmed é a confirmação da entrega. A fila local
+         continua existindo como reserva e esta chamada nunca trava
+         a abertura: é fogo e esquecimento, com trava contra repetir
+         o mesmo perfil em sequência. Aproveita o mesmo momento para
+         refrescar diretório, feed e sugestões do servidor. */
+      function danteSrvDeliverProfile(u){
+        try { danteSrvRefreshSocial(); } catch(e){}
+        if(!u || !normEmail(u.email)) return;
+        var prof = danteSrvProfilePayload(u);
+        if(!prof) return;
+        /* a chave da trava ignora o updatedAt: ele muda a cada
+           montagem do objeto, sem o perfil ter mudado de verdade */
+        var key = "";
+        try {
+          var keyObj = {};
+          Object.keys(prof).forEach(function(k){ if(k !== "updatedAt") keyObj[k] = prof[k]; });
+          key = JSON.stringify(keyObj);
+        } catch(e){ key = ""; }
+        var now = Date.now();
+        if(key && key === danteSrv.profKey && now - danteSrv.profAt < 60000) return;
+        danteSrv.profKey = key; danteSrv.profAt = now;
+        danteServerPost("/social/profile", { profile: prof }, 10000, function(ok, data){
+          if(ok && data && data.confirmed) danteSrv.profAt = Date.now();
+        });
+      }
+      /* funde as pessoas do servidor no espelho local, pelo uid.
+         Com full=true (diretório completo, sem busca), registro
+         srvDir que o servidor não lista mais sai do espelho, e
+         registro srvDir cujo uid ganhou registro de verdade neste
+         aparelho também sai: o de verdade fica. */
+      function danteSrvMergePeople(people, full){
+        if(!Array.isArray(people) || !people.length) return false;
+        var users = loadUsers();
+        var soc = loadSocial();
+        var changed = false;
+        var seenUid = {};
+        function findIdx(uid, srv){
+          for(var i = 0; i < users.length; i++){
+            if(users[i] && users[i].uid === uid && !!users[i].srvDir === srv) return i;
+          }
+          return -1;
+        }
+        people.forEach(function(p){
+          if(!p || !p.uid) return;
+          seenUid[p.uid] = 1;
+          if(cloud.uid && p.uid === cloud.uid) return; /* eu mesmo: o registro local manda */
+          var ix = findIdx(p.uid, false);
+          if(ix < 0) ix = findIdx(p.uid, true);
+          if(ix < 0 && p.danteId){
+            /* @ID é único e permanente: casa o registro local que
+               ainda não conhece o uid dele */
+            for(var j = 0; j < users.length; j++){
+              if(users[j] && users[j].danteId === p.danteId && !users[j].uid){ ix = j; users[j].uid = p.uid; changed = true; break; }
+            }
+          }
+          var u = ix >= 0 ? users[ix] : null;
+          if(!u){
+            u = {
+              name: p.name || "Pessoa do DANTE", email: danteSrvPersonKey(p.uid), danteId: p.danteId || null,
+              passHash: null, provider: "firebase", uid: p.uid, cloud: true, srvDir: true,
+              createdAt: danteSrvDateKey(p.createdAt), substance: p.substance || (p.track === "acucar" ? "acucar" : null),
+              quiz: null, damage: null, startDate: null, logs: {}, summary: null,
+              chat: [], chatFlags: {}, chatUnread: 0
+            };
+            users.push(u); changed = true;
+          } else {
+            if(p.name && u.name !== p.name){ u.name = p.name; changed = true; }
+            if(p.danteId && u.danteId !== p.danteId){ u.danteId = p.danteId; changed = true; }
+            if(!u.substance && (p.substance || p.track === "acucar")){ u.substance = p.substance || "acucar"; changed = true; }
+            if(u.srvDir && p.createdAt){ var ck = danteSrvDateKey(p.createdAt); if(u.createdAt !== ck){ u.createdAt = ck; changed = true; } }
+          }
+          if(cloudUidByEmail[u.email] !== p.uid) cloudUidByEmail[u.email] = p.uid;
+          var cur = soc.profiles[u.email] || { photo:null, bio:"" };
+          var insta = cur.instagram || "";
+          if(p.instagram != null){
+            var nz = null;
+            try { nz = socInstagramNormalize(p.instagram); } catch(e){}
+            if(nz && nz.ok) insta = nz.user || "";
+          }
+          var np = {
+            photo: (p.photoUrl != null && p.photoUrl !== "") ? p.photoUrl : (cur.photo || null),
+            bio: (p.bio != null && p.bio !== "") ? p.bio : (cur.bio || ""),
+            instagram: insta,
+            danteId: p.danteId || cur.danteId || null,
+            "private": (p.isPrivate != null) ? !!p.isPrivate : !!cur.private
+          };
+          if(np.photo !== (cur.photo || null) || np.bio !== (cur.bio || "") || np.instagram !== (cur.instagram || "")
+            || np.danteId !== (cur.danteId || null) || np.private !== !!cur.private){
+            soc.profiles[u.email] = np; changed = true;
+          }
+        });
+        if(full){
+          var realUid = {};
+          users.forEach(function(x){ if(x && x.uid && !x.srvDir) realUid[x.uid] = 1; });
+          var kept = [];
+          users.forEach(function(x){
+            if(x && x.srvDir && (!seenUid[x.uid] || realUid[x.uid])){
+              delete soc.profiles[x.email];
+              if(cloudUidByEmail[x.email] === x.uid) delete cloudUidByEmail[x.email];
+              changed = true;
+              return;
+            }
+            kept.push(x);
+          });
+          if(kept.length !== users.length) users = kept;
+        }
+        if(changed){ saveUsers(users); saveSocial(soc); }
+        return changed;
+      }
+      /* redesenha as telas da rede que já estão montadas quando um
+         dado novo do servidor muda o espelho; o foco e o cursor das
+         buscas voltam para o mesmo lugar, como no redesenho que a
+         puxada da nuvem já faz */
+      function danteSrvRerenderSocial(){
+        var fid = "", pos = null;
+        try {
+          var ae = document.activeElement;
+          if(ae && (ae.id === "socSearchInput" || ae.id === "socPeopleSearchInput")){
+            fid = ae.id; pos = ae.selectionStart;
+          }
+        } catch(e){}
+        function rr(id, fn){ var el = $(id); if(el && el.innerHTML){ try { fn(); } catch(e){} } }
+        rr("socFeedView", function(){ renderSocFeed(); });
+        rr("socPeopleView", function(){ renderSocPeople(); });
+        rr("socExploreView", function(){ renderSocExplore(); });
+        rr("socAudiosView", function(){ renderSocAudios(); });
+        var pf = $("socProfileView");
+        if(pf && !pf.classList.contains("hidden")){
+          var me = currentUser();
+          try { renderSocProfile(socProfileEmail || (me ? me.email : "")); } catch(e){}
+        }
+        if(fid){
+          var n = $(fid);
+          if(n){ n.focus(); if(pos != null){ try { n.setSelectionRange(pos, pos); } catch(e){} } }
+        }
+      }
+      /* DIRETÓRIO PELO SERVIDOR (POST /social/directory): a lista
+         dele é a verdade da nuvem e alimenta Amigos e a busca pelos
+         mesmos cartões de sempre. Sem resposta, o espelho local
+         segue valendo como hoje. */
+      function danteSrvFetchDirectory(q){
+        q = String(q || "").trim();
+        var now = Date.now();
+        if(danteSrv.dirBusy) return;
+        if(danteSrv.dirQ === q && now - danteSrv.dirAt < (q ? 4000 : 25000)) return;
+        danteSrv.dirBusy = true;
+        var payload = {};
+        if(q) payload.q = q;
+        danteServerPost("/social/directory", payload, 10000, function(ok, data){
+          danteSrv.dirBusy = false;
+          if(!ok || !data || data.ok === false || !Array.isArray(data.people)) return;
+          danteSrv.dirQ = q; danteSrv.dirAt = Date.now();
+          if(danteSrvMergePeople(data.people, !q)) danteSrvRerenderSocial();
+        });
+      }
+      /* FEED PELO SERVIDOR (POST /social/feed): guarda a ordem dos
+         IDs que o algoritmo dele devolve; socFeedPosts renderiza
+         nessa ordem casando com os dados locais. Se o servidor
+         falhar, a ordem guardada cai e o motor local volta a valer. */
+      function danteSrvFetchFeed(){
+        var now = Date.now();
+        if(danteSrv.feedBusy || now - danteSrv.feedAt < 15000) return;
+        danteSrv.feedBusy = true;
+        danteServerPost("/social/feed", {}, 10000, function(ok, data){
+          danteSrv.feedBusy = false;
+          if(!ok || !data || data.ok === false || !Array.isArray(data.feed)){
+            if(danteSrv.feedOrder){ danteSrv.feedOrder = null; danteSrvRerenderSocial(); }
+            return;
+          }
+          danteSrv.feedAt = Date.now();
+          var order = [];
+          data.feed.forEach(function(it){ if(it && it.postId && order.indexOf(it.postId) < 0) order.push(it.postId); });
+          var prev = danteSrv.feedOrder || [];
+          var same = prev.length === order.length && prev.every(function(id, i){ return id === order[i]; });
+          danteSrv.feedOrder = order;
+          if(!same) danteSrvRerenderSocial();
+        });
+      }
+      /* SUGESTÕES PELO SERVIDOR (POST /social/suggestions): recebe
+         os uids que a pessoa já dispensou (da lista que o app já
+         guarda, traduzida de e-mail para uid) e devolve a lista na
+         ordem dele, com o motivo real de cada sugestão. Se o
+         servidor falhar, a lista guardada cai e o motor local de
+         sugestões volta a valer. */
+      function danteSrvDismissedUids(){
+        var me = currentUser(); if(!me) return [];
+        var soc = loadSocial();
+        var list = (soc.dismissed && soc.dismissed[me.email]) || [];
+        var out = [];
+        list.forEach(function(d){
+          var uid = d ? danteSrvUidOfEmail(d.email) : null;
+          if(uid && out.indexOf(uid) < 0) out.push(uid);
+        });
+        return out;
+      }
+      function danteSrvFetchSuggestions(){
+        var now = Date.now();
+        if(danteSrv.suggBusy) return;
+        var dis = danteSrvDismissedUids();
+        var key = dis.slice().sort().join(",");
+        if(now - danteSrv.suggAt < 30000 && key === danteSrv.suggKey) return;
+        danteSrv.suggBusy = true;
+        danteServerPost("/social/suggestions", { dismissed: dis }, 10000, function(ok, data){
+          danteSrv.suggBusy = false;
+          if(!ok || !data || data.ok === false || !Array.isArray(data.suggestions)){
+            if(danteSrv.suggList){ danteSrv.suggList = null; danteSrv.suggReasons = {}; danteSrvRerenderSocial(); }
+            return;
+          }
+          danteSrv.suggAt = Date.now(); danteSrv.suggKey = key;
+          danteSrvMergePeople(data.suggestions, false);
+          var list = [];
+          data.suggestions.forEach(function(s){
+            if(!s || !s.uid) return;
+            var email = danteSrvEmailOfUid(s.uid);
+            if(email) list.push({ email: email, reason: s.reason || "" });
+          });
+          var reasons = {};
+          list.forEach(function(x){ reasons[x.email] = x.reason; });
+          var same = JSON.stringify(list) === JSON.stringify(danteSrv.suggList || []);
+          danteSrv.suggList = list;
+          danteSrv.suggReasons = reasons;
+          if(!same) danteSrvRerenderSocial();
+        });
+      }
+      function danteSrvReasonFor(email){
+        return (danteSrv.suggReasons && danteSrv.suggReasons[email]) || "";
+      }
+      function danteSrvRefreshSocial(){
+        danteSrvFetchDirectory("");
+        danteSrvFetchFeed();
+        danteSrvFetchSuggestions();
       }
 
       function sendChatMessage(text){
@@ -16407,10 +16746,26 @@
         scored.forEach(function(x){
           if(x.p.ts >= start.getTime() && bestByAuthor[x.p.email] != null && x.s < bestByAuthor[x.p.email]) x.s *= 0.5;
         });
-        return scored.sort(function(a, b){
+        var ordered = scored.sort(function(a, b){
           var d = b.s - a.s;
           return d !== 0 ? d : b.p.ts - a.p.ts;
         }).map(function(x){ return x.p; });
+        /* ORDEM DO SERVIDOR (build .67): com a ordem do agente da
+           rede no ar, o feed renderiza nela, casando as publicações
+           pelos IDs com os dados que o app já lê; publicação local
+           que o servidor não listou entra depois, na ordem local.
+           Sem resposta do servidor, vale a ordem local de sempre. */
+        if(danteSrv.feedOrder && danteSrv.feedOrder.length){
+          var pos = {};
+          danteSrv.feedOrder.forEach(function(id, i){ if(id && pos[id] == null) pos[id] = i; });
+          var first = [], rest = [];
+          ordered.forEach(function(p){ if(pos[p.id] != null) first.push(p); else rest.push(p); });
+          if(first.length){
+            first.sort(function(a, b){ return pos[a.id] - pos[b.id]; });
+            return first.concat(rest);
+          }
+        }
+        return ordered;
       }
       /* ================= ALGORITMO DE SUGESTÕES DE AMIGOS =================
          Padrão Instagram, com os sinais reais da rede do DANTE. Cada
@@ -16537,12 +16892,39 @@
         else if(sig.sameEnv) reason = isSugarUser(candU) ? "Também está cortando o açúcar" : "Também está parando de fumar";
         else if(sig.affinity >= 2) reason = "Vocês têm interesses em comum";
         else if(sig.milestone >= 7) reason = isSugarUser(candU) ? ("Está há " + sig.milestone + " dias sem açúcar") : ("Está há " + sig.milestone + " dias limpos");
+        /* motivo do servidor (build .67): quando quem sugeriu esta
+           pessoa foi o agente da rede, o motivo que aparece no
+           cartão é o que ele devolveu */
+        var srvReason = danteSrvReasonFor(cand);
+        if(srvReason) reason = srvReason;
         return { email: cand, score: score, reason: reason, sig: sig, parts: parts };
       }
       function socSuggestionScore(soc, me, cand){
         return socSuggestionDetail(soc, me, cand).score;
       }
       function socSuggestions(soc, me, limit){
+        /* SUGESTÕES DO SERVIDOR (build .67): a lista do agente da
+           rede vem primeiro, na ordem dele, e o motivo de cada uma
+           é o que ele devolveu (socSuggestionDetail). Os filtros
+           locais de sempre continuam valendo: quem a pessoa já
+           segue, convite pendente, dispensa recente e quem ela
+           deixou de seguir. Sem lista do servidor, ou com a lista
+           toda filtrada, o motor local roda como hoje. */
+        if(danteSrv.suggList && danteSrv.suggList.length){
+          var disS = {};
+          ((soc.dismissed && soc.dismissed[me]) || []).forEach(function(d){ disS[d.email] = d.ts || 0; });
+          var unfS = (soc.unfollowed && soc.unfollowed[me]) || {};
+          var outS = [];
+          danteSrv.suggList.forEach(function(s){
+            var e = s.email;
+            if(!e || e === me || !userByEmail(e)) return;
+            if(socIsFollowing(soc, me, e) || socHasRequest(soc, me, e)) return;
+            if(disS[e] && (Date.now() - disS[e]) < 90 * 86400000) return;
+            if(unfS[e] && (Date.now() - unfS[e]) < 30 * 86400000) return;
+            outS.push(e);
+          });
+          if(outS.length) return outS.slice(0, limit || 6);
+        }
         var dis = {};
         ((soc.dismissed && soc.dismissed[me]) || []).forEach(function(d){ dis[d.email] = d.ts || 0; });
         var unf = (soc.unfollowed && soc.unfollowed[me]) || {};
@@ -17090,6 +17472,10 @@
       function renderSocFeed(){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
+        /* build .67: abrir o feed pede a ordem e as sugestões ao
+           agente da rede; a resposta redesenha a tela sozinha */
+        danteSrvFetchFeed();
+        danteSrvFetchSuggestions();
         var h = '<div class="ig-stories">' + socStoriesRowHTML(soc, me.email) + '</div>';
         if(socAudioOpen) h += socAudioComposerHTML();
         h += socFeedCardsHTML(soc, me);
@@ -17108,6 +17494,10 @@
       function renderSocExplore(){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
+        /* build .67: a busca e as sugestões pedem primeiro ao
+           agente da rede; a resposta redesenha a tela sozinha */
+        danteSrvFetchDirectory(socSearch.trim());
+        danteSrvFetchSuggestions();
         var q = socSearch.trim().toLowerCase();
         var h = '<div class="ig-search"><input type="text" id="socSearchInput" placeholder="Pesquisar pessoas" value="' + socEsc(socSearch) + '" aria-label="Pesquisar pessoas" /></div>';
         if(q){
@@ -17169,6 +17559,11 @@
       function renderSocPeople(){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
+        /* build .67: a aba Amigos e a busca dela leem primeiro o
+           diretório do agente da rede; a resposta redesenha a tela
+           sozinha quando chega */
+        danteSrvFetchDirectory(socPeopleSearch.trim());
+        danteSrvFetchSuggestions();
         socEnsureProfiles(soc);
         var q = normText(socPeopleSearch.trim());
         var all = loadUsers().slice().sort(function(a, b){
