@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.62" />
+    <meta name="dante-build" content="20261222.63" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1731,6 +1731,14 @@
       .adm-prof-env{display:flex;align-items:center;gap:11px;margin:14px 14px 0;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:11px 13px;}
       .adm-prof-env .pe-txt{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.5;}
       .adm-prof-env .pe-txt b{color:var(--ink);font-family:var(--disp);}
+      /* reiniciar o próprio selo de hoje (build .63): bloco próprio no
+         topo do INÍCIO da área do administrador, só para a conta dele */
+      .adm-self-seal{margin:16px 14px 0;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:13px;}
+      .adm-self-seal .ass-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.06em;color:var(--gold-l);}
+      .adm-self-seal .ass-txt{font-size:13.5px;color:var(--muted);line-height:1.5;margin:5px 0 11px;}
+      .adm-self-seal .ass-actions{display:flex;gap:9px;}
+      .adm-self-seal .ass-actions .btn{flex:1;}
+      .adm-self-seal .ass-done{font-size:13.5px;color:var(--mint);font-weight:700;line-height:1.5;margin-top:10px;}
       .adm-sec{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.06em;color:var(--gold-l);margin:22px 14px 0;}
       .adm-sec-sub{font-size:13px;color:var(--muted);line-height:1.5;margin:5px 14px 0;}
       .adm-chat{display:flex;flex-direction:column;gap:8px;padding:12px 14px 4px;}
@@ -2847,6 +2855,19 @@
             <div class="adm-total" id="admTotal">…</div>
             <div class="adm-total-label">CONTAS NO DANTE · TODOS OS APARELHOS</div>
             <p style="margin:12px 14px 0;">A lista é lida na hora, direto da nuvem do DANTE, e junta a conta e o perfil social de cada pessoa, de todos os aparelhos. Toque em um usuário para abrir a ficha dele.</p>
+            <div class="adm-self-seal" id="admSelfSeal">
+              <div class="ass-title">MEU SELO DO DIA</div>
+              <p class="ass-txt">Reinicia o selo de hoje da sua própria conta de administrador. O dia volta a ficar aguardando o segurar neste aparelho e na nuvem, e a sincronização não traz o selo de volta. Os selos dos outros dias ficam intactos.</p>
+              <button class="btn btn-blood" id="admResetSealBtn" type="button" style="width:100%;">REINICIAR MEU SELO DE HOJE</button>
+              <div id="admResetSealConfirm" class="hidden">
+                <p class="ass-txt" style="margin:0 0 10px;">Tem certeza? O selo de hoje da sua conta será desfeito neste aparelho e na nuvem. Os outros dias seguem selados.</p>
+                <div class="ass-actions">
+                  <button class="btn btn-blood" id="admResetSealYes" type="button">SIM, REINICIAR</button>
+                  <button class="btn btn-ghost" id="admResetSealNo" type="button">CANCELAR</button>
+                </div>
+              </div>
+              <div id="admResetSealDone" class="ass-done hidden">Selo de hoje reiniciado. O dia voltou a ficar aguardando o segurar.</div>
+            </div>
             <div id="admCloudError" class="form-err hidden" style="margin:12px 14px 0;"></div>
             <div class="adm-stats" id="admStats" style="margin-left:14px;margin-right:14px;"></div>
             <div class="adm-search">
@@ -3104,8 +3125,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYyIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYyIn0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYzIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjYzIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3228,11 +3249,13 @@
             main.logs = main.logs || {};
             Object.keys(other.logs).forEach(function(k){ if(!(k in main.logs)) main.logs[k] = other.logs[k]; });
           }
-          if(other.commits){
-            /* dias selados da conta duplicada entram por união:
-               selo gravado em qualquer uma das cópias vale na conta */
-            main.commits = main.commits || {};
-            Object.keys(other.commits).forEach(function(k){ if(other.commits[k]) main.commits[k] = true; });
+          if(other.commits || other.commitsGone){
+            /* dias selados da conta duplicada entram por união, MAS a
+               lápide manda (build .63): data removida em qualquer
+               cópia da conta fica removida na conta inteira */
+            var fusedU = sealFuseCommits(main.commits, other.commits, main.commitsGone, other.commitsGone);
+            main.commits = fusedU.commits;
+            main.commitsGone = fusedU.gone;
           }
           if(Array.isArray(other.bibleUsed)){
             /* VERSÍCULOS USADOS (build .55): a fusão é por UNIÃO de
@@ -3305,6 +3328,39 @@
         var users = loadUsers();
         for(var i=0;i<users.length;i++) if(users[i].email === email) return users[i];
         return null;
+      }
+      /* ================= SELOS REMOVIDOS: a lápide do dia (build .63) =================
+         Reiniciar o selo de hoje NÃO é só apagar o dia de user.commits:
+         a fusão da nuvem é por união, então qualquer cópia antiga do
+         selo (neste aparelho ou já gravada no documento da nuvem)
+         voltava na sincronização seguinte e o dia renascia selado.
+         A remoção agora é AUTORITATIVA: a data entra em
+         user.commitsGone (a lápide), que viaja no documento
+         users/{uid} junto dos selos, e TODA fusão (nuvem com
+         aparelho, conta duplicada no mesmo aparelho) trata a lápide
+         como definitiva: data com lápide nunca volta para commits,
+         em nenhum dos lados, sem tocar nos selos dos outros dias.
+         Selar o dia de novo apaga a lápide daquela data (é um ato
+         novo e deliberado), e o envio para a nuvem apaga o campo do
+         selo removido no servidor com FieldValue.delete, para o
+         documento remoto também ficar sem ele. */
+      function sealGoneOf(u){
+        return (u && u.commitsGone && typeof u.commitsGone === "object") ? u.commitsGone : {};
+      }
+      function sealApplyGone(u){
+        if(!u || !u.commits || typeof u.commits !== "object") return;
+        var gone = sealGoneOf(u);
+        Object.keys(gone).forEach(function(k){ if(gone[k]) delete u.commits[k]; });
+      }
+      function sealFuseCommits(remoteCommits, localCommits, remoteGone, localGone){
+        var gone = {};
+        Object.keys(remoteGone || {}).forEach(function(k){ if(remoteGone[k]) gone[k] = remoteGone[k]; });
+        Object.keys(localGone || {}).forEach(function(k){ if(localGone[k]) gone[k] = localGone[k]; });
+        var merged = {};
+        [remoteCommits, localCommits].forEach(function(src){
+          Object.keys(src || {}).forEach(function(k){ if(src[k] && !gone[k]) merged[k] = true; });
+        });
+        return { commits: merged, gone: gone };
       }
 
       /* ================= NUVEM: conta real no Firebase =================
@@ -3444,7 +3500,16 @@
             chatWp: (remote && typeof remote.chatWp === "string" && remote.chatWp) ? remote.chatWp : "estacao",
             calMin: !!(remote && remote.calMin),
             bibleUsed: (remote && Array.isArray(remote.bibleUsed)) ? remote.bibleUsed.slice() : [],
-            commits: (remote && remote.commits && typeof remote.commits === "object") ? remote.commits : {},
+            commits: (function(){
+              /* conta nova neste aparelho: selo que a nuvem traz já
+                 nasce filtrado pela lápide (build .63) */
+              var c0 = (remote && remote.commits && typeof remote.commits === "object") ? remote.commits : {};
+              var g0 = (remote && remote.commitsGone && typeof remote.commitsGone === "object") ? remote.commitsGone : {};
+              var out0 = {};
+              Object.keys(c0).forEach(function(k){ if(c0[k] && !g0[k]) out0[k] = true; });
+              return out0;
+            })(),
+            commitsGone: (remote && remote.commitsGone && typeof remote.commitsGone === "object") ? remote.commitsGone : {},
             bibleLastEx: (remote && typeof remote.bibleLastEx === "number") ? remote.bibleLastEx : -1,
             bibleLastUn: (remote && typeof remote.bibleLastUn === "number") ? remote.bibleLastUn : -1,
             bibleUsedEx: (remote && Array.isArray(remote.bibleUsedEx)) ? remote.bibleUsedEx.slice() : [],
@@ -3472,14 +3537,17 @@
           Object.keys(remoteLogs || {}).forEach(function(k){ mergedLogs[k] = remoteLogs[k]; });
           Object.keys(local.logs || {}).forEach(function(k){ mergedLogs[k] = local.logs[k]; });
           local.logs = mergedLogs;
-          /* DIAS SELADOS (build .56): a fusão é por UNIÃO, como os
-             versículos. Dia selado em qualquer aparelho (ou já na
-             nuvem) conta como selado na conta inteira: o Calendário
-             de Selos nunca perde um dia na sincronização. */
-          var mergedCommits = {};
-          Object.keys((remote && remote.commits) || {}).forEach(function(k){ if(remote.commits[k]) mergedCommits[k] = true; });
-          Object.keys(local.commits || {}).forEach(function(k){ if(local.commits[k]) mergedCommits[k] = true; });
-          local.commits = mergedCommits;
+          /* DIAS SELADOS (build .56; lápide na .63): a fusão é por
+             UNIÃO, como os versículos. Dia selado em qualquer
+             aparelho (ou já na nuvem) conta como selado na conta
+             inteira: o Calendário de Selos nunca perde um dia na
+             sincronização. EXCEÇÃO AUTORITATIVA (build .63): a data
+             que entrou na lápide (commitsGone) em qualquer lado fica
+             FORA da união nos dois lados: é o reinício do selo feito
+             na área do administrador, e a sincronização não o desfaz. */
+          var fusedC = sealFuseCommits(remote && remote.commits, local.commits, remote && remote.commitsGone, local.commitsGone);
+          local.commits = fusedC.commits;
+          local.commitsGone = fusedC.gone;
           var seenChat = {}, mergedChat = [];
           ((remote && remote.chat) || []).concat(local.chat || []).forEach(function(m){
             var key = (m.ts || 0) + "|" + (m.r || "") + "|" + String(m.t || "").slice(0, 60);
@@ -3632,6 +3700,9 @@
             unfollowed: (socSnap.unfollowed && socSnap.unfollowed[u.email]) || {}
           };
         } catch(e){ algoSnap = null; }
+        /* lápide aplicada antes de montar o envio (build .63): selo
+           removido nunca sobe de volta para a nuvem */
+        sealApplyGone(u);
         var data = {
           name: u.name || "", email: u.email, danteId: myDanteId,
           substance: u.substance || null, quiz: u.quiz || null,
@@ -3643,6 +3714,7 @@
           calMin: !!u.calMin,
           bibleUsed: Array.isArray(u.bibleUsed) ? u.bibleUsed : [],
           commits: (u.commits && typeof u.commits === "object") ? u.commits : {},
+          commitsGone: sealGoneOf(u),
           bibleLastEx: typeof u.bibleLastEx === "number" ? u.bibleLastEx : -1,
           bibleLastUn: typeof u.bibleLastUn === "number" ? u.bibleLastUn : -1,
           bibleUsedEx: Array.isArray(u.bibleUsedEx) ? u.bibleUsedEx : [],
@@ -3652,7 +3724,20 @@
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
-        cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).catch(function(err){ outboxNote(normEmail(u.email), err); });
+        cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).then(function(){
+          /* REMOÇÃO AUTORITATIVA NO SERVIDOR (build .63): o set com
+             merge não apaga campo que sumiu do objeto, então cada
+             data da lápide é apagada do mapa commits do documento
+             com FieldValue.delete. Sem isto, o selo removido ficaria
+             vivo no documento da nuvem e voltaria na próxima leitura. */
+          var goneKeys = Object.keys(sealGoneOf(u));
+          if(!goneKeys.length) return;
+          try {
+            var del = {};
+            goneKeys.forEach(function(k){ del["commits." + k] = firebase.firestore.FieldValue.delete(); });
+            cloud.db.collection("users").doc(cloud.uid).update(del).catch(function(){});
+          } catch(e){}
+        }).catch(function(err){ outboxNote(normEmail(u.email), err); });
         var batch = cloud.db.batch();
         var n = 0;
         Object.keys(u.logs || {}).forEach(function(k){
@@ -12680,7 +12765,13 @@
         var seal = $("sealBtn");
         if(seal){ seal.classList.remove("stamp"); void seal.offsetWidth; seal.classList.add("stamp"); }
         sealVibrate([30, 45, 30]);
-        updateUser(function(u){ if(!u.commits) u.commits = {}; u.commits[todayKey()] = true; });
+        updateUser(function(u){
+          if(!u.commits) u.commits = {};
+          u.commits[todayKey()] = true;
+          /* selar de novo é um ato novo (build .63): a lápide desta
+             data sai, senão a fusão apagaria o selo recém feito */
+          if(u.commitsGone) delete u.commitsGone[todayKey()];
+        });
         renderSeal(currentUser());
         var stage = document.querySelector(".lung-stage");
         if(stage){ stage.classList.remove("seal-pulse"); void stage.offsetWidth; stage.classList.add("seal-pulse"); }
@@ -13972,6 +14063,7 @@
       function renderAdm(){
         $("admVeil").classList.remove("hidden");
         admShowView("home");
+        if(typeof admResetSealUIReset === "function") admResetSealUIReset();
         $("admCloudError").classList.add("hidden");
         $("admTotal").textContent = "…";
         $("admStats").innerHTML = "";
@@ -14369,6 +14461,54 @@
           err.classList.remove("hidden");
         });
       });
+      /* ---------- REINICIAR MEU SELO DE HOJE (build .63) ----------
+         Só a PRÓPRIA conta do administrador, e só o dia de hoje.
+         Desfaz o selo neste aparelho (o medalhão volta à posição
+         normal, aguardando o segurar, e o Calendário de Selos mostra
+         hoje aguardando) e grava a remoção como AUTORITATIVA na
+         nuvem: a data entra na lápide (commitsGone) da conta, que
+         viaja no documento users/{uid}; toda fusão respeita a
+         lápide, então a sincronização NÃO traz o selo de volta, e
+         os selos dos outros dias ficam intactos. O envio imediato
+         (cloudPushMineNow) sobe a lápide na hora e apaga o campo do
+         selo no documento do servidor. */
+      function admResetSealUIReset(){
+        $("admResetSealConfirm").classList.add("hidden");
+        $("admResetSealBtn").classList.remove("hidden");
+        $("admResetSealDone").classList.add("hidden");
+      }
+      function admResetOwnSealToday(){
+        var user = currentUser();
+        if(!user || user.email !== ADMIN_EMAIL) return;
+        var key = todayKey();
+        var updated = updateUser(function(u){
+          if(!u.commits || typeof u.commits !== "object") u.commits = {};
+          if(!u.commitsGone || typeof u.commitsGone !== "object") u.commitsGone = {};
+          delete u.commits[key];
+          u.commitsGone[key] = Date.now();
+        });
+        /* o selo na tela volta a aguardar na hora, com o medalhão na
+           posição normal, e o calendário reflete a mudança */
+        sealState.done = false;
+        sealState.p = 0;
+        sealDraw();
+        sealSetUI(false);
+        var fresh = updated || currentUser();
+        if(fresh){ renderSeal(fresh); renderSealCalendar(fresh); }
+        /* sobe já, sem esperar o próximo ciclo de sincronização */
+        if(typeof scheduleCloudSync === "function") scheduleCloudSync();
+        if(typeof cloudPushMineNow === "function") cloudPushMineNow();
+        $("admResetSealConfirm").classList.add("hidden");
+        $("admResetSealBtn").classList.remove("hidden");
+        $("admResetSealDone").classList.remove("hidden");
+      }
+      $("admResetSealBtn").addEventListener("click", function(){
+        $("admResetSealDone").classList.add("hidden");
+        $("admResetSealConfirm").classList.remove("hidden");
+        $("admResetSealBtn").classList.add("hidden");
+      });
+      $("admResetSealNo").addEventListener("click", function(){ admResetSealUIReset(); });
+      $("admResetSealYes").addEventListener("click", admResetOwnSealToday);
       /* ---------- barra própria e saída da área do administrador ---------- */
       $("admRefresh").addEventListener("click", function(){ renderAdm(); });
       $("admExit").addEventListener("click", function(){ $("admVeil").classList.add("hidden"); });
