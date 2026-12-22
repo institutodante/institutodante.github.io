@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.58" />
+    <meta name="dante-build" content="20261222.59" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -573,9 +573,10 @@
       .tab-chat .tab-lab{line-height:1.25;height:30px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
       .tab-chat .chat-badge{
         position:absolute;top:9px;left:calc(50% + 3px);min-width:22px;height:22px;border-radius:999px;
-        background:var(--alert);color:#fff;border:2px solid #090911;
+        background:#FF3B30;color:#fff;border:2px solid #090911;
         font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
         display:flex;align-items:center;justify-content:center;padding:0 5px;
+        box-shadow:0 3px 8px rgba(0,0,0,.45);
       }
       /* telas bem estreitas: reduz um passo, sem quebrar nem desalinhar.
          Os rótulos ganham caixa de DUAS linhas reservada em todas as
@@ -1204,7 +1205,7 @@
       .chat-ball.dragging{cursor:grabbing;box-shadow:0 20px 40px rgba(0,0,0,.65), 0 0 0 5px rgba(217,164,65,.22), inset 0 2px 8px rgba(240,205,126,.35), inset 0 -8px 14px rgba(0,0,0,.5);}
       .chat-ball-badge{
         position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;border-radius:999px;
-        background:linear-gradient(180deg,#F0CD7E,#D9A441);color:#20140a;border:2px solid #0d0906;
+        background:#FF3B30;color:#fff;border:2px solid #0d0906;
         font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;padding:0 5px;
         display:flex;align-items:center;justify-content:center;pointer-events:none;
         box-shadow:0 4px 10px rgba(0,0,0,.45);
@@ -1738,29 +1739,17 @@
       .story-music .sm-name{font-family:var(--disp);font-weight:800;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .story-music .sm-art{font-size:12px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-      /* ---------- sino de notificações do assistente (barra superior) ----------
-         O sino é o AVISO dentro do app: com mensagem nova do assistente ele
-         acende em dourado, balança de leve e mostra o contador de não lidas.
-         Tocar no sino abre a conversa. Quem abre a conversa no dia a dia é o
-         item Assistente na barra inferior; o sino é só o sinal de que tem
-         mensagem esperando. */
-      .bell-btn{
-        position:relative;flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;
-        background:var(--panel2);border:2px solid var(--line);color:var(--muted);cursor:pointer;
-        display:flex;align-items:center;justify-content:center;padding:0;
-      }
-      .bell-btn svg{width:21px;height:21px;display:block;}
-      .bell-btn.has-unread{color:var(--gold-l);border-color:var(--gold);}
-      .bell-btn.has-unread svg{transform-origin:50% 0;animation:bellRing 2.6s ease-in-out infinite;}
-      @keyframes bellRing{0%,100%{transform:rotate(0);}3%{transform:rotate(15deg);}7%{transform:rotate(-12deg);}11%{transform:rotate(8deg);}15%{transform:rotate(-5deg);}19%{transform:rotate(0);}}
-      .bell-badge{
-        position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:999px;
-        background:var(--alert);color:#fff;border:2px solid #06060b;
-        font-family:var(--disp);font-weight:900;font-size:11.5px;line-height:1;
-        display:flex;align-items:center;justify-content:center;padding:0 5px;
-      }
+      /* ---------- notificações: SEM sino no topo (build .59) ----------
+         Pedido do Thyago: o sino da barra superior SAIU. Dentro do app
+         o único aviso é o Assistente na barra inferior (e a bolinha
+         flutuante), com o contador VERMELHO de número branco. Fora do
+         app, o mesmo total vai para o ícone do DANTE na tela do
+         aparelho pela Badging API (navigator.setAppBadge): o sistema
+         do aparelho desenha o selo vermelho com o número branco sobre
+         o ícone instalado e ele fica lá até a pessoa abrir e LER a
+         notificação. Ver syncAppBadge/updateChatBadge no script. */
       /* ---------- botão de som (barra superior) ----------
-         Área de toque PRÓPRIA, separada da do sino: este botão tem UMA
+         Área de toque PRÓPRIA, separada das demais: este botão tem UMA
          função só, ligar e desligar o som dos toques do DANTE. Não abre
          o assistente, não abre o chat, não dispara mais nada. O ícone
          mostra o estado sem ambiguidade: alto falante com ondas quando
@@ -1788,7 +1777,7 @@
         .streak-chip{padding:5px 9px;font-size:12px;gap:5px;}
         .streak-chip .flame{width:12px;height:12px;}
         .icon-btn{min-width:0;height:40px;min-height:40px;padding:0 8px;font-size:11.5px;}
-        .sound-btn,.bell-btn{width:40px;height:40px;min-height:40px;}
+        .sound-btn{width:40px;height:40px;min-height:40px;}
         .profile-btn{width:40px;height:40px;min-height:40px;font-size:16px;}
       }
       @media (max-width:360px){
@@ -1798,10 +1787,9 @@
         .streak-chip{padding:4px 7px;font-size:11px;gap:4px;}
         .streak-chip .flame{display:none;}
         .icon-btn{height:36px;min-height:36px;padding:0 6px;font-size:10.5px;}
-        .sound-btn,.bell-btn{width:36px;height:36px;min-height:36px;}
-        .sound-btn svg,.bell-btn svg{width:18px;height:18px;}
+        .sound-btn{width:36px;height:36px;min-height:36px;}
+        .sound-btn svg{width:18px;height:18px;}
         .profile-btn{width:36px;height:36px;min-height:36px;font-size:14px;}
-        .bell-badge{top:-4px;right:-4px;min-width:19px;height:19px;font-size:10.5px;}
       }
 
       /* ---------- painel em DUAS colorações ----------
@@ -2018,7 +2006,7 @@
       .fade-in{animation:fadeUp .45s ease both;}
       @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
       @media (prefers-reduced-motion: reduce){
-        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.coin,.coin-shade,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after,.bell-btn.has-unread svg{animation:none !important;}
+        .fade-in,.mic-btn.rec,.mile.now .mile-dot,.lung-pair,.hs-ring,.mac,.ls-dot,.coin,.coin-shade,.cover-glow,.cover-smoke span,.scene-breath img,.front-wrap img,.front-shimmer,.hm-wave,.hm-bubbles i,.hm-gloss::after{animation:none !important;}
         .mic-big::before,.mic-big::after{animation:none !important;opacity:0 !important;}
         .cover-smoke{display:none;}
       }
@@ -2256,10 +2244,6 @@
           <button type="button" class="sound-btn on" id="soundBtn" title="Som dos toques ligado" aria-label="Silenciar o som dos toques" aria-pressed="true">
             <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
             <svg class="ic-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.6 3l2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
-          </button>
-          <button type="button" class="bell-btn" id="bellBtn" title="Notificações: assistente e rede social" aria-label="Notificações: assistente e rede social">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <span class="bell-badge hidden" id="bellBadge">1</span>
           </button>
           <button class="icon-btn" id="logoutBtn" title="Sair da conta">SAIR</button>
           <button type="button" class="profile-btn" id="profileBtn" title="Seu perfil e sua rede" aria-label="Abrir seu perfil e sua rede"></button>
@@ -3912,7 +3896,7 @@
          por ouvintes em tempo real, com puxada de reserva. A
          notificação de mensagem nova nasce no motor de sempre
          (socNotify, tipo "dm", entrega direta e peso alto) e as não
-         lidas somam no contador geral do sino. */
+         lidas somam no contador geral do Assistente e do ícone do aparelho. */
       var dmState = { convs: [], unsub: null, startedFor: null, threadEmail: null, threadUnsub: null, msgs: [], threadSig: "" };
       function dmConvId(a, b){ return [a, b].sort().join("_"); }
       function dmUidOf(email){
@@ -6374,42 +6358,73 @@
         if(key === yk) return "Ontem";
         return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
       }
+      /* ---------- contador no ÍCONE DO APLICATIVO no aparelho (build .59) ----------
+         O sistema que o Thyago pediu é a Badging API do aparelho:
+         navigator.setAppBadge(n) desenha sobre o ícone do DANTE
+         instalado na tela inicial / gaveta do aparelho o selo
+         VERMELHO com o número BRANCO (1, 2, 3...) e
+         navigator.clearAppBadge() apaga. Quem desenha o selo é o
+         sistema do aparelho (Android/Chrome e iOS 16.4+ com o app
+         instalado), no padrão vermelho dele; o app só entrega o
+         NÚMERO certo e mantém ele sincronizado. O contador soma
+         TUDO que está não lido (assistente + rede + mensagens
+         diretas) e só diminui quando a pessoa abre e LÊ aquela
+         notificação: abrir a conversa zera a parte do assistente,
+         abrir a central zera a parte da rede, abrir a conversa
+         direta zera aquela mensagem. Sem suporte no navegador,
+         a chamada é ignorada em silêncio e vale o contador
+         vermelho dentro do app, no Assistente. */
+      function syncAppBadge(total){
+        try {
+          var n = Math.max(0, Math.floor(Number(total) || 0));
+          if(n > 0){
+            if(navigator && typeof navigator.setAppBadge === "function"){
+              var p = navigator.setAppBadge(n);
+              if(p && typeof p.catch === "function") p.catch(function(){});
+            }
+          } else {
+            if(navigator && typeof navigator.clearAppBadge === "function"){
+              var q = navigator.clearAppBadge();
+              if(q && typeof q.catch === "function") q.catch(function(){});
+            } else if(navigator && typeof navigator.setAppBadge === "function"){
+              var r = navigator.setAppBadge(0);
+              if(r && typeof r.catch === "function") r.catch(function(){});
+            }
+          }
+        } catch(e){}
+      }
+      function totalUnreadCount(user){
+        if(!user) return 0;
+        var socUnread = 0;
+        try { socUnread = socUnreadNotifCount(loadSocial(), user.email); } catch(e){ socUnread = 0; }
+        var dmUnread = 0;
+        try { dmUnread = dmUnreadTotal(); } catch(e){ dmUnread = 0; }
+        return (user.chatUnread || 0) + socUnread + dmUnread;
+      }
       function updateChatBadge(){
-        var user = currentUser(); if(!user) return;
+        var user = currentUser(); if(!user){ syncAppBadge(0); return; }
         ensureChat(user);
-        var show = user.chatUnread > 0 && !chatOpen;
-        var label = user.chatUnread > 9 ? "9+" : String(user.chatUnread);
+        /* SEM sino no topo: o contador ÚNICO dentro do app mora no
+           Assistente da barra inferior e na bolinha flutuante, os
+           dois VERMELHOS com número branco, mostrando o TOTAL de
+           não lidas de todas as origens juntas. */
+        var total = totalUnreadCount(user);
+        var show = total > 0 && !chatOpen;
+        var label = total > 99 ? "99+" : String(total);
         var b = $("chatBadge");
         if(b){
           if(show){ b.textContent = label; b.classList.remove("hidden"); }
           else b.classList.add("hidden");
         }
-        /* a bolinha flutuante carrega o MESMO contador, em dourado */
         var bb2 = $("chatBallBadge");
         if(bb2){
           if(show){ bb2.textContent = label; bb2.classList.remove("hidden"); }
           else bb2.classList.add("hidden");
         }
         if(typeof syncChatBall === "function") syncChatBall();
-        /* o sino da barra superior é o contador ÚNICO de notificações:
-           soma as mensagens não lidas do assistente com as notificações
-           não lidas da rede social (apoios, comentários, marcações,
-           novos seguidores e posts de quem a pessoa segue) e com as
-           mensagens diretas não lidas da rede. Não importa a origem:
-           tudo soma na mesma bolinha vermelha. */
-        var socUnread = 0;
-        try { socUnread = socUnreadNotifCount(loadSocial(), user.email); } catch(e){ socUnread = 0; }
-        var dmUnread = 0;
-        try { dmUnread = dmUnreadTotal(); } catch(e){ dmUnread = 0; }
-        var total = (user.chatUnread || 0) + socUnread + dmUnread;
-        var bellShow = total > 0 && !chatOpen;
-        var bellLabel = total > 99 ? "99+" : String(total);
-        var bb = $("bellBadge"), bell = $("bellBtn");
-        if(bb){
-          if(bellShow){ bb.textContent = bellLabel; bb.classList.remove("hidden"); }
-          else bb.classList.add("hidden");
-        }
-        if(bell) bell.classList.toggle("has-unread", bellShow);
+        /* o MESMO total vai para o ícone do aplicativo no aparelho:
+           fica contando lá fora até a pessoa abrir e ler. */
+        syncAppBadge(total);
       }
       function showChatToast(){
         if(chatOpen) return;
@@ -6435,7 +6450,7 @@
          Firestore. Com a nuvem no ar, cada conta lê os avisos e
          recebe UMA ÚNICA VEZ os que ainda não viu, como mensagem do
          Assistente DANTE com o selo de aviso: entram na conversa,
-         somam no contador do sino e ficam salvos no histórico. O que
+         somam no contador do Assistente e do ícone do aparelho e ficam salvos no histórico. O que
          já foi entregue fica marcado nas flags da própria conta
          (chatFlags, que viaja junto na nuvem), então o mesmo aviso
          não se repete nem neste aparelho nem em outro. Aviso mais
@@ -11650,7 +11665,6 @@
 
       $("chatNavBtn").addEventListener("click", openChat);
       $("chatToast").addEventListener("click", openChat);
-      $("bellBtn").addEventListener("click", openChat);
       /* ================= SOM DOS TOQUES =================
          Regra do som, sem exceção: som NUNCA sai na rolagem da tela nem
          ao arrastar. O som sai APENAS no clique de verdade sobre item
@@ -11658,8 +11672,7 @@
          dispara clique, então não toca e não vibra.
          O botão de som da barra superior tem UMA função só: ligar e
          desligar esse som. Ele não abre o assistente, não abre o chat e
-         não dispara mais nada. O sino continua sendo só o aviso do
-         assistente, com a área de toque dele separada da do botão de som.
+         não dispara mais nada.
          O estado fica salvo na conta do usuário e o ícone mostra o
          estado: alto falante com ondas ligado, alto falante cortado
          silencioso. A vibração curta ao tocar continua como sempre foi. */
@@ -13373,6 +13386,7 @@
       $("logoutBtn").addEventListener("click", function(){
         if(cloud.ready && cloud.auth){ try { cloud.auth.signOut(); } catch(e){} }
         localStorage.removeItem(LS_SESSION);
+        if(typeof syncAppBadge === "function") syncAppBadge(0);
         clearPlace();
         show("screen-login");
       });
@@ -13774,7 +13788,7 @@
          Tudo que acontece com a pessoa na rede vira notificação:
          apoiaram o post dela, comentaram, marcaram, começaram a
          seguir e post novo de quem ela segue. As não lidas somam no
-         MESMO contador do sino do cabeçalho, junto com as do
+         MESMO contador do Assistente e do ícone do aparelho, junto com as do
          assistente. Abrir a central de notificações zera a parte
          da rede. A rede é UMA só para todos os ambientes: quem está
          no pulmão e quem está na glicose se encontram aqui. */
@@ -14235,6 +14249,9 @@
         if(me){ try { n = socUnreadNotifCount(loadSocial(), me.email); } catch(e){ n = 0; } }
         badge.textContent = n > 99 ? "99+" : String(n);
         badge.classList.toggle("hidden", !n);
+        /* toda mudança da rede re-sincroniza o contador do Assistente
+           e o selo do ícone do aplicativo no aparelho */
+        if(typeof updateChatBadge === "function") updateChatBadge();
       }
       function socToast(msg){
         var t = $("socToast"); if(!t) return;
@@ -14819,7 +14836,7 @@
         renderSocNotifs();
         socShowView("notif", "Notificações");
         /* abrir a central marca tudo como lido e zera a parte da
-           rede no contador único do sino */
+           rede no contador único do Assistente e do ícone do aparelho */
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
         var changed = false;
@@ -16161,7 +16178,9 @@
       window.addEventListener("beforeunload", savePlace);
       document.addEventListener("visibilitychange", function(){
         if(document.hidden) savePlace();
+        else if(typeof updateChatBadge === "function") updateChatBadge();
       });
+      window.addEventListener("focus", function(){ if(typeof updateChatBadge === "function") updateChatBadge(); });
 
       /* ================= boot ================= */
       cloudInit();
