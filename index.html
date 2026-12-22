@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.68" />
+    <meta name="dante-build" content="20261222.69" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3126,8 +3126,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi42OCJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi42OCJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY5In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjY5In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -4283,6 +4283,38 @@
           dantePushNotify(tuid, pt.title, pt.body, pt.url);
         } catch(e){}
       }
+      /* ---------- LEITURA DAS NOTIFICAÇÕES DA REDE NA NUVEM (build .69) ----------
+         Ler no aparelho e ler na nuvem são o mesmo ato: estes
+         ajudantes gravam read=true nos MEUS documentos de
+         social_notifications (a consulta é sempre toUid == meu uid,
+         então nenhum documento de outra pessoa é tocado) e registram
+         os ids em soc.readCids, para uma puxada atrasada nunca
+         ressuscitar como não lida uma notificação já lida aqui. */
+      function cloudMarkNotifDocsRead(ids){
+        if(!cloud.ready || !cloud.db || !cloud.uid || !ids || !ids.length) return;
+        ids.forEach(function(id){
+          if(!id) return;
+          cloud.db.collection("social_notifications").doc(id).update({ read: true }).catch(function(){});
+        });
+      }
+      function cloudMarkMyNotifsReadWhere(match){
+        if(!cloud.ready || !cloud.db || !cloud.uid) return;
+        var myUid = cloud.uid;
+        cloud.db.collection("social_notifications").where("toUid", "==", myUid).limit(80).get().then(function(qs){
+          var soc = loadSocial();
+          if(!soc.readCids) soc.readCids = {};
+          var changed = false;
+          qs.forEach(function(doc){
+            var d = doc.data() || {};
+            if(d.toUid !== myUid) return;
+            if(d.actorUid && d.actorUid === myUid) return;
+            if(match && !match(d, doc.id)) return;
+            if(!soc.readCids[doc.id]){ soc.readCids[doc.id] = 1; changed = true; }
+            if(d.read !== true) cloudMarkNotifDocsRead([doc.id]);
+          });
+          if(changed) saveSocial(soc);
+        }).catch(function(){});
+      }
       /* ================= MENSAGENS DIRETAS DA REDE (build .58) =================
          As pessoas conversam de verdade dentro da rede, na lógica do
          Instagram: mensagem para AMIGO (convite aceito, build .56) ou
@@ -4440,6 +4472,16 @@
         upd["unread." + cloud.uid] = 0;
         cloud.db.collection("dm_conversations").doc(conv.id).update(upd).catch(function(){});
         if(conv.unread) conv.unread[cloud.uid] = 0;
+        /* abrir a conversa também LÊ o aviso "dm" daquela pessoa na
+           central da rede (build .69), no aparelho e na nuvem: a
+           mesma leitura zera as duas partes do total de uma vez */
+        var otherDm = dmOtherEmail(conv);
+        var meDm = currentUser();
+        if(otherDm && meDm){
+          var socDm = loadSocial();
+          if(socMarkMineRead(socDm, meDm.email, function(n){ return n.type === "dm" && n.actor === otherDm; })) saveSocial(socDm);
+          if(typeof cloudMarkMyNotifsReadWhere === "function") cloudMarkMyNotifsReadWhere(function(d){ return d.type === "dm" && normEmail(d.actorEmail) === otherDm; });
+        }
         dmSyncBadges();
       }
       function dmAnswerRequest(otherEmail, accept){
@@ -5075,19 +5117,66 @@
           if(changedR) saveSocial(soc);
           cloud.applying = false;
         }).catch(function(){ cloud.applying = false; }));
+        /* NOTIFICAÇÕES DA REDE: RECONSTRUÇÃO SERVIDOR PRIMEIRO
+           (build .69). A verdade é a nuvem: só entram documentos
+           endereçados a MIM (toUid == meu uid); documento em que eu
+           sou o ator e o destinatário é outra pessoa é aviso DELA e
+           nunca encosta na minha lista nem no meu contador. Cada
+           entrada local guarda o id do documento (cid) e o estado
+           de leitura é reconciliado com o da nuvem a cada puxada:
+           lido na nuvem entra lido; lido aqui e ainda não confirmado
+           lá (readCids) continua lido e a puxada tenta confirmar de
+           novo, então nada lido ressuscita como fantasma. Antes de
+           reconciliar, a loja local é limpa de qualquer entrada que
+           não seja endereçada a mim (migração da build .69). */
         jobs.push(cloud.db.collection("social_notifications").where("toUid", "==", cloud.uid).limit(80).get().then(function(qs){
           cloud.applying = true;
           var soc = loadSocial();
           if(!soc.cids) soc.cids = {};
+          if(!soc.readCids) soc.readCids = {};
+          socPurgeForeignNotifs(soc, me);
           if(!soc.notifs[me]) soc.notifs[me] = [];
+          var list = soc.notifs[me];
+          var byCid = {};
+          list.forEach(function(n){ if(n && n.cid) byCid[n.cid] = n; });
+          var heal = [];
           qs.forEach(function(doc){
-            if(soc.cids[doc.id]) return;
-            soc.cids[doc.id] = 1;
             var d = doc.data() || {};
-            socDeliverNotif(soc, me, d.type || "post", normEmail(d.actorEmail), d.post || null, d.text || "", 0);
+            if(d.toUid !== cloud.uid) return;
+            if(d.actorUid && d.actorUid === cloud.uid) return;
+            soc.cids[doc.id] = 1;
+            var actor = normEmail(d.actorEmail);
+            var read = d.read === true || !!soc.readCids[doc.id];
+            if(read && d.read !== true) heal.push(doc.id);
+            var ex = byCid[doc.id];
+            if(ex){
+              ex.read = read;
+              if(!ex.ts && d.ts) ex.ts = d.ts;
+              return;
+            }
+            /* documento que a loja antiga já tinha entregue sem o
+               cid: adota a entrada em vez de duplicar a notificação */
+            var adopted = null;
+            for(var i = 0; i < list.length; i++){
+              var cand = list[i];
+              if(!cand || cand.cid) continue;
+              if(cand.type === (d.type || "post") && cand.actor === actor && (cand.post || null) === (d.post || null)){ adopted = cand; break; }
+            }
+            if(adopted){
+              adopted.cid = doc.id;
+              adopted.read = read;
+              byCid[doc.id] = adopted;
+              return;
+            }
+            var entry = { id:"n" + (d.ts || Date.now()) + Math.floor(Math.random() * 999), cid: doc.id, type: d.type || "post", actor: actor, actors: [actor], count: 1, post: d.post || null, text: d.text || "", ts: d.ts || Date.now(), read: read, score: 0 };
+            list.push(entry);
+            byCid[doc.id] = entry;
           });
+          list.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+          if(list.length > 60) list.length = 60;
           saveSocial(soc);
           cloud.applying = false;
+          if(heal.length && typeof cloudMarkNotifDocsRead === "function") cloudMarkNotifDocsRead(heal);
           updateChatBadge();
         }).catch(function(){ cloud.applying = false; }));
         if(me === ADMIN_EMAIL){
@@ -7010,7 +7099,14 @@
       function totalUnreadCount(user){
         if(!user) return 0;
         var socUnread = 0;
-        try { socUnread = socUnreadNotifCount(loadSocial(), user.email); } catch(e){ socUnread = 0; }
+        try {
+          /* antes de somar, a loja local é conferida contra o dono
+             da sessão (build .69): entrada endereçada a outra pessoa
+             nunca entra neste total, nem como reserva offline */
+          var socT = loadSocial();
+          if(socPurgeForeignNotifs(socT, user.email)) saveSocial(socT);
+          socUnread = socUnreadNotifCount(socT, user.email);
+        } catch(e){ socUnread = 0; }
         var dmUnread = 0;
         try { dmUnread = dmUnreadTotal(); } catch(e){ dmUnread = 0; }
         /* o total é a SOMA DAS PARTES RECALCULADAS dos itens reais
@@ -15586,6 +15682,10 @@
         if(pass) hashStr(pass).then(done); else done(null);
       }
       function afterLogin(user, restoring){
+        /* MIGRAÇÃO DA BUILD .69: ao entrar (ou restaurar a sessão),
+           a loja local de notificações fica só com o que é desta
+           conta; nada de outra conta neste aparelho é herdado */
+        try { var socMig = loadSocial(); if(socPurgeForeignNotifs(socMig, user.email)) saveSocial(socMig); } catch(e){}
         var place = restoring ? loadPlace(user) : null;
         /* recarregou na tela da análise: volta para ela, com as
            métricas já salvas da pessoa */
@@ -15700,6 +15800,34 @@
       $("logoutBtn").addEventListener("click", function(){
         if(cloud.ready && cloud.auth){ try { cloud.auth.signOut(); } catch(e){} }
         localStorage.removeItem(LS_SESSION);
+        /* ISOLAMENTO ENTRE CONTAS NO MESMO APARELHO (build .69):
+           quem sai não deixa número, bolha, conversa nem assinatura
+           para quem entrar depois. O total zera em todos os lugares
+           ao mesmo tempo (navegação, bolinha, ícone do aparelho e
+           gaveta do sistema, pelo dante-clear do service worker), o
+           estado das mensagens diretas é desligado e esvaziado, a
+           janela de anúncio some e a assinatura de push deste
+           aparelho deixa de apontar para a conta que saiu: a próxima
+           conta assina de novo, com o nome dela, no login dela. */
+        try { notifPrevTotal = null; sysNotifyPending = null; } catch(e){}
+        try {
+          if(dmState.unsub){ try { dmState.unsub(); } catch(e){} dmState.unsub = null; }
+          if(dmState.threadUnsub){ try { dmState.threadUnsub(); } catch(e){} dmState.threadUnsub = null; }
+          dmState.convs = []; dmState.msgs = []; dmState.threadEmail = null; dmState.startedFor = null;
+        } catch(e){}
+        try { bcWinQueue = []; bcWinCurrent = null; var bcvOut = $("bcVeil"); if(bcvOut) bcvOut.classList.add("hidden"); } catch(e){}
+        try { if(typeof chatOpen !== "undefined" && chatOpen) closeChat(); } catch(e){}
+        try {
+          dantePushSentEndpoint = null;
+          if("serviceWorker" in navigator && "PushManager" in window){
+            navigator.serviceWorker.ready.then(function(reg){
+              return (reg && reg.pushManager) ? reg.pushManager.getSubscription() : null;
+            }).then(function(sub){ if(sub) return sub.unsubscribe(); }).catch(function(){});
+          }
+        } catch(e){}
+        ["chatBadge", "chatBallBadge", "socNotifBadge", "socDmBadge"].forEach(function(id){
+          var b = $(id); if(b){ b.textContent = "0"; b.classList.add("hidden"); }
+        });
         if(typeof syncAppBadge === "function") syncAppBadge(0);
         clearPlace();
         show("screen-login");
@@ -16345,6 +16473,8 @@
         if(!s.seen) s.seen = {};
         if(!s.affinity) s.affinity = {};
         if(!s.notifs) s.notifs = {};
+        if(!s.cids) s.cids = {};
+        if(!s.readCids) s.readCids = {};
         if(!s.notified) s.notified = {};
         if(!s.algoDay) s.algoDay = {};
         if(!s.pending) s.pending = {};
@@ -16523,20 +16653,29 @@
         if(to === actor && type !== "topdia") return;
         if(!userByEmail(to)) return;
         var score = socNotifScore(soc, to, type, actor);
+        /* DONO ÚNICO (build .69): a entrega LOCAL só acontece quando
+           o destinatário é o usuário logado neste aparelho. Aviso
+           para outra pessoa NÃO é gravado na loja local de quem
+           agiu: ele nasce na nuvem (cloudPushNotif) e mora no
+           aparelho do destinatário, que é o dono dele. */
+        var mine = socSessionEmail();
+        var local = !mine || normEmail(to) === mine;
         if(SOC_DIRECT[type]){
-          socDeliverNotif(soc, to, type, actor, postId, text, score);
+          if(local) socDeliverNotif(soc, to, type, actor, postId, text, score);
           if(typeof cloudPushNotif === "function") cloudPushNotif(to, type, actor, postId, text);
           return;
         }
         var gate = socAlgoGate(soc, to);
         if(gate !== "ok"){
-          if(!soc.pending[to]) soc.pending[to] = [];
-          var dup = soc.pending[to].some(function(p){ return p.type === type && p.actor === actor && (p.post || null) === (postId || null); });
-          if(!dup) soc.pending[to].push({ type:type, actor:actor, post:postId || null, text:text || "", ts:Date.now(), score:score });
+          if(local){
+            if(!soc.pending[to]) soc.pending[to] = [];
+            var dup = soc.pending[to].some(function(p){ return p.type === type && p.actor === actor && (p.post || null) === (postId || null); });
+            if(!dup) soc.pending[to].push({ type:type, actor:actor, post:postId || null, text:text || "", ts:Date.now(), score:score });
+          }
           return;
         }
-        socAlgoConsume(soc, to);
-        socDeliverNotif(soc, to, type, actor, postId, text, score);
+        if(local) socAlgoConsume(soc, to);
+        if(local) socDeliverNotif(soc, to, type, actor, postId, text, score);
         /* a notificação também nasce na nuvem, para chegar no
            aparelho da outra pessoa, onde a agregação dela acontece */
         if(typeof cloudPushNotif === "function") cloudPushNotif(to, type, actor, postId, text);
@@ -16635,7 +16774,71 @@
       }
       function socUnreadNotifCount(soc, email){
         if(!email) return 0;
-        return (soc.notifs[email] || []).filter(function(n){ return !n.read; }).length;
+        email = normEmail(email);
+        /* SÓ CONTA O QUE É DO DONO (build .69): a lista guardada na
+           chave do próprio e-mail, só entradas não lidas, e nunca
+           uma entrada que a própria pessoa gerou para outra (ator
+           igual ao dono só vale no aviso do próprio marco, topdia) */
+        return (soc.notifs[email] || []).filter(function(n){
+          if(!n || n.read) return false;
+          if(n.actor && normEmail(n.actor) === email && n.type !== "topdia") return false;
+          return true;
+        }).length;
+      }
+      /* ---------- DONO ÚNICO DAS NOTIFICAÇÕES (build .69) ----------
+         Toda notificação tem UM dono: o destinatário. A loja local
+         deste aparelho guarda SOMENTE as notificações do usuário
+         logado; aviso gerado para outra pessoa viaja pela nuvem
+         (social_notifications) e mora no aparelho DELA. A limpeza
+         abaixo roda ao abrir o app, a cada login, a cada puxada da
+         nuvem e a cada recálculo do total: some da loja qualquer
+         chave que não seja o e-mail do logado (notificações e fila
+         de espera), e da lista do próprio dono sai qualquer entrada
+         que ele mesmo tenha gerado para outro. */
+      function socSessionEmail(){
+        try {
+          var u = (typeof currentUser === "function") ? currentUser() : null;
+          if(u && u.email) return normEmail(u.email);
+        } catch(e){}
+        try { return normEmail(localStorage.getItem(LS_SESSION)); } catch(e){ return ""; }
+      }
+      function socPurgeForeignNotifs(soc, meEmail){
+        if(!soc || !meEmail) return false;
+        meEmail = normEmail(meEmail);
+        if(!meEmail) return false;
+        var changed = false;
+        [soc.notifs, soc.pending].forEach(function(store){
+          if(!store) return;
+          Object.keys(store).forEach(function(k){
+            if(normEmail(k) !== meEmail){ delete store[k]; changed = true; }
+          });
+        });
+        var mine = soc.notifs[meEmail];
+        if(Array.isArray(mine)){
+          var kept = mine.filter(function(n){
+            if(!n) return false;
+            if(n.actor && normEmail(n.actor) === meEmail && n.type !== "topdia") return false;
+            return true;
+          });
+          if(kept.length !== mine.length){ soc.notifs[meEmail] = kept; changed = true; }
+        }
+        return changed;
+      }
+      /* marca como lidas, na lista local do dono, as notificações
+         que casam com o filtro; registra os ids de nuvem em
+         readCids para a leitura nunca voltar atrás numa puxada */
+      function socMarkMineRead(soc, meEmail, match){
+        if(!soc || !meEmail) return false;
+        meEmail = normEmail(meEmail);
+        if(!soc.readCids) soc.readCids = {};
+        var changed = false;
+        (soc.notifs[meEmail] || []).forEach(function(n){
+          if(!n || n.read) return;
+          if(match && !match(n)) return;
+          n.read = true; changed = true;
+          if(n.cid && !soc.readCids[n.cid]) soc.readCids[n.cid] = 1;
+        });
+        return changed;
       }
       function socSupportCount(post){
         var n = 0;
@@ -16820,6 +17023,12 @@
         if(!soc.follows[me]) soc.follows[me] = [];
         if(soc.follows[me].indexOf(requester) < 0) soc.follows[me].push(requester);
         socNotify(soc, requester, "aceite", me, null, "");
+        /* responder ao convite LÊ a notificação dele (build .69):
+           a "solicitacao" daquela pessoa sai das não lidas na hora,
+           no aparelho e na nuvem, tenha a resposta vindo da central
+           de notificações ou da área de convites do perfil */
+        socMarkMineRead(soc, me, function(n){ return n.type === "solicitacao" && n.actor === requester; });
+        if(typeof cloudMarkMyNotifsReadWhere === "function") cloudMarkMyNotifsReadWhere(function(d){ return d.type === "solicitacao" && normEmail(d.actorEmail) === requester; });
         if(typeof cloudPushRequest === "function") cloudPushRequest(requester, me, "accepted");
         if(typeof cloudPushFollowPair === "function"){
           cloudPushFollowPair(requester, me);
@@ -16833,6 +17042,10 @@
         if(ix < 0) return false;
         list.splice(ix, 1);
         soc.requests[me] = list;
+        /* recusar também LÊ a notificação do convite (build .69),
+           no aparelho e na nuvem, como no aceite */
+        socMarkMineRead(soc, me, function(n){ return n.type === "solicitacao" && n.actor === requester; });
+        if(typeof cloudMarkMyNotifsReadWhere === "function") cloudMarkMyNotifsReadWhere(function(d){ return d.type === "solicitacao" && normEmail(d.actorEmail) === requester; });
         /* recusar encerra em silêncio: nenhum aviso para quem pediu */
         if(typeof cloudPushRequest === "function") cloudPushRequest(requester, me, "declined");
         return true;
@@ -17511,13 +17724,15 @@
       function socGoNotifs(){
         renderSocNotifs();
         socShowView("notif", "Notificações");
-        /* abrir a central marca tudo como lido e zera a parte da
-           rede no contador único do Assistente e do ícone do aparelho */
+        /* abrir a central marca TUDO como lido e zera a parte da
+           rede no contador único do Assistente e do ícone do
+           aparelho: no aparelho E na nuvem (build .69), com os ids
+           registrados em readCids para nenhuma puxada ressuscitar
+           notificação já lida */
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
-        var changed = false;
-        (soc.notifs[me.email] || []).forEach(function(n){ if(!n.read){ n.read = true; changed = true; } });
-        if(changed) saveSocial(soc);
+        if(socMarkMineRead(soc, me.email, null)) saveSocial(soc);
+        if(typeof cloudMarkMyNotifsReadWhere === "function") cloudMarkMyNotifsReadWhere(null);
         updateChatBadge();
         syncSocNotifBtn();
       }
