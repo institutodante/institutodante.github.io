@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.75" />
+    <meta name="dante-build" content="20261222.76" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3444,8 +3444,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc1In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc1In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc2In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc2In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3561,6 +3561,16 @@
           var main = score(u) > score(base) ? u : base;
           var other = main === u ? base : u;
           if(!main.passHash && other.passHash) main.passHash = other.passHash;
+          /* SOM (build .76): a fusão de contas duplicadas NÃO apaga a
+             escolha do som. Desligamento explícito gravado em qualquer
+             cópia da conta manda na conta inteira (a pessoa escolheu o
+             silêncio e ele continua respeitado); sem desligamento, um
+             ligado explícito de qualquer cópia preenche a ausência da
+             principal; e quando NENHUMA cópia tem preferência gravada,
+             o campo segue AUSENTE (nunca mexeu = som ligado pelo
+             padrão), sem a fusão inventar um valor. */
+          if(other.soundOn === false) main.soundOn = false;
+          else if(typeof main.soundOn !== "boolean" && typeof other.soundOn === "boolean") main.soundOn = other.soundOn;
           if(other.provider === "google" && !main.passHash) main.provider = "google";
           if(!main.name && other.name) main.name = other.name;
           if(other.createdAt && (!main.createdAt || other.createdAt < main.createdAt)) main.createdAt = other.createdAt;
@@ -3854,6 +3864,12 @@
             chatBall: (remote && remote.chatBall && typeof remote.chatBall === "object") ? remote.chatBall : null,
             chatWp: (remote && typeof remote.chatWp === "string" && remote.chatWp) ? remote.chatWp : "estacao",
             calMin: !!(remote && remote.calMin),
+            /* SOM (build .76): a conta nova neste aparelho herda a
+               preferência SOMENTE se a nuvem guarda uma escolha de
+               verdade (booleano gravado pelo botão de som); sem
+               escolha gravada, o campo nasce AUSENTE (o undefined
+               some na gravação) e vale o padrão: som LIGADO */
+            soundOn: (remote && typeof remote.soundOn === "boolean") ? remote.soundOn : undefined,
             bibleUsed: (remote && Array.isArray(remote.bibleUsed)) ? remote.bibleUsed.slice() : [],
             commits: (function(){
               /* conta nova neste aparelho: selo que a nuvem traz já
@@ -3957,6 +3973,12 @@
           if(!local.chatBall && remote && remote.chatBall && typeof remote.chatBall === "object") local.chatBall = remote.chatBall;
           if(!local.chatWp && remote && typeof remote.chatWp === "string" && remote.chatWp) local.chatWp = remote.chatWp;
           if(typeof local.calMin !== "boolean" && remote && typeof remote.calMin === "boolean") local.calMin = remote.calMin;
+          /* SOM (build .76): a escolha gravada NESTE aparelho nunca é
+             sobrescrita pela nuvem; a nuvem só preenche a AUSÊNCIA
+             (nunca mexeu aqui) com a escolha que a conta gravou em
+             outro aparelho. Sem escolha em nenhum dos lados, o campo
+             segue ausente e o padrão manda: som ligado. */
+          if(typeof local.soundOn !== "boolean" && remote && typeof remote.soundOn === "boolean") local.soundOn = remote.soundOn;
           /* VERSÍCULOS JÁ ENVIADOS: a fusão é por UNIÃO. Versículo marcado
              como usado em qualquer aparelho (ou na nuvem) conta como usado
              em todo lugar: ele nunca se repete para esta conta. */
@@ -4129,6 +4151,14 @@
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
+        /* SOM (build .76): a preferência só viaja para a nuvem quando
+           foi gravada de verdade pelo botão de som. Conta que nunca
+           mexeu NÃO ganha valor no envio (nada de fabricar um false a
+           partir da ausência): a ausência segue valendo "nunca
+           mexeu" (som ligado) em todo aparelho, e uma escolha já
+           gravada na nuvem nunca é apagada por um aparelho que ainda
+           não tem a sua. */
+        if(typeof u.soundOn === "boolean") data.soundOn = u.soundOn;
         cloud.db.collection("users").doc(cloud.uid).set(data, { merge:true }).then(function(){
           /* REMOÇÃO AUTORITATIVA NO SERVIDOR (build .63): o set com
              merge não apaga campo que sumiu do objeto, então cada
@@ -14606,7 +14636,23 @@
          não dispara mais nada.
          O estado fica salvo na conta do usuário e o ícone mostra o
          estado: alto falante com ondas ligado, alto falante cortado
-         silencioso. A vibração curta ao tocar continua como sempre foi. */
+         silencioso. A vibração curta ao tocar continua como sempre foi.
+         PADRÃO DO SOM (build .76, ordem do dono de 2026-12-22): o bip
+         Som 3 é o toque PADRÃO do DANTE em todos os aparelhos, e a
+         preferência tem TRÊS estados, não dois: (a) NUNCA MEXEU:
+         nenhuma preferência gravada (campo ausente, nulo ou qualquer
+         valor que não seja booleano de verdade, inclusive herdado do
+         padrão antigo) vale som LIGADO, então instalação nova e conta
+         nova já nascem bipando sem configurar nada, e o ícone do
+         botão mostra LIGADO; (b) LIGOU no botão: gravado true, ligado;
+         (c) DESLIGOU no botão dentro do app: gravado false, desligado
+         para sempre, até a pessoa religar no botão. A preferência só
+         é GRAVADA pelo toque no botão de som (o único caminho que
+         escreve u.soundOn é o ouvinte desse botão): abrir o app,
+         receber notificação ou qualquer outro caminho NUNCA grava um
+         valor que depois possa ser confundido com escolha da pessoa.
+         É esta mesma leitura que governa o bip das notificações
+         (notifSoundOff consulta soundOn). */
       function soundOn(){
         var u = currentUser();
         if(u && typeof u.soundOn === "boolean") return u.soundOn;
