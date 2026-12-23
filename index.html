@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.76" />
+    <meta name="dante-build" content="20261222.78" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1536,9 +1536,18 @@
       .soc-away .aw-b b{font-family:var(--disp);font-weight:800;}
       .soc-feed-card{
         border:2px solid var(--gold);border-radius:14px;background:rgba(29,24,7,.35);
-        padding:12px 14px;margin:12px 14px 0;
+        padding:12px 14px;margin:12px 14px 0;position:relative;touch-action:pan-y;
+        transition:transform .3s ease,opacity .3s ease,height .34s ease,margin .34s ease,padding .34s ease;
       }
-      .soc-feed-card .fc-t{font-family:var(--disp);font-weight:900;font-size:12px;letter-spacing:.06em;color:var(--gold-l);display:flex;align-items:center;gap:7px;}
+      .soc-feed-card.fc-swiping{transition:none;}
+      .soc-feed-card .fc-x{
+        position:absolute;top:2px;right:2px;width:34px;height:34px;padding:0;z-index:2;
+        background:transparent;border:none;border-radius:50%;cursor:pointer;
+        color:var(--gold-l);font-size:15px;line-height:1;opacity:.55;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .soc-feed-card .fc-x:active{opacity:1;}
+      .soc-feed-card .fc-t{font-family:var(--disp);font-weight:900;font-size:12px;letter-spacing:.06em;color:var(--gold-l);display:flex;align-items:center;gap:7px;padding-right:30px;}
       .soc-feed-card .fc-t svg{width:16px;height:16px;flex:0 0 auto;}
       .soc-feed-card .fc-b{font-size:14px;line-height:1.55;color:var(--ink);margin-top:5px;}
       .soc-feed-card .fc-b b{font-family:var(--disp);font-weight:800;}
@@ -3444,8 +3453,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc2In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc2In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi43OCJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi43OCJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -3643,6 +3652,23 @@
                memórias: tema conversado em qualquer cópia da conta
                vale como conversado na conta inteira */
             main.convState = (typeof convFuse === "function") ? convFuse(main.convState, other.convState) : (main.convState || other.convState);
+          }
+          if(other.surprise && typeof other.surprise === "object"){
+            /* SURPRESAS DO ASSISTENTE (build .77): o estado das
+               surpresas (próximo horário sorteado, último tipo
+               entregue e surpresa pendente já sorteada) se funde
+               como os demais campos da conta */
+            main.surprise = (typeof surpriseFuse === "function") ? surpriseFuse(main.surprise, other.surprise) : (main.surprise || other.surprise);
+          }
+          if(Array.isArray(other.feedGone)){
+            /* CARTÕES DO PAINEL DISPENSADOS (build .78): a fusão é
+               por UNIÃO, como os versículos. Cartão dispensado em
+               qualquer cópia da conta fica dispensado na conta
+               inteira: a dispensa nunca se desfaz na sincronização */
+            var fgSetU = {};
+            (main.feedGone || []).forEach(function(id){ if(typeof id === "string" && id) fgSetU[id] = 1; });
+            other.feedGone.forEach(function(id){ if(typeof id === "string" && id) fgSetU[id] = 1; });
+            main.feedGone = Object.keys(fgSetU);
           }
           byEmail[em] = main;
         });
@@ -3889,6 +3915,8 @@
             mem: (remote && remote.mem && typeof remote.mem === "object") ? remote.mem : null,
             intel: (remote && remote.intel && typeof remote.intel === "object") ? remote.intel : null,
             convState: (remote && remote.convState && typeof remote.convState === "object") ? remote.convState : null,
+            surprise: (remote && remote.surprise && typeof remote.surprise === "object") ? remote.surprise : null,
+            feedGone: (remote && Array.isArray(remote.feedGone)) ? remote.feedGone.slice() : [],
             /* PLANO (build .71): quem grava os campos do plano no
                documento da conta é o SERVIDOR (Stripe); o app só lê
                e guarda a cópia local para o portão de acesso */
@@ -4047,6 +4075,24 @@
           if(remote && remote.convState && typeof remote.convState === "object"){
             local.convState = (typeof convFuse === "function") ? convFuse(local.convState, remote.convState) : (local.convState || remote.convState);
           }
+          /* SURPRESAS DO ASSISTENTE (build .77): o estado das
+             surpresas se funde entre nuvem e aparelho sem perder a
+             surpresa pendente já sorteada nem adiantar o próximo
+             horário sorteado */
+          if(remote && remote.surprise && typeof remote.surprise === "object"){
+            local.surprise = (typeof surpriseFuse === "function") ? surpriseFuse(local.surprise, remote.surprise) : (local.surprise || remote.surprise);
+          }
+          /* CARTÕES DO PAINEL DISPENSADOS (build .78): a fusão é por
+             UNIÃO, como commits e chatMem. Dispensa gravada na nuvem
+             nunca é desfeita pela cópia deste aparelho, e dispensa
+             feita neste aparelho entra na união e sobe para a nuvem
+             no próximo envio: dispensou, sumiu para a conta inteira */
+          if(remote && Array.isArray(remote.feedGone)){
+            var fgSetM = {};
+            (local.feedGone || []).forEach(function(id){ if(typeof id === "string" && id) fgSetM[id] = 1; });
+            remote.feedGone.forEach(function(id){ if(typeof id === "string" && id) fgSetM[id] = 1; });
+            local.feedGone = Object.keys(fgSetM);
+          }
         }
         /* build .55: o que veio da nuvem pode trazer bibleUsed antigo
            por índice; normaliza para referências antes de salvar */
@@ -4148,6 +4194,8 @@
           mem: (u.mem && typeof u.mem === "object") ? u.mem : null,
           intel: (u.intel && typeof u.intel === "object") ? u.intel : null,
           convState: (u.convState && typeof u.convState === "object") ? u.convState : null,
+          surprise: (u.surprise && typeof u.surprise === "object") ? u.surprise : null,
+          feedGone: Array.isArray(u.feedGone) ? u.feedGone.slice() : [],
           algo: algoSnap,
           summary: cloudSummaryOf(u), updatedAt: Date.now()
         };
@@ -7907,6 +7955,15 @@
             tag.textContent = "AVISO DO DANTE";
             b.appendChild(tag);
           }
+          if(m.r === "a" && typeof m.k === "string" && m.k.indexOf("surp_") === 0){
+            /* SURPRESA DO ASSISTENTE (build .77): marca própria de
+               tipo na bolha, para a pessoa reconhecer a surpresa e
+               para contagem e deduplicação do sistema */
+            var stag = document.createElement("span");
+            stag.className = "b-tag";
+            stag.textContent = m.k === "surp_versiculo" ? "PALAVRA PARA VOCÊ" : m.k === "surp_foco" ? "FOCO" : "SUA JORNADA";
+            b.appendChild(stag);
+          }
           var span = document.createElement("span");
           span.textContent = m.t;
           var tm = document.createElement("span");
@@ -10917,7 +10974,7 @@
                   : "Balanço da noite: dia limpo, " + (lg.resisted || 0) + (lg.resisted === 1 ? " vontade vencida" : " vontades vencidas") + " e o pulmão em " + c.j.health + "%. Você já soma " + fmtMoney(c.saved) + " economizados. Dorme como não fumante: amanhã a gente repete a escolha.")
                 : "A noite chegou e o registro de hoje ainda está em aberto. Toca no microfone da barra de baixo e me conta o dia em uma frase: quantos fumou e quantos resistiu. Dia registrado é dia que conta na sua evolução.") };
         }
-        if(!due) { updateChatBadge(); return; }
+        if(!due) { updateChatBadge(); try { runSurpriseCheck(); } catch(e){} return; }
         var d = due;
         if(d.kind === "morning"){
           var rlM = (typeof memRecallLine === "function") ? memRecallLine(user) : "";
@@ -10935,6 +10992,7 @@
           }
         });
         pushAssistant(d.text, d.kind);
+        try { runSurpriseCheck(); } catch(e){}
       }
       function initChat(){
         var user = currentUser(); if(!user) return;
@@ -10952,6 +11010,454 @@
         proactiveTimer = setInterval(runProactiveChecks, 60000);
         if(chatUnreadCount(user) > 0) showChatToast();
       }
+      /* ================= SURPRESAS DO ASSISTENTE DANTE (build .77) =================
+         Ordem do dono (2026-12-23): nasce o SISTEMA DE NOTIFICAÇÕES
+         SURPRESA DO ASSISTENTE. Ao longo do dia, sem a pessoa pedir,
+         o DANTE envia surpresas em TRÊS TIPOS sorteados, todos
+         conforme o histórico real de cada conta:
+         (a) VERSÍCULO curto conforme o momento da pessoa (só na
+         trilha do cigarro);
+         (b) FOCO: palavras do próprio DANTE lembrando a decisão da
+         pessoa, o porquê dela, o Selo do Dia e a próxima janela
+         crítica;
+         (c) JORNADA: os dados reais da pessoa (dias limpos, dinheiro
+         economizado, estimativa do pulmão ou da glicose, unidades
+         evitadas), nunca números inventados.
+
+         REGRAS DO SISTEMA:
+         1) INTERVALO ALEATÓRIO: depois de cada entrega, o próximo
+         intervalo é sorteado entre 30 e 180 minutos, novo a cada vez,
+         sem grade e sem teto diário imposto: o próprio sorteio regula
+         a frequência. O próximo horário mora em u.surprise.nextAt, no
+         objeto da conta (aparelho e documento users/{uid} na nuvem,
+         com fusão própria em surpriseFuse, como os demais campos).
+         2) ROTAÇÃO SEM PADRÃO: o tipo é sorteado a cada surpresa e o
+         MESMO tipo nunca sai duas vezes seguidas para a mesma pessoa
+         (u.surprise.lastType fica fora do sorteio seguinte).
+         3) VERSÍCULO CONFORME O HISTÓRICO: o tema nasce dos dados
+         reais (fissura ou resistência recentes e eventos de vontade
+         aprendidos pedem força e socorro; sequência limpa de 7 dias
+         ou mais pede gratidão e perseverança; dia comum pede ânimo e
+         presença de Deus). Tom de encorajamento e conforto, NUNCA o
+         tom da exortação firme pós cigarro, que continua separada,
+         fora do Gemini e intocada.
+         4) NUNCA REPETE para a mesma pessoa: o versículo sai do MESMO
+         registro vitalício bibleUsed, rastreado por REFERÊNCIA no
+         banco Almeida 1911 em camadas (o mesmo da exortação):
+         versículo de surpresa bloqueia a exortação da mesma conta e
+         vice versa; esgotadas as camadas, a mensagem sai sem
+         versículo, nunca com um repetido. Foco e jornada usam a
+         MESMA memória de formulações do chat (u.chatMem, via pickNR
+         e composeNR, sincronizada por união e nunca truncada), e
+         modelos que exigem um dado que a pessoa não tem são
+         descartados antes do sorteio.
+         5) TOM: surpresa agradável, de presença, sem cobrança, sem
+         culpa, sem hífens como pontuação e sem emojis.
+         6) ENTREGA como notificação de verdade: a surpresa entra por
+         pushAssistant, o mesmo caminho de toda mensagem do DANTE, e
+         por isso soma no contador unificado de não lidas (fonte
+         única derivada das mensagens), no selo do Assistente, na
+         bolha flutuante e no selo do ícone, e dispara o bip Som 3
+         pela regra vigente (só o desligamento explícito dentro do
+         app silencia; nunca mexeu vale ligado; sem bloqueio de
+         horário no som). No chat, a mensagem nasce com marca própria
+         de tipo (k = surp_versiculo, surp_foco ou surp_jornada),
+         que serve à contagem e à deduplicação: a transição de estado
+         (lastId, lastType, pending limpo e próximo horário sorteado)
+         é gravada ANTES da publicação, então a mesma surpresa
+         agendada nunca é entregue duas vezes. No tipo versículo, o
+         versículo vai em destaque com a referência, dentro de uma
+         moldura curta sorteada sem repetição pela mesma memória de
+         formulações (chave surp_frame).
+         7) SEPARAÇÃO: exortação pós cigarro e antecipatórias seguem
+         exatamente como estão. Se qualquer mensagem proativa
+         (antecipatória, demais proativas do dia ou outra surpresa)
+         saiu há menos de 20 minutos, a surpresa é ADIADA para o fim
+         dessa janela, SEM perder o conteúdo já sorteado: ele fica
+         guardado em u.surprise.pending e é entregue no adiamento.
+         8) HORÁRIO DE GERAÇÃO: vale a regra de sempre das proativas
+         (sem geração nas horas de silêncio, das 22h às 08h, via
+         socIsQuietHour): sorteio que cairia nesse período é entregue
+         na manhã seguinte a partir das 08:00. O SOM da entrega segue
+         a regra do bip, sem bloqueio de horário.
+         9) TRILHA DO AÇÚCAR: recebe FOCO e JORNADA (doses evitadas,
+         dias limpos, dinheiro, estabilidade da glicose; sem culpa),
+         mas NUNCA o tipo versículo: ele simplesmente não entra no
+         sorteio de tipos do açúcar, e a regra de não repetir o mesmo
+         tipo seguido continua valendo entre foco e jornada.
+         10) LIMITE DE PLATAFORMA, implementado exatamente assim: com
+         o app aberto ou vivo em segundo plano, o temporizador por
+         usuário dispara a surpresa na hora sorteada (a verificação
+         periódica de runProactiveChecks, a cada minuto enquanto o
+         app vive, chama runSurpriseCheck no mesmo espírito das
+         verificações proativas que já existem). Com o app
+         TOTALMENTE FECHADO por muito tempo, o app não roda
+         temporizador: ao reabrir, ele confere se havia surpresa
+         vencida e a entrega na abertura (initChat chama
+         runProactiveChecks, que chama runSurpriseCheck). NÃO há
+         push agendado pelo servidor nesta rodada: o Worker não tem
+         agendador nem o banco de versículos no servidor. */
+      function ensureSurprise(u){
+        if(!u) return null;
+        if(!u.surprise || typeof u.surprise !== "object") u.surprise = { nextAt: 0, lastType: "", lastId: 0, pending: null };
+        var s = u.surprise;
+        if(typeof s.nextAt !== "number" || !(s.nextAt >= 0)) s.nextAt = 0;
+        if(typeof s.lastType !== "string") s.lastType = "";
+        if(typeof s.lastId !== "number") s.lastId = 0;
+        if(s.pending !== null && (typeof s.pending !== "object" || typeof s.pending.text !== "string" || typeof s.pending.type !== "string")) s.pending = null;
+        return s;
+      }
+      /* fusão do estado das surpresas entre cópias da mesma conta
+         (aparelho x nuvem, conta duplicada x principal): a surpresa
+         pendente já sorteada nunca se perde, o último tipo entregue
+         vale o da entrega mais recente e o próximo horário é o
+         vencimento mais próximo entre os lados */
+      function surpriseFuse(a, b){
+        var x = (a && typeof a === "object") ? a : null;
+        var y = (b && typeof b === "object") ? b : null;
+        if(!x && !y) return null;
+        if(!x) return JSON.parse(JSON.stringify(y));
+        if(!y) return JSON.parse(JSON.stringify(x));
+        var out = { nextAt: 0, lastType: "", lastId: 0, pending: null };
+        out.lastId = Math.max(x.lastId || 0, y.lastId || 0);
+        var newer = (y.lastId || 0) > (x.lastId || 0) ? y : x;
+        out.lastType = newer.lastType || "";
+        var px = (x.pending && typeof x.pending === "object") ? x.pending : null;
+        var py = (y.pending && typeof y.pending === "object") ? y.pending : null;
+        out.pending = (px && py) ? (((py.id || 0) > (px.id || 0)) ? py : px) : (px || py || null);
+        var nx = x.nextAt || 0, ny = y.nextAt || 0;
+        out.nextAt = (nx && ny) ? Math.min(nx, ny) : (nx || ny || 0);
+        return out;
+      }
+      /* o sorteio do intervalo: inteiro entre 30 e 180 minutos,
+         novo a cada chamada, sem grade e sem valor fixo */
+      function surpriseRandIntervalMin(){
+        return 30 + Math.floor(Math.random() * 151);
+      }
+      /* empurra um instante que caiu nas horas de silêncio
+         (22h às 08h) para a manhã seguinte a partir das 08:00, com
+         minutos sorteados para não virar grade das 08:00 em ponto */
+      function surpriseAdjustOutOfQuiet(ts){
+        var d = new Date(ts);
+        var h = d.getHours();
+        if(h >= 22){ d.setDate(d.getDate() + 1); d.setHours(8, Math.floor(Math.random() * 46), 0, 0); }
+        else if(h < 8){ d.setHours(8, Math.floor(Math.random() * 46), 0, 0); }
+        return d.getTime();
+      }
+      function surpriseScheduleNext(fromTs){
+        return surpriseAdjustOutOfQuiet(fromTs + surpriseRandIntervalMin() * 60000);
+      }
+      /* o tipo da próxima surpresa: sorteio puro entre os tipos da
+         trilha, com o último tipo entregue fora do sorteio. Na
+         trilha do açúcar o versículo nem entra no sorteio. */
+      function surprisePickType(u){
+        var st = ensureSurprise(u); if(!st) return "foco";
+        var pool = isSugarUser(u) ? ["foco", "jornada"] : ["versiculo", "foco", "jornada"];
+        var opts = pool.filter(function(t){ return t !== st.lastType; });
+        if(!opts.length) opts = pool.slice();
+        return opts[Math.floor(Math.random() * opts.length)];
+      }
+      /* o momento da pessoa, lido só dos dados reais da conta:
+         registros dos últimos 3 dias, eventos de vontade aprendidos,
+         sequência limpa, selo de hoje e próxima janela crítica */
+      function surpriseMomentOf(user){
+        var c = chatContext(user);
+        var logs = user.logs || {};
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var recentSmoke = false, recentResist = false;
+        Object.keys(logs).forEach(function(k){
+          var dd = dayDiff(new Date(k + "T00:00:00"), today);
+          if(dd >= 0 && dd <= 2){
+            if((logs[k].smoked || 0) > 0) recentSmoke = true;
+            if((logs[k].resisted || 0) > 0) recentResist = true;
+          }
+        });
+        var recentCrave = false;
+        try {
+          var it = (user.intel && typeof user.intel === "object") ? user.intel : null;
+          ((it && it.ev) || []).forEach(function(e){ if(e && e.k === "c" && Date.now() - (e.ts || 0) <= 3 * 86400000) recentCrave = true; });
+        } catch(e){}
+        var moment = "comum";
+        if(recentSmoke || recentResist || recentCrave) moment = "luta";
+        else if(c.daysClean >= 7) moment = "marco";
+        var nextWin = null;
+        try {
+          var wins = intelWindowsOf(user);
+          var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+          wins.forEach(function(w){ if(w > nowMin && (nextWin === null || w < nextWin)) nextWin = w; });
+        } catch(e){}
+        var perDay = user.damage ? user.damage.unitsPerDay : c.unitsDay;
+        return {
+          c: c, moment: moment, recentSmoke: recentSmoke, recentResist: recentResist, recentCrave: recentCrave,
+          sealedToday: !!(user.commits && user.commits[todayKey()]),
+          nextWin: nextWin, level: c.level || "",
+          avoided: Math.max(0, Math.round(c.daysClean * perDay))
+        };
+      }
+      /* temas do versículo surpresa, lidos do texto real dos
+         versículos do banco em camadas (Almeida 1911) */
+      var SURP_VERSE_THEMES = {
+        luta: /socorro|refúgio|refugio|fortaleza|não temas|nao temas|esforça|esforca|bom ânimo|bom animo|fortalec|amparo|sustém|sustem|sustenta|pelejará|pelejar|não te deixará|nao te deixara|desampar|livramento|escudo|rocha|minha força|minha forca/i,
+        marco: /louv|alegria|persever|espera no Senhor|espera, pois|bem-aventurado|bem aventurado|ação de graças|acao de gracas|bendito|cântico|cantico|vitória|vitoria|vencer|coroa|galardão|galardao|gozo/i,
+        comum: /perto está|perto esta|contigo|paz|consol|misericórdia|misericordia|bondade|guarda o|guarda a|amor|não te espantes|nao te espantes|descans|olhos do Senhor|presente na|bem presente/i
+      };
+      /* versículo CURTO da surpresa, do MESMO registro vitalício da
+         exortação (bibleUsed por referência): marca a referência no
+         mesmo instante, então a surpresa bloqueia a exortação e a
+         exortação bloqueia a surpresa. Chamar dentro de updateUser.
+         Devolve null quando as camadas conhecidas se esgotaram para
+         esta conta (aí a mensagem sai sem versículo, nunca com um
+         repetido). */
+      function surprisePickVerse(u, theme){
+        if(typeof BIBLE_VERSES === "undefined") return null;
+        ensureBible(u);
+        var usedSet = {};
+        u.bibleUsed.forEach(function(r){ usedSet[r] = 1; });
+        var banks = [BIBLE_VERSES];
+        if(typeof BIBLE_VERSES_2 !== "undefined") banks.push(BIBLE_VERSES_2);
+        if(typeof bibleL3 !== "undefined" && bibleL3) banks.push(bibleL3);
+        function poolFrom(bk, rx){
+          var out = [];
+          (bk || []).forEach(function(v){
+            if(!v || usedSet[v[0]]) return;
+            if(String(v[1] || "").length > 220) return;
+            if(rx && !rx.test(String(v[1] || ""))) return;
+            out.push(v);
+          });
+          return out;
+        }
+        function pool(rx){
+          var out = [];
+          banks.forEach(function(bk){ out = out.concat(poolFrom(bk, rx)); });
+          return out;
+        }
+        var v = null;
+        var themeRx = SURP_VERSE_THEMES[theme] || SURP_VERSE_THEMES.comum;
+        /* o tema é procurado camada por camada, na ordem do banco:
+           a camada 1, curada, vem primeiro; a expansão e a reserva
+           só entram quando o tema se esgota na camada anterior para
+           esta conta */
+        for(var bi = 0; bi < banks.length && !v; bi++){
+          var themedB = poolFrom(banks[bi], themeRx);
+          if(themedB.length) v = themedB[Math.floor(Math.random() * themedB.length)];
+        }
+        if(!v){
+          var anyPool = pool(null);
+          if(anyPool.length) v = anyPool[Math.floor(Math.random() * anyPool.length)];
+        }
+        if(!v) return null;
+        u.bibleUsed.push(v[0]);
+        return v;
+      }
+      var SURP_FRAMES = [
+        "Uma palavra para alegrar o seu caminho{N}:",
+        "Passei para te deixar um presente pequeno e forte:",
+        "Guarda esta palavra no bolso do dia{N}:",
+        "Isto é para você, no ponto exato da sua jornada:",
+        "Uma luz curta para o seu dia{N}:",
+        "De presente, uma palavra que combina com o seu momento:",
+        "Escuta o que eu separei para você hoje{N}:",
+        "Um versículo curto, escolhido pensando em você:"
+      ];
+      /* monta o conteúdo da próxima surpresa desta conta. O tipo é
+         sorteado aqui (nunca o último entregue), e tudo que é
+         consumido (versículo, moldura e formulações) é marcado como
+         usado no mesmo instante, nas memórias de sempre. Devolve
+         {type, text} ou {defer:true} quando só falta carregar a
+         camada 3 da Bíblia para decidir o versículo. */
+      function surpriseBuildContent(user){
+        var sugar = isSugarUser(user);
+        var mo = surpriseMomentOf(user);
+        var c = mo.c;
+        var type = surprisePickType(user);
+        var nome = c.name ? ", " + c.name : "";
+        if(type === "versiculo"){
+          var verse = null;
+          updateUser(function(u){ verse = surprisePickVerse(u, mo.moment); });
+          if(!verse){
+            if(typeof bibleL3 === "undefined" || !bibleL3){
+              try { bibleLoadL3(); } catch(e){}
+              return { defer: true };
+            }
+            /* camadas esgotadas para esta conta: sai sem versículo,
+               nunca com um repetido (regra de sempre) */
+            var frOnly = pickNR(user, "surp_frame", SURP_FRAMES.map(function(f){ return fillTpl(f, { N: nome }); }));
+            return { type: type, text: frOnly.replace(/:$/, ".") + " Estou aqui com você, e a minha presença também sustenta o seu dia." };
+          }
+          var frame = pickNR(user, "surp_frame", SURP_FRAMES.map(function(f){ return fillTpl(f, { N: nome }); }));
+          return { type: type, text: frame + "\n\u201C" + verse[1] + "\u201D (" + verse[0] + ")" };
+        }
+        if(type === "foco"){
+          var diaTxtF = danteDiaTxt(c, sugar);
+          var opensF = sugar ? [
+            "Passei por aqui só para ficar um instante com você" + nome + ".",
+            "Antes que o dia corra, uma palavra minha para você" + nome + ".",
+            "Estou por perto" + nome + ", como sempre. Escuta isto.",
+            "Um lembrete de quem caminha com você" + nome + ".",
+            "Não é aviso nem cobrança. É presença, e uma lembrança boa."
+          ] : [
+            "Passei por aqui só para ficar um instante com você" + nome + ".",
+            "Antes que o dia corra, uma palavra minha para você" + nome + ".",
+            "Estou por perto" + nome + ", como sempre. Escuta isto.",
+            "Um lembrete de quem caminha com você" + nome + ".",
+            "Não é aviso nem cobrança. É presença, e uma lembrança boa."
+          ];
+          var devsF = sugar ? [
+            "Você tomou uma decisão de verdade: viver sem açúcar. Ela não depende da vontade do momento, ela sustenta o momento.",
+            "Lembra do seu porquê. Foi por ele que você começou, e é ele que te carrega nos dias comuns também.",
+            "A sua decisão já está tomada. Hoje é só viver um dia dentro dela, sem renegociar com a vontade de doce.",
+            "Quem você está se tornando vale mais do que qualquer alívio de minutos. Segue sendo essa pessoa.",
+            "Você está em " + diaTxtF + " porque decidiu, não por sorte. Decisão assim se honra um dia de cada vez."
+          ] : [
+            "Você tomou uma decisão de verdade: viver como não fumante. Ela não depende da vontade do momento, ela sustenta o momento.",
+            "Lembra do seu porquê. Foi por ele que você começou, e é ele que te carrega nos dias comuns também.",
+            "A sua decisão já está tomada. Hoje é só viver um dia dentro dela, sem renegociar com a vontade.",
+            "Quem você está se tornando vale mais do que qualquer alívio de minutos. Segue sendo essa pessoa.",
+            "Você está em " + diaTxtF + " porque decidiu, não por sorte. Decisão assim se honra um dia de cada vez."
+          ];
+          if(mo.sealedToday) devsF.push(sugar
+            ? "Você já selou o compromisso de hoje no Selo do Dia. Palavra dada a si mesmo é chão firme: pisa nela o resto do dia."
+            : "Você já selou o compromisso de hoje no Selo do Dia. Palavra dada a si mesmo é chão firme: pisa nela o resto do dia.");
+          if(mo.nextWin !== null){
+            var momF = intelMomentPhrase(mo.nextWin);
+            devsF.push("Sua hora que pede atenção chega " + momF + ". Chega nela já decidido, como das outras vezes, e ela passa.");
+            devsF.push("Guarda isto para " + momF + ": a vontade faz pico e desce. Você só precisa atravessar os primeiros minutos.");
+          }
+          var closesF = [
+            "Estou aqui com você. Segue.",
+            "Um dia de cada vez, e o de hoje é seu.",
+            "Respira e segue: eu não saio daqui.",
+            "Conta comigo nesta hora e em todas as outras."
+          ];
+          return { type: type, text: composeNR(user, sugar ? "surp_foco_sug" : "surp_foco_smk", { open: opensF, dev: devsF, close: closesF }, {}) };
+        }
+        /* jornada: frases montadas com os dados reais desta conta;
+           modelo que exige um dado que a pessoa não tem nem entra
+           no sorteio */
+        var diaTxtJ = danteDiaTxt(c, sugar);
+        var candsJ = [];
+        if(sugar){
+          candsJ.push("Olha a sua jornada em números reais: " + diaTxtJ + " e a sua glicose estimada em " + c.j.health + "% de estabilidade. Isso é construção sua, dia após dia.");
+          candsJ.push("Marco silencioso da sua caminhada: " + diaTxtJ + ". Não precisou de plateia. Precisou de você, um dia de cada vez.");
+          if(c.saved > 0) candsJ.push("Conta boa de lembrar: " + fmtMoney(c.saved) + " que não viraram doce desde que você decidiu. Dinheiro que ficou com você e com a sua vida.");
+          if(mo.avoided > 0) candsJ.push("Pensa nisto: cerca de " + mo.avoided + " doses de açúcar deixaram de entrar no seu corpo desde a sua decisão. É muita queda de energia a menos no seu caminho.");
+          if(c.totalResisted > 0) candsJ.push("Você já venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade registrada" : " vontades registradas") + ". Cada uma delas deixou a próxima mais fraca.");
+        } else {
+          candsJ.push("Olha a sua jornada em números reais: " + diaTxtJ + " e o seu pulmão estimado em " + c.j.health + "%, limpando um pouco mais a cada dia. Isso é construção sua.");
+          candsJ.push("Marco silencioso da sua subida: " + diaTxtJ + ". Não precisou de plateia. Precisou de você, um dia de cada vez.");
+          if(c.saved > 0) candsJ.push("Conta boa de lembrar: " + fmtMoney(c.saved) + " que não viraram fumaça desde que você decidiu. Dinheiro que ficou com você e com a sua vida.");
+          if(mo.avoided > 0) candsJ.push("Pensa nisto: cerca de " + mo.avoided + " " + c.sub.unit + " deixaram de entrar no seu corpo desde a sua decisão. É muita fumaça a menos entre você e a sua vida.");
+          if(c.totalResisted > 0) candsJ.push("Você já venceu " + c.totalResisted + (c.totalResisted === 1 ? " vontade registrada" : " vontades registradas") + ". Cada uma delas deixou a próxima mais fraca.");
+        }
+        return { type: type, text: pickNR(user, sugar ? "surp_jorn_sug" : "surp_jorn_smk", candsJ) };
+      }
+      /* tipos de mensagem do DANTE que contam como proativas para a
+         regra de separação de 20 minutos entre proativas */
+      var SURP_PROACTIVE_KINDS = { welcome: 1, trigger: 1, milestone: 1, reengage: 1, morning: 1, evening: 1, antecip: 1, surp_versiculo: 1, surp_foco: 1, surp_jornada: 1 };
+      function surpriseLastProactiveTs(user){
+        var last = 0;
+        ((user && user.chat) || []).forEach(function(m){
+          if(m && m.r === "a" && SURP_PROACTIVE_KINDS[m.k] && (m.ts || 0) > last) last = m.ts;
+        });
+        return last;
+      }
+      /* a verificação das surpresas: roda na abertura do app e a
+         cada ciclo do motor proativo enquanto o app vive. Com o app
+         totalmente fechado nenhum temporizador roda: a surpresa
+         vencida é entregue na próxima abertura, por esta mesma
+         conferência. */
+      function runSurpriseCheck(){
+        var user = currentUser();
+        if(!user || !user.quiz) return;
+        var scr = $("screen-app");
+        if(scr && scr.classList.contains("hidden")) return;
+        var now = Date.now();
+        var st = null;
+        updateUser(function(u){ st = ensureSurprise(u); });
+        if(!st) return;
+        if(!st.nextAt){
+          /* primeira vez desta conta: sorteia a primeira surpresa */
+          var first = surpriseScheduleNext(now);
+          updateUser(function(u){ ensureSurprise(u).nextAt = first; });
+          return;
+        }
+        if(now < st.nextAt) return;
+        /* surpresa vencida */
+        if(typeof socIsQuietHour === "function" && socIsQuietHour(new Date())){
+          /* sem geração nas horas de silêncio: o vencimento é
+             empurrado para a manhã, a partir das 08:00, e o conteúdo
+             pendente já sorteado fica guardado como está */
+          var morning = surpriseAdjustOutOfQuiet(now);
+          updateUser(function(u){ ensureSurprise(u).nextAt = morning; });
+          return;
+        }
+        var pending = st.pending;
+        if(!pending){
+          var built = surpriseBuildContent(user);
+          if(!built) return;
+          if(built.defer){
+            updateUser(function(u){ ensureSurprise(u).nextAt = Date.now() + 5 * 60000; });
+            return;
+          }
+          pending = { id: (st.lastId || 0) + 1, type: built.type, text: built.text, builtAt: now };
+          var pendCopy = pending;
+          updateUser(function(u){ ensureSurprise(u).pending = pendCopy; });
+        }
+        /* separação de 20 minutos de qualquer proativa: adia para o
+           fim da janela, sem perder o conteúdo já sorteado */
+        var lastPro = surpriseLastProactiveTs(currentUser());
+        if(lastPro && now - lastPro < 20 * 60000){
+          var until = lastPro + 20 * 60000;
+          updateUser(function(u){ ensureSurprise(u).nextAt = until; });
+          return;
+        }
+        /* entrega: a transição de estado é gravada ANTES de publicar
+           (deduplicação), e a publicação é pelo caminho único de
+           toda mensagem do DANTE (pushAssistant: contador unificado,
+           selo do Assistente, bolha, selo do ícone e bip Som 3) */
+        var deliverText = pending.text;
+        var deliverKind = "surp_" + pending.type;
+        var deliverType = pending.type;
+        var deliverId = pending.id;
+        updateUser(function(u){
+          var s = ensureSurprise(u);
+          s.lastId = deliverId;
+          s.lastType = deliverType;
+          s.pending = null;
+          s.nextAt = surpriseScheduleNext(Date.now());
+        });
+        pushAssistant(deliverText, deliverKind);
+      }
+      /* bancada da build .77: as funções reais do sistema de
+         surpresas, expostas para a verificação com perfis simulados */
+      try {
+        window.__danteBench77 = {
+          surpriseRandIntervalMin: surpriseRandIntervalMin,
+          surpriseScheduleNext: surpriseScheduleNext,
+          surpriseAdjustOutOfQuiet: surpriseAdjustOutOfQuiet,
+          surprisePickType: surprisePickType,
+          surpriseMomentOf: surpriseMomentOf,
+          surpriseBuildContent: surpriseBuildContent,
+          surprisePickVerse: surprisePickVerse,
+          runSurpriseCheck: runSurpriseCheck,
+          ensureSurprise: ensureSurprise,
+          surpriseFuse: surpriseFuse,
+          surpriseLastProactiveTs: surpriseLastProactiveTs,
+          pickExhortParts: pickExhortParts,
+          anticipatoryDue: anticipatoryDue,
+          chatUnreadCount: chatUnreadCount,
+          totalUnreadCount: totalUnreadCount,
+          soundOn: soundOn,
+          playNotifSound: playNotifSound,
+          notifSoundOff: notifSoundOff,
+          pushAssistant: pushAssistant,
+          currentUser: currentUser,
+          updateUser: updateUser,
+          loadUsers: loadUsers,
+          saveUsers: saveUsers
+        };
+      } catch(e){}
+
       /* ================= BÍBLIA NO DANTE: exortação a cada cigarro =================
          REGRA DO AMBIENTE DO FUMO (pedido do Thyago, 2026-12-20): quando a
          pessoa registra cigarro fumado, por qualquer caminho (botão +1 com o
@@ -18495,17 +19001,77 @@
         });
         return h;
       }
+      /* ============ CARTÕES DO PAINEL DISPENSÁVEIS (build .78) ============
+         Cada cartão do painel (marco da comunidade, mais apoiado do
+         dia, boas vindas de volta) tem um id próprio e pode ser
+         dispensado pela própria pessoa de dois jeitos: o X discreto
+         no canto do cartão ou o arrasto horizontal (swipe) que passa
+         do limiar. A dispensa é POR ITEM (aquele id) e fica gravada
+         na conta (u.feedGone): cloudPushUser envia o campo no
+         documento da conta no Firestore e cloudMergeUser o funde por
+         UNIÃO, como commits e chatMem, então a verdade é a nuvem:
+         dispensa gravada lá nunca é desfeita pela cópia do aparelho,
+         e dispensa feita no aparelho sobe para a nuvem. O aparelho
+         guarda só o espelho (a cópia local da conta). Marco NOVO,
+         com outro id, aparece normalmente. */
+      function feedGoneSet(u){
+        var set = {};
+        ((u && u.feedGone) || []).forEach(function(id){ if(typeof id === "string" && id) set[id] = 1; });
+        return set;
+      }
+      function feedCardPersistGone(id){
+        var me = currentUser(); if(!me || !id) return;
+        var users = loadUsers();
+        for(var i = 0; i < users.length; i++){
+          if(users[i].email === me.email){
+            if(!Array.isArray(users[i].feedGone)) users[i].feedGone = [];
+            if(users[i].feedGone.indexOf(id) < 0) users[i].feedGone.push(id);
+          }
+        }
+        saveUsers(users);
+        /* a dispensa sobe para a nuvem na hora, sem esperar o
+           temporizador da sincronização */
+        try { cloudPushMineNow(); } catch(e){}
+      }
+      function feedCardCollapse(card){
+        if(!card || !card.parentNode) return;
+        var h = card.offsetHeight;
+        card.style.height = h + "px";
+        card.style.overflow = "hidden";
+        void card.offsetHeight;
+        card.style.height = "0px";
+        card.style.marginTop = "0px";
+        card.style.paddingTop = "0px";
+        card.style.paddingBottom = "0px";
+        card.style.borderTopWidth = "0px";
+        card.style.borderBottomWidth = "0px";
+        card.style.opacity = "0";
+        setTimeout(function(){ if(card.parentNode) card.parentNode.removeChild(card); }, 400);
+      }
+      function feedCardDismiss(id, card){
+        feedCardPersistGone(id);
+        if(card) feedCardCollapse(card);
+      }
+      function feedCardXHTML(id){
+        return '<button type="button" class="fc-x" data-act="dismiss-card" data-card="' + socEsc(id) + '" aria-label="Dispensar este cartão">✕</button>';
+      }
       function socFeedCardsHTML(soc, me){
         /* destaques vivos do feed, escolhidos pelo motor: o post mais
-           apoiado do dia e o marco de alguém que a pessoa segue */
+           apoiado do dia e o marco de alguém que a pessoa segue.
+           Cartão já dispensado por esta conta (build .78) não entra
+           no HTML: nem pisca na tela antes de sumir */
         var h = "";
+        var gone = feedGoneSet(me);
         var top = socTopPostToday(soc);
         if(top && socCanSeeContent(soc, me.email, top.post.email)){
-          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.star + ' MAIS APOIADO DO DIA</div>'
-            + '<div class="fc-b">' + (top.post.email === me.email
-              ? 'A <b>sua publicação</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.'
-              : 'A publicação de <b>' + socEsc(socName(top.post.email)) + '</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.')
-            + '</div><button type="button" class="fc-go" data-act="open-post" data-post="' + top.post.id + '">VER PUBLICAÇÃO</button></div>';
+          var topId = "topo:" + todayKey() + ":" + top.post.id;
+          if(!gone[topId]){
+            h += '<div class="soc-feed-card" data-card-id="' + socEsc(topId) + '">' + feedCardXHTML(topId) + '<div class="fc-t">' + IG.star + ' MAIS APOIADO DO DIA</div>'
+              + '<div class="fc-b">' + (top.post.email === me.email
+                ? 'A <b>sua publicação</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.'
+                : 'A publicação de <b>' + socEsc(socName(top.post.email)) + '</b> é a mais apoiada do dia, com ' + top.supports + (top.supports === 1 ? ' apoio' : ' apoios') + '.')
+              + '</div><button type="button" class="fc-go" data-act="open-post" data-post="' + top.post.id + '">VER PUBLICAÇÃO</button></div>';
+          }
         }
         var mileUser = null, mileVal = 0;
         socFollowing(soc, me.email).forEach(function(f){
@@ -18515,11 +19081,14 @@
           if(j.streak > 0 && SOC_MILESTONES.indexOf(j.streak) >= 0){ mileUser = f; mileVal = j.streak; }
         });
         if(mileUser){
-          var mu = userByEmail(mileUser);
-          var mSugar = isSugarUser(mu);
-          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.flame + ' MARCO DA COMUNIDADE</div>'
-            + '<div class="fc-b"><b>' + socEsc(socName(mileUser)) + '</b> completou ' + mileVal + (mileVal === 1 ? (mSugar ? ' dia sem açúcar' : ' dia limpo') : (mSugar ? ' dias sem açúcar' : ' dias limpos')) + '. Passa lá e deixa o seu apoio.</div>'
-            + '<button type="button" class="fc-go" data-act="open-user" data-email="' + socEsc(mileUser) + '">VER PERFIL</button></div>';
+          var mileId = "marco:" + mileUser + ":" + mileVal;
+          if(!gone[mileId]){
+            var mu = userByEmail(mileUser);
+            var mSugar = isSugarUser(mu);
+            h += '<div class="soc-feed-card" data-card-id="' + socEsc(mileId) + '">' + feedCardXHTML(mileId) + '<div class="fc-t">' + IG.flame + ' MARCO DA COMUNIDADE</div>'
+              + '<div class="fc-b"><b>' + socEsc(socName(mileUser)) + '</b> completou ' + mileVal + (mileVal === 1 ? (mSugar ? ' dia sem açúcar' : ' dia limpo') : (mSugar ? ' dias sem açúcar' : ' dias limpos')) + '. Passa lá e deixa o seu apoio.</div>'
+              + '<button type="button" class="fc-go" data-act="open-user" data-email="' + socEsc(mileUser) + '">VER PERFIL</button></div>';
+          }
         }
         /* reconexão sem culpa: quem ficou dias sem registrar recebe
            um convite leve para voltar apoiando alguém da rede */
@@ -18527,9 +19096,12 @@
         var lastLogKey = myKeys.length ? myKeys[myKeys.length - 1] : (me.startDate || me.createdAt || todayKey());
         var gapDays = dayDiff(new Date(lastLogKey + "T00:00:00"), new Date(todayKey() + "T00:00:00"));
         if(gapDays >= 2){
-          h += '<div class="soc-feed-card"><div class="fc-t">' + IG.people + ' QUE BOM TE VER POR AQUI</div>'
-            + '<div class="fc-b">A rede sentiu a sua falta. Um jeito leve de voltar: apoia a publicação de alguém que está na mesma jornada que você. Um apoio seu muda o dia de outra pessoa.</div>'
-            + '<button type="button" class="fc-go" data-act="go-people">VER AS PESSOAS DA REDE</button></div>';
+          var voltaId = "volta:" + lastLogKey;
+          if(!gone[voltaId]){
+            h += '<div class="soc-feed-card" data-card-id="' + socEsc(voltaId) + '">' + feedCardXHTML(voltaId) + '<div class="fc-t">' + IG.people + ' QUE BOM TE VER POR AQUI</div>'
+              + '<div class="fc-b">A rede sentiu a sua falta. Um jeito leve de voltar: apoia a publicação de alguém que está na mesma jornada que você. Um apoio seu muda o dia de outra pessoa.</div>'
+              + '<button type="button" class="fc-go" data-act="go-people">VER AS PESSOAS DA REDE</button></div>';
+          }
         }
         return h;
       }
@@ -18553,6 +19125,26 @@
         if(suggH){ h += suggH + '<div style="height:8px;"></div>'; }
         $("socFeedView").innerHTML = h;
       }
+      /* bancada da build .78: as funções reais dos cartões
+         dispensáveis do painel, expostas para a verificação com
+         perfis simulados */
+      try {
+        window.__danteBench78 = {
+          feedGoneSet: feedGoneSet,
+          feedCardPersistGone: feedCardPersistGone,
+          feedCardDismiss: feedCardDismiss,
+          socFeedCardsHTML: socFeedCardsHTML,
+          renderSocFeed: renderSocFeed,
+          cloudMergeUser: cloudMergeUser,
+          cloudPushUser: cloudPushUser,
+          cloud: cloud,
+          loadUsers: loadUsers,
+          saveUsers: saveUsers,
+          currentUser: currentUser,
+          loadSocial: loadSocial,
+          saveSocial: saveSocial
+        };
+      } catch(e){}
 
       /* ---------- explorar ---------- */
       function renderSocExplore(){
@@ -19218,11 +19810,86 @@
         else if(!$("socListView").classList.contains("hidden") && socListCtx) openSocList(socListCtx.email, socListCtx.kind);
         else if(!$("socPostView").classList.contains("hidden") && socPostCtx) openSocPost(socPostCtx);
       }
+      /* ARRASTAR PRO LADO DISPENSA O CARTÃO (build .78): o cartão
+         acompanha o dedo na horizontal; soltou ANTES do limiar
+         (35% da largura do cartão, no mínimo 90px), ele volta ao
+         lugar com a transição; passou do limiar, sai da tela pelo
+         lado do arrasto, o espaço fecha suave e a dispensa é
+         gravada na conta. Arrasto vertical continua sendo rolagem
+         da página (touch-action pan-y no CSS e o desvio vertical
+         cancela o gesto). Toque sem arrasto NÃO é swipe: o clique
+         que segue um arrasto de verdade é engolido uma vez, para o
+         swipe nunca disparar o VER PERFIL nem outro botão do cartão */
+      var feedSwipe = null, feedSwipeMovedAt = 0;
+      $("socialBody").addEventListener("click", function(ev){
+        if(feedSwipeMovedAt && Date.now() - feedSwipeMovedAt < 450){
+          feedSwipeMovedAt = 0;
+          ev.stopPropagation();
+          ev.preventDefault();
+        }
+      }, true);
+      $("socialBody").addEventListener("pointerdown", function(ev){
+        feedSwipe = null;
+        if(!ev.target || !ev.target.closest) return;
+        if(ev.target.closest("[data-act='dismiss-card']")) return;
+        var card = ev.target.closest(".soc-feed-card");
+        if(!card || !card.getAttribute("data-card-id")) return;
+        feedSwipe = { card: card, id: card.getAttribute("data-card-id"), pid: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, active: false };
+      });
+      $("socialBody").addEventListener("pointermove", function(ev){
+        if(!feedSwipe || ev.pointerId !== feedSwipe.pid) return;
+        var dx = ev.clientX - feedSwipe.x0, dy = ev.clientY - feedSwipe.y0;
+        if(!feedSwipe.active){
+          if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ feedSwipe = null; return; }
+          if(Math.abs(dx) < 8) return;
+          feedSwipe.active = true;
+          feedSwipe.card.classList.add("fc-swiping");
+          /* captura do ponteiro SÓ depois que o arrasto vira swipe de
+             verdade: capturar no toque inicial redirecionaria o
+             clique para o cartão e roubaria o toque dos botões dele
+             (VER PERFIL); com o swipe já ativo, o clique seguinte é
+             engolido de qualquer forma */
+          try { feedSwipe.card.setPointerCapture(ev.pointerId); } catch(e){}
+        }
+        feedSwipe.dx = dx;
+        var w = feedSwipe.card.offsetWidth || 320;
+        feedSwipe.card.style.transform = "translateX(" + dx + "px)";
+        feedSwipe.card.style.opacity = String(Math.max(0.3, 1 - Math.abs(dx) / (w * 1.4)));
+      });
+      function feedSwipeEnd(ev){
+        if(!feedSwipe || (ev && ev.pointerId !== feedSwipe.pid)) return;
+        var sw = feedSwipe; feedSwipe = null;
+        var card = sw.card;
+        card.classList.remove("fc-swiping");
+        if(!sw.active) return;
+        feedSwipeMovedAt = Date.now();
+        var w = card.offsetWidth || 320;
+        var limiar = Math.max(90, w * 0.35);
+        if(Math.abs(sw.dx) >= limiar){
+          var dir = sw.dx > 0 ? 1 : -1;
+          card.style.transform = "translateX(" + (dir * (w + 80)) + "px)";
+          card.style.opacity = "0";
+          feedCardPersistGone(sw.id);
+          setTimeout(function(){ feedCardCollapse(card); }, 240);
+        } else {
+          card.style.transform = "";
+          card.style.opacity = "";
+        }
+      }
+      $("socialBody").addEventListener("pointerup", feedSwipeEnd);
+      $("socialBody").addEventListener("pointercancel", feedSwipeEnd);
       $("socialBody").addEventListener("click", function(ev){
         var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
         if(!el) return;
         var act = el.getAttribute("data-act");
         var me = currentUser(); if(!me) return;
+        if(act === "dismiss-card"){
+          /* o X dispensa só aquele cartão, na hora, e NÃO dispara o
+             botão do cartão: o X é o elemento [data-act] mais interno
+             e o tratamento para aqui */
+          feedCardDismiss(el.getAttribute("data-card"), el.closest ? el.closest(".soc-feed-card") : null);
+          return;
+        }
         if(act === "change-photo"){ socPickImage("avatar"); return; }
         if(act === "new-story"){ socPickImage("story"); return; }
         if(act === "toggle-edit"){ socEditOpen = !socEditOpen; renderSocProfile(me.email); return; }
