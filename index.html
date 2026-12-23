@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.74" />
+    <meta name="dante-build" content="20261222.75" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3444,8 +3444,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc0In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc0In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc1In0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjc1In0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -7249,9 +7249,13 @@
          mínimo de 4 segundos entre um toque e outro impede rajadas.
          A primeira medição depois de abrir o app ou de entrar na
          conta só fixa a base, sem tocar: aviso antigo já contado não
-         vira som novo. No HORÁRIO DE SILÊNCIO do motor de
-         notificações (22:00 às 08:00) o som NÃO toca, e o contador
-         continua contando normalmente. Se o navegador exigir
+         vira som novo. O bip toca em QUALQUER horário, inclusive
+         de madrugada: o horário de silêncio do motor de
+         notificações NÃO se aplica ao som (build .75, ordem do
+         dono de 2026-12-22). A ÚNICA forma de silenciar o bip é
+         desligar o som dentro do app, no botão de som do cabeçalho
+         (a mesma preferência soundOn dos sons de toque). Se o
+         navegador exigir
          interação prévia para liberar áudio, o contexto é criado e
          retomado no primeiro toque da pessoa no app (pointerdown,
          touchstart, click ou tecla), sem nenhum botão extra. */
@@ -7271,15 +7275,98 @@
          agendados de verdade sobre um contexto "running":
          tentativa silenciosa não consome a trava. */
       var notifSoundBase = null, notifSoundPending = null, notifFlushArmed = false;
-      function notifIsQuiet(){
-        try { if(typeof socIsQuietHour === "function") return socIsQuietHour(new Date()); } catch(e){}
-        var h = new Date().getHours();
-        return h >= 22 || h < 8;
+      /* BLINDAGEM DO SOM (build .75): (1) o bip NÃO consulta mais
+         o horário de silêncio (notifIsQuiet saiu do caminho do
+         som): toca a qualquer hora, e quem governa o bip é o
+         interruptor de som do app (soundOn, a mesma preferência do
+         botão de som do cabeçalho usada por playTap). O horário de
+         silêncio segue intacto para a GERAÇÃO de mensagens
+         proativas e do algoritmo (socIsQuietHour e seus chamadores
+         fora do som não mudam). (2) Contexto de áudio FECHADO
+         ("closed") é descartado e recriado na hora, porque
+         resume() sobre contexto fechado nunca volta a "running".
+         (3) CANAL RESERVA independente: um elemento de áudio com o
+         Som 3 embutido em data URI toca o bip quando o caminho
+         WebAudio falha (erro de agendamento, ou a vigia de
+         1500 ms sobre a pendência armada concluir sem o contexto
+         em "running"). Os dois canais NUNCA tocam juntos na mesma
+         notificação: reprodução real em QUALQUER canal grava a
+         trava de 4 s, avança a base do som, limpa a pendência e
+         desarma as tentativas. */
+      var NOTIF_SOM3_DATA_URI = "data:audio/mpeg;base64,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My4xMDBVVVUAAADsQAHAAAA/6krch79V5Q7cohtlAXApiILnyyQUEJoMWGpTv5tB8qAwAVFQAVURCC1WJNJRCChUOCJIHCFg0Oz/+xDE1gPAAAGkAAAAIAAANIAAAAS6yM8YAAAA/VABgAAAMPEGlv5nSRtyKeMOWXsMnUTguNAp9ZVVyOzIAGHAAA9H/PzFGgjgDhpsRdQwAYAAAIBKYBeAdmAtgJJgIgHoYKwEXGKOAf/7IMT/gAAAAaQUAAAh0pOlPylwAM5qro4sYNKApmAqga5gVYA+NADBgBABwCgFxt43L68ovf//9e3Gky78taZ5dWZAAAAAANb04AAAAADEDjJELyCIzwwxK8HCCoMM+sAgsiDmhCmAFGSCDg44e4xCYFMGsAEAQIAEcwEwEqCwAGb/+2DE+4AXPLc3+a+AQLoJaXubwAECoAVGCjCmRhu4PAYE4ARmEooIBj5gCyYNsA6mGyj5xhWgWaYBQBCAYACg+GJYBgKp2WmxIIAQQwAMUPXux5YRkkHuwmipa3J0WmmAEgA46ABBAAYjYuVxIPhiHJHKLlWzq7ZafBcudyanbHcMO65/4/vn2w2CQD+7mSJwB//Sx1ZeXVIIABNwABCTw9RClU1iSgJISFLG6PSQloJ8xHMdUiunTqGqk7ghwEI4SfCbFyc06oYCee4ta2/WsbIKKyGZBRwK/EFYCfhDVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE+QJE7E9R4HDLIHoIarwE8YlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7IMT/gER0Q1PgC2oBVAvldo/wBFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+2DE+YAYZLs5+a+CQSiL53+e8AVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=";
+      var notifFallbackEl = null, notifFallbackPlaying = false, notifWatchdogTimer = null;
+      function notifSoundOff(){
+        try { return typeof soundOn === "function" && !soundOn(); } catch(e){ return false; }
+      }
+      function notifDisarmRetries(){
+        notifFlushArmed = false;
+        if(notifWatchdogTimer !== null){ try { clearTimeout(notifWatchdogTimer); } catch(e){} notifWatchdogTimer = null; }
+      }
+      /* Reprodução REAL em qualquer canal: grava a trava e cobre a
+         pendência (avança a base e limpa), desarmando tentativas. */
+      function notifMarkPlayed(){
+        notifLastPlayAt = Date.now();
+        notifDisarmRetries();
+        if(notifSoundPending !== null){ notifSoundBase = notifSoundPending; notifSoundPending = null; }
+      }
+      /* Coberto sem tocar (som desligado no app): a base avança e
+         nada fica pendente, então religar o som não bipa por aviso
+         antigo. */
+      function notifMarkCovered(){
+        notifDisarmRetries();
+        if(notifSoundPending !== null){ notifSoundBase = notifSoundPending; notifSoundPending = null; }
+      }
+      function notifEnsureFallbackEl(){
+        if(notifFallbackEl) return notifFallbackEl;
+        try {
+          var el = new Audio();
+          el.src = NOTIF_SOM3_DATA_URI;
+          el.preload = "auto";
+          notifFallbackEl = el;
+        } catch(e){}
+        return notifFallbackEl;
+      }
+      /* Toca o bip pelo canal reserva. play() resolvido conta como
+         reprodução REAL (trava, base e pendência atualizados);
+         play() rejeitado não marca nada e a pendência fica para o
+         próximo gesto. Som desligado no app: cobre sem tocar. */
+      function notifPlayFallback(){
+        if(notifSoundPending === null) return;
+        if(notifSoundOff()){ notifMarkCovered(); return; }
+        var el = notifEnsureFallbackEl();
+        if(!el || notifFallbackPlaying) return;
+        try {
+          el.muted = false;
+          try { el.currentTime = 0; } catch(e){}
+          notifFallbackPlaying = true;
+          var p = el.play();
+          if(p && typeof p.then === "function"){
+            p.then(function(){ notifFallbackPlaying = false; notifMarkPlayed(); },
+                   function(){ notifFallbackPlaying = false; });
+          } else { notifFallbackPlaying = false; notifMarkPlayed(); }
+        } catch(e){ notifFallbackPlaying = false; }
+      }
+      /* Vigia da pendência armada: se em ~1500 ms o contexto ainda
+         não estiver "running" e o bip seguir pendente, o bip sai
+         pelo canal reserva, uma vez só. */
+      function notifArmWatchdog(){
+        if(notifWatchdogTimer !== null){ try { clearTimeout(notifWatchdogTimer); } catch(e){} }
+        notifWatchdogTimer = setTimeout(function(){
+          notifWatchdogTimer = null;
+          if(notifSoundPending === null) return;
+          if(notifCtx && notifCtx.state === "running") return;
+          notifPlayFallback();
+        }, 1500);
       }
       function notifEnsureCtx(){
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
           if(!AC) return null;
+          if(notifCtx && notifCtx.state === "closed"){
+            /* contexto fechado nunca volta com resume(): descarta
+               e cria um NOVO na hora, com o onstatechange religado */
+            notifCtx = null;
+          }
           if(!notifCtx){
             notifCtx = new AC();
             try { notifCtx.onstatechange = function(){ notifOnCtxRunning(); }; } catch(e){}
@@ -7309,11 +7396,32 @@
           } catch(e){}
         }
         notifFlushArmed = true;
+        notifArmWatchdog();
       }
       function unlockNotifAudio(){
         var ctx = notifEnsureCtx();
+        notifUnlockFallback();
         if(ctx && ctx.state === "running") notifFlushPending();
         else if(notifSoundPending !== null) notifArmRunningRetry();
+      }
+      /* A cada gesto, o canal reserva também é preparado: o
+         elemento de áudio é destravado com play MUDO seguido de
+         pause imediato (sem som audível), para o próximo aviso
+         encontrar os dois caminhos de áudio abertos. */
+      function notifUnlockFallback(){
+        var el = notifEnsureFallbackEl();
+        if(!el || notifFallbackPlaying) return;
+        try {
+          el.muted = true;
+          var p = el.play();
+          var done = function(){
+            if(notifFallbackPlaying) return;
+            try { el.pause(); el.currentTime = 0; } catch(e){}
+            try { el.muted = false; } catch(e){}
+          };
+          if(p && typeof p.then === "function") p.then(done, done);
+          else done();
+        } catch(e){ try { el.muted = false; } catch(e2){} }
       }
       (function bindNotifUnlock(){
         if(notifUnlockBound) return;
@@ -7324,17 +7432,21 @@
       })();
       /* Retorna "played" quando os cinco pulsos foram agendados
          sobre um contexto "running"; "covered" quando o aumento
-         está coberto sem tocar (horário de silêncio ou trava de
+         está coberto sem tocar (som desligado no app ou trava de
          4 segundos de uma reprodução real); "pending" quando o
          contexto não estava "running": nada tocou, a trava NÃO é
          gravada e uma nova tentativa é armada para quando o
-         contexto rodar, reconferindo silêncio e trava na hora. */
+         contexto rodar, com a vigia do canal reserva, reconferindo
+         o interruptor de som e a trava na hora. SEM consulta ao
+         horário de silêncio: o bip toca a qualquer hora (build
+         .75). Se o agendamento WebAudio lançar erro, a vigia leva
+         o bip ao canal reserva. */
       function playNotifSound(){
         var now = Date.now();
-        if(notifIsQuiet()) return "covered";
+        if(notifSoundOff()) return "covered";
         if(now - notifLastPlayAt < NOTIF_MIN_INTERVAL_MS) return "covered";
         var ctx = notifEnsureCtx();
-        if(!ctx) return "pending";
+        if(!ctx){ notifArmWatchdog(); return "pending"; }
         if(ctx.state !== "running"){ notifArmRunningRetry(); return "pending"; }
         try {
           notifLastPlayAt = now;
@@ -7355,15 +7467,20 @@
           var end = t0 + (NOTIF_PULSES - 1) * period + on;
           osc.connect(gain); gain.connect(ctx.destination);
           osc.start(t0); osc.stop(end + 0.05);
+          notifDisarmRetries();
           return "played";
-        } catch(e){ return "pending"; }
+        } catch(e){ notifArmWatchdog(); return "pending"; }
       }
       /* Reavaliação ÚNICA da pendência do som, chamada quando o
-         contexto chega a "running": pendente maior que a base, fora
-         do silêncio e fora da trava, toca UMA vez pelo lote inteiro
-         e avança a base; silêncio ou trava contam como coberto
-         (avança a base sem tocar); total que já voltou a ficar
-         menor ou igual à base cancela a pendência em silêncio. */
+         contexto chega a "running": pendente maior que a base e
+         fora da trava, toca UMA vez pelo lote inteiro e avança a
+         base; som desligado no app ou trava contam como coberto
+         (avança a base sem tocar, e religar o som não bipa por
+         aviso antigo); total que já voltou a ficar menor ou igual
+         à base cancela a pendência em silêncio. Sem horário de
+         silêncio no caminho do som (build .75): a reavaliação
+         delega a playNotifSound, que só consulta soundOn e a
+         trava de 4 segundos. */
       function notifFlushPending(){
         if(notifSoundPending === null) return;
         var total = notifSoundPending;
