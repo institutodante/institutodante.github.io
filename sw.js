@@ -22,6 +22,12 @@
      abrir a conversa ou a central correspondente (dante-open);
    - o selo só sai quando a pessoa abre o app e LÊ por dentro: é a
      página que, ao zerar o total, manda o dante-clear.
+   - SINCRONIA TOTAL (build .82): o contador deste service worker é
+     ESPELHO do total unificado da página (assistente + rede do
+     próprio dono + DMs + anúncios), nunca uma contagem paralela que
+     sobreviva à leitura: total 0 por QUALQUER caminho (dante-clear,
+     dante-badge zerado ou push com total 0) apaga o selo do ícone,
+     zera o contador guardado e fecha as notificações da gaveta.
    ===================================================================== */
 
 self.addEventListener("install", function (event) {
@@ -85,14 +91,26 @@ self.addEventListener("message", function (event) {
   var d = (event && event.data) || {};
   if (d.type === "dante-badge") {
     danteSetBadge(d.total);
+    var nBadge = Math.max(0, Math.floor(Number(d.total) || 0));
     event.waitUntil(badgeStoredSet(d.total).then(function () {
+      /* TOTAL ZERO LIMPA TUDO (build .82): a página manda dante-clear
+         ao zerar, mas se um dante-badge com total 0 chegar por
+         qualquer caminho, o service worker trata como limpeza
+         completa — zera o contador próprio, apaga o selo do ícone
+         (clearAppBadge via danteSetBadge(0)) e FECHA a notificação
+         da gaveta. A versão anterior republicava a notificação da
+         gaveta com o texto "Você tem 0 avisos não lidos", e em
+         aparelhos cujo lançador conta as notificações da gaveta
+         (Xiaomi/HyperOS) era esse fantasma que mantinha o número
+         no ícone mesmo depois de a pessoa ler tudo. */
+      if (nBadge <= 0) return danteCloseNotifications();
       /* a notificação que já está na gaveta acompanha o total
          novo em silêncio (sem apitar de novo): leu uma parte, o
          texto dela já mostra só o que falta */
       return self.registration.getNotifications({ tag: "dante-aviso" });
     }).then(function (list) {
-      if (!list.length) return;
-      var n = Math.max(0, Math.floor(Number(d.total) || 0));
+      if (!list || !list.length) return;
+      var n = nBadge;
       return self.registration.showNotification("DANTE", {
         body: n === 1 ? "Você tem 1 aviso não lido no DANTE." : "Você tem " + n + " avisos não lidos no DANTE.",
         icon: "assets/icon-192.png",
@@ -170,9 +188,17 @@ self.addEventListener("push", function (event) {
     try { payload = { body: event.data ? event.data.text() : "" }; } catch (e2) { payload = {}; }
   }
   var total = (typeof payload.count === "number") ? payload.count : payload.total;
+  /* PUSH COM TOTAL ZERO (build .82): o servidor confirmando que
+     não há nada não lido NÃO mostra notificação nenhuma: limpa o
+     selo, zera o contador próprio e fecha o que estiver na gaveta.
+     Antes, o push zerado ainda postava a notificação genérica e o
+     lançador mantinha o número no ícone. */
+  var totalZero = (typeof total === "number" && total <= 0);
   if (typeof total === "number") {
     danteSetBadge(total);
-    event.waitUntil(badgeStoredSet(total));
+    event.waitUntil(badgeStoredSet(total).then(function () {
+      if (totalZero) return danteCloseNotifications();
+    }));
   } else {
     /* push sem total: o selo sobe um a partir do último total
        conhecido, para o número do ícone aparecer sempre */
@@ -188,6 +214,7 @@ self.addEventListener("push", function (event) {
     if (!target) target = url;
     url = "";
   }
+  if (totalZero) return;
   event.waitUntil(
     self.registration.showNotification(payload.title || "DANTE", {
       body: payload.body || payload.text || "Você tem avisos novos no DANTE.",
