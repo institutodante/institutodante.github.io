@@ -28,7 +28,40 @@
      sobreviva à leitura: total 0 por QUALQUER caminho (dante-clear,
      dante-badge zerado ou push com total 0) apaga o selo do ícone,
      zera o contador guardado e fecha as notificações da gaveta.
+   - BUILD .83 (rodada das notificações):
+     * ícones e selo das notificações apontam para "icon-192.png"
+       na RAIZ do site (o arquivo que existe no site publicado);
+     * o receptor de push é INFALÍVEL: push com qualquer texto
+       exibível SEMPRE mostra a notificação, mesmo com count/total
+       0; o caminho silencioso de "limpar o selo sem mostrar nada"
+       só vale para push explicitamente de sincronia de selo e sem
+       texto; qualquer erro inesperado termina numa notificação
+       padrão (título DANTE, texto padrão);
+     * pushsubscriptionchange: quando a assinatura de push morre
+       ou roda, o service worker reinscreve com as opções da
+       assinatura antiga, guarda a nova assinatura no Cache Storage
+       (chave DANTE_PENDING_SUB_KEY) e avisa os clientes abertos com
+       { type: "dante-subchanged" }; a página confirma a assinatura
+       nova no servidor (o POST exige o token de login, que só a
+       página tem). Se a reinscrição falhar aqui, nada quebra: a
+       página refaz a assinatura pelo caminho normal;
+     * clique: url completa igual à raiz do site ou vazia, sem
+       destino interno, NÃO força o assistente — abre o app na tela
+       inicial. Destino curto ("social"/"chat") segue roteando.
    ===================================================================== */
+
+/* Ícone oficial na RAIZ do site publicado (build .83). Antes era
+   "assets/icon-192.png", que no site publicado devolve 404. O
+   caminho é resolvido contra o escopo do service worker (a raiz),
+   então funciona igual no site publicado e na prévia do artefato. */
+var DANTE_ICON = "icon-192.png";
+try { DANTE_ICON = new URL("icon-192.png", self.registration.scope).href; } catch (e) {}
+
+var DANTE_DEFAULT_TITLE = "DANTE";
+var DANTE_DEFAULT_BODY = "Você tem avisos novos no DANTE.";
+
+var PUSH_CACHE = "dante-push-v1";
+var DANTE_PENDING_SUB_KEY = "https://dante.local/pending-subscription";
 
 self.addEventListener("install", function (event) {
   self.skipWaiting();
@@ -61,6 +94,17 @@ function danteSetBadge(total) {
 function danteCloseNotifications() {
   return self.registration.getNotifications({ tag: "dante-aviso" }).then(function (list) {
     list.forEach(function (n) { n.close(); });
+  }).catch(function () {});
+}
+
+function danteShowDefaultNotification() {
+  return self.registration.showNotification(DANTE_DEFAULT_TITLE, {
+    body: DANTE_DEFAULT_BODY,
+    icon: DANTE_ICON,
+    badge: DANTE_ICON,
+    tag: "dante-aviso",
+    renotify: true,
+    data: { target: "", url: "" }
   }).catch(function () {});
 }
 
@@ -113,8 +157,8 @@ self.addEventListener("message", function (event) {
       var n = nBadge;
       return self.registration.showNotification("DANTE", {
         body: n === 1 ? "Você tem 1 aviso não lido no DANTE." : "Você tem " + n + " avisos não lidos no DANTE.",
-        icon: "assets/icon-192.png",
-        badge: "assets/icon-192.png",
+        icon: DANTE_ICON,
+        badge: DANTE_ICON,
         tag: "dante-aviso",
         silent: true,
         data: list[0].data || { target: "chat" }
@@ -129,8 +173,8 @@ self.addEventListener("message", function (event) {
     event.waitUntil(
       self.registration.showNotification("DANTE", {
         body: d.text || "Você tem avisos novos no DANTE.",
-        icon: "assets/icon-192.png",
-        badge: "assets/icon-192.png",
+        icon: DANTE_ICON,
+        badge: DANTE_ICON,
         tag: "dante-aviso",
         renotify: true,
         data: { target: d.target || "chat" }
@@ -139,90 +183,195 @@ self.addEventListener("message", function (event) {
   }
 });
 
-self.addEventListener("notificationclick", function (event) {
-  var ndata = (event.notification && event.notification.data) || {};
-  var target = ndata.target || "chat";
-  var clickUrl = ndata.url || "";
-  event.notification.close();
-  if (clickUrl) {
-    event.waitUntil(
-      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-        for (var i = 0; i < list.length; i++) {
-          var client = list[i];
-          if ("focus" in client) {
-            return client.focus().then(function (focused) {
-              try { (focused || client).postMessage({ type: "dante-open", target: target }); } catch (e) {}
-            });
-          }
-        }
-        if (self.clients.openWindow) return self.clients.openWindow(clickUrl);
-      })
-    );
-    return;
+/* Destino do toque (build .83): separa o que é destino interno
+   curto ("social", "chat"), o que é URL completa e o que é a raiz
+   do site. URL completa igual à raiz, ou vazia, SEM destino
+   interno, abre o app na tela inicial — nunca força o assistente
+   (era o defeito: o payload padrão do Worker, sem url curta, caía
+   com target "chat" forçado ao focar uma janela existente e um
+   aviso da rede abria o assistente). */
+function danteClickDest(ndata) {
+  var target = (ndata && ndata.target) || "";
+  var url = (ndata && ndata.url) || "";
+  if (url && !/^https?:\/\//i.test(url) && url.charAt(0) !== "." && url.charAt(0) !== "/") {
+    if (!target) target = url;
+    url = "";
   }
+  if (url) {
+    var isRoot = false;
+    try {
+      var u = new URL(url);
+      var scope = new URL(self.registration.scope);
+      var up = u.pathname.replace(/\/+$/, "");
+      var sp = scope.pathname.replace(/\/+$/, "");
+      if (u.origin === scope.origin && (up === sp || up === "" )) isRoot = true;
+    } catch (e) {}
+    if (isRoot && !target) url = "";
+  }
+  return { target: target, url: url };
+}
+
+self.addEventListener("notificationclick", function (event) {
+  var dest = danteClickDest((event.notification && event.notification.data) || {});
+  var target = dest.target;
+  var clickUrl = dest.url;
+  event.notification.close();
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
         var client = list[i];
         if ("focus" in client) {
           return client.focus().then(function (focused) {
-            try { (focused || client).postMessage({ type: "dante-open", target: target }); } catch (e) {}
+            if (target) {
+              try { (focused || client).postMessage({ type: "dante-open", target: target }); } catch (e) {}
+            }
           });
         }
       }
-      if (self.clients.openWindow) return self.clients.openWindow("./");
+      if (self.clients.openWindow) return self.clients.openWindow(clickUrl || "./");
+    }).catch(function () {
+      if (self.clients.openWindow) return self.clients.openWindow(clickUrl || "./");
     })
   );
 });
 
-/* Push real do servidor próprio (build .66, Rota B): o Worker do
-   DANTE envia o payload { title, body, url, count } e este receptor
-   mostra a notificação com esse título e esse texto, grava o selo
-   do ícone com o total recebido e guarda o destino (url) para o
+/* ROTAÇÃO/EXPIRAÇÃO DA ASSINATURA (build .83): quando o navegador
+   aposenta a assinatura de push, este evento é a única chance de
+   reinscrever na hora. O service worker reinscreve com as opções
+   da assinatura antiga, guarda a assinatura nova no Cache Storage
+   e avisa os clientes abertos; a página lê a assinatura guardada
+   e confirma no servidor com o token de login dela (o POST
+   /push/subscribe exige idToken, que o service worker não tem).
+   Se qualquer passo falhar aqui, nada quebra: a página refaz a
+   assinatura pelo caminho normal no próximo boot/visibilidade. */
+self.addEventListener("pushsubscriptionchange", function (event) {
+  event.waitUntil((function () {
+    var oldSub = null;
+    try { oldSub = event.oldSubscription || null; } catch (e) {}
+    var options = null;
+    try { options = oldSub ? oldSub.options : null; } catch (e) {}
+    var chain = options
+      ? self.registration.pushManager.subscribe(options)
+      : Promise.reject(new Error("sem opções da assinatura antiga"));
+    return chain.then(function (newSub) {
+      if (!newSub) return;
+      var json = null;
+      try { json = newSub.toJSON ? newSub.toJSON() : null; } catch (e) {}
+      if (!json || !json.endpoint) return;
+      return caches.open(PUSH_CACHE).then(function (c) {
+        return c.put(DANTE_PENDING_SUB_KEY, new Response(JSON.stringify(json), {
+          headers: { "Content-Type": "application/json" }
+        }));
+      });
+    }).catch(function () {
+      /* reinscrição falhou: a página refaz pelo caminho normal */
+    }).then(function () {
+      return self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    }).then(function (list) {
+      (list || []).forEach(function (client) {
+        try { client.postMessage({ type: "dante-subchanged" }); } catch (e) {}
+      });
+    }).catch(function () {});
+  })());
+});
+
+/* Push real do servidor próprio (build .66, Rota B; receptor
+   infalível na build .83): o Worker do DANTE envia o payload
+   { title, body, url, count } e este receptor mostra a
+   notificação com esse título e esse texto, grava o selo do
+   ícone com o total recebido e guarda o destino (url) para o
    toque abrir o app no lugar certo. Um url curto sem cara de
    endereço (ex.: "social", "chat") é tratado como destino interno
-   da página, no mesmo espírito do target do dante-notify. */
-self.addEventListener("push", function (event) {
+   da página, no mesmo espírito do target do dante-notify.
+
+   REGRAS DA BUILD .83:
+   - push com QUALQUER texto exibível (title, body ou text) SEMPRE
+     mostra a notificação, mesmo trazendo count/total 0;
+   - o caminho de "limpar o selo sem mostrar nada" só vale para
+     push EXPLICITAMENTE de sincronia de selo (type/kind
+     "badge-sync" ou a marca badgeSync) e sem texto — ou para o
+     push sem texto nenhum com total 0, que é a confirmação do
+     servidor de que não há nada não lido;
+   - payload vazio, ilegível ou sem data mostra a notificação
+     padrão, como sempre;
+   - qualquer erro inesperado no caminho termina na notificação
+     padrão: push nunca some em silêncio. */
+function danteHandlePush(event) {
   var payload = {};
-  try { payload = event.data ? event.data.json() : {}; } catch (e) {
-    try { payload = { body: event.data ? event.data.text() : "" }; } catch (e2) { payload = {}; }
-  }
-  var total = (typeof payload.count === "number") ? payload.count : payload.total;
-  /* PUSH COM TOTAL ZERO (build .82): o servidor confirmando que
-     não há nada não lido NÃO mostra notificação nenhuma: limpa o
-     selo, zera o contador próprio e fecha o que estiver na gaveta.
-     Antes, o push zerado ainda postava a notificação genérica e o
-     lançador mantinha o número no ícone. */
+  var rawText = "";
+  try {
+    if (event && event.data) {
+      try { payload = event.data.json() || {}; }
+      catch (e) {
+        try { rawText = event.data.text() || ""; } catch (e2) { rawText = ""; }
+        payload = rawText ? { body: rawText } : {};
+      }
+    }
+  } catch (e) { payload = {}; }
+  if (!payload || typeof payload !== "object") payload = {};
+
+  var title = (typeof payload.title === "string" && payload.title) ? payload.title : "";
+  var body = (typeof payload.body === "string" && payload.body) ? payload.body
+    : (typeof payload.text === "string" && payload.text) ? payload.text : "";
+  var hasText = !!(title || body);
+
+  var total = (typeof payload.count === "number") ? payload.count
+    : (typeof payload.total === "number") ? payload.total : undefined;
   var totalZero = (typeof total === "number" && total <= 0);
+
+  var badgeSync = payload.badgeSync === true
+    || payload.type === "badge-sync" || payload.kind === "badge-sync"
+    || payload.type === "badge_sync" || payload.kind === "badge_sync";
+
+  var jobs = [];
   if (typeof total === "number") {
     danteSetBadge(total);
-    event.waitUntil(badgeStoredSet(total).then(function () {
-      if (totalZero) return danteCloseNotifications();
-    }));
-  } else {
+    jobs.push(badgeStoredSet(total));
+    if (totalZero) jobs.push(danteCloseNotifications());
+  } else if (!badgeSync) {
     /* push sem total: o selo sobe um a partir do último total
        conhecido, para o número do ícone aparecer sempre */
-    event.waitUntil(badgeStoredGet().then(function (prev) {
+    jobs.push(badgeStoredGet().then(function (prev) {
       var n = prev + 1;
       danteSetBadge(n);
       return badgeStoredSet(n);
     }));
   }
+
+  /* sincronia de selo sem texto: limpa/atualiza o selo e NÃO
+     mostra nada — é o único caminho silencioso */
+  if (badgeSync && !hasText) {
+    return Promise.all(jobs).then(function () {});
+  }
+  /* servidor confirmando zero, sem texto nenhum: limpa em
+     silêncio, sem postar a notificação genérica (build .82) */
+  if (totalZero && !hasText) {
+    return Promise.all(jobs).then(function () {});
+  }
+
   var target = payload.target || "";
   var url = payload.url || "";
   if (url && !/^https?:\/\//i.test(url) && url.charAt(0) !== "." && url.charAt(0) !== "/") {
     if (!target) target = url;
     url = "";
   }
-  if (totalZero) return;
-  event.waitUntil(
-    self.registration.showNotification(payload.title || "DANTE", {
-      body: payload.body || payload.text || "Você tem avisos novos no DANTE.",
-      icon: "assets/icon-192.png",
-      badge: "assets/icon-192.png",
+  jobs.push(
+    self.registration.showNotification(title || DANTE_DEFAULT_TITLE, {
+      body: body || DANTE_DEFAULT_BODY,
+      icon: DANTE_ICON,
+      badge: DANTE_ICON,
       tag: "dante-aviso",
       renotify: true,
-      data: { target: target || "chat", url: url || "" }
-    }).catch(function () {})
+      data: { target: target || "", url: url || "" }
+    }).catch(function () { return danteShowDefaultNotification(); })
+  );
+  return Promise.all(jobs).then(function () {});
+}
+
+self.addEventListener("push", function (event) {
+  event.waitUntil(
+    Promise.resolve()
+      .then(function () { return danteHandlePush(event); })
+      .catch(function () { return danteShowDefaultNotification(); })
   );
 });

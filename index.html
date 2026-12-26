@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.82" />
+    <meta name="dante-build" content="20261222.83" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -650,7 +650,18 @@
       /* O pulmão é o HERÓI do painel: o bloco de abertura (dia, pulmão,
          respiração e barra de saúde) ocupa a área principal inteira e se
          CENTRA no meio dela, em vez de ficar colado no topo da tela. */
-      .panel-hero{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 152px);padding:2px 0 12px;}
+      /* RESPIRO DO BLOCO +1 (build .83, defeito do print do POCO):
+         a pílula "HOJE · N FUMADOS" do bloco fixo do +1 cobria a
+         frase sob o painel do pulmão (.lung-hint). O bloco do +1
+         continua onde sempre esteve (canto inferior esquerdo,
+         translúcido), mas o herói do painel agora RESERVA no fluxo
+         o espaço dele: o padding inferior do .panel-hero vale a
+         altura inteira do conjunto do +1 (pílula + botão) mais a
+         distância dele à base, então nenhum texto do herói (dia,
+         fase, respiração, .lung-hint, cartão de toque e a barra de
+         saúde) desce até a faixa do bloco fixo, em nenhuma largura
+         nem altura de tela. */
+      .panel-hero{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 152px);padding:2px 0 calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))) 0;}
       .panel-hero .day-counter{padding-top:6px;}
       .lung-art svg{width:100%;height:auto;display:block;}
       .lung-art .layer{transition:opacity .35s ease;}
@@ -1507,6 +1518,23 @@
       .ig-prof-btns button.following{background:var(--panel2);color:var(--muted);}
       /* linha de versão sob o botão manual "Recarregar o app" no Perfil */
       .app-ver{margin-top:9px;font-size:12.5px;color:var(--faint);line-height:1.5;text-align:center;font-family:var(--disp);font-weight:700;}
+      /* linha de status das notificações DESTE aparelho no Perfil
+         (build .83): discreta, texto mínimo, no padrão bronze/vinho
+         do app; tocar nela pede a permissão (do gesto) ou roda de
+         novo a assinatura e a confirmação no servidor */
+      .push-status{
+        margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+        background:var(--panel);border:2px solid var(--line);border-radius:11px;color:var(--muted);
+        font-family:var(--disp);font-weight:700;font-size:13px;line-height:1.4;cursor:pointer;
+        min-height:42px;padding:8px 12px;text-align:center;
+      }
+      .push-status .ps-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--faint);}
+      .push-status.on{color:var(--mint);border-color:var(--mint-d);}
+      .push-status.on .ps-dot{background:var(--mint);}
+      .push-status.pend{color:var(--gold-l);border-color:var(--bronze);}
+      .push-status.pend .ps-dot{background:var(--gold);}
+      .push-status.off{color:var(--pink-l);border-color:var(--blood-d);}
+      .push-status.off .ps-dot{background:var(--blood);}
       /* destaques */
       .ig-highs{display:flex;gap:15px;overflow-x:auto;padding:16px 16px 4px;-webkit-overflow-scrolling:touch;}
       .ig-high{background:none;border:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:66px;}
@@ -3482,8 +3510,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44MiJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44MiJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjgzIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjgzIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){
@@ -7908,6 +7936,13 @@
           navigator.serviceWorker.register("sw.js").then(function(reg){ swReg = reg; }).catch(function(){ /* sem o arquivo no ar, o app segue como está */ });
           navigator.serviceWorker.addEventListener("message", function(ev){
             var d = (ev && ev.data) || {};
+            /* assinatura de push trocada pelo service worker
+               (build .83): ele reinscreveu e guardou a assinatura
+               nova; a página confirma no servidor com o token atual */
+            if(d.type === "dante-subchanged"){
+              try { dantePushRecheck(); } catch(e){}
+              return;
+            }
             if(d.type !== "dante-open") return;
             if(d.target === "chat"){
               try { openChat(false); } catch(e){}
@@ -8062,10 +8097,28 @@
         if(document.hidden) return;
         try { if(typeof dmPull === "function") dmPull(); } catch(e){}
         try { updateChatBadge(); } catch(e){}
+        /* build .83: voltar ao app também recheca a assinatura de
+           push (confirma pendente, pega a guardada pelo service
+           worker na rotação) e recalcula o status do Perfil */
+        try { dantePushRecheck(); } catch(e){}
       });
       window.addEventListener("focus", function(){
         try { updateChatBadge(); } catch(e){}
+        try { dantePushRecheck(); } catch(e){}
       });
+      /* transição da permissão para concedida fora do app (build
+         .83): a pessoa pode liberar a notificação nas configurações
+         do aparelho; ao saber da mudança, a assinatura roda na hora */
+      try {
+        if(navigator.permissions && typeof navigator.permissions.query === "function"){
+          navigator.permissions.query({ name: "notifications" }).then(function(st){
+            if(st) st.onchange = function(){
+              try { if(typeof Notification !== "undefined" && Notification.permission === "granted") dantePushSubscribe(false); } catch(e){}
+              try { refreshPushStatus(); } catch(e){}
+            };
+          }).catch(function(){});
+        }
+      } catch(e){}
       if(document.hidden) document.documentElement.classList.add("app-hidden");
       function showChatToast(){
         if(chatIsOpen()) return;
@@ -10244,6 +10297,72 @@
       var DANTE_SERVER_URL = "https://dante.olourenco1m.workers.dev";
       var DANTE_VAPID_PUBLIC = "BIgJb-nQACIHi2t0HeSdQjcTzPPGjT_blC18H9WNXy3K0W0I5u6pR-1p8XTYD9psw21BAGSWizC8cfwwcWlZ2Nw";
       var dantePushSentEndpoint = null;
+      /* CONFIRMAÇÃO DA ASSINATURA NO SERVIDOR (build .83): a flag
+         de "já enviado" NÃO é mais marcada antes da resposta. A
+         página persiste, POR CONTA, a última confirmação do
+         servidor (endpoint + quando) no armazenamento local; a
+         flag em memória só nasce dessa confirmação. Se o POST
+         /push/subscribe falhar (rede, token, servidor), nada é
+         marcado: a assinatura fica PENDENTE e o próximo gatilho
+         (boot, login, visibilidade, foco, aviso do service worker)
+         tenta de novo. */
+      var LS_PUSH_CONFIRM_PREFIX = "dante_push_confirmed_v1_";
+      var DANTE_PUSH_CACHE = "dante-push-v1";
+      var DANTE_PENDING_SUB_KEY = "https://dante.local/pending-subscription";
+      function dantePushConfirmKey(){
+        var who = "";
+        try { who = (cloud && cloud.uid) ? cloud.uid : ""; } catch(e){}
+        if(!who){ try { var cu = (typeof currentUser === "function") ? currentUser() : null; who = cu ? normEmail(cu.email) : ""; } catch(e){} }
+        return LS_PUSH_CONFIRM_PREFIX + (who || "anon");
+      }
+      function dantePushConfirmed(){
+        try {
+          var raw = localStorage.getItem(dantePushConfirmKey());
+          if(!raw) return null;
+          var o = JSON.parse(raw);
+          return (o && o.endpoint) ? o : null;
+        } catch(e){ return null; }
+      }
+      function dantePushMarkConfirmed(endpoint){
+        if(!endpoint) return;
+        dantePushSentEndpoint = endpoint;
+        try { localStorage.setItem(dantePushConfirmKey(), JSON.stringify({ endpoint: endpoint, at: Date.now() })); } catch(e){}
+        /* a assinatura que o service worker guardou na rotação já
+           foi confirmada: limpa a chave para não confirmar de novo */
+        try {
+          if("caches" in window){
+            caches.open(DANTE_PUSH_CACHE).then(function(c){ return c.delete(DANTE_PENDING_SUB_KEY); }).catch(function(){});
+          }
+        } catch(e){}
+        try { refreshPushStatus(); } catch(e){}
+      }
+      function dantePushClearConfirmed(){
+        dantePushSentEndpoint = null;
+        try { localStorage.removeItem(dantePushConfirmKey()); } catch(e){}
+      }
+      /* assinatura que o service worker guardou ao reinscrever no
+         pushsubscriptionchange (build .83): a página lê daqui e
+         confirma no servidor com o token atual */
+      function dantePushPendingFromSW(cb){
+        var done = false;
+        function fin(j){ if(done) return; done = true; try { cb(j || null); } catch(e){} }
+        try {
+          if(!("caches" in window)){ fin(null); return; }
+          caches.open(DANTE_PUSH_CACHE).then(function(c){ return c.match(DANTE_PENDING_SUB_KEY); })
+            .then(function(r){ return r ? r.json() : null; })
+            .then(function(j){ fin(j && j.endpoint ? j : null); })
+            .catch(function(){ fin(null); });
+        } catch(e){ fin(null); }
+      }
+      /* GATILHO ÚNICO DE RECHECAGEM (build .83): boot com sessão
+         restaurada, login, permissão concedida, volta ao app
+         (visibilidade/foco) e aviso do service worker de assinatura
+         trocada chamam esta função; ela roda a assinatura/confirmação
+         e recalcula a linha de status do Perfil. */
+      function dantePushRecheck(){
+        try { dantePushSubscribe(false); } catch(e){}
+        try { refreshPushStatus(); } catch(e){}
+      }
       function danteIdToken(cb){
         var called = false;
         function done(t){ if(called) return; called = true; try { cb(t || null); } catch(e){} }
@@ -10356,14 +10475,97 @@
             });
           }).then(function(sub){
             if(!sub) return;
-            var json = null;
-            try { json = sub.toJSON ? sub.toJSON() : null; } catch(e){}
-            if(!json || !json.endpoint) return;
-            if(!force && dantePushSentEndpoint === json.endpoint) return;
-            dantePushSentEndpoint = json.endpoint;
-            danteServerPost("/push/subscribe", { subscription: json }, 10000, function(){});
+            var liveJson = null;
+            try { liveJson = sub.toJSON ? sub.toJSON() : null; } catch(e){}
+            if(!liveJson || !liveJson.endpoint) return;
+            /* a assinatura guardada pelo service worker na rotação
+               (pushsubscriptionchange) tem prioridade: é ela que o
+               servidor ainda não conhece */
+            dantePushPendingFromSW(function(pendingJson){
+              var json = (pendingJson && pendingJson.endpoint) ? pendingJson : liveJson;
+              var confirmed = dantePushConfirmed();
+              var already = confirmed && confirmed.endpoint === json.endpoint;
+              if(!force && already) { dantePushSentEndpoint = json.endpoint; return; }
+              if(!force && dantePushSentEndpoint === json.endpoint && already) return;
+              /* a flag de enviado só é marcada no callback de
+                 SUCESSO do servidor (dantePushMarkConfirmed); em
+                 falha, a assinatura fica pendente e o próximo
+                 gatilho tenta de novo */
+              danteServerPost("/push/subscribe", { subscription: json }, 10000, function(ok){
+                if(ok) dantePushMarkConfirmed(json.endpoint);
+                try { refreshPushStatus(); } catch(e){}
+              });
+            });
           }).catch(function(){});
         } catch(e){}
+      }
+      /* STATUS DAS NOTIFICAÇÕES DESTE APARELHO (build .83): a linha
+         do Perfil deriva de Notification.permission +
+         pushManager.getSubscription() + a última confirmação do
+         servidor persistida. Estados: ativa (concedida + assinatura
+         + confirmada), pendente (concedida sem assinatura ou sem
+         confirmação), não ativada (permissão "default") e desligada
+         neste aparelho (permissão "denied"). Com o app fechado, o
+         som do push é o som do sistema do aparelho: a linha não
+         promete o que a plataforma não entrega. */
+      function dantePushStatusState(cb){
+        var done = false;
+        function fin(st){ if(done) return; done = true; try { cb(st); } catch(e){} }
+        try {
+          if(typeof Notification === "undefined"){ fin("off"); return; }
+          if(Notification.permission === "denied"){ fin("off"); return; }
+          if(Notification.permission !== "granted"){ fin("default"); return; }
+          if(!("serviceWorker" in navigator) || !("PushManager" in window)){ fin("pend"); return; }
+          navigator.serviceWorker.ready.then(function(reg){
+            if(!reg || !reg.pushManager){ fin("pend"); return null; }
+            return reg.pushManager.getSubscription();
+          }).then(function(sub){
+            if(!sub){ fin("pend"); return; }
+            var ep = null;
+            try { var j = sub.toJSON ? sub.toJSON() : null; ep = j ? j.endpoint : null; } catch(e){}
+            var conf = dantePushConfirmed();
+            fin(conf && ep && conf.endpoint === ep ? "on" : "pend");
+          }).catch(function(){ fin("pend"); });
+        } catch(e){ fin("pend"); }
+      }
+      function refreshPushStatus(){
+        var el = document.getElementById("pushStatusLine");
+        if(!el) return;
+        dantePushStatusState(function(st){
+          var el2 = document.getElementById("pushStatusLine");
+          if(!el2) return;
+          el2.classList.remove("on", "pend", "off");
+          if(st === "on"){ el2.classList.add("on"); el2.querySelector(".ps-txt").textContent = "Notificações neste aparelho: ativas"; }
+          else if(st === "pend"){ el2.classList.add("pend"); el2.querySelector(".ps-txt").textContent = "Notificações neste aparelho: pendentes"; }
+          else if(st === "off"){ el2.classList.add("off"); el2.querySelector(".ps-txt").textContent = "Notificações neste aparelho: desligadas"; }
+          else { el2.querySelector(".ps-txt").textContent = "Notificações neste aparelho: não ativadas"; }
+        });
+      }
+      /* toque na linha do Perfil (build .83): o gesto da pessoa é
+         quem pede a permissão quando ela ainda é "default"; com a
+         permissão concedida, roda de novo a assinatura/confirmação;
+         negada, só mostra o estado */
+      function dantePushStatusTap(){
+        try {
+          if(typeof Notification === "undefined"){ refreshPushStatus(); return; }
+          if(Notification.permission === "default"){
+            var pr = null;
+            try { pr = Notification.requestPermission(); } catch(e){}
+            if(pr && typeof pr.then === "function"){
+              pr.then(function(res){
+                if(res === "granted"){ try { dantePushSubscribe(true); } catch(e){} }
+                refreshPushStatus();
+              }).catch(function(){ refreshPushStatus(); });
+            } else { refreshPushStatus(); }
+            return;
+          }
+          if(Notification.permission === "granted"){
+            try { dantePushSubscribe(true); } catch(e){}
+            refreshPushStatus();
+            return;
+          }
+          refreshPushStatus();
+        } catch(e){ try { refreshPushStatus(); } catch(e2){} }
       }
       function dantePushNotify(toUid, title, body, url, count){
         if(!toUid) return;
@@ -17443,6 +17645,11 @@
            a loja local de notificações fica só com o que é desta
            conta; nada de outra conta neste aparelho é herdado */
         try { var socMig = loadSocial(); if(socPurgeForeignNotifs(socMig, user.email)) saveSocial(socMig); } catch(e){}
+        /* build .83: login e boot com sessão restaurada rechecam a
+           assinatura de push (confirma no servidor o que estiver
+           pendente, inclusive a assinatura guardada pelo service
+           worker numa rotação com o app fechado) */
+        try { dantePushRecheck(); } catch(e){}
         var place = restoring ? loadPlace(user) : null;
         /* recarregou na tela da análise: volta para ela, com as
            métricas já salvas da pessoa */
@@ -17604,6 +17811,14 @@
         try { if(typeof chatOpen !== "undefined" && chatOpen) closeChat(); } catch(e){}
         try {
           dantePushSentEndpoint = null;
+          /* build .83: sair também apaga os registros locais de
+             confirmação da assinatura neste aparelho; a próxima
+             conta confirma a assinatura dela no login dela */
+          try {
+            var pushKeys = [];
+            for(var pki = 0; pki < localStorage.length; pki++){ var pk = localStorage.key(pki); if(pk && pk.indexOf(LS_PUSH_CONFIRM_PREFIX) === 0) pushKeys.push(pk); }
+            pushKeys.forEach(function(pk){ localStorage.removeItem(pk); });
+          } catch(e){}
           if("serviceWorker" in navigator && "PushManager" in window){
             navigator.serviceWorker.ready.then(function(reg){
               return (reg && reg.pushManager) ? reg.pushManager.getSubscription() : null;
@@ -20037,6 +20252,10 @@
             + '<button type="button" data-act="reload-app">Recarregar o app</button>'
             + '</div>'
             + '<div class="app-ver" id="appReloadStatus">Versão ' + RUNNING_BUILD + ' instalada. Toque em Recarregar o app para entrar na versão mais nova.</div>'
+            /* status das notificações DESTE aparelho (build .83):
+               uma linha discreta; o estado real é recalculado por
+               refreshPushStatus ao abrir o Perfil e ao voltar ao app */
+            + '<button type="button" class="push-status" id="pushStatusLine" data-act="push-status"><span class="ps-dot" aria-hidden="true"></span><span class="ps-txt">Notificações neste aparelho: conferindo</span></button>'
             + ((typeof planLineHTML === "function" && planLineHTML(u)) ? '<div class="plan-line">' + socEsc(planLineHTML(u)) + '</div>' : '');
         } else if(socHasRequest(soc, email, me.email)){
           /* quem me mandou convite: respondo aqui mesmo, no perfil
@@ -20150,6 +20369,9 @@
         }
         if(mine) h += socAdmHTML(soc, me);
         $("socProfileView").innerHTML = h;
+        /* build .83: abrir o Perfil recalcula a linha de status das
+           notificações deste aparelho */
+        if(mine){ try { refreshPushStatus(); } catch(e){} }
       }
 
       /* ---------- lista de seguidores e seguindo ---------- */
@@ -20589,6 +20811,7 @@
         if(act === "go-people"){ socGoPeople(); return; }
         if(act === "open-notifs"){ socGoNotifs(); return; }
         if(act === "reload-app"){ forceReloadApp($("appReloadStatus")); return; }
+        if(act === "push-status"){ try { dantePushStatusTap(); } catch(e){} return; }
         if(act === "notif-open"){
           var nType = el.getAttribute("data-ntype"), nPost = el.getAttribute("data-post"), nActor = el.getAttribute("data-actor");
           if(nType === "dm"){ dmOpenThread(nActor); return; }
