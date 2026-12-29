@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.88" />
+    <meta name="dante-build" content="20261222.89" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -16,16 +16,16 @@
     <meta property="og:title" content="DANTE: Pare de fumar hoje" />
     <meta property="og:description" content="Comece a parar hoje. Pare hoje com o DANTE." />
     <meta property="og:url" content="https://institutodante.github.io/" />
-    <meta property="og:image" content="https://institutodante.github.io/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
+    <meta property="og:image" content="https://institutodante.github.io/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
     <meta property="og:image:alt" content="Símbolo oficial do DANTE: placa em relevo de bronze envelhecido com o rosto de perfil de Dante Alighieri, sobre fundo escuro profundo. DANTE: pare de fumar hoje." />
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="DANTE: Pare de fumar hoje" />
     <meta name="twitter:description" content="Comece a parar hoje. Pare hoje com o DANTE." />
-    <meta name="twitter:image" content="https://institutodante.github.io/og-image.png" />
+    <meta name="twitter:image" content="https://institutodante.github.io/og-image.jpg" />
     <!-- Ícone de instalação (build .82): TODOS os tamanhos são o
          símbolo oficial do DANTE (a placa de bronze do arquivo
          simbolo-dante), gerados do mesmo mestre, inteiros e opacos
@@ -33,15 +33,15 @@
          mais o pulmãozinho nem um quadrado branco atrás da placa.
          O maskable tem arquivo próprio (icon-maskable-512.png), com
          a placa a 80% dentro da zona segura do Android. -->
-    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-    <link rel="shortcut icon" type="image/png" href="favicon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+    <link rel="shortcut icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DANTE" />
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="assets/manifest.webmanifest" />
     <title>DANTE: Pare de fumar hoje</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -108,7 +108,7 @@
          como fonte dos ícones de instalação). */
       body::before{
         content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-        background:url("simbolo-marca.webp") center 36% / min(96vw,620px) no-repeat;
+        background:url("assets/simbolo-marca.png") center 36% / min(96vw,620px) no-repeat;
         opacity:.62;
         filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 -2px 2px rgba(240,205,126,.07));
       }
@@ -268,7 +268,7 @@
       .coin-core{
         position:absolute;inset:0;pointer-events:none;
         background:linear-gradient(90deg,#2E1C0B 0%,#8A6A2F 28%,#5C3D16 52%,#A37C35 78%,#241505 100%);
-        -webkit-mask-image:url("simbolo-dante.webp");mask-image:url("simbolo-dante.webp");
+        -webkit-mask-image:url("assets/simbolo-dante.webp");mask-image:url("assets/simbolo-dante.webp");
         -webkit-mask-size:100% 100%;mask-size:100% 100%;
         -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
       }
@@ -1155,7 +1155,7 @@
       .chat-stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
       .chat-panel[data-wp="vinho"] .chat-stage{
         background:
-          url("simbolo-marca.webp") center 30% / 300px 300px no-repeat,
+          url("assets/simbolo-marca.png") center 30% / 300px 300px no-repeat,
           radial-gradient(ellipse 88% 32% at 50% -6%, rgba(217,164,65,.15), rgba(217,164,65,0) 70%),
           radial-gradient(ellipse 62% 30% at 14% 108%, rgba(215,38,61,.12), rgba(215,38,61,0) 70%),
           radial-gradient(ellipse 62% 30% at 86% 108%, rgba(138,106,66,.16), rgba(138,106,66,0) 70%),
@@ -1280,7 +1280,7 @@
       .bubble.a,.bubble.typing{margin-left:41px;position:relative;}
       .bubble.a::before,.bubble.typing::before{
         content:"";position:absolute;left:-41px;bottom:1px;width:33px;height:33px;
-        background:url("simbolo-dante.webp") center/contain no-repeat;
+        background:url("assets/simbolo-dante.webp") center/contain no-repeat;
         filter:drop-shadow(0 4px 9px rgba(0,0,0,.5));
       }
       .chat-suggest{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap;padding:4px 14px 10px;}
@@ -1926,6 +1926,24 @@
       .story-progress .seg.done i{width:100%;}
       .story-view-img{flex:1;width:100%;object-fit:contain;min-height:0;}
       .story-view-cap{padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);color:#fff;font-size:15px;line-height:1.5;text-align:center;}
+      /* ---------- câmera de foto da rede (build .89) ----------
+         tela cheia sobre a rede, vídeo ao vivo do aparelho e a
+         foto tirada no mesmo quadro; a barra de baixo respeita a
+         área segura como as outras telas cheias da rede */
+      .cam-veil{position:fixed;left:0;right:0;top:0;bottom:calc(53px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));background:#000;z-index:130;display:flex;flex-direction:column;overflow:hidden;}
+      .cam-veil video,.cam-veil img.cam-shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;}
+      .cam-veil video.mirror{transform:scaleX(-1);}
+      .cam-top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;color:#fff;}
+      .cam-title{flex:1;text-align:center;font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.14em;color:#fff;}
+      .cam-icon-btn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(10,10,18,.55);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+      .cam-icon-btn svg{width:21px;height:21px;display:block;}
+      .cam-icon-btn:active{border-color:var(--gold);}
+      .cam-bottom{position:relative;z-index:2;margin-top:auto;display:flex;align-items:center;gap:12px;padding:16px 20px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);}
+      .cam-shutter{flex:0 0 auto;width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.22);cursor:pointer;margin:0 auto;padding:0;}
+      .cam-shutter:active{background:rgba(255,255,255,.5);}
+      .cam-side-btn{flex:1;background:rgba(10,10,18,.55);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;font-family:var(--disp);font-weight:800;font-size:12.5px;letter-spacing:.06em;padding:0 14px;min-height:46px;cursor:pointer;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+      .cam-use-btn{flex:1;background:var(--gold);border:2px solid var(--gold);border-radius:999px;color:#191204;font-family:var(--disp);font-weight:800;font-size:13px;letter-spacing:.06em;padding:0 14px;min-height:46px;cursor:pointer;}
+      .cam-side-spacer{flex:1;}
       /* ---------- música nas publicações e nos stories ----------
          A prévia oficial de 30 segundos vem do catálogo público
          (Apple, com Deezer de reserva): o app guarda só os dados da
@@ -2830,7 +2848,7 @@
       }
       .social-panel::before{
         content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.30;
-        background:url("simbolo-marca.webp") center 32% / min(88%,430px) no-repeat;
+        background:url("assets/simbolo-marca.png") center 32% / min(88%,430px) no-repeat;
       }
       .social-panel > .social-head,.social-panel > .social-body,.social-panel > .ig-nav{position:relative;z-index:1;}
       .social-head{
@@ -3055,11 +3073,11 @@
       <div class="pay2-hero">
         <div class="pay2-coin" role="img" aria-label="Moeda de bronze do DANTE girando">
           <div class="pay2-coin-in" aria-hidden="true">
-            <div class="coin-face coin-front"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+            <div class="coin-face coin-front"><img class="coin-img" src="assets/simbolo-dante.webp" alt="" /></div>
             <div class="coin-core c1"></div>
             <div class="coin-core c2"></div>
             <div class="coin-core c3"></div>
-            <div class="coin-face coin-back"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+            <div class="coin-face coin-back"><img class="coin-img" src="assets/simbolo-dante.webp" alt="" /></div>
           </div>
         </div>
         <h1 class="pay2-name">DANTE</h1>
@@ -3072,7 +3090,7 @@
         </div>
       </div>
       <div class="pay-car" id="payCarousel" aria-label="Funcionalidades do DANTE">
-        <div class="pay-car-track" id="payCarTrack"><div class="pay-feat"><span class="pf-scene s1"><img class="pf-art" src="pulmao-frente.webp" alt="" aria-hidden="true" loading="lazy" /><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span></span><span class="pf-title">Pulmão vivo</span><span class="pf-desc">Acompanhe a estimativa da saúde do seu pulmão</span></div><div class="pay-feat"><span class="pf-scene s2"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></span><span class="pf-title">Assistente DANTE</span><span class="pf-desc">Converse a qualquer hora com quem entende a sua luta</span></div><div class="pay-feat"><span class="pf-scene s3"><span class="pf-seal"><img src="selo-base.webp" alt="" aria-hidden="true" loading="lazy" /><img src="selo-cabeca.webp" alt="" aria-hidden="true" loading="lazy" /></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.9 7 22l5-3 5 3-1.6-8.1"/></svg></span></span><span class="pf-title">Selo do Dia</span><span class="pf-desc">Segure, sele e firme o compromisso do dia</span></div><div class="pay-feat"><span class="pf-scene s4"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span></span><span class="pf-title">Calendário de Selos</span><span class="pf-desc">Seus dias vencidos, guardados para sempre</span></div><div class="pay-feat"><span class="pf-scene s5"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span></span><span class="pf-title">Veja Você Hoje</span><span class="pf-desc">O dinheiro que o cigarro levava, sob os seus olhos</span></div><div class="pay-feat"><span class="pf-scene s6"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span></span><span class="pf-title">Registro por voz</span><span class="pf-desc">Fale e ele registra: fumou, resistiu, venceu</span></div><div class="pay-feat"><span class="pf-scene s7"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span></span><span class="pf-title">Aviso antes da fissura</span><span class="pf-desc">Ele aprende seus horários e avisa antes da vontade</span></div><div class="pay-feat"><span class="pf-scene s8"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span></span><span class="pf-title">Rede de apoio</span><span class="pf-desc">Gente na mesma jornada, apoiando de verdade</span></div><div class="pay-feat"><span class="pf-scene s1"><img class="pf-art" src="pulmao-frente.webp" alt="" aria-hidden="true" loading="lazy" /><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span></span><span class="pf-title">Pulmão vivo</span><span class="pf-desc">Acompanhe a estimativa da saúde do seu pulmão</span></div><div class="pay-feat"><span class="pf-scene s2"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></span><span class="pf-title">Assistente DANTE</span><span class="pf-desc">Converse a qualquer hora com quem entende a sua luta</span></div><div class="pay-feat"><span class="pf-scene s3"><span class="pf-seal"><img src="selo-base.webp" alt="" aria-hidden="true" loading="lazy" /><img src="selo-cabeca.webp" alt="" aria-hidden="true" loading="lazy" /></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.9 7 22l5-3 5 3-1.6-8.1"/></svg></span></span><span class="pf-title">Selo do Dia</span><span class="pf-desc">Segure, sele e firme o compromisso do dia</span></div><div class="pay-feat"><span class="pf-scene s4"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span></span><span class="pf-title">Calendário de Selos</span><span class="pf-desc">Seus dias vencidos, guardados para sempre</span></div><div class="pay-feat"><span class="pf-scene s5"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span></span><span class="pf-title">Veja Você Hoje</span><span class="pf-desc">O dinheiro que o cigarro levava, sob os seus olhos</span></div><div class="pay-feat"><span class="pf-scene s6"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span></span><span class="pf-title">Registro por voz</span><span class="pf-desc">Fale e ele registra: fumou, resistiu, venceu</span></div><div class="pay-feat"><span class="pf-scene s7"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span></span><span class="pf-title">Aviso antes da fissura</span><span class="pf-desc">Ele aprende seus horários e avisa antes da vontade</span></div><div class="pay-feat"><span class="pf-scene s8"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span></span><span class="pf-title">Rede de apoio</span><span class="pf-desc">Gente na mesma jornada, apoiando de verdade</span></div></div>
+        <div class="pay-car-track" id="payCarTrack"><div class="pay-feat"><span class="pf-scene s1"><img class="pf-art" src="assets/pulmao-frente.webp" alt="" aria-hidden="true" loading="lazy" /><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span></span><span class="pf-title">Pulmão vivo</span><span class="pf-desc">Acompanhe a estimativa da saúde do seu pulmão</span></div><div class="pay-feat"><span class="pf-scene s2"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></span><span class="pf-title">Assistente DANTE</span><span class="pf-desc">Converse a qualquer hora com quem entende a sua luta</span></div><div class="pay-feat"><span class="pf-scene s3"><span class="pf-seal"><img src="assets/simbolo-selo-base.webp" alt="" aria-hidden="true" loading="lazy" /><img src="assets/dante-cabeca-selo.webp" alt="" aria-hidden="true" loading="lazy" /></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.9 7 22l5-3 5 3-1.6-8.1"/></svg></span></span><span class="pf-title">Selo do Dia</span><span class="pf-desc">Segure, sele e firme o compromisso do dia</span></div><div class="pay-feat"><span class="pf-scene s4"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span></span><span class="pf-title">Calendário de Selos</span><span class="pf-desc">Seus dias vencidos, guardados para sempre</span></div><div class="pay-feat"><span class="pf-scene s5"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span></span><span class="pf-title">Veja Você Hoje</span><span class="pf-desc">O dinheiro que o cigarro levava, sob os seus olhos</span></div><div class="pay-feat"><span class="pf-scene s6"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span></span><span class="pf-title">Registro por voz</span><span class="pf-desc">Fale e ele registra: fumou, resistiu, venceu</span></div><div class="pay-feat"><span class="pf-scene s7"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span></span><span class="pf-title">Aviso antes da fissura</span><span class="pf-desc">Ele aprende seus horários e avisa antes da vontade</span></div><div class="pay-feat"><span class="pf-scene s8"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span></span><span class="pf-title">Rede de apoio</span><span class="pf-desc">Gente na mesma jornada, apoiando de verdade</span></div><div class="pay-feat"><span class="pf-scene s1"><img class="pf-art" src="assets/pulmao-frente.webp" alt="" aria-hidden="true" loading="lazy" /><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span></span><span class="pf-title">Pulmão vivo</span><span class="pf-desc">Acompanhe a estimativa da saúde do seu pulmão</span></div><div class="pay-feat"><span class="pf-scene s2"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></span><span class="pf-title">Assistente DANTE</span><span class="pf-desc">Converse a qualquer hora com quem entende a sua luta</span></div><div class="pay-feat"><span class="pf-scene s3"><span class="pf-seal"><img src="assets/simbolo-selo-base.webp" alt="" aria-hidden="true" loading="lazy" /><img src="assets/dante-cabeca-selo.webp" alt="" aria-hidden="true" loading="lazy" /></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.9 7 22l5-3 5 3-1.6-8.1"/></svg></span></span><span class="pf-title">Selo do Dia</span><span class="pf-desc">Segure, sele e firme o compromisso do dia</span></div><div class="pay-feat"><span class="pf-scene s4"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.2 15.6 2 2 3.8-3.8"/></svg></span></span><span class="pf-title">Calendário de Selos</span><span class="pf-desc">Seus dias vencidos, guardados para sempre</span></div><div class="pay-feat"><span class="pf-scene s5"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span></span><span class="pf-title">Veja Você Hoje</span><span class="pf-desc">O dinheiro que o cigarro levava, sob os seus olhos</span></div><div class="pay-feat"><span class="pf-scene s6"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span></span><span class="pf-title">Registro por voz</span><span class="pf-desc">Fale e ele registra: fumou, resistiu, venceu</span></div><div class="pay-feat"><span class="pf-scene s7"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 6.5-2.7 8-2.7 8h17.4S18 14.5 18 8"/><path d="M10.4 20a1.9 1.9 0 0 0 3.2 0"/></svg></span></span><span class="pf-title">Aviso antes da fissura</span><span class="pf-desc">Ele aprende seus horários e avisa antes da vontade</span></div><div class="pay-feat"><span class="pf-scene s8"><span class="pf-big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span><span class="pf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.6c.7-3 3.2-4.8 6.2-4.8s5.5 1.8 6.2 4.8"/><path d="M15.8 4.9a3.4 3.4 0 0 1 0 6.3M17.6 15.2c1.9.7 3.1 2.1 3.6 4"/></svg></span></span><span class="pf-title">Rede de apoio</span><span class="pf-desc">Gente na mesma jornada, apoiando de verdade</span></div></div>
       </div>
       <div class="wrap">
         <div id="payMsg" class="pay-msg hidden" role="note"></div>
@@ -3168,13 +3186,13 @@
           <div class="coin-shade" aria-hidden="true"></div>
           <div class="coin">
             <div class="coin-face coin-front">
-              <img class="coin-img" src="simbolo-dante.webp" alt="Símbolo oficial do DANTE: placa em relevo de bronze envelhecido com o rosto de perfil de Dante Alighieri, de coroa de louros e fumando um cigarro com a fumaça subindo; à esquerda, um grande D com flor de lis e a palavra SAFRA; em relevo ao fundo, as figuras humanas do Inferno; na base, o nome DANTE em letras serifadas, sobre textura escura avermelhada de couro e metal." />
+              <img class="coin-img" src="assets/simbolo-dante.webp" alt="Símbolo oficial do DANTE: placa em relevo de bronze envelhecido com o rosto de perfil de Dante Alighieri, de coroa de louros e fumando um cigarro com a fumaça subindo; à esquerda, um grande D com flor de lis e a palavra SAFRA; em relevo ao fundo, as figuras humanas do Inferno; na base, o nome DANTE em letras serifadas, sobre textura escura avermelhada de couro e metal." />
             </div>
             <div class="coin-core c1" aria-hidden="true"></div>
             <div class="coin-core c2" aria-hidden="true"></div>
             <div class="coin-core c3" aria-hidden="true"></div>
             <div class="coin-face coin-back" aria-hidden="true">
-              <img class="coin-img" src="simbolo-dante.webp" alt="" />
+              <img class="coin-img" src="assets/simbolo-dante.webp" alt="" />
             </div>
           </div>
           <div class="cover-glow" aria-hidden="true"></div>
@@ -3329,7 +3347,7 @@
     <section id="screen-substance" class="hidden">
       <div class="wrap">
         <div class="flow-head fade-in">
-          <img class="flow-mark" src="simbolo-dante.webp" alt="" aria-hidden="true" />
+          <img class="flow-mark" src="assets/simbolo-dante.webp" alt="" aria-hidden="true" />
           <h1>QUAL É O SEU VÍCIO?</h1>
           <p>Seja honesto. É a partir daqui que o DANTE monta o seu ambiente e o seu plano: pulmão vivo para quem fuma, glicose viva para quem quer cortar o açúcar.</p>
         </div>
@@ -3372,7 +3390,7 @@
     <section id="screen-app" class="hidden">
       <header class="topbar">
         <div class="topbar-in">
-          <button type="button" class="logo-dante logo-btn" id="appLogo" title="DANTE"><img class="logo-mark" src="simbolo-dante.webp" alt="" aria-hidden="true" /><span>DANTE</span></button>
+          <button type="button" class="logo-dante logo-btn" id="appLogo" title="DANTE"><img class="logo-mark" src="assets/simbolo-dante.webp" alt="" aria-hidden="true" /><span>DANTE</span></button>
           <button type="button" class="streak-chip" id="streakChipBtn" title="Ver o mapa da sua jornada"><span class="flame"></span><span id="streakChip">DIA 1</span></button>
           <button type="button" class="sound-btn on" id="soundBtn" title="Som dos toques ligado" aria-label="Silenciar o som dos toques" aria-pressed="true">
             <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
@@ -3443,7 +3461,7 @@
                 </g>
               </svg>
               <div class="seal-gloss" aria-hidden="true"></div>
-              <div class="seal-disc"><img class="seal-base" src="selo-base.webp" alt="" aria-hidden="true" /><img class="seal-head" src="selo-cabeca.webp" alt="" aria-hidden="true" /></div>
+              <div class="seal-disc"><img class="seal-base" src="assets/simbolo-selo-base.webp" alt="" aria-hidden="true" /><img class="seal-head" src="assets/dante-cabeca-selo.webp" alt="" aria-hidden="true" /></div>
             </div>
             <div class="seal-label" id="sealLabel">SEGURE PARA SELAR O DIA</div>
           </div>
@@ -3621,7 +3639,7 @@
             <span class="mic-lab">FALAR</span>
           </button>
           <button class="tab-chat" id="chatNavBtn" type="button" aria-label="Conversar com o DANTE">
-            <img class="tico-img" src="simbolo-dante.webp" alt="" aria-hidden="true" />
+            <img class="tico-img" src="assets/simbolo-dante.webp" alt="" aria-hidden="true" />
             <span class="tab-lab">ASSISTENTE</span>
             <span class="chat-badge hidden" id="chatBadge">1</span>
           </button>
@@ -3633,7 +3651,7 @@
       </nav>
 
       <button class="chat-toast hidden" id="chatToast" type="button">
-        <img class="ct-img" src="simbolo-dante.webp" alt="" aria-hidden="true" />
+        <img class="ct-img" src="assets/simbolo-dante.webp" alt="" aria-hidden="true" />
         <span>
           <span class="ct-t" style="display:block;">Nova mensagem do DANTE</span>
           <span class="ct-s" style="display:block;">Toque para abrir a conversa.</span>
@@ -3659,7 +3677,7 @@
            tela; a posição fica salva na conta. Toque abre a conversa
            expandindo a partir dela. -->
       <button class="chat-ball hidden" id="chatBall" type="button" aria-label="Conversar com o DANTE">
-        <img src="simbolo-dante.webp" alt="" aria-hidden="true" />
+        <img src="assets/simbolo-dante.webp" alt="" aria-hidden="true" />
         <span class="chat-ball-badge hidden" id="chatBallBadge">1</span>
       </button>
 
@@ -3667,7 +3685,7 @@
       <div class="chat-veil hidden" id="chatVeil">
         <div class="chat-panel" id="chatPanel" data-wp="estacao" data-season="verao" role="dialog" aria-label="Conversa com o DANTE">
           <div class="chat-head">
-            <span class="chat-orb" aria-hidden="true"><img src="simbolo-dante.webp" alt="" /></span>
+            <span class="chat-orb" aria-hidden="true"><img src="assets/simbolo-dante.webp" alt="" /></span>
             <div class="ch-txt">
               <div class="ch-name">DANTE</div>
               <div class="ch-sub">Seu amigo e guia nesta subida, que lembra de você</div>
@@ -3965,11 +3983,11 @@
         <span class="bc-tag">ANÚNCIO DO DANTE</span>
         <div class="bc-coin" aria-hidden="true">
           <div class="bc-coin-in">
-            <div class="coin-face coin-front"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+            <div class="coin-face coin-front"><img class="coin-img" src="assets/simbolo-dante.webp" alt="" /></div>
             <div class="coin-core c1"></div>
             <div class="coin-core c2"></div>
             <div class="coin-core c3"></div>
-            <div class="coin-face coin-back"><img class="coin-img" src="simbolo-dante.webp" alt="" /></div>
+            <div class="coin-face coin-back"><img class="coin-img" src="assets/simbolo-dante.webp" alt="" /></div>
           </div>
         </div>
         <img id="bcImg" class="bc-img hidden" alt="Imagem do anúncio" />
@@ -4057,6 +4075,28 @@
       </div>
     </div>
     <input type="file" id="socFileInput" accept="image/*" class="hidden" aria-hidden="true" />
+
+    <!-- Câmera de foto da rede (build .89): fotografa sem sair do
+         app para publicação e para story; a foto confirmada entra
+         no mesmo compositor da foto de galeria -->
+    <div class="cam-veil hidden" id="socCamVeil" role="dialog" aria-label="Câmera">
+      <video id="socCamVideo" autoplay playsinline muted></video>
+      <img class="cam-shot hidden" id="socCamPreview" alt="Prévia da foto tirada" />
+      <div class="cam-top">
+        <button type="button" class="cam-icon-btn" id="socCamCloseBtn" aria-label="Fechar a câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+        <span class="cam-title" id="socCamTitle">FOTO</span>
+        <button type="button" class="cam-icon-btn" id="socCamFlipBtn" aria-label="Alternar entre a câmera frontal e a traseira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 13.6-3.4L20 8"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-13.6 3.4L4 16"/><path d="M4 21v-5h5"/></svg></button>
+      </div>
+      <div class="cam-bottom" id="socCamLiveBar">
+        <button type="button" class="cam-side-btn" id="socCamGalleryBtn">GALERIA</button>
+        <button type="button" class="cam-shutter" id="socCamShootBtn" aria-label="Fotografar"></button>
+        <span class="cam-side-spacer"></span>
+      </div>
+      <div class="cam-bottom hidden" id="socCamShotBar">
+        <button type="button" class="cam-side-btn" id="socCamRetakeBtn">TIRAR OUTRA</button>
+        <button type="button" class="cam-use-btn" id="socCamUseBtn">USAR FOTO</button>
+      </div>
+    </div>
 
     <!-- Story em tela cheia -->
     <div class="story-veil hidden" id="storyVeil">
@@ -4234,7 +4274,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.88";
+      var DANTE_BUILD_MARK = "20261222.89";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4256,8 +4296,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44OCJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44OCJ9"); return r.json(); })
+            return fetch("assets/version.json?" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("assets/version.json"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -5995,7 +6035,7 @@
          recusou, encerra em silêncio). Responder a um pedido também
          aceita o pedido.
          COLEÇÕES NO FIRESTORE (as regras novas estão em
-         data:application/octet-stream;base64,cnVsZXNfdmVyc2lvbiA9ICcyJzsKLy8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci8vIERBTlRFIOKAlCBSZWdyYXMgZGUgc2VndXJhbsOnYSBkbyBGaXJlc3RvcmUgKHByb2pldG8gZGFudGUtZjI0ZjkpCi8vIE9OREUgQ09MT0NBUjogY29uc29sZSBkbyBGaXJlYmFzZSA+IEZpcmVzdG9yZSBEYXRhYmFzZSA+IFJlZ3JhcyA+Ci8vIGNvbGFyIHR1ZG8gZSBQdWJsaWNhci4gU2VtIGlzdG8gcHVibGljYWRvLCBhIHByaXZhY2lkYWRlIHZhbGUgc8OzCi8vIGRlbnRybyBkbyBhcHA7IGNvbSBpc3RvLCB2YWxlIG5vIHNlcnZpZG9yLCBjb250cmEgcXVhbHF1ZXIgbGVpdHVyYS4KLy8KLy8gTU9ERUxBR0VNIFBPUiBDT0xFw4fDlUVTIFNFUEFSQURBUyAoYnVpbGQgMjAyNjEyMTguNDIpOgovLyBmYXRvIHByb3ZhZG8gdHLDqnMgdmV6ZXMgbm8gRmlyZXN0b3JlIHJlYWwgKHJlZ3JhcyBkYXMgMDg6MDUsIGRhcwovLyAwODoxNSBlIGRhcyAwODoyMSwgaW5jbHVzaXZlIGNvbSBhIGNvbmRpw6fDo28gZGUgbGlzdGEgZXNjcml0YQovLyBkaXJldG8gbmEgcmVncmEpOiBhIGNvbnN1bHRhIGRlIExJU1RBIHF1ZSBmaXhhIGF1dGhvclVpZCBkZXZvbHZlCi8vIFRPREFTIGFzIHB1YmxpY2HDp8O1ZXMgZGFxdWVsZSBhdXRvciwgaW5jbHVzaXZlIGFzIHByaXZhZGFzIGNvbQovLyBjb250ZcO6ZG8sIHBhcmEgcXVhbHF1ZXIgY29udGEgbG9nYWRhLiBPIG1lY2FuaXNtbyBkZSBwcm92YSBkZQovLyBjb25zdWx0YXMgYXV0b3JpemEgYSBjb25zdWx0YSBxdWFuZG8gYSByZWdyYSDDqSBzYXRpc2ZhdMOtdmVsIGUKLy8gc2VydmUgdHVkbyBxdWUgY2FzYSBjb20gbyBmaWx0cm8sIHNlbSByZWZpbHRyYXIgZG9jdW1lbnRvIGEKLy8gZG9jdW1lbnRvLiBKw6EgYSBsZWl0dXJhIGRlIERPQ1VNRU5UTyDDmk5JQ08gKGdldCkgw6kgYXZhbGlhZGEgY29tCi8vIGhvbmVzdGlkYWRlIGVtIHRvZG9zIG9zIHRlc3Rlczogc2VndWlkb3IgYWNlaXRvIGVudHJhLCBlc3RyYW5obwovLyByZWNlYmUgbmVnYWRvLiBDb25jbHVzw6NvOiBjb250ZcO6ZG8gcHJpdmFkbyBuw6NvIHBvZGUgbW9yYXIgZW0KLy8gY29sZcOnw6NvIHF1ZSBhY2VpdGEgbGlzdGFnZW0uIFBvciBpc3NvOgovLyAgIC0gcHVibGljYcOnw7Vlcywgc3RvcmllcyBlIGNvbWVudMOhcmlvcyBkZSBhdXRvciBjb20gcGVyZmlsCi8vICAgICBQUklWQURPIHZpdmVtIGVtIHNvY2lhbF9wb3N0c19wcml2YXRlLCBzb2NpYWxfc3Rvcmllc19wcml2YXRlCi8vICAgICBlIHNvY2lhbF9jb21tZW50c19wcml2YXRlOwovLyAgIC0gbmVzc2FzIHRyw6pzIGNvbGXDp8O1ZXMgYSBsaXN0YWdlbSDDqSBQUk9JQklEQSAoYWxsb3cgbGlzdDoKLy8gICAgIGlmIGZhbHNlKSBlIG8gZ2V0IHVzYSBhIG1lc21hIGRlY2lzw6NvIGhvbmVzdGEgZGFzIGNvbGXDp8O1ZXMKLy8gICAgIHDDumJsaWNhczogZG9ubywgb3Ugc2VndWlkb3IgYWNlaXRvIHBlbG8gcGFyIGVtCi8vICAgICBzb2NpYWxfZm9sbG93cyAoY29tZW50w6FyaW9zOiBwZWxhIG1hcmNhIGRvIGF1dG9yIGRhCi8vICAgICBwdWJsaWNhw6fDo28gZG9uYSk7Ci8vICAgLSBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBkYXMgX3ByaXZhdGUgZXNwZWxoYW0gYXMgY29sZcOnw7VlcwovLyAgICAgcMO6YmxpY2FzOwovLyAgIC0gbyBjb250ZcO6ZG8gZGUgcGVyZmlsIGFiZXJ0byBjb250aW51YSBuYXMgY29sZcOnw7VlcyBhdHVhaXMsCi8vICAgICBjb20gYSBmb3JtYSBlc3RyaXRhIGRhIGJ1aWxkIC40MTogZ2V0IGUgbGlzdCBzZXBhcmFkb3MsIGxpc3QKLy8gICAgIHPDsyBwZWxvIHByb3bDoXZlbCBkYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8sIHNlbSBuZW5odW0KLy8gICAgIHJhbW8gZGUgZXhpc3RzKCkgZW0gcmVncmEgZGUgbGlzdC4KLy8gTyBhcHAgY2FzYSBjb20gaXN0bzogZXNjb2xoZSBhIGNvbGXDp8OjbyBwZWxhIHByaXZhY2lkYWRlIEFUVUFMIGRvCi8vIGF1dG9yIChjYXJpbWJhZGEgZW0gY2FkYSBkb2N1bWVudG8pLCBtaWdyYSBvIGRvY3VtZW50byBwYXJhIGEKLy8gY29sZcOnw6NvIGNlcnRhIGEgY2FkYSBzaW5jcm9uaXphw6fDo28gcXVhbmRvIGEgcHJpdmFjaWRhZGUgbXVkYQovLyAoZ3JhdmEgbmEgY2VydGEgZSBhcGFnYSBkYSBlcnJhZGEsIGluY2x1c2l2ZSBvIHF1ZSBmb2kgcHVibGljYWRvCi8vIGVtIHZlcnPDtWVzIGFudGVyaW9yZXMpLCBlIGzDqiBhc3NpbTogdmFycmVkdXJhIHDDumJsaWNhIG5hcwovLyBjb2xlw6fDtWVzIGFiZXJ0YXMsIG9zIHByw7NwcmlvcyBwb3N0cyBuYXMgcHLDs3ByaWFzIGNvbGXDp8O1ZXMsIGUgbwovLyBjb250ZcO6ZG8gZGUgYXV0b3IgcHJpdmFkbyBzZWd1aWRvIHNvbWVudGUgcGVsbyDDrW5kaWNlIGRvIGF1dG9yCi8vIChxdWUgZ3VhcmRhIHPDsyBvcyBJRHMpIGNvbSBnZXQgaW5kaXZpZHVhbCBuYSBjb2xlw6fDo28gX3ByaXZhdGUKLy8gZGVsZTsgY29tZW50w6FyaW9zIGRlIHB1YmxpY2HDp8OjbyBwcml2YWRhIHBlbG8gw61uZGljZSBkZQovLyBjb21lbnTDoXJpb3MgY29tIGdldCBpbmRpdmlkdWFsIG5hIGNvbGXDp8OjbyBfcHJpdmF0ZS4KLy8KLy8gTyBxdWUgZXN0YXMgcmVncmFzIGdhcmFudGVtOgovLyAtIE5lbmh1bWEgbGlzdGFnZW0sIGVtIG5lbmh1bWEgY29sZcOnw6NvLCBlbnRyZWdhIGNvbnRlw7pkbyBkZQovLyAgIHBlcmZpbCBwcml2YWRvIGEgcXVlbSBuw6NvIMOpIG8gYXV0b3I6IG5hcyBjb2xlw6fDtWVzIHDDumJsaWNhcyBhCi8vICAgbGlzdGFnZW0gc8OzIHByb3ZhIHDDumJsaWNvIG91IHByw7NwcmlvLCBlIG5hcyBfcHJpdmF0ZSBlbGEgw6kKLy8gICBwcm9pYmlkYSBwb3IgY29tcGxldG8uCi8vIC0gUHVibGljYcOnw7Vlcywgc3RvcmllcyAoZSBvcyBkZXN0YXF1ZXMsIG1vbnRhZG9zIGEgcGFydGlyIGRlbGVzKQovLyAgIGUgY29tZW50w6FyaW9zIGRlIHVtIHBlcmZpbCBQUklWQURPIHPDsyBzw6NvIGxpZG9zLCBkb2N1bWVudG8gYQovLyAgIGRvY3VtZW50bywgcGVsbyBkb25vIGUgcG9yIHNlZ3VpZG9yZXMgYWNlaXRvcyAobyBwYXIgcHJlY2lzYQovLyAgIGV4aXN0aXIgZW0gc29jaWFsX2ZvbGxvd3MpLgovLyAtIE9zIMOtbmRpY2VzIHBvciBhdXRvciBzw7Mgc8OjbyBsaWRvcyBwZWxvIGF1dG9yIG91IHBvciBzZWd1aWRvcgovLyAgIGFjZWl0byBkZWxlIChnZXQgw7puaWNvKTsgbyDDrW5kaWNlIGRlIGNvbWVudMOhcmlvcyBkZSB1bWEKLy8gICBwdWJsaWNhw6fDo28gcHJpdmFkYSwgaWRlbSwgcGVsYSBtYXJjYSBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28uCi8vIC0gUGVyZmlsIGFiZXJ0byBjb250aW51YSBsaWRvIHBvciBxdWFscXVlciBjb250YSBsb2dhZGEsIGNvbW8gaG9qZS4KLy8gLSBDb250YSBlIHJlZ2lzdHJvcyBkacOhcmlvcyAodXNlcnMgZSB1c2Vycy9sb2dzKSBzw7MgZG8gZG9ubzsgYQovLyAgIGNvbnRhIGFkbWluaXN0cmFkb3JhIGzDqiBhcyBjb250YXMgcGFyYSBvIHBhaW5lbCBkZSBhZG1pbmlzdHJhw6fDo28uCi8vIC0gTyBjYXJ0w6NvIHDDumJsaWNvIChzb2NpYWxfcHJvZmlsZXM6IGZvdG8sIG5vbWUsIGJpbyBlIGEgZmxhZyBkZQovLyAgIHByaXZhY2lkYWRlKSDDqSB2aXPDrXZlbCBwYXJhIGNvbnRhcyBsb2dhZGFzIOKAlCDDqSBkZWxlIHF1ZSBzYWVtIGEKLy8gICBhYmEgQW1pZ29zLCBvcyBjb250YWRvcmVzIGUgbyBzZWxvIGRlIGNhZGEgcGVzc29hLgovLyAtIEF2aXNvcyBlIGNhbXBhbmhhcyAoYWRtaW5fYnJvYWRjYXN0cykgc8OjbyBsaWRvcyBwb3IgcXVhbHF1ZXIKLy8gICBjb250YSBsb2dhZGEgZSBlc2NyaXRvcyBzb21lbnRlIHBlbGEgY29udGEgYWRtaW5pc3RyYWRvcmEuCi8vID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQpzZXJ2aWNlIGNsb3VkLmZpcmVzdG9yZSB7CiAgbWF0Y2ggL2RhdGFiYXNlcy97ZGF0YWJhc2V9L2RvY3VtZW50cyB7CgogICAgZnVuY3Rpb24gc2lnbmVkSW4oKSB7IHJldHVybiByZXF1ZXN0LmF1dGggIT0gbnVsbDsgfQoKICAgIGZ1bmN0aW9uIGlzQWRtaW4oKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbCA9PSAib2xvdXJlbmNvMW1AZ21haWwuY29tIjsKICAgIH0KCiAgICBmdW5jdGlvbiBmb2xsb3dzUGFpcihhdXRob3JVaWQpIHsKICAgICAgcmV0dXJuIGV4aXN0cygvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9zb2NpYWxfZm9sbG93cy8kKHJlcXVlc3QuYXV0aC51aWQgKyAiXyIgKyBhdXRob3JVaWQpKTsKICAgIH0KCiAgICAvLyBHRVQgZGUgZG9jdW1lbnRvIMO6bmljbzogZG9ubywgZG9jdW1lbnRvIHNlbSBhIG1hcmNhIGRlCiAgICAvLyBwcml2YWRvLCBvdSBzZWd1aWRvciBhY2VpdG8gZG8gYXV0b3IuIEVtIGRvY3VtZW50byDDum5pY28gbwogICAgLy8gZXhpc3RzIMOpIGF2YWxpYWRvIGRlIHZlcmRhZGUsIHNlbSBvIHZhemFtZW50byBkYXMgbGlzdGFzLgogICAgZnVuY3Rpb24gY2FuU2VlRG9jKGF1dGhvclVpZCwgaXNQcml2KSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZAogICAgICAgIHx8IGlzUHJpdiAhPSB0cnVlCiAgICAgICAgfHwgZm9sbG93c1BhaXIoYXV0aG9yVWlkKQogICAgICApOwogICAgfQoKICAgIC8vIExJU1QgKGNvbnN1bHRhKSBuYXMgY29sZcOnw7VlcyBQw5pCTElDQVM6IFPDkyBvIHF1ZSBhIGNvbnN1bHRhCiAgICAvLyBjb25zZWd1ZSBwcm92YXIgcGVsYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8g4oCUIHDDumJsaWNvLAogICAgLy8gb3UgZG8gcHLDs3ByaW8gbGVpdG9yLiBTZW0gcmFtbyBkZSBzZWd1aWRvcjogw6kgZWxlIHF1ZSB2YXphdmEKICAgIC8vIG5hIHByb3ZhIGRlIGNvbnN1bHRhcy4gTmFzIGNvbGXDp8O1ZXMgX3ByaXZhdGUgbsOjbyBow6EgbGlzdDoKICAgIC8vIGVsYSDDqSBwcm9pYmlkYSBwb3IgY29tcGxldG8gKGFsbG93IGxpc3Q6IGlmIGZhbHNlKS4KICAgIGZ1bmN0aW9uIGNhbkxpc3REb2MoYXV0aG9yVWlkLCBpc1ByaXYpIHsKICAgICAgcmV0dXJuIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkCiAgICAgICAgfHwgaXNQcml2ICE9IHRydWUKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpbywgR0VUIGRlIGRvY3VtZW50byDDum5pY286IGEgZGVjaXPDo28gdXNhIGFzIG1hcmNhcwogICAgLy8gZG8gcHLDs3ByaW8gY29tZW50w6FyaW8gKGEgcHJpdmFjaWRhZGUgZSBvIGF1dG9yIGRhIHB1YmxpY2HDp8OjbwogICAgLy8gZG9uYSksIG8gYXV0b3IgZG8gY29tZW50w6FyaW8sIG91IG8gcGFyIGRlIHNlZ3VpZG9yIGFjZWl0bwogICAgLy8gY29tIG8gYXV0b3IgZGEgcHVibGljYcOnw6NvCiAgICBmdW5jdGlvbiBjYW5TZWVDb21tZW50RGF0YShkKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICBkLmdldCgicG9zdElzUHJpdmF0ZSIsIGZhbHNlKSAhPSB0cnVlCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgiYXV0aG9yVWlkIiwgIiIpCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IChkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSAhPSAiIgogICAgICAgICAgICAmJiBmb2xsb3dzUGFpcihkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSkpCiAgICAgICk7CiAgICB9CgogICAgLy8gY29tZW50w6FyaW8sIExJU1QgKGNvbnN1bHRhKSBuYSBjb2xlw6fDo28gUMOaQkxJQ0E6IHPDsyBvIHByb3bDoXZlbAogICAgLy8gcGVsYSBtYXJjYSDigJQgcHVibGljYcOnw6NvIGFiZXJ0YSwgY29tZW50w6FyaW8gbWV1LCBvdQogICAgLy8gcHVibGljYcOnw6NvIG1pbmhhCiAgICBmdW5jdGlvbiBjYW5MaXN0Q29tbWVudERhdGEoZCkgewogICAgICByZXR1cm4gc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgZC5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgIT0gdHJ1ZQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoImF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb250YSBjb21wbGV0YSBlIHJlZ2lzdHJvcyBkacOhcmlvczogc8OzIG8gZG9ubyAoYWRtaW4gbMOqIHR1ZG8pCiAgICBtYXRjaCAvdXNlcnMve3VpZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpICYmIChyZXF1ZXN0LmF1dGgudWlkID09IHVpZCB8fCBpc0FkbWluKCkpOwogICAgICAvLyBDQU1QT1MgRE8gUExBTk8gU8ODTyBTw5MgRE8gU0VSVklET1IgKGJ1aWxkIC44MCk6IG8gZG9jdW1lbnRvCiAgICAgIC8vIG5hc2NlIHNlbSBuZW5odW0gY2FtcG8gZGUgcGxhbm8gY29tIHZhbG9yLCBlIG5lbmh1bWEKICAgICAgLy8gYXR1YWxpemHDp8OjbyBkZSBjbGllbnRlIHBvZGUgY3JpYXIgbmVtIG11ZGFyIHBsYW4sCiAgICAgIC8vIHBsYW5QYWlkQXQsIHBsYW5FeHBpcmVzQXQsIHBsYW5Tb3VyY2Ugb3Ugc3RyaXBlU2Vzc2lvbi4KICAgICAgLy8gUXVlbSBncmF2YSBlc3NlcyBjYW1wb3Mgw6kgbyBzZXJ2aWRvciAoU3RyaXBlL1dvcmtlciwgcXVlCiAgICAgIC8vIG7Do28gcGFzc2EgcGVsYXMgcmVncmFzKS4gUmVwZXRpciBvIG1lc21vIHZhbG9yIHF1ZSBvCiAgICAgIC8vIHNlcnZpZG9yIGdyYXZvdSBuw6NvIGNvbnRhIGNvbW8gbXVkYW7Dp2Egbm8gZGlmZiBlIHNlZ3VlCiAgICAgIC8vIHBlcm1pdGlkbywgZW50w6NvIGEgc2luY3Jvbml6YcOnw6NvIGNvbXVtIG7Do28gcXVlYnJhLgogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInBsYW5QYWlkQXQiLCBudWxsKSA9PSBudWxsCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgicGxhbkV4cGlyZXNBdCIsIG51bGwpID09IG51bGwKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuU291cmNlIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInN0cmlwZVNlc3Npb24iLCBudWxsKSA9PSBudWxsOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiAhcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkKICAgICAgICAgICAgIC5oYXNBbnkoWyJwbGFuIiwgInBsYW5QYWlkQXQiLCAicGxhbkV4cGlyZXNBdCIsICJwbGFuU291cmNlIiwgInN0cmlwZVNlc3Npb24iXSk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHVpZDsKICAgICAgbWF0Y2ggL2xvZ3Mve2RheX0gewogICAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkgJiYgKHJlcXVlc3QuYXV0aC51aWQgPT0gdWlkIHx8IGlzQWRtaW4oKSk7CiAgICAgICAgYWxsb3cgd3JpdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQ7CiAgICAgIH0KICAgIH0KCiAgICAvLyBjYXJ0w6NvIHDDumJsaWNvIGRhIHJlZGU6IGxlaXR1cmEgZGUgY29udGEgbG9nYWRhLCBlc2NyaXRhIGRvIGRvbm8KICAgIG1hdGNoIC9zb2NpYWxfcHJvZmlsZXMve3VpZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpOwogICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHVpZDsKICAgIH0KCiAgICAvLyBwdWJsaWNhw6fDtWVzIGRlIHBlcmZpbCBBQkVSVE86IGxpc3Qgc8OzIHDDumJsaWNvIG91IGRvIHByw7NwcmlvCiAgICAvLyBsZWl0b3I7IGdldCB0YW1iw6ltIHBhcmEgbyBzZWd1aWRvciBhY2VpdG87IHJlYcOnw7VlcyBwb2RlbSBzZXIKICAgIC8vIGF0dWFsaXphZGFzIHBvciBxdWVtIHBvZGUgdmVyIGEgcHVibGljYcOnw6NvLCBuYWRhIGFsw6ltIGRpc3NvCiAgICBtYXRjaCAvc29jaWFsX3Bvc3RzL3twb3N0SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBjYW5TZWVEb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpOwogICAgICBhbGxvdyBsaXN0OiBpZiBjYW5MaXN0RG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hdXRob3JVaWQgPT0gcmVxdWVzdC5hdXRoLnVpZDsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkCiAgICAgICAgfHwgKGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSkKICAgICAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbInJlYWN0aW9ucyJdKSkKICAgICAgKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICB9CgogICAgLy8gcHVibGljYcOnw7VlcyBkZSBwZXJmaWwgUFJJVkFETzogbGlzdGFnZW0gUFJPSUJJREE7IGdldCBjb20gYQogICAgLy8gZGVjaXPDo28gaG9uZXN0YSBkZSBkb2N1bWVudG8gw7puaWNvIChkb25vIG91IHNlZ3VpZG9yIGFjZWl0byk7CiAgICAvLyBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBlc3BlbGhhbSBhIGNvbGXDp8OjbyBww7pibGljYSwgZSBvCiAgICAvLyBkb2N1bWVudG8gbmFzY2Ugb2JyaWdhdG9yaWFtZW50ZSBjb20gYSBtYXJjYSBkZSBwcml2YWRvCiAgICBtYXRjaCAvc29jaWFsX3Bvc3RzX3ByaXZhdGUve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmF1dGhvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpID09IHRydWU7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZAogICAgICAgIHx8IChjYW5TZWVEb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpCiAgICAgICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJyZWFjdGlvbnMiXSkpCiAgICAgICk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgfQoKICAgIC8vIGNvbWVudMOhcmlvcyBkZSBwdWJsaWNhw6fDo28gQUJFUlRBOiBsaXN0IHPDsyBwZWxvIHByb3bDoXZlbCBkYQogICAgLy8gbWFyY2EgZGEgcHVibGljYcOnw6NvIGRvbmE7IGdldCB0YW1iw6ltIHBhcmEgbyBzZWd1aWRvciBhY2VpdG8KICAgIC8vIGRvIGF1dG9yIGRhIHB1YmxpY2HDp8OjbwogICAgbWF0Y2ggL3NvY2lhbF9jb21tZW50cy97Y29tbWVudElkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlQ29tbWVudERhdGEocmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGNhbkxpc3RDb21tZW50RGF0YShyZXNvdXJjZS5kYXRhKTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hdXRob3JVaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICYmIGNhblNlZUNvbW1lbnREYXRhKHJlcXVlc3QucmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICB9CgogICAgLy8gY29tZW50w6FyaW9zIGRlIHB1YmxpY2HDp8OjbyBQUklWQURBOiBsaXN0YWdlbSBQUk9JQklEQTsgZ2V0CiAgICAvLyBwZWxhIG1hcmNhIGRvIGF1dG9yIGRhIHB1YmxpY2HDp8OjbyAoZG9ubyBkYSBwdWJsaWNhw6fDo28sIGF1dG9yCiAgICAvLyBkbyBjb21lbnTDoXJpbyBvdSBzZWd1aWRvciBhY2VpdG8gZGVsZSk7IGNyZWF0ZSwgdXBkYXRlIGUKICAgIC8vIGRlbGV0ZSBlc3BlbGhhbSBhIGNvbGXDp8OjbyBww7pibGljYSwgZSBvIGRvY3VtZW50byBuYXNjZQogICAgLy8gb2JyaWdhdG9yaWFtZW50ZSBjb20gYSBtYXJjYSBkYSBwdWJsaWNhw6fDo28gcHJpdmFkYQogICAgbWF0Y2ggL3NvY2lhbF9jb21tZW50c19wcml2YXRlL3tjb21tZW50SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBjYW5TZWVDb21tZW50RGF0YShyZXNvdXJjZS5kYXRhKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwb3N0SXNQcml2YXRlIiwgZmFsc2UpID09IHRydWUKICAgICAgICAmJiBjYW5TZWVDb21tZW50RGF0YShyZXF1ZXN0LnJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgfQoKICAgIC8vIHN0b3JpZXMgZGUgcGVyZmlsIEFCRVJUTzogbWVzbWEgZGl2aXPDo28gZ2V0L2xpc3QgZGFzCiAgICAvLyBwdWJsaWNhw6fDtWVzIHDDumJsaWNhcwogICAgbWF0Y2ggL3NvY2lhbF9zdG9yaWVzL3tzdG9yeUlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgbGlzdDogaWYgY2FuTGlzdERvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQ7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICB9CgogICAgLy8gc3RvcmllcyBkZSBwZXJmaWwgUFJJVkFETyAoZSBvcyBkZXN0YXF1ZXMsIG1vbnRhZG9zIGEgcGFydGlyCiAgICAvLyBkZWxlcyk6IGxpc3RhZ2VtIFBST0lCSURBOyBnZXQgaG9uZXN0byBkZSBkb2N1bWVudG8gw7puaWNvOwogICAgLy8gZXNjcml0YSBlc3BlbGhhIGEgY29sZcOnw6NvIHDDumJsaWNhLCBjb20gYSBtYXJjYSBkZSBwcml2YWRvCiAgICAvLyBvYnJpZ2F0w7NyaWEgbm8gbmFzY2ltZW50bwogICAgbWF0Y2ggL3NvY2lhbF9zdG9yaWVzX3ByaXZhdGUve3N0b3J5SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBjYW5TZWVEb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hdXRob3JVaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSA9PSB0cnVlOwogICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgfQoKICAgIC8vIMOtbmRpY2UgZGUgcHVibGljYcOnw7VlcyBwb3IgYXV0b3I6IGdldCDDum5pY28sIHPDsyBkbyBhdXRvciBvdSBkZQogICAgLy8gc2VndWlkb3IgYWNlaXRvIGRlbGUgKGFxdWkgbyBleGlzdHMgw6kgYXZhbGlhZG8gZGUgdmVyZGFkZSk7CiAgICAvLyBsaXN0YWdlbSBkbyDDrW5kaWNlIMOpIHByb2liaWRhOyBxdWVtIGVzY3JldmUgw6kgc8OzIG8gYXV0b3IuCiAgICAvLyBPIMOtbmRpY2UgZ3VhcmRhIHPDsyBvcyBJRHM6IHNlcnZlIHRhbnRvIHBhcmEgYSBjb2xlw6fDo28gcMO6YmxpY2EKICAgIC8vIHF1YW50byBwYXJhIGEgX3ByaXZhdGUgZG8gbWVzbW8gYXV0b3IuCiAgICBtYXRjaCAvc29jaWFsX3Bvc3RfaW5kZXgve2F1dGhvclVpZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkCiAgICAgICAgfHwgZm9sbG93c1BhaXIoYXV0aG9yVWlkKQogICAgICApOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgd3JpdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSBhdXRob3JVaWQ7CiAgICB9CgogICAgLy8gw61uZGljZSBkZSBzdG9yaWVzIHBvciBhdXRvcjogbWVzbWEgcmVncmEgZG8gw61uZGljZSBkZSBwb3N0cwogICAgbWF0Y2ggL3NvY2lhbF9zdG9yeV9pbmRleC97YXV0aG9yVWlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSBhdXRob3JVaWQKICAgICAgICB8fCBmb2xsb3dzUGFpcihhdXRob3JVaWQpCiAgICAgICk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZDsKICAgIH0KCiAgICAvLyDDrW5kaWNlIGRlIGNvbWVudMOhcmlvcyBwb3IgcHVibGljYcOnw6NvOiBnZXQgw7puaWNvLCBsaWJlcmFkbwogICAgLy8gcXVhbmRvIGEgcHVibGljYcOnw6NvIMOpIGFiZXJ0YSwgcXVhbmRvIG8gbGVpdG9yIMOpIG8gYXV0b3IgZGVsYQogICAgLy8gb3UgcXVhbmRvIMOpIHNlZ3VpZG9yIGFjZWl0byBkZWxlOyBxdWVtIGNvbWVudGEgZSBvIGF1dG9yIGRhCiAgICAvLyBwdWJsaWNhw6fDo28gbWFudMOqbSBvIMOtbmRpY2U7IGFwYWdhciDDqSBzw7MgZG8gYXV0b3IgZGEgcHVibGljYcOnw6NvCiAgICBtYXRjaCAvc29jaWFsX2NvbW1lbnRfaW5kZXgve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0SXNQcml2YXRlIiwgZmFsc2UpICE9IHRydWUKICAgICAgICB8fCByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0QXV0aG9yVWlkIiwgIiIpCiAgICAgICAgfHwgKHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0QXV0aG9yVWlkIiwgIiIpICE9ICIiCiAgICAgICAgICAgICYmIGZvbGxvd3NQYWlyKHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0QXV0aG9yVWlkIiwgIiIpKSkKICAgICAgKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZSwgdXBkYXRlOiBpZiBzaWduZWRJbigpOwogICAgICBhbGxvdyBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmdldCgicG9zdEF1dGhvclVpZCIsICIiKTsKICAgIH0KCiAgICAvLyBzZWd1aWRvcmVzOiBsaXN0YXMgZSBjb250YWRvcmVzIHPDo28gcMO6YmxpY29zIGRlbnRybyBkYSByZWRlOyBvCiAgICAvLyBwYXIgc8OzIG5hc2NlIG91IHNvbWUgcGVsYXMgbcOjb3MgZGUgdW0gZG9zIGRvaXMgbGFkb3MgZG8gcGFyCiAgICBtYXRjaCAvc29jaWFsX2ZvbGxvd3Mve3BhaXJJZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVxdWVzdC5yZXNvdXJjZS5kYXRhLmZyb21VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZCk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKQogICAgICAgICYmIChyZXNvdXJjZS5kYXRhLmZyb21VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXNvdXJjZS5kYXRhLnRvVWlkID09IHJlcXVlc3QuYXV0aC51aWQpOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIGZhbHNlOwogICAgfQoKICAgIC8vIHNvbGljaXRhw6fDtWVzIGRlIHNlZ3Vpcjogc8OzIHJlbWV0ZW50ZSBlIGRlc3RpbmF0w6FyaW8gdmVlbSBlIG1leGVtCiAgICBtYXRjaCAvc29jaWFsX3JlcXVlc3RzL3tyZXFJZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgKHJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXNvdXJjZS5kYXRhLmZyb21FbWFpbCA9PSByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwKICAgICAgICAgICAgfHwgcmVzb3VyY2UuZGF0YS50b0VtYWlsID09IHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbCk7CiAgICAgIGFsbG93IGNyZWF0ZSwgdXBkYXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgKHJlcXVlc3QucmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnRvVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmZyb21FbWFpbCA9PSByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwKICAgICAgICAgICAgfHwgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnRvRW1haWwgPT0gcmVxdWVzdC5hdXRoLnRva2VuLmVtYWlsKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgKHJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZCk7CiAgICB9CgogICAgLy8gbm90aWZpY2HDp8O1ZXM6IG8gZGVzdGluYXTDoXJpbyBsw6ogZSBhcGFnYTsgcXVlbSBjcmlhIMOpIG8gYXRvcgogICAgbWF0Y2ggL3NvY2lhbF9ub3RpZmljYXRpb25zL3tub3RpZklkfSB7CiAgICAgIGFsbG93IHJlYWQsIHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZDsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hY3RvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkOwogICAgfQoKICAgIC8vIGF2aXNvcyBlIGNhbXBhbmhhcyBkYSBhZG1pbmlzdHJhw6fDo286IHRvZGEgY29udGEgbG9nYWRhIGzDqjsKICAgIC8vIGVzY3JldmVyLCBjb3JyaWdpciBlIGFwYWdhciDDqSBzw7MgZGEgY29udGEgYWRtaW5pc3RyYWRvcmEKICAgIG1hdGNoIC9hZG1pbl9icm9hZGNhc3RzL3thdmlzb0lkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IGNyZWF0ZSwgdXBkYXRlLCBkZWxldGU6IGlmIGlzQWRtaW4oKTsKICAgIH0KCiAgICAvLyBtZW5zYWdlbnMgZGlyZXRhcyBkYSByZWRlIChidWlsZCAuNTgpOiBhIGNvbnZlcnNhIMOpIFVNCiAgICAvLyBkb2N1bWVudG8gcG9yIHBhciBkZSBwZXNzb2FzLCBjb20gbyBJRCBmb3JtYWRvIHBlbG9zIGRvaXMKICAgIC8vIHVpZHMgb3JkZW5hZG9zIGUgbGlnYWRvcyBwb3IgIl8iLiBTw7Mgb3MgRE9JUyBwYXJ0aWNpcGFudGVzCiAgICAvLyBsZWVtIGUgZXNjcmV2ZW0uIEEgY29udmVyc2Egc8OzIG5hc2NlIGNvbSBleGF0YW1lbnRlIGRvaXMKICAgIC8vIHBhcnRpY2lwYW50ZXMgZSB1bSBkZWxlcyBzZW5kbyBvIHByw7NwcmlvIHVzdcOhcmlvIGxvZ2FkbywgZQogICAgLy8gbyBwYXIgZGUgcGFydGljaXBhbnRlcyBOVU5DQSBtdWRhIGRlcG9pcyBkZSBjcmlhZG8gKG5pbmd1w6ltCiAgICAvLyBlbnRyYSBuZW0gc2FpIGRhIGNvbnZlcnNhKS4gQXBhZ2FyIGNvbnZlcnNhIMOpIHByb2liaWRvLgogICAgbWF0Y2ggL2RtX2NvbnZlcnNhdGlvbnMve2NvbnZJZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgcmVxdWVzdC5hdXRoLnVpZCBpbiByZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50cy5zaXplKCkgPT0gMgogICAgICAgICYmIHJlcXVlc3QuYXV0aC51aWQgaW4gcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgcmVxdWVzdC5hdXRoLnVpZCBpbiByZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50cwogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5wYXJ0aWNpcGFudHMgPT0gcmVzb3VyY2UuZGF0YS5wYXJ0aWNpcGFudHM7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgZmFsc2U7CgogICAgICAvLyBtZW5zYWdlbnMgZGEgY29udmVyc2E6IGEgbGVpdHVyYSDDqSBzw7MgZG9zIGRvaXMKICAgICAgLy8gcGFydGljaXBhbnRlcyAoZGVjaWRpZGEgcGVsbyBkb2N1bWVudG8gcGFpLCBjb20gZ2V0CiAgICAgIC8vIGhvbmVzdG8gZGUgZG9jdW1lbnRvIMO6bmljbyk7IGEgbWVuc2FnZW0gc8OzIG5hc2NlIGNvbSBvCiAgICAgIC8vIHJlbWV0ZW50ZSAoZnJvbVVpZCkgc2VuZG8gbyBwcsOzcHJpbyB1c3XDoXJpbyBsb2dhZG8sIHF1ZQogICAgICAvLyB0YW1iw6ltIHByZWNpc2Egc2VyIHBhcnRpY2lwYW50ZSBkYSBjb252ZXJzYTsgbWVuc2FnZW0KICAgICAgLy8gbsOjbyBzZSBlZGl0YSBuZW0gc2UgYXBhZ2EuCiAgICAgIG1hdGNoIC9tZXNzYWdlcy97bXNnSWR9IHsKICAgICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpCiAgICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIGdldCgvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9kbV9jb252ZXJzYXRpb25zLyQoY29udklkKSkuZGF0YS5wYXJ0aWNpcGFudHM7CiAgICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIGdldCgvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9kbV9jb252ZXJzYXRpb25zLyQoY29udklkKSkuZGF0YS5wYXJ0aWNpcGFudHM7CiAgICAgICAgYWxsb3cgdXBkYXRlLCBkZWxldGU6IGlmIGZhbHNlOwogICAgICB9CiAgICB9CiAgfQp9Cg== e na cópia da raiz):
+         assets/firestore.rules e na cópia da raiz):
          - dm_conversations/{convId}: um documento por par de pessoas;
            o ID é os dois uids ordenados, ligados por "_". Campos:
            participants [uidA, uidB], emails {uid: email},
@@ -7988,7 +8028,7 @@
       };
       function buildSceneHTML(state){
         return '<div class="scene-wrap scene-breath" data-state="' + state + '">'
-          + '<img src="painel-processo.webp" alt="Corte de perto da parede do brônquio, com textura realista: no topo, fumaça descendo, cílios quebrados de um lado e cílios varrendo do outro, alcatrão preto preso no muco; no meio, tecido com vasos inflamados cheios de hemácias, plaquetas roxas e macrófagos dourados sobrecarregados de alcatrão; embaixo, um alvéolo danificado preto ao lado de um alvéolo saudável trocando oxigênio." />'
+          + '<img src="assets/painel-processo.webp" alt="Corte de perto da parede do brônquio, com textura realista: no topo, fumaça descendo, cílios quebrados de um lado e cílios varrendo do outro, alcatrão preto preso no muco; no meio, tecido com vasos inflamados cheios de hemácias, plaquetas roxas e macrófagos dourados sobrecarregados de alcatrão; embaixo, um alvéolo danificado preto ao lado de um alvéolo saudável trocando oxigênio." />'
           + '<div class="scene-tap" role="button" aria-label="Explorar a cena: toque em qualquer lugar para saber o que é aquele elemento"></div>'
           + '<span class="scene-badge">' + SCENE_BADGES[state] + '</span></div>';
       }
@@ -8097,7 +8137,7 @@
       };
       function buildFrontHTML(state, breathCls){
         return '<div class="scene-wrap front-wrap ' + breathCls + '" data-state="' + state + '">'
-          + '<img src="pulmao-frente.webp" alt="Pulmões inteiros de frente, cortados e abertos, com a borda em camadas (pleura rosa e células amarelas): traqueia ao centro, o pulmão esquerdo com o interior escuro tomado de alcatrão e o direito vermelho vivo e brilhando; dentro dos dois, a árvore de brônquios, macrófagos dourados cheios de alcatrão, hemácias vermelhas e vasos saindo por baixo." />'
+          + '<img src="assets/pulmao-frente.webp" alt="Pulmões inteiros de frente, cortados e abertos, com a borda em camadas (pleura rosa e células amarelas): traqueia ao centro, o pulmão esquerdo com o interior escuro tomado de alcatrão e o direito vermelho vivo e brilhando; dentro dos dois, a árvore de brônquios, macrófagos dourados cheios de alcatrão, hemácias vermelhas e vasos saindo por baixo." />'
           + '<div class="front-shimmer" aria-hidden="true"></div>'
           + '<canvas class="front-life" aria-hidden="true"></canvas>'
           + '<div class="scene-tap front-tap" role="button" aria-label="Explorar os pulmões: toque em qualquer lugar para saber o que é aquela parte"></div>'
@@ -18102,7 +18142,7 @@
           else if(key === todayK) cls += " today";
           else if(key > todayK) cls += " future";
           cells += '<div class="' + cls + '">'
-            + (sealed ? '<span class="sc-coin"><img src="simbolo-dante.webp" alt="" aria-hidden="true" /></span>' : '')
+            + (sealed ? '<span class="sc-coin"><img src="assets/simbolo-dante.webp" alt="" aria-hidden="true" /></span>' : '')
             + '<span class="sc-num">' + d + '</span></div>';
         }
         grid.innerHTML = cells;
@@ -23132,7 +23172,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23438,7 +23478,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -23778,7 +23818,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -24095,7 +24135,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -24117,6 +24157,233 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench88 = runBench88; } catch(e){}
+
+      /* ---------- BANCADA .89: câmera de foto da rede ----------
+         A câmera do ambiente de teste é simulada: um canvas vira
+         o vídeo do aparelho (captureStream) e o getUserMedia
+         devolve esse fluxo por um thenable síncrono, no padrão
+         das outras bancadas. Os casos provam o ciclo inteiro:
+         abrir nos dois destinos, fotografar, prévia com refazer,
+         alternar frontal e traseira, confirmar e publicar pelo
+         mesmo caminho da foto de galeria, e a galeria como
+         caminho quando a câmera não é liberada. O resultado fica
+         em window.__danteBench89. */
+      function runBench89(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        function syncP(val){
+          var self = {
+            then: function(fn){
+              var out;
+              try { out = fn ? fn(val) : val; } catch(e){ return syncP(undefined); }
+              if(out && typeof out.then === "function"){
+                var got = false, gv;
+                try { out.then(function(v){ got = true; gv = v; }); } catch(e){}
+                if(got) return syncP(gv);
+                return out;
+              }
+              return syncP(out);
+            },
+            catch: function(){ return self; }
+          };
+          return self;
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_story_outbox_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var ME89 = "dono@b89";
+        function setup89(){
+          saveUsers([{ email: ME89, name: "Dono Bench", createdAt: "2026-01-01", logs: {} }]);
+          try { localStorage.setItem(LS_SESSION, ME89); } catch(e){}
+          var soc = loadSocial();
+          soc.profiles = {}; soc.profiles[ME89] = {};
+          soc.follows = {}; soc.requests = {}; soc.seen = {}; soc.storyLikes = {}; soc.notifs = {};
+          soc.highlights = {}; soc.saves = {}; soc.stories = []; soc.posts = [];
+          saveSocial(soc);
+          socPendingPostImg = null; socPendingStoryImg = null;
+        }
+        /* câmera simulada do ambiente de teste */
+        var fakeCanvas = document.createElement("canvas");
+        fakeCanvas.width = 640; fakeCanvas.height = 480;
+        var fx = fakeCanvas.getContext("2d");
+        fx.fillStyle = "#2e7d5b"; fx.fillRect(0, 0, 640, 480);
+        fx.fillStyle = "#f0cd7e"; fx.fillRect(120, 90, 200, 140);
+        var fakeStream = null;
+        try { fakeStream = fakeCanvas.captureStream(1); } catch(e){}
+        var gumCalls = [];
+        var gumMode = "ok";
+        var hadOwnMD = Object.prototype.hasOwnProperty.call(navigator, "mediaDevices");
+        var realMD = navigator.mediaDevices;
+        function installCamStub(){
+          var md = { getUserMedia: function(c){
+            var snap = {};
+            try { snap = JSON.parse(JSON.stringify(c || {})); } catch(e){}
+            gumCalls.push(snap);
+            if(gumMode === "fail"){
+              var p = { then: function(ok, err){ if(err) err(new Error("negado")); return p; }, catch: function(){ return p; } };
+              return p;
+            }
+            return syncP(fakeStream);
+          } };
+          try { Object.defineProperty(navigator, "mediaDevices", { value: md, configurable: true }); } catch(e){}
+        }
+        function restoreCamStub(){
+          try {
+            if(hadOwnMD) Object.defineProperty(navigator, "mediaDevices", { value: realMD, configurable: true });
+            else delete navigator.mediaDevices;
+          } catch(e){}
+        }
+        var video89 = $("socCamVideo");
+        try {
+          Object.defineProperty(video89, "videoWidth", { value: 640, configurable: true });
+          Object.defineProperty(video89, "videoHeight", { value: 480, configurable: true });
+        } catch(e){}
+        var inp89 = $("socFileInput");
+        var fileClicks = 0;
+        inp89.click = function(){ fileClicks++; };
+        function veilOpen(){ return !$("socCamVeil").classList.contains("hidden"); }
+        try {
+          installCamStub();
+          setup89();
+          /* ---------- CÂMERA ---------- */
+          grp("camera");
+          t("camera", "(a) abrir para publicação mostra a câmera ao vivo ligada no fluxo do aparelho", function(){
+            socCamOpen("post");
+            var v = $("socCamVideo");
+            var ok = veilOpen() && socCam.mode === "post" && gumCalls.length >= 1
+              && gumCalls[gumCalls.length - 1].video.facingMode === "environment"
+              && v.srcObject === fakeStream
+              && $("socCamTitle").textContent === "PUBLICAÇÃO"
+              && !$("socCamLiveBar").classList.contains("hidden")
+              && $("socCamShotBar").classList.contains("hidden");
+            return ok || ("veil=" + veilOpen() + " mode=" + socCam.mode + " calls=" + gumCalls.length);
+          });
+          t("camera", "(b) fotografar mostra a prévia e tirar outra volta à câmera ao vivo", function(){
+            socCamShoot();
+            var shotOk = !!socCam.canvas
+              && !$("socCamPreview").classList.contains("hidden")
+              && ($("socCamPreview").getAttribute("src") || "").indexOf("data:image/jpeg") === 0
+              && !$("socCamShotBar").classList.contains("hidden")
+              && $("socCamLiveBar").classList.contains("hidden");
+            socCamRetake();
+            var liveOk = !socCam.canvas
+              && $("socCamPreview").classList.contains("hidden")
+              && !$("socCamLiveBar").classList.contains("hidden")
+              && $("socCamShotBar").classList.contains("hidden");
+            return (shotOk && liveOk) || ("shot=" + shotOk + " live=" + liveOk);
+          });
+          t("camera", "(c) alternar vai para a frontal espelhada e volta para a traseira", function(){
+            var before = gumCalls.length;
+            socCamFlip();
+            var front = socCam.facing === "user" && gumCalls.length === before + 1
+              && gumCalls[gumCalls.length - 1].video.facingMode === "user"
+              && $("socCamVideo").classList.contains("mirror");
+            socCamFlip();
+            var back = socCam.facing === "environment"
+              && gumCalls[gumCalls.length - 1].video.facingMode === "environment"
+              && !$("socCamVideo").classList.contains("mirror");
+            return (front && back) || ("front=" + front + " back=" + back);
+          });
+          t("camera", "(d) usar a foto abre o compositor da publicação e publicar grava o post com a foto", function(){
+            socCamShoot();
+            socCamUse();
+            var data = socPendingPostImg;
+            var ready = typeof data === "string" && data.indexOf("data:image/jpeg") === 0
+              && !veilOpen()
+              && fakeStream.getTracks().every(function(tr){ return tr.readyState === "ended"; });
+            if(!ready) return "pronto=" + ready + " data=" + (typeof data);
+            var btn = $("socProfileView").querySelector('[data-act="publish-post"]');
+            if(!btn) return "sem botão de publicar no compositor";
+            btn.click();
+            var soc = loadSocial();
+            var mine = soc.posts.filter(function(p){ return p.email === ME89 && p.type === "img"; });
+            var ok = mine.length === 1 && mine[0].img === data && !socPendingPostImg;
+            return ok || ("posts=" + mine.length + " pendente=" + !!socPendingPostImg);
+          });
+          t("camera", "(e) story pela câmera abre o compositor do story e publicar grava o story ativo", function(){
+            socCamOpen("story");
+            if($("socCamTitle").textContent !== "STORY") return "destino errado";
+            socCamShoot();
+            socCamUse();
+            var data = socPendingStoryImg;
+            if(!(typeof data === "string" && data.indexOf("data:image/jpeg") === 0)) return "story sem foto pendente";
+            var btn = $("socProfileView").querySelector('[data-act="publish-story"]');
+            if(!btn) return "sem botão de publicar story no compositor";
+            btn.click();
+            var soc = loadSocial();
+            var act = socActiveStories(soc, ME89);
+            var ok = act.length === 1 && act[0].img === data && !socPendingStoryImg;
+            return ok || ("ativos=" + act.length);
+          });
+          t("camera", "(f) o botão de galeria dentro da câmera fecha a câmera e abre o seletor de arquivos", function(){
+            socCamOpen("post");
+            var before = fileClicks;
+            $("socCamGalleryBtn").click();
+            var ok = !veilOpen() && fileClicks === before + 1 && socFileMode === "post";
+            return ok || ("veil=" + veilOpen() + " clicks=" + (fileClicks - before));
+          });
+          t("camera", "(g) câmera negada cai na galeria sem erro na tela", function(){
+            gumMode = "fail";
+            var before = fileClicks;
+            socCamOpen("story");
+            gumMode = "ok";
+            var ok = !veilOpen() && fileClicks === before + 1 && socFileMode === "story";
+            return ok || ("veil=" + veilOpen() + " clicks=" + (fileClicks - before));
+          });
+          t("camera", "(h) aparelho sem acesso à câmera abre a galeria direto", function(){
+            try { Object.defineProperty(navigator, "mediaDevices", { value: undefined, configurable: true }); } catch(e){}
+            var before = fileClicks;
+            socCamOpen("post");
+            installCamStub();
+            var ok = !veilOpen() && fileClicks === before + 1 && socFileMode === "post";
+            return ok || ("veil=" + veilOpen() + " clicks=" + (fileClicks - before));
+          });
+          /* ---------- REGRESSÕES ---------- */
+          grp("regressao");
+          t("regressao", "bancadas .85, .86, .87 e .88 seguem registradas", function(){
+            return (typeof window.__danteBench85 === "function" && typeof window.__danteBench86 === "function"
+              && typeof window.__danteBench87 === "function" && typeof window.__danteBench88 === "function")
+              || "bancada anterior sumiu";
+          });
+          /* ---------- VERSÃO ---------- */
+          grp("versao");
+          t("versao", "(a) fonte única: meta, constante e marca rodando são a .89", function(){
+            var U = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+        } finally {
+          try { socCamClose(); } catch(e){}
+          restoreCamStub();
+          try { delete video89.videoWidth; delete video89.videoHeight; } catch(e){}
+          try { delete inp89.click; } catch(e){}
+          socPendingPostImg = null; socPendingStoryImg = null;
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_story_outbox_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench89 = runBench89; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
@@ -25579,6 +25846,159 @@
         $("socFileInput").click();
       }
 
+      /* ---------- câmera de foto da rede (build .89) ----------
+         câmera do aparelho sem sair do app, em modo foto, para
+         publicação e para story. A foto confirmada cai nas MESMAS
+         variáveis pendentes da foto de galeria, então o compositor
+         que abre é o mesmo, com música, letra e adesivos onde
+         couber. Sem acesso à câmera neste aparelho ou neste
+         navegador, o caminho é a galeria, sem erro na tela. */
+      var socCam = { stream:null, facing:"environment", mode:null, canvas:null, open:false };
+      function socCamSupported(){
+        return !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function");
+      }
+      function socCamStopStream(){
+        if(socCam.stream){
+          try { socCam.stream.getTracks().forEach(function(tr){ tr.stop(); }); } catch(e){}
+          socCam.stream = null;
+        }
+        var v = $("socCamVideo");
+        if(v){ try { v.srcObject = null; } catch(e){} }
+      }
+      function socCamShowShot(show){
+        var prev = $("socCamPreview"), v = $("socCamVideo");
+        if(prev) prev.classList.toggle("hidden", !show);
+        if(v) v.classList.toggle("hidden", show);
+        var live = $("socCamLiveBar"), shot = $("socCamShotBar"), flip = $("socCamFlipBtn");
+        if(live) live.classList.toggle("hidden", show);
+        if(shot) shot.classList.toggle("hidden", !show);
+        if(flip) flip.classList.toggle("hidden", show);
+      }
+      function socCamOpen(mode){
+        var me = currentUser(); if(!me) return;
+        if(!socCamSupported()){ socPickImage(mode); return; }
+        socCam.mode = mode;
+        socCam.canvas = null;
+        socCam.open = true;
+        socCam.facing = "environment";
+        var title = $("socCamTitle");
+        if(title) title.textContent = mode === "story" ? "STORY" : "PUBLICAÇÃO";
+        $("socCamVeil").classList.remove("hidden");
+        socCamShowShot(false);
+        socCamStart();
+      }
+      function socCamStart(){
+        socCamStopStream();
+        var video = $("socCamVideo");
+        if(video) video.classList.toggle("mirror", socCam.facing === "user");
+        var req;
+        try { req = navigator.mediaDevices.getUserMedia({ video:{ facingMode: socCam.facing }, audio:false }); }
+        catch(e){ socCamFallback(); return; }
+        var done = false;
+        function ok(stream){
+          if(done) return; done = true;
+          if(!socCam.open){
+            try { stream.getTracks().forEach(function(tr){ tr.stop(); }); } catch(e){}
+            return;
+          }
+          socCam.stream = stream;
+          if(video){ try { video.srcObject = stream; } catch(e){} }
+          if(video && video.play){ try { var p = video.play(); if(p && typeof p.catch === "function") p.catch(function(){}); } catch(e){} }
+        }
+        function err(){ if(done) return; done = true; socCamFallback(); }
+        if(req && typeof req.then === "function"){ try { req.then(ok, err); } catch(e){ err(); } }
+        else err();
+      }
+      /* sem câmera, a galeria abre como caminho, sem erro feio */
+      function socCamFallback(){
+        var mode = socCam.mode || "post";
+        socCamClose();
+        socPickImage(mode);
+      }
+      function socCamClose(){
+        socCam.open = false;
+        socCamStopStream();
+        socCam.canvas = null;
+        var veil = $("socCamVeil");
+        if(veil) veil.classList.add("hidden");
+        var prev = $("socCamPreview");
+        if(prev) prev.removeAttribute("src");
+      }
+      function socCamFlip(){
+        if(!socCam.open || socCam.canvas) return;
+        socCam.facing = socCam.facing === "user" ? "environment" : "user";
+        socCamStart();
+      }
+      function socCamShoot(){
+        if(!socCam.open) return;
+        var v = $("socCamVideo");
+        var w = (v && v.videoWidth) || 0, h = (v && v.videoHeight) || 0;
+        var cv = document.createElement("canvas");
+        if(w > 0 && h > 0){
+          cv.width = w; cv.height = h;
+          var cx = cv.getContext("2d");
+          /* selfie salva como a pessoa se vê no espelho da tela */
+          if(socCam.facing === "user"){ cx.translate(w, 0); cx.scale(-1, 1); }
+          try { cx.drawImage(v, 0, 0, w, h); } catch(e){}
+        } else { cv.width = 720; cv.height = 960; }
+        socCam.canvas = cv;
+        var prev = $("socCamPreview");
+        if(prev) prev.src = cv.toDataURL("image/jpeg", 0.85);
+        socCamShowShot(true);
+      }
+      function socCamRetake(){
+        socCam.canvas = null;
+        var prev = $("socCamPreview");
+        if(prev) prev.removeAttribute("src");
+        socCamShowShot(false);
+      }
+      /* mesmo corte da foto de galeria: publicação até 1080 e
+         story até 1000, com a mesma codificação que respeita o
+         teto da nuvem */
+      function socCamScaleCanvas(cv, maxDim){
+        var w = cv.width, h = cv.height;
+        var scale = Math.min(1, maxDim / Math.max(w, h));
+        if(scale >= 1) return cv;
+        var out = document.createElement("canvas");
+        out.width = Math.max(1, Math.round(w * scale));
+        out.height = Math.max(1, Math.round(h * scale));
+        out.getContext("2d").drawImage(cv, 0, 0, out.width, out.height);
+        return out;
+      }
+      function socCamUse(){
+        if(!socCam.canvas) return;
+        var me = currentUser(); if(!me){ socCamClose(); return; }
+        var mode = socCam.mode, cv = socCam.canvas;
+        socCamClose();
+        if(mode === "story"){
+          var scv = socCamScaleCanvas(cv, 1000);
+          var sdata = socEncodeImage(scv, 650000);
+          socPendingStoryImg = sdata;
+          socStoryLocalOnly = sdata.length > 650000;
+          socStoryMusic = null;
+          storyStickerReset();
+          socGoProfile(me.email);
+        } else {
+          var pcv = socCamScaleCanvas(cv, 1080);
+          var pdata = socEncodeImage(pcv);
+          socPendingPostImg = pdata;
+          socPendingPostWH = { w: pcv.width, h: pcv.height };
+          socPostMusic = null;
+          socGoProfile(me.email);
+        }
+      }
+      function socCamGallery(){
+        var mode = socCam.mode || "post";
+        socCamClose();
+        socPickImage(mode);
+      }
+      $("socCamCloseBtn").addEventListener("click", socCamClose);
+      $("socCamFlipBtn").addEventListener("click", socCamFlip);
+      $("socCamShootBtn").addEventListener("click", socCamShoot);
+      $("socCamRetakeBtn").addEventListener("click", socCamRetake);
+      $("socCamUseBtn").addEventListener("click", socCamUse);
+      $("socCamGalleryBtn").addEventListener("click", socCamGallery);
+
       /* ---------- gravação de áudio ---------- */
       function socRecMsg(txt){
         var m = $("socAudioMsg");
@@ -25741,7 +26161,7 @@
           return;
         }
         if(act === "change-photo"){ socPickImage("avatar"); return; }
-        if(act === "new-story"){ socPickImage("story"); return; }
+        if(act === "new-story"){ socCamOpen("story"); return; }
         if(act === "toggle-edit"){ socEditOpen = !socEditOpen; renderSocProfile(me.email); return; }
         if(act === "save-profile"){
           var bioEl = $("socBioInput"), nameEl = $("socNameInput"), instaEl = $("socInstaInput");
@@ -25957,7 +26377,7 @@
           /* o selo + não é mais elemento interativo aninhado: a
              zona dele, dentro do botão do próprio story, é tratada
              pela classe; tocar nela cria um story novo */
-          if(ev.target && ev.target.closest && ev.target.closest(".story-add-badge")){ socPickImage("story"); return; }
+          if(ev.target && ev.target.closest && ev.target.closest(".story-add-badge")){ socCamOpen("story"); return; }
           openStoryViewer(el.getAttribute("data-email"));
           return;
         }
@@ -26466,9 +26886,9 @@
         ensureSocNav();
         savePlace();
         var me = currentUser(); if(!me) return;
-        if(kind === "photo") socPickImage("post");
+        if(kind === "photo") socCamOpen("post");
         else if(kind === "text") openSocTextComposer();
-        else if(kind === "story") socPickImage("story");
+        else if(kind === "story") socCamOpen("story");
         else if(kind === "audio"){
           socAudioOpen = true;
           if(!$("socFeedView").classList.contains("hidden")) renderSocFeed();
