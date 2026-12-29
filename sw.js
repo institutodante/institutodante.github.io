@@ -14,6 +14,12 @@
        { type: "dante-badge", total: N }  grava o selo com o total
        { type: "dante-clear" }           zera o selo e fecha as
                                          notificações do DANTE da gaveta
+       { type: "dante-close-all" }       a página abriu ou voltou
+                                         à frente: fecha TODAS as
+                                         notificações exibidas do
+                                         DANTE, de qualquer etiqueta
+                                         (Correção D, build .85),
+                                         sem mexer no selo
        { type: "dante-notify", total, text, target }
                                          posta a notificação real do
                                          sistema (a página só pede
@@ -92,7 +98,12 @@ function danteSetBadge(total) {
 }
 
 function danteCloseNotifications() {
-  return self.registration.getNotifications({ tag: "dante-aviso" }).then(function (list) {
+  /* TODAS as notificações desta registração, sem filtro de
+     etiqueta (Correção D, build .85): uma notificação postada por
+     uma build antiga do service worker, com outra etiqueta ou sem
+     etiqueta, também precisa fechar; com o filtro antigo ela
+     ficava fixa na barra para sempre. */
+  return self.registration.getNotifications().then(function (list) {
     list.forEach(function (n) { n.close(); });
   }).catch(function () {});
 }
@@ -167,6 +178,12 @@ self.addEventListener("message", function (event) {
   } else if (d.type === "dante-clear") {
     danteSetBadge(0);
     event.waitUntil(badgeStoredSet(0).then(function () { return danteCloseNotifications(); }));
+  } else if (d.type === "dante-close-all") {
+    /* a página abriu ou voltou à frente (Correção D, build .85):
+       fecha TODAS as notificações exibidas do DANTE, sem mexer no
+       selo nem no contador guardado — quem zera o selo é a leitura
+       dentro do app, pelo dante-clear do total unificado */
+    event.waitUntil(danteCloseNotifications());
   } else if (d.type === "dante-notify") {
     danteSetBadge(d.total);
     event.waitUntil(badgeStoredSet(d.total));

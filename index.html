@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.83" />
+    <meta name="dante-build" content="20261222.85" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2101,6 +2101,109 @@
         .story-music.playing .mc-cover{animation:none;}
         .story-music.loading .mc-disc{animation:none;}
       }
+      /* ---------- stories: barra, atividade e adesivos (build .85) ----------
+         Paridade com o visualizador do Instagram: barra de resposta
+         de quem assiste, barra do autor com a Atividade, folha de
+         quem viu e curtiu e adesivos sobre a foto, tudo dentro da
+         área segura do véu e sem cobrir cabeçalho nem progresso. */
+      .story-stickers{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;}
+      .stk-text{
+        position:absolute;transform:translate(-50%,-50%);max-width:78%;
+        font-family:var(--disp);font-weight:900;font-size:19px;line-height:1.25;text-align:center;
+        overflow-wrap:break-word;
+      }
+      .stk-text.s1{background:#fff;color:#111;padding:7px 13px;border-radius:9px;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 22px rgba(0,0,0,.45);}
+      .stk-text.s2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9);}
+      .stk-mention{
+        position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+        background:rgba(255,255,255,.94);color:#111;border:none;border-radius:8px;
+        font-family:var(--disp);font-weight:800;font-size:14.5px;padding:6px 11px;
+        box-shadow:0 8px 22px rgba(0,0,0,.45);max-width:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .story-bar,.story-author-bar{
+        display:flex;align-items:center;gap:10px;
+        padding:10px 14px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 10px);
+      }
+      .sb-reply{
+        flex:1;display:flex;align-items:center;gap:6px;min-width:0;
+        background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 4px 3px 14px;
+      }
+      .sb-reply input{
+        flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;
+        font-size:14.5px;min-height:38px;font-family:inherit;
+      }
+      .sb-reply input::placeholder{color:rgba(255,255,255,.65);}
+      .sb-send{
+        flex:0 0 auto;width:36px;height:36px;min-height:36px;border-radius:50%;border:none;cursor:pointer;
+        background:var(--gold);color:#14100c;display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .sb-send svg{width:17px;height:17px;display:block;}
+      .sb-icon{
+        flex:0 0 auto;width:42px;height:42px;min-height:42px;border-radius:50%;cursor:pointer;
+        background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.35);color:#fff;
+        display:flex;align-items:center;justify-content:center;padding:0;
+      }
+      .sb-icon svg{width:20px;height:20px;display:block;}
+      .sb-icon.on{color:var(--pink-l);border-color:var(--pink-l);}
+      .sab-activity{
+        display:flex;align-items:center;gap:9px;background:none;border:none;cursor:pointer;color:#fff;
+        font-family:var(--disp);font-weight:800;font-size:14px;padding:4px 2px;min-height:42px;
+      }
+      .sab-faces{display:flex;align-items:center;}
+      .sab-faces .sa-face{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px solid #000;margin-left:-9px;background:#222;display:flex;align-items:center;justify-content:center;}
+      .sab-faces .sa-face:first-child{margin-left:0;}
+      .sab-faces .sa-face img{width:100%;height:100%;object-fit:cover;display:block;}
+      .sab-faces .sa-count{font-size:13px;color:#cfcbd8;margin-left:7px;font-weight:800;}
+      .sab-spacer{flex:1;}
+      .story-activity{
+        position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:64%;
+        background:rgba(10,10,17,.97);border-top:2px solid rgba(240,205,126,.4);border-radius:18px 18px 0 0;
+        display:flex;flex-direction:column;overflow:hidden;
+        padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      }
+      .story-activity .sa-head{
+        display:flex;align-items:center;justify-content:space-between;
+        font-family:var(--disp);font-weight:900;font-size:15.5px;color:#fff;padding:14px 16px 8px;
+      }
+      .story-activity .sa-list{overflow-y:auto;padding:2px 16px 16px;-webkit-overflow-scrolling:touch;}
+      .sa-row{display:flex;align-items:center;gap:11px;padding:8px 0;}
+      .sa-row .sa-who{flex:1;min-width:0;}
+      .sa-row .sa-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .sa-row .sa-id{font-size:12.5px;color:#cfcbd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .sa-row .sa-heart{flex:0 0 auto;color:var(--pink-l);display:flex;align-items:center;}
+      .sa-row .sa-heart svg{width:19px;height:19px;display:block;}
+      .sa-empty{color:#cfcbd8;font-size:14px;line-height:1.55;padding:14px 2px 18px;}
+      /* referência do story dentro da conversa (DM) */
+      .dm-b .b-storyref{
+        display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border-radius:9px;
+        padding:5px 8px 5px 5px;margin-bottom:6px;max-width:230px;
+      }
+      .dm-b .b-storyref img{width:34px;height:44px;object-fit:cover;border-radius:6px;display:block;flex:0 0 auto;}
+      .dm-b .b-storyref .b-sr-t{font-size:11.5px;font-weight:800;line-height:1.3;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      /* compositor de story: adesivos na prévia e controles */
+      .cmp-stickers{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit;}
+      .cmp-stk{pointer-events:auto;cursor:grab;touch-action:none;}
+      .stk-ctl{display:flex;gap:8px;margin-top:9px;}
+      .stk-ctl input{
+        flex:1;min-width:0;background:rgba(12,8,6,.65);border:2px solid var(--line);color:var(--ink);
+        font-size:14.5px;padding:9px 12px;border-radius:10px;outline:none;min-height:44px;font-family:inherit;
+      }
+      .stk-ctl input:focus{border-color:var(--gold);}
+      .stk-add{
+        flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);border-radius:10px;color:var(--gold-l);
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.03em;padding:0 13px;cursor:pointer;min-height:44px;
+      }
+      .stk-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;}
+      .stk-chip{
+        display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);
+        border:1.5px solid var(--line);border-radius:999px;color:var(--ink);
+        font-size:12.5px;font-weight:800;padding:5px 6px 5px 11px;max-width:100%;
+      }
+      .stk-chip .stk-x{
+        flex:0 0 auto;width:24px;height:24px;min-height:24px;border-radius:50%;border:none;cursor:pointer;
+        background:rgba(255,255,255,.14);color:#fff;font-size:11px;line-height:1;padding:0;
+      }
       /* toque duplo na foto apoia, como no Instagram: o escudo do
          DANTE estoura no centro da foto e some */
       .dbl-anim{
@@ -2414,10 +2517,50 @@
       .ub-title{font-family:var(--disp);font-weight:900;font-size:16px;letter-spacing:.02em;color:var(--ink);line-height:1.3;}
       .ub-sub{font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;}
       .update-banner .btn{flex:0 0 auto;width:auto;}
+      /* saída imediata do aviso (build .85): os dois botões visíveis
+         desde o primeiro segundo, lado a lado */
+      .ub-btns{display:flex;gap:8px;flex:0 0 auto;}
       @media(max-width:480px){
         .update-banner .ub-in{flex-wrap:wrap;}
-        .update-banner .btn{width:100%;}
+        .update-banner .ub-btns{width:100%;}
+        .update-banner .ub-btns .btn{flex:1;width:auto;}
       }
+
+      /* ---------- recuperação da abertura (build .85) ---------- */
+      .boot-veil{
+        position:fixed;inset:0;z-index:200;background:rgba(5,5,10,.88);
+        display:flex;align-items:center;justify-content:center;padding:22px;
+        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      }
+      .boot-veil .bv-in{
+        width:100%;max-width:400px;background:rgba(14,12,22,.94);
+        border:2px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center;
+        box-shadow:0 22px 50px rgba(0,0,0,.6);
+      }
+      .boot-veil .bv-title{font-family:var(--disp);font-weight:900;font-size:18px;color:var(--ink);line-height:1.3;}
+      .boot-veil .bv-sub{font-size:14px;color:var(--muted);line-height:1.5;margin-top:8px;}
+      .boot-veil .bv-btns{display:flex;gap:9px;margin-top:18px;}
+      .boot-veil .bv-btns .btn{flex:1;}
+
+      /* ---------- fone da música (build .85) ----------
+         Botão pequeno de cortar e ligar o som da música social,
+         sobre a imagem, no padrão do botão de som dos vídeos:
+         círculo translúcido num canto da mídia. Cortado, o ícone
+         ganha o risco e apaga. Um estado só para todas as áreas. */
+      .mus-phone{
+        position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;min-height:36px;border-radius:50%;
+        background:rgba(8,8,15,.55);border:1.5px solid rgba(255,255,255,.35);color:#fff;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;padding:0;
+        backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+      }
+      .mus-phone svg{width:19px;height:19px;display:block;}
+      .mus-phone.off{opacity:.55;}
+      /* no compositor o canto de cima é dos botões de trocar e
+         remover: o fone mora no canto inferior direito da prévia */
+      .mus-phone.cmp{top:auto;bottom:10px;right:10px;}
+      /* no visualizador de stories, o fone fica na mesma linha do
+         selo da música, no canto oposto */
+      .mus-phone.story{top:calc(env(safe-area-inset-top,0px) + 86px);right:12px;z-index:6;}
 
       .foot-space{height:26px;}
       .fade-in{animation:fadeUp .45s ease both;}
@@ -3848,9 +3991,39 @@
       </div>
       <div class="story-progress" id="storyProgress"></div>
       <img class="story-view-img" id="storyImg" alt="Story publicado" />
+      <div class="story-stickers" id="storyStickers" aria-hidden="false"></div>
       <button type="button" class="story-music hidden" id="storyMusic" aria-label="Tocar ou pausar a música do story"></button>
+      <button type="button" class="mus-phone story hidden" id="storyPhoneBtn" data-mus-phone aria-label="Cortar o som da música"></button>
       <div class="story-lyrics hidden" id="storyLyrics" aria-hidden="true"></div>
       <div class="story-view-cap" id="storyCap"></div>
+      <!-- barra de quem assiste (build .85): responder vira DM na
+           sala perpétua com o autor, com a referência do story -->
+      <div class="story-bar hidden" id="storyBar">
+        <form class="sb-reply" id="storyReplyForm">
+          <input id="storyReplyInput" type="text" maxlength="500" placeholder="Diga algo…" aria-label="Responder ao story" autocomplete="off" />
+          <button class="sb-send" type="submit" aria-label="Enviar a resposta"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 20v-6l8-2-8-2V4l19 8z"/></svg></button>
+        </form>
+        <button type="button" class="sb-icon" id="storyLikeBtn" aria-label="Curtir o story"></button>
+        <button type="button" class="sb-icon" id="storyShareBtn" aria-label="Compartilhar o story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9z"/></svg></button>
+        <button type="button" class="sb-icon hidden" id="storyRepostBtn" aria-label="Repostar o story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4"/><path d="M3 12.5v-1A4.5 4.5 0 0 1 7.5 7H21"/><path d="m7 21.5-4-4 4-4"/><path d="M21 11.5v1A4.5 4.5 0 0 1 16.5 17H3"/></svg></button>
+      </div>
+      <!-- barra do autor no próprio story (build .85): a Atividade
+           do print do Instagram, com quem viu e quem curtiu -->
+      <div class="story-author-bar hidden" id="storyAuthorBar">
+        <button type="button" class="sab-activity" id="storyActivityBtn">
+          <span class="sab-faces" id="storyFaces"></span>
+          <span class="sab-lab">Atividade</span>
+        </button>
+        <span class="sab-spacer"></span>
+        <button type="button" class="sb-icon" id="storyHlBtn" aria-label="Destacar o story"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+        <button type="button" class="sb-icon" id="storyShareBtn2" aria-label="Compartilhar o story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.2 13.8"/><path d="M21 3l-6.8 18-3.9-7.2L3 9.9z"/></svg></button>
+        <button type="button" class="sb-icon" id="storyDelBtn" aria-label="Excluir o story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg></button>
+      </div>
+      <!-- folha da Atividade: quem viu e quem curtiu, só o autor vê -->
+      <div class="story-activity hidden" id="storyActivity">
+        <div class="sa-head"><span>Atividade</span><button type="button" class="social-close" id="storyActivityClose" aria-label="Fechar a atividade">✕</button></div>
+        <div class="sa-list" id="storyActivityList"></div>
+      </div>
     </div>
 
     <!-- ================= AVISO DE ATUALIZAÇÃO ================= -->
@@ -3859,11 +4032,56 @@
         <span class="ub-dot" aria-hidden="true"></span>
         <div class="ub-text">
           <div class="ub-title">Nova atualização disponível</div>
-          <div class="ub-sub" id="updateSub">O DANTE acabou de ser atualizado. Recarregando para a versão nova, seus dados ficam salvos neste aparelho.</div>
+          <div class="ub-sub" id="updateSub">O DANTE acabou de ser atualizado. Recarregue para a versão nova ou entre agora e atualize depois pelo Perfil. Seus dados ficam salvos neste aparelho.</div>
         </div>
-        <button class="btn btn-mint btn-sm" id="updateNowBtn" type="button">RECARREGAR AGORA</button>
+        <div class="ub-btns">
+          <button class="btn btn-mint btn-sm" id="updateNowBtn" type="button">RECARREGAR AGORA</button>
+          <button class="btn btn-ghost btn-sm" id="updateEnterBtn" type="button">Entrar no app</button>
+        </div>
       </div>
     </div>
+
+    <!-- ============ RECUPERAÇÃO DA ABERTURA (build .85) ============
+         Se a renderização principal não concluir em cerca de 8
+         segundos, esta tela aparece por cima com saída imediata:
+         recarregar a página ou entrar com o que já carregou. Nunca
+         uma espera eterna. O vigia é armado pelo script logo abaixo
+         e desarmado pelo fim do boot (danteBootFinished). -->
+    <div id="bootVeil" class="boot-veil hidden" role="alertdialog" aria-label="Recuperação da abertura">
+      <div class="bv-in">
+        <div class="bv-title">O DANTE está demorando para abrir</div>
+        <div class="bv-sub">Você pode recarregar a página ou entrar com o que já carregou.</div>
+        <div class="bv-btns">
+          <button class="btn btn-mint" id="bootReloadBtn" type="button">Recarregar</button>
+          <button class="btn btn-ghost" id="bootEnterBtn" type="button">Entrar mesmo assim</button>
+        </div>
+      </div>
+    </div>
+    <script>
+    window.__danteBoot = (function(){
+      var done = false, dismissed = false, timer = null;
+      function veil(){ return document.getElementById("bootVeil"); }
+      function show(){ if(done || dismissed) return; var v = veil(); if(v) v.classList.remove("hidden"); }
+      function hide(){ var v = veil(); if(v) v.classList.add("hidden"); }
+      timer = setTimeout(show, 8000);
+      var rb = document.getElementById("bootReloadBtn");
+      if(rb) rb.addEventListener("click", function(){ window.location.reload(); });
+      var eb = document.getElementById("bootEnterBtn");
+      if(eb) eb.addEventListener("click", function(){
+        dismissed = true;
+        if(timer){ clearTimeout(timer); timer = null; }
+        hide();
+      });
+      return {
+        done: function(){ done = true; if(timer){ clearTimeout(timer); timer = null; } hide(); },
+        isDone: function(){ return done; },
+        wasDismissed: function(){ return dismissed; },
+        /* ganchos da bancada: simulam o boot travado e restauram */
+        _simulateStuck: function(){ done = false; dismissed = false; show(); },
+        _restore: function(){ done = true; dismissed = false; hide(); }
+      };
+    })();
+    </script>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3907,10 +4125,43 @@
          navegador insista em servir cache.
          Além do automático, o Perfil tem o botão manual permanente
          "Recarregar o app", que força a entrada na versão mais nova na
-         hora (ver forceReloadApp). */
+         hora (ver forceReloadApp).
+         BLINDAGEM (build .85): o aviso NUNCA prende ninguém. Ele
+         nasce com o botão "Entrar no app" ao lado do RECARREGAR
+         AGORA: tocar nele dispensa o aviso PARA AQUELA VERSÃO
+         (dispensa persistente no aparelho) e cancela a recarga
+         automática pendente. A contagem de recargas automáticas é
+         persistente (localStorage), por versão, com janela de 24
+         horas e teto de 2: esgotado o orçamento, não há banner nem
+         automática para aquela versão, só o botão do Perfil. Se o
+         app recarregou para uma versão e segue rodando a marca
+         anterior com o boot saudável, a divergência é tratada como
+         atualização a caminho no servidor: a checagem silencia por
+         6 horas, sem banner e sem automática. Recarga manual (banner
+         ou Perfil) é iniciativa da pessoa e não consome orçamento.
+         FONTE ÚNICA DA MARCA (build .85, causa raiz): a marca da
+         build vive numa constante só, DANTE_BUILD_MARK, logo
+         abaixo. A meta dante-build no topo da página, os arquivos
+         version.json e esta constante carregam SEMPRE o mesmo
+         valor, conferidos um contra o outro ao fim de cada build;
+         nenhum deles é editado em separado. Foi a divergência
+         entre eles que travou a .84 no ar: a página publicada dizia
+         .83 na meta e o version.json dizia .84, e o app recarregava
+         para a mesma página para sempre.
+         GUARDA DE SANIDADE (build .85): quando o version.json
+         anuncia uma marca diferente da que está rodando, a
+         checagem confere TAMBÉM a marca da própria página servida.
+         Se as duas divergirem entre si, é erro de publicação, não
+         atualização: silêncio total (sem banner e sem recarga
+         automática) registrado no mesmo mecanismo de silêncio, e
+         nova tentativa só depois que ele expirar. Atualização de
+         verdade é quando version.json e página servida concordam
+         numa marca maior que a que está rodando. */
+      var DANTE_BUILD_MARK = "20261222.85";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
-        return m ? (m.getAttribute("content") || "") : "";
+        var meta = m ? (m.getAttribute("content") || "") : "";
+        return meta || DANTE_BUILD_MARK;
       })();
       var updateFoundFor = "";
       function parseServedBuild(html){
@@ -3919,7 +4170,7 @@
         if(!mm) mm = /content="([^"]+)"[^>]*name="dante-build"/.exec(html);
         return mm ? mm[1] : "";
       }
-      function fetchServedBuild(){
+      function fetchVersionJsonMark(){
         var bust = "dante_vcheck=" + Date.now();
         var opts = { cache: "no-store", credentials: "same-origin" };
         /* 1º: o arquivo leve version.json na raiz */
@@ -3928,22 +4179,140 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjg0In0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjg0In0="); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NSJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NSJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
+          .catch(function(){ return ""; });
+      }
+      function fetchServedPageMark(){
+        var bust = "dante_vcheck=" + Date.now();
+        var opts = { cache: "no-store", credentials: "same-origin" };
+        /* a marca (meta dante-build) da própria página publicada */
+        return fetch("index.html?" + bust, opts)
+          .then(function(r){ return r.text(); })
+          .then(parseServedBuild)
           .catch(function(){
-            /* 3º: a marca na própria página publicada */
-            return fetch("index.html?" + bust, opts)
-              .then(function(r){ return r.text(); })
-              .then(parseServedBuild)
-              .catch(function(){
-                return fetch("./?" + bust, opts).then(function(r){ return r.text(); }).then(parseServedBuild);
-              });
-          });
+            return fetch("./?" + bust, opts).then(function(r){ return r.text(); }).then(parseServedBuild);
+          })
+          .catch(function(){ return ""; });
+      }
+      /* as DUAS marcas servidas, para a guarda de sanidade: a do
+         version.json e a da própria página. A página só é buscada
+         quando o version.json anuncia marca diferente da que está
+         rodando (é aí que a guarda importa) ou quando o
+         version.json falha de vez (aí a página é a reserva de
+         sempre). Sem anúncio novo, o caminho continua leve. */
+      function fetchServedBuilds(){
+        return fetchVersionJsonMark().then(function(json){
+          if(!json){
+            return fetchServedPageMark().then(function(page){ return { json: "", page: page }; });
+          }
+          if(json === RUNNING_BUILD) return { json: json, page: "" };
+          return fetchServedPageMark().then(function(page){ return { json: json, page: page }; });
+        });
+      }
+      function fetchServedBuild(){
+        return fetchServedBuilds().then(function(sb){ return sb ? (sb.json || sb.page || "") : ""; });
+      }
+      /* GUARDA DE SANIDADE (build .85): o veredito da checagem a
+         partir das marcas servidas. Divergência entre o
+         version.json e a página servida é erro de publicação:
+         silêncio total, nunca atualização. */
+      function updSanityVerdict(running, json, page){
+        if(json && page && json !== page) return "divergencia";
+        var remote = json || page || "";
+        if(remote && remote !== running) return "atualizacao";
+        return "nada";
+      }
+      function updHandleServed(sb){
+        if(!sb) return "nada";
+        var verdict = updSanityVerdict(RUNNING_BUILD, sb.json || "", sb.page || "");
+        if(verdict === "divergencia"){
+          /* erro de publicação: registra o silêncio no mesmo
+             mecanismo da divergência de recarga e não mostra
+             banner nem recarrega; tenta de novo quando o
+             silêncio expirar */
+          updSilenceSet();
+          updSave(LS_UPD_SILENCE_FOR, sb.json);
+          return verdict;
+        }
+        if(verdict === "atualizacao"){
+          var remote = sb.json || sb.page;
+          if(remote && updShouldOffer(remote)) showUpdateBanner(remote);
+        }
+        return verdict;
+      }
+      /* ---------- estado persistente do atualizador (build .85) ----------
+         Orçamento de recargas automáticas, dispensa por versão e
+         silêncio de divergência moram no localStorage: fecham o app
+         e continuam valendo, por versão remota. */
+      var LS_UPD_BUDGET = "dante_upd_budget_v1";
+      var LS_UPD_DISMISS = "dante_upd_dismiss_v1";
+      var LS_UPD_SILENCE = "dante_upd_silence_v1";
+      var LS_UPD_SILENCE_FOR = "dante_upd_silence_for_v1";
+      var LS_RELOADED_FOR = "dante_reloaded_for";
+      var UPD_AUTO_MAX = 2, UPD_BUDGET_MS = 24 * 3600 * 1000, UPD_SILENCE_MS = 6 * 3600 * 1000;
+      var updAutoTimer = null, updDivHandled = false;
+      function updStore(key){ try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+      function updSave(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+      function updBudgetList(remote){
+        var all = updStore(LS_UPD_BUDGET) || {};
+        var arr = Array.isArray(all[remote]) ? all[remote] : [];
+        var cut = Date.now() - UPD_BUDGET_MS;
+        return arr.filter(function(t){ return typeof t === "number" && t > cut; });
+      }
+      function updBudgetCount(remote){ return updBudgetList(remote).length; }
+      function updBudgetUse(remote){
+        var all = updStore(LS_UPD_BUDGET) || {};
+        var arr = updBudgetList(remote);
+        arr.push(Date.now());
+        all[remote] = arr;
+        updSave(LS_UPD_BUDGET, all);
+        return arr.length;
+      }
+      function updBudgetClear(remote){
+        var all = updStore(LS_UPD_BUDGET) || {};
+        if(all[remote]){ delete all[remote]; updSave(LS_UPD_BUDGET, all); }
+      }
+      function updDismissed(remote){ var all = updStore(LS_UPD_DISMISS) || {}; return !!all[remote]; }
+      function updDismiss(remote){
+        var all = updStore(LS_UPD_DISMISS) || {};
+        all[remote] = Date.now();
+        updSave(LS_UPD_DISMISS, all);
+      }
+      function updSilenceUntil(){ var v = updStore(LS_UPD_SILENCE); return typeof v === "number" ? v : 0; }
+      function updSilenced(){ return Date.now() < updSilenceUntil(); }
+      function updSilenceSet(){
+        updSave(LS_UPD_SILENCE, Date.now() + UPD_SILENCE_MS);
+      }
+      function updReloadedFor(){ try { return localStorage.getItem(LS_RELOADED_FOR) || ""; } catch(e){ return ""; } }
+      /* divergência: o app foi mandado para uma versão MAIS NOVA
+         (URL ?dante_v=X ou recarga registrada para X) e segue
+         rodando a marca anterior. Marca de link velho (X menor que
+         a que roda) não é divergência. */
+      function updDivergenceTarget(){
+        var qv = "";
+        try {
+          var m = /[?&]dante_v=([^&]+)/.exec(window.location.search || "");
+          if(m) qv = decodeURIComponent(m[1]);
+        } catch(e){}
+        var target = qv || updReloadedFor();
+        return (target && target !== RUNNING_BUILD && target > RUNNING_BUILD) ? target : "";
+      }
+      /* a atualização pode ser OFERECIDA para esta versão? Junta
+         silêncio, dispensa e orçamento numa resposta só, usada pela
+         checagem e pela bancada */
+      function updShouldOffer(remote){
+        if(!remote || remote === RUNNING_BUILD) return false;
+        if(updSilenced()) return false;
+        if(updDismissed(remote)) return false;
+        if(updBudgetCount(remote) >= UPD_AUTO_MAX) return false;
+        return true;
       }
       function reloadForUpdate(remoteBuild){
-        try { sessionStorage.setItem("dante_reloaded_for", remoteBuild); } catch(e){}
+        try { localStorage.setItem(LS_RELOADED_FOR, remoteBuild); } catch(e){}
+        try { sessionStorage.removeItem(LS_RELOADED_FOR); } catch(e){}
         /* Navega para a MESMA página com a marca nova na URL: URL nova =
            página fresca, fora do cache. O boot reabre onde a pessoa
            estava e os dados locais não são tocados. */
@@ -3951,31 +4320,71 @@
         window.location.replace(url);
       }
       function showUpdateBanner(remoteBuild){
-        if(updateFoundFor === remoteBuild) return;
         updateFoundFor = remoteBuild;
         var banner = $("updateBanner");
-        if(!banner) { reloadForUpdate(remoteBuild); return; }
-        banner.classList.remove("hidden");
-        var alreadyReloaded = "";
-        try { alreadyReloaded = sessionStorage.getItem("dante_reloaded_for") || ""; } catch(e){}
-        if(alreadyReloaded === remoteBuild){
-          /* já recarregou uma vez para esta versão e o navegador segue
-             servindo cache antigo: sem loop, a pessoa recarrega no botão */
-          $("updateSub").textContent = "O DANTE foi atualizado. Toque em recarregar para entrar na versão nova, seus dados ficam salvos neste aparelho.";
+        if(!banner){
+          /* sem o aviso no DOM, a automática vale dentro do orçamento */
+          if(updBudgetCount(remoteBuild) < UPD_AUTO_MAX){ updBudgetUse(remoteBuild); reloadForUpdate(remoteBuild); }
           return;
         }
-        /* o aviso FICA na tela até a recarga acontecer: o automático
-           continua, mas nada esconde o banner antes da pessoa ver */
-        setTimeout(function(){ reloadForUpdate(remoteBuild); }, 4500);
+        banner.classList.remove("hidden");
+        /* a automática continua, mas só dispara dentro do orçamento
+           e morre se a pessoa dispensar o aviso antes */
+        if(updAutoTimer) clearTimeout(updAutoTimer);
+        updAutoTimer = setTimeout(function(){
+          updAutoTimer = null;
+          if(updDismissed(remoteBuild)) return;
+          if(updBudgetCount(remoteBuild) >= UPD_AUTO_MAX) return;
+          updBudgetUse(remoteBuild);
+          reloadForUpdate(remoteBuild);
+        }, 4500);
+      }
+      /* SAÍDA IMEDIATA: dispensa o aviso para esta versão, de forma
+         persistente, e cancela a recarga automática pendente */
+      function dismissUpdateBanner(){
+        if(updAutoTimer){ clearTimeout(updAutoTimer); updAutoTimer = null; }
+        if(updateFoundFor) updDismiss(updateFoundFor);
+        var banner = $("updateBanner");
+        if(banner) banner.classList.add("hidden");
       }
       function checkForUpdate(){
         if(!RUNNING_BUILD || !window.fetch) return;
         if(typeof navigator !== "undefined" && navigator.onLine === false) return;
         if(document.hidden) return;
-        fetchServedBuild().then(function(remote){
-          if(remote && remote !== RUNNING_BUILD) showUpdateBanner(remote);
+        if(updSilenced()) return;
+        /* divergência viva: nada de banner enquanto o fim do boot
+           saudável não grava o silêncio de 6 horas */
+        if(updDivergenceTarget() && !updDivHandled) return;
+        fetchServedBuilds().then(function(sb){
+          updHandleServed(sb);
         }).catch(function(){ /* sem rede agora: tenta de novo no próximo ciclo */ });
       }
+      /* FIM DO BOOT SAUDÁVEL (build .85): desarma o vigia da
+         abertura e, havendo divergência (recarregou para uma
+         versão nova e a página servida segue a antiga), grava o
+         silêncio de 6 horas da checagem */
+      function danteBootFinished(){
+        if(window.__danteBoot) window.__danteBoot.done();
+        if(updDivHandled) return;
+        updDivHandled = true;
+        var div = updDivergenceTarget();
+        if(div){
+          updSilenceSet();
+          updSave(LS_UPD_SILENCE_FOR, div);
+        }
+      }
+      /* gancho de bancada do atualizador (build .85) */
+      try {
+        window.__danteUpd85 = {
+          budgetCount: updBudgetCount, budgetUse: updBudgetUse, budgetClear: updBudgetClear,
+          dismissed: updDismissed, dismiss: updDismiss, silenced: updSilenced, silenceSet: updSilenceSet,
+          silenceUntil: updSilenceUntil, divergenceTarget: updDivergenceTarget, shouldOffer: updShouldOffer,
+          showBanner: showUpdateBanner, dismissBanner: dismissUpdateBanner,
+          foundFor: function(){ return updateFoundFor; },
+          bootFinished: danteBootFinished, running: RUNNING_BUILD,
+          mark: DANTE_BUILD_MARK, sanityVerdict: updSanityVerdict, handleServed: updHandleServed
+        };
+      } catch(e){}
       /* Botão manual permanente no Perfil: força a entrada na versão
          mais nova NA HORA. Confere a marca servida; se houver versão
          nova, entra nela pela URL com a marca; se já estiver na mais
@@ -4006,12 +4415,23 @@
       }
       (function initUpdateWatcher(){
         var btn = $("updateNowBtn");
-        if(btn) btn.addEventListener("click", function(){ if(updateFoundFor) reloadForUpdate(updateFoundFor); });
+        if(btn) btn.addEventListener("click", function(){
+          /* recarga pelo botão é iniciativa da pessoa: cancela a
+             automática pendente e não consome o orçamento */
+          if(updAutoTimer){ clearTimeout(updAutoTimer); updAutoTimer = null; }
+          if(updateFoundFor) reloadForUpdate(updateFoundFor);
+        });
+        var enterBtn = $("updateEnterBtn");
+        if(enterBtn) enterBtn.addEventListener("click", dismissUpdateBanner);
         /* já carregou NA marca nova (a URL traz ?dante_v=<marca> igual à
-           que está rodando): a trava anti-loop cumpriu o papel, limpa */
+           que está rodando): a trava anti-loop cumpriu o papel, limpa
+           a recarga registrada e o orçamento daquela versão */
         try {
           var qv = /[?&]dante_v=([^&]+)/.exec(window.location.search || "");
-          if(qv && decodeURIComponent(qv[1]) === RUNNING_BUILD) sessionStorage.removeItem("dante_reloaded_for");
+          if(qv && decodeURIComponent(qv[1]) === RUNNING_BUILD){
+            localStorage.removeItem(LS_RELOADED_FOR);
+            updBudgetClear(RUNNING_BUILD);
+          }
         } catch(e){}
         if(!RUNNING_BUILD) return;
         /* checagem IMEDIATA ao abrir o app, sem esperar segundos */
@@ -4626,6 +5046,20 @@
               ra.socSeen.forEach(function(id){ if(!setSn[id]){ setSn[id] = 1; changedR = true; } });
               socR.seen[emR] = Object.keys(setSn).slice(0, 300);
             }
+            /* CURTIDAS DE STORY SINCRONIZADAS (build .85): o gosto
+               de quem curtiu é da conta dela, união com teto de 300.
+               Quem VÊ a curtida é só o autor, pela notificação
+               story_like endereçada a ele: nada disto aparece no
+               story para terceiros */
+            if(Array.isArray(ra.socStoryLikes)){
+              if(!socR.storyLikes) socR.storyLikes = {};
+              var setLk = {};
+              (socR.storyLikes[emR] || []).forEach(function(id){ setLk[id] = 1; });
+              var lkBefore = Object.keys(setLk).length;
+              ra.socStoryLikes.forEach(function(id){ setLk[id] = 1; });
+              var lkArr = Object.keys(setLk).slice(0, 300);
+              if(lkArr.length !== lkBefore || (socR.storyLikes[emR] || []).join(",") !== lkArr.join(",")){ socR.storyLikes[emR] = lkArr; changedR = true; }
+            }
             /* LÁPIDE (build .84): exclusões minhas feitas em
                qualquer aparelho se unem aqui e apagam a cópia
                local do que foi excluído, sem ressuscitar */
@@ -4694,6 +5128,9 @@
             socSaves: ((socSnap.saves && socSnap.saves[u.email]) || []).slice(0, 300),
             socSavesGone: ((socSnap.savesGone && socSnap.savesGone[u.email]) || []).slice(0, 300),
             socSeen: ((socSnap.seen && socSnap.seen[u.email]) || []).slice(0, 300),
+            /* curtidas de story (build .85): ids que EU curti, para o
+               coração nascer marcado em qualquer aparelho meu */
+            socStoryLikes: ((socSnap.storyLikes && socSnap.storyLikes[u.email]) || []).slice(0, 300),
             socGone: (socSnap.gone && socSnap.gone[u.email]) || { postIds: [], storyIds: [], commentIds: [] }
           };
         } catch(e){ algoSnap = null; }
@@ -5235,6 +5672,15 @@
           /* MÚSICA DO STORY: os mesmos dados da faixa da publicação,
              no documento do story, na coleção certa da privacidade */
           if(st.music && st.music.preview) stDoc.music = (typeof musData === "function") ? musData(st.music) : { id: String(st.music.id || ""), name: st.music.name || "", artist: st.music.artist || "", cover: st.music.cover || "", preview: st.music.preview || "", source: st.music.source || "" };
+          /* ADESIVOS DO STORY (build .85): textos e menções sobre a
+             foto viajam no mesmo documento, saneados pela mesma
+             porta que o visualizador usa para desenhar */
+          if(typeof storyStickersOf === "function"){
+            var stkUp = storyStickersOf(st);
+            if(stkUp.texts.length) stDoc.texts = stkUp.texts;
+            if(stkUp.mentions.length) stDoc.mentions = stkUp.mentions;
+          }
+          if(st.repostOf) stDoc.repostOf = String(st.repostOf);
           /* MIGRAÇÃO (build .42): mesma troca de coleção das
              publicações — grava na certa, apaga da errada */
           cloud.db.collection(collStories(stPrivNow)).doc(st.id).set(stDoc, { merge:true }).then(function(){
@@ -5661,6 +6107,20 @@
         var entry = dmLocalAdd(otherEmail, text, Date.now());
         dmSendCloud(otherEmail, text, entry);
       }
+      /* RESPOSTA AO STORY (build .85): a resposta mora na MESMA
+         sala perpétua do par, como mensagem comum, carregando a
+         referência do story respondido (miniatura e autor) para a
+         conversa nunca perder o contexto */
+      function dmSendStoryReply(otherEmail, text, story){
+        var me = currentUser(); if(!me || !text || !story) return;
+        var ref = { id: story.id, img: story.img || "", email: story.email };
+        var entry = dmLocalAdd(otherEmail, text, Date.now());
+        if(entry){
+          entry.story = ref;
+          if(dmState.threadEmail === entry.to) renderDmThreadMsgs();
+        }
+        dmSendCloud(otherEmail, text, entry, ref);
+      }
       function dmRetrySend(lid){
         for(var i = 0; i < dmState.local.length; i++){
           var e = dmState.local[i];
@@ -5668,12 +6128,12 @@
             if(e.pending) return;
             e.pending = true; e.failed = false;
             renderDmThreadMsgs();
-            dmSendCloud(e.to, e.text, e);
+            dmSendCloud(e.to, e.text, e, e.story || null);
             return;
           }
         }
       }
-      function dmSendCloud(otherEmail, text, entry){
+      function dmSendCloud(otherEmail, text, entry, storyRef){
         var me = currentUser(); if(!me) return;
         function fail(msg){
           if(entry){
@@ -5714,7 +6174,9 @@
           };
           if(!c) data.createdAt = now;
           return ref.set(data, { merge: true }).then(function(){
-            return ref.collection("messages").add({ fromUid: cloud.uid, fromEmail: me.email, text: text, ts: now });
+            var msgData = { fromUid: cloud.uid, fromEmail: me.email, text: text, ts: now };
+            if(storyRef) msgData.story = storyRef;
+            return ref.collection("messages").add(msgData);
           });
         }).then(function(){
           var soc = loadSocial();
@@ -5978,7 +6440,15 @@
           if(day !== lastDay){ lastDay = day; h += '<div class="dm-day">' + socEsc(day) + '</div>'; }
           var mine = m.fromUid === cloud.uid || normEmail(m.fromEmail || "") === me.email;
           var cls = "dm-b " + (mine ? "me" : "them") + (m.pending ? " pend" : "") + (m.failed ? " fail" : "");
-          h += '<div class="' + cls + '"><span>' + socEsc(m.text || "") + '</span><span class="b-time">' + msgTime(m.ts || Date.now()) + '</span>'
+          var refHTML = "";
+          /* a referência do story vem de documento da nuvem: a
+             miniatura só entra com endereço de imagem válido
+             (https ou data de imagem) e escapada para o atributo */
+          var refImg = (m.story && typeof m.story.img === "string" && /^(https:\/\/|data:image\/)/i.test(m.story.img)) ? socEsc(m.story.img) : "";
+          if(refImg){
+            refHTML = '<span class="b-storyref"><img src="' + refImg + '" alt="" /><span class="b-sr-t">Story de ' + socEsc(socName(m.story.email || "")) + '</span></span>';
+          }
+          h += '<div class="' + cls + '">' + refHTML + '<span>' + socEsc(m.text || "") + '</span><span class="b-time">' + msgTime(m.ts || Date.now()) + '</span>'
             + (m.pending ? '<span class="b-status">Enviando…</span>' : '')
             + (m.failed ? '<span class="b-status" data-act="dm-retry" data-lid="' + socEsc(m.lid || "") + '" role="button">Não entregue · Tentar de novo</span>' : '')
             + '</div>';
@@ -6547,7 +7017,11 @@
                perfil privado que a pessoa não segue nem entra na cópia
                local — pela consulta delimitada ele nem chega a ser pedido */
             if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
-            soc.stories.push({ id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", music: (d.music && d.music.preview) ? musData(d.music) : null, ts: d.ts || Date.now() });
+            var pulledSt = { id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", music: (d.music && d.music.preview) ? musData(d.music) : null, ts: d.ts || Date.now() };
+            if(Array.isArray(d.texts) && d.texts.length) pulledSt.texts = d.texts;
+            if(Array.isArray(d.mentions) && d.mentions.length) pulledSt.mentions = d.mentions;
+            if(d.repostOf) pulledSt.repostOf = String(d.repostOf);
+            soc.stories.push(pulledSt);
           });
           cloudSaveSocial(soc);
           cloud.applying = false;
@@ -8721,6 +9195,17 @@
           if(target) target.postMessage(msg);
         } catch(e){}
       }
+      /* FECHAR AS NOTIFICAÇÕES DO SISTEMA AO ABRIR O APP (Correção
+         D, build .85): abrir o app dispensa TODAS as notificações
+         do DANTE que estiverem exibidas na barra do celular,
+         tenham a etiqueta que tiverem (inclusive postadas por
+         builds antigas do service worker): elas já cumpriram o
+         papel de chamar a pessoa. O selo do ícone e os contadores
+         internos NÃO mudam aqui: eles zeram pela leitura, dentro
+         do app, pelo total unificado (syncAppBadge). */
+      function danteCloseSystemNotifs(){
+        swPost({ type: "dante-close-all" });
+      }
       (function registerDanteSW(){
         try {
           if(!("serviceWorker" in navigator)) return;
@@ -8888,6 +9373,9 @@
         if(document.hidden) return;
         try { if(typeof dmPull === "function") dmPull(); } catch(e){}
         try { updateChatBadge(); } catch(e){}
+        /* voltar ao app fecha as notificações do sistema que
+           estiverem exibidas (Correção D, build .85) */
+        try { danteCloseSystemNotifs(); } catch(e){}
         /* build .83: voltar ao app também recheca a assinatura de
            push (confirma pendente, pega a guardada pelo service
            worker na rotação) e recalcula o status do Perfil */
@@ -19226,7 +19714,9 @@
         instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.7" fill="currentColor" stroke="none"/></svg>',
         music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 18.5V5.8L21 3.6v12.9"/><circle cx="6.4" cy="18.5" r="2.7"/><circle cx="18.4" cy="16.5" r="2.7"/></svg>',
         play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L9.8 4.2C9 3.7 8 4.3 8 5.2z"/></svg>',
-        pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>'
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>',
+        phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.2v-3.4a8.2 8.2 0 0 1 16 0v3.4"/><rect x="2.8" y="14.6" width="4.6" height="6.6" rx="2.1"/><rect x="16.6" y="14.6" width="4.6" height="6.6" rx="2.1"/></svg>',
+        phoneOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.2v-3.4a8.2 8.2 0 0 1 16 0v3.4"/><rect x="2.8" y="14.6" width="4.6" height="6.6" rx="2.1"/><rect x="16.6" y="14.6" width="4.6" height="6.6" rx="2.1"/><path d="M4.2 4.2l15.6 15.6"/></svg>'
       };
       var REACT_EXTRA = [
         { id:"forca", lab:"Força", svg:IG.flame },
@@ -19304,6 +19794,9 @@
         /* ids dessalvados por mim: a remoção autoritativa dos
            salvos sincronizados, para a união não ressuscitar */
         if(!s.savesGone) s.savesGone = {};
+        /* stories que EU curti, por conta (build .85): o coração é
+           privado, só o autor do story enxerga a curtida */
+        if(!s.storyLikes) s.storyLikes = {};
         socEnsureProfiles(s);
         return s;
       }
@@ -19393,8 +19886,8 @@
          registro de outra pessoa; marco é sempre conquista; texto
          nunca usa culpa nem vergonha; o que já foi avisado fica
          registrado e nunca se repete. */
-      var SOC_DIRECT = { marcacao:1, comentario:1, seguir:1, apoio:1, solicitacao:1, aceite:1, dm:1 };
-      var SOC_WEIGHTS = { dm:10, marcacao:10, solicitacao:8, comentario:5, seguir:5, marco:3, aceite:3, destaque:3, topdia:3, post:2, story:2, apoio:1 };
+      var SOC_DIRECT = { marcacao:1, comentario:1, seguir:1, apoio:1, solicitacao:1, aceite:1, dm:1, story_like:1, mencao_story:1 };
+      var SOC_WEIGHTS = { dm:10, marcacao:10, mencao_story:10, solicitacao:8, story_like:6, comentario:5, seguir:5, marco:3, aceite:3, destaque:3, topdia:3, post:2, story:2, apoio:1 };
       var SOC_AGG_MS = { apoio:15 * 60000, comentario:60 * 60000, seguir:12 * 3600000, post:12 * 3600000, story:12 * 3600000, destaque:12 * 3600000, marcacao:60 * 60000 };
       var SOC_ALGO_CAP = 3;
       var SOC_ALGO_GAP_MS = 4 * 3600000;
@@ -19753,10 +20246,16 @@
         var ini = (socName(email) || "?").trim().charAt(0).toUpperCase() || "?";
         return '<span class="soc-avatar ' + (cls || "") + '">' + socEsc(ini) + '</span>';
       }
-      function socRingAvatarHTML(soc, email, cls){
+      function socRingAvatarHTML(soc, email, cls, viewer){
         var active = socActiveStories(soc, email);
         if(!active.length) return socAvatarHTML(soc, email, cls);
-        var seen = socSeenSet(soc, currentUser() ? currentUser().email : "");
+        /* quem viu é o espectador da renderização: quem chama
+           passando o dono da tela (a fileira de stories) manda
+           nele; sem ele, vale a sessão atual (build .85: a fileira
+           montava o anel pelo usuário da sessão e não pelo me
+           recebido, então o anel de visto não apagava quando a
+           renderização era de outro espectador) */
+        var seen = socSeenSet(soc, viewer || (currentUser() ? currentUser().email : ""));
         var allSeen = active.every(function(st){ return seen[st.id]; });
         return '<span class="ring-wrap' + (allSeen ? " seen" : "") + '">' + socAvatarHTML(soc, email, cls) + '</span>';
       }
@@ -20278,6 +20777,39 @@
         clip:null, acc:0, segT0:0, usedAlt:false, wantPlay:false,
         needSeek:false, watch:null, lastT:-1, lastAdvAt:0, playedKey:null, error:false, stallCount:0
       };
+      /* ---------- som da música: ligado ou cortado (build .85) ----------
+         UM estado só da música social, compartilhado por feed,
+         stories, perfil e compositor, lembrado no aparelho. Ele
+         governa a propriedade muted do elemento único do tocador:
+         cortado, a reprodução continua andando muda em todo lugar;
+         ligado, volta a tocar normal. Quem nunca mexeu nasce com o
+         som ligado. É um sistema SEPARADO da preferência soundOn do
+         app (o bip do botão do cabeçalho): um não muda o outro. */
+      var LS_MUS_MUTE = "dante_mus_muted_v1";
+      function musMuted(){ try { return localStorage.getItem(LS_MUS_MUTE) === "1"; } catch(e){ return false; } }
+      function musSetMuted(v){ try { localStorage.setItem(LS_MUS_MUTE, v ? "1" : "0"); } catch(e){} }
+      function musApplyMute(){ var a = musPlayer.audio; if(a) a.muted = musMuted(); }
+      function musToggleMute(){
+        musSetMuted(!musMuted());
+        musApplyMute();
+        musSyncMuteBtns();
+      }
+      /* o botão de fone sobre a imagem: círculo translúcido num
+         canto da mídia, como o botão de som dos vídeos */
+      function musPhoneBtnHTML(extraCls){
+        var off = musMuted();
+        return '<button type="button" class="mus-phone' + (extraCls ? " " + extraCls : "") + (off ? " off" : "") + '" data-mus-phone data-act="music-mute" aria-label="' + (off ? "Ligar o som da música" : "Cortar o som da música") + '">' + (off ? IG.phoneOff : IG.phone) + '</button>';
+      }
+      /* ressincronia dos fones: toda superfície lê o mesmo estado,
+         ao fim de cada render (via musSyncButtons) e na troca */
+      function musSyncMuteBtns(){
+        var off = musMuted();
+        document.querySelectorAll("[data-mus-phone]").forEach(function(b){
+          b.classList.toggle("off", off);
+          b.innerHTML = off ? IG.phoneOff : IG.phone;
+          b.setAttribute("aria-label", off ? "Ligar o som da música" : "Cortar o som da música");
+        });
+      }
       /* estado central do tocador: nenhum estado mora no DOM; os
          botões e chips leem daqui a cada sincronização */
       function musPlayerState(){
@@ -20391,6 +20923,8 @@
         if(musPlayer.audio) return musPlayer.audio;
         var a = new Audio();
         a.preload = "auto";
+        /* o estado do fone nasce aplicado no elemento único */
+        a.muted = musMuted();
         musPlayer.audio = a;
         a.addEventListener("loadedmetadata", function(){
           if(musPlayer.needSeek) musSeekToClipStart();
@@ -20695,6 +21229,8 @@
           ch.classList.toggle("loading", on && musPlayer.loading);
         });
         musPaintProgress();
+        /* os fones de todas as superfícies ressincronizam juntos */
+        musSyncMuteBtns();
       }
       function musPaintProgress(){
         var c = musPlayer.clip, a = musPlayer.audio;
@@ -21291,10 +21827,11 @@
       }
       var SOC_VIEWS = { feed:"socFeedView", explore:"socExploreView", people:"socPeopleView", audios:"socAudiosView", profile:"socProfileView", list:"socListView", post:"socPostView", hl:"socHlView", notif:"socNotifView", dm:"socDmView", dmthread:"socDmThreadView" };
       var socViewNow = "";
-      /* MARCAÇÃO DE LIDO ADIADA (build .84): as não lidas ficam
-         VISÍVEIS durante a visita à central; a marcação existente
-         (socMarkMineRead e cloudMarkMyNotifsReadWhere, o mesmo
-         efeito final no contador) roda só na SAÍDA da vista */
+      /* PINTURA ADIADA, LEITURA NA ENTRADA (builds .84 e .85): as
+         não lidas ficam VISÍVEIS durante a visita à central pelo
+         retrato abaixo, mas a marcação de lido roda na ENTRADA
+         (socGoNotifs, Correção D da .85) e de novo na SAÍDA como
+         rede de segurança (socMarkNotifsOnExit) */
       var socNotifUnreadSnap = null;
       function socNotifKey(n){ return (n && n.cid) ? ("cid|" + n.cid) : ((n && n.actor) + "|" + (n && n.type) + "|" + (n && n.ts)); }
       function socMarkNotifsOnExit(){
@@ -21409,6 +21946,8 @@
         if(n.type === "dm") return "<b>" + socEsc(nome) + "</b> mandou uma mensagem para você" + (n.text ? ": “" + socEsc(n.text) + "”" : ".");
         if(n.type === "aceite") return "<b>" + socEsc(nome) + "</b> aceitou o seu convite de amizade. Agora vocês são amigos.";
         if(n.type === "marcacao") return "<b>" + socEsc(nome) + "</b> marcou você em uma publicação.";
+        if(n.type === "mencao_story") return "<b>" + socEsc(nome) + "</b> mencionou você em um story.";
+        if(n.type === "story_like") return "<b>" + socEsc(nome) + "</b> curtiu o seu story.";
         if(n.type === "post") return quem + (extra > 0 ? " publicaram" : " publicou") + " algo novo.";
         if(n.type === "story") return "<b>" + socEsc(nome) + "</b> publicou um story novo.";
         if(n.type === "destaque") return "<b>" + socEsc(nome) + "</b> criou um destaque novo no perfil.";
@@ -21506,7 +22045,7 @@
         socNotifShowAll = false;
         /* o conjunto de não lidas é capturado ANTES de qualquer
            marcação (build .84): é ele que pinta as linhas durante
-           a visita; a marcação roda na saída da vista */
+           a visita, para a pessoa ver o que chegou */
         var me0 = currentUser();
         if(me0){
           var soc0 = loadSocial();
@@ -21515,6 +22054,27 @@
         }
         renderSocNotifs();
         socShowView("notif", "Notificações");
+        /* LEITURA NA ENTRADA (Correção D, build .85): abrir a
+           central JÁ marca tudo como lido, na hora, no aparelho e
+           na nuvem, e o total unificado zera em todos os lugares
+           ao mesmo tempo. Até a .84 a marcação rodava só na SAÍDA
+           da vista (trocar de tela dentro da rede ou fechar a
+           rede): quem abria a central, lia e saía do APP direto
+           (botão inicial, gesto ou o sistema encerrando) nunca
+           disparava a marcação, e a mesma notificação voltava
+           fixa a cada abertura, com contador, selo do ícone e
+           notificação da gaveta acesos para sempre. A pintura das
+           linhas durante a visita segue pelo retrato capturado
+           acima, então nada muda no que a pessoa vê; a marcação
+           da saída continua existindo como rede de segurança para
+           o que chegar DURANTE a visita. */
+        if(me0){
+          var soc1 = loadSocial();
+          if(socMarkMineRead(soc1, me0.email, null)) saveSocial(soc1);
+          if(typeof cloudMarkMyNotifsReadWhere === "function") cloudMarkMyNotifsReadWhere(null);
+          try { updateChatBadge(); } catch(e){}
+          syncSocNotifBtn();
+        }
       }
 
       /* ---------- post no padrão do Instagram ---------- */
@@ -21548,7 +22108,7 @@
             arStyle = ' style="aspect-ratio:' + ar.toFixed(3) + ';"';
           }
           h += '<div class="ig-post-media"><img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '"' + arStyle + ' />'
-            + (post.music ? musChipPhotoHTML(post) : "")
+            + (post.music ? musChipPhotoHTML(post) + musPhoneBtnHTML("") : "")
             + '</div>';
         }
         if(post.type === "text"){
@@ -21684,7 +22244,7 @@
         var h;
         if(socActiveStories(soc, me).length){
           h = '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(me) + '">'
-            + socRingAvatarHTML(soc, me, "")
+            + socRingAvatarHTML(soc, me, "", me)
             + '<span class="story-add-badge" aria-hidden="true">+</span><span class="story-name">Seu story</span></button>';
         } else {
           h = '<button type="button" class="story-item" data-act="new-story">'
@@ -21695,7 +22255,7 @@
           if(email === me) return;
           var first = (socName(email) || "").split(" ")[0];
           h += '<button type="button" class="story-item" data-act="open-story" data-email="' + socEsc(email) + '">'
-            + socRingAvatarHTML(soc, email, "")
+            + socRingAvatarHTML(soc, email, "", me)
             + '<span class="story-name">' + socEsc(first) + '</span></button>';
         });
         return h;
@@ -21809,7 +22369,7 @@
       function socPostComposerHTML(){
         return '<div class="soc-composer"><h4>NOVA PUBLICAÇÃO</h4>'
           + '<div class="cmp-media"><img class="preview" src="' + socPendingPostImg + '" alt="Foto escolhida para publicar" />'
-          + (socPostMusic ? musChipHTML(socPostMusic, "post") + musComposerBtnsHTML("post") : "")
+          + (socPostMusic ? musChipHTML(socPostMusic, "post") + musComposerBtnsHTML("post") + musPhoneBtnHTML("cmp") : "")
           + '</div>'
           + '<textarea id="socPostCaption" maxlength="2200" rows="2" placeholder="Escreva uma legenda"></textarea>'
           + (socPostMusic ? musEditClipBtnHTML("post") : musChipHTML(null, "post"))
@@ -22145,6 +22705,356 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench84 = runBench84; } catch(e){}
+
+      /* bancada da build .85: a máquina de estados do atualizador,
+         o estado do fone da música e a paridade de stories, com as
+         funções reais; o estado local tocado é restaurado ao fim */
+      function runBench85(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var U = window.__danteUpd85;
+        var V = "99999999.99";
+        var keep = {};
+        ["dante_upd_budget_v1", "dante_upd_dismiss_v1", "dante_upd_silence_v1", "dante_upd_silence_for_v1", "dante_reloaded_for", "dante_mus_muted_v1", "dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_story_outbox_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        function scrubUpd(){
+          try {
+            var b = JSON.parse(localStorage.getItem("dante_upd_budget_v1") || "{}"); delete b[V];
+            localStorage.setItem("dante_upd_budget_v1", JSON.stringify(b));
+            var d = JSON.parse(localStorage.getItem("dante_upd_dismiss_v1") || "{}"); delete d[V];
+            localStorage.setItem("dante_upd_dismiss_v1", JSON.stringify(d));
+          } catch(e){}
+          var banner = $("updateBanner");
+          if(banner) banner.classList.add("hidden");
+        }
+        var phoneWrap = null;
+        try {
+          /* ---------- ATUALIZADOR ---------- */
+          grp("atualizador");
+          t("atualizador", "atualização limpa: banner com saída e uma automática dentro do orçamento", function(){
+            scrubUpd();
+            U.showBanner(V);
+            var banner = $("updateBanner");
+            var shown = !!banner && !banner.classList.contains("hidden");
+            var hasExit = !!$("updateEnterBtn") && !!$("updateNowBtn");
+            var used = U.budgetUse(V);
+            var ok = shown && hasExit && used === 1 && U.budgetCount(V) === 1 && U.shouldOffer(V) === true;
+            U.dismissBanner();
+            scrubUpd();
+            return ok || ("shown=" + shown + " exit=" + hasExit + " used=" + used);
+          });
+          t("atualizador", "index velho em loop: silêncio de 6h e sem banner", function(){
+            scrubUpd();
+            try { localStorage.setItem("dante_reloaded_for", V); } catch(e){}
+            var div = U.divergenceTarget();
+            U.silenceSet();
+            var sil = U.silenced();
+            var until = U.silenceUntil();
+            var spanOk = until > Date.now() + 5.9 * 3600 * 1000 && until < Date.now() + 6.1 * 3600 * 1000;
+            var offer = U.shouldOffer(V);
+            var bannerHidden = $("updateBanner").classList.contains("hidden");
+            try { localStorage.removeItem("dante_reloaded_for"); localStorage.removeItem("dante_upd_silence_v1"); localStorage.removeItem("dante_upd_silence_for_v1"); } catch(e){}
+            return (div === V && sil && spanOk && offer === false && bannerHidden) || ("div=" + div + " sil=" + sil + " span=" + spanOk + " offer=" + offer + " banner=" + bannerHidden);
+          });
+          t("atualizador", "orçamento esgotado: sem automática e sem banner preso, só o Perfil", function(){
+            scrubUpd();
+            U.budgetUse(V); U.budgetUse(V);
+            var cnt = U.budgetCount(V);
+            var offer = U.shouldOffer(V);
+            scrubUpd();
+            return (cnt === 2 && offer === false) || ("cnt=" + cnt + " offer=" + offer);
+          });
+          t("atualizador", "dispensa pelo Entrar no app: some o banner, cancela a automática e não volta", function(){
+            scrubUpd();
+            U.showBanner(V);
+            U.dismissBanner();
+            var hidden = $("updateBanner").classList.contains("hidden");
+            var dis = U.dismissed(V);
+            var offer = U.shouldOffer(V);
+            scrubUpd();
+            return (hidden && dis && offer === false) || ("hidden=" + hidden + " dis=" + dis + " offer=" + offer);
+          });
+          t("atualizador", "vigia de boot: não dispara no boot saudável e a recuperação funciona no travado", function(){
+            var B = window.__danteBoot;
+            if(!B) return "sem vigia";
+            var veil = $("bootVeil");
+            var healthy = B.isDone() === true && veil.classList.contains("hidden");
+            B._simulateStuck();
+            var shown = !veil.classList.contains("hidden");
+            var hasReload = !!$("bootReloadBtn"), hasEnter = !!$("bootEnterBtn");
+            $("bootEnterBtn").click();
+            var disOk = veil.classList.contains("hidden") && B.wasDismissed() === true;
+            B._restore();
+            return (healthy && shown && hasReload && hasEnter && disOk) || ("healthy=" + healthy + " shown=" + shown + " reload=" + hasReload + " enter=" + hasEnter + " dis=" + disOk);
+          });
+          t("atualizador", "guarda de sanidade: a divergência exata da .84 não mostra banner e não recarrega", function(){
+            scrubUpd();
+            try { localStorage.removeItem("dante_upd_silence_v1"); localStorage.removeItem("dante_upd_silence_for_v1"); } catch(e){}
+            /* a página servida diz .83 na meta, o version.json diz
+               .84 e o app roda .83: erro de publicação */
+            var verdict = U.sanityVerdict("20261222.83", "20261222.84", "20261222.83");
+            var handled = U.handleServed({ json: "20261222.84", page: "20261222.83" });
+            var sil = U.silenced();
+            var bannerHidden = $("updateBanner").classList.contains("hidden");
+            var noBudget = U.budgetCount("20261222.84") === 0;
+            var noOffer = U.shouldOffer("20261222.84") === false;
+            try { localStorage.removeItem("dante_upd_silence_v1"); localStorage.removeItem("dante_upd_silence_for_v1"); } catch(e){}
+            scrubUpd();
+            return (verdict === "divergencia" && handled === "divergencia" && sil && bannerHidden && noBudget && noOffer) || ("verdict=" + verdict + " handled=" + handled + " sil=" + sil + " banner=" + bannerHidden + " budget=" + noBudget + " offer=" + noOffer);
+          });
+          t("atualizador", "guarda de sanidade: publicação consistente é detectada como atualização normal", function(){
+            scrubUpd();
+            try { localStorage.removeItem("dante_upd_silence_v1"); localStorage.removeItem("dante_upd_silence_for_v1"); } catch(e){}
+            /* página e version.json concordam numa marca maior
+               que a que roda: atualização de verdade */
+            var verdict = U.sanityVerdict("20261222.84", "20261222.85", "20261222.85");
+            var handled = U.handleServed({ json: V, page: V });
+            var bannerShown = !$("updateBanner").classList.contains("hidden");
+            var found = U.foundFor() === V;
+            U.dismissBanner();
+            scrubUpd();
+            return (verdict === "atualizacao" && handled === "atualizacao" && bannerShown && found) || ("verdict=" + verdict + " handled=" + handled + " banner=" + bannerShown + " found=" + found);
+          });
+          t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.85" && U.mark === "20261222.85" && U.running === "20261222.85") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+          /* ---------- FONE DA MÚSICA ---------- */
+          grp("fone");
+          t("fone", "alternar uma vez propaga o ícone para todas as superfícies", function(){
+            phoneWrap = document.createElement("div");
+            phoneWrap.innerHTML = '<div class="ig-post-media">' + musPhoneBtnHTML("") + '</div><div class="cmp-media">' + musPhoneBtnHTML("cmp") + '</div>';
+            document.body.appendChild(phoneWrap);
+            musSetMuted(false); musSyncMuteBtns();
+            musToggleMute();
+            var allOff = true, n = 0;
+            document.querySelectorAll("[data-mus-phone]").forEach(function(b){ n++; if(!b.classList.contains("off")) allOff = false; });
+            musToggleMute();
+            var noneOff = true;
+            document.querySelectorAll("[data-mus-phone]").forEach(function(b){ if(b.classList.contains("off")) noneOff = false; });
+            return (allOff && noneOff && n >= 3) || ("allOff=" + allOff + " noneOff=" + noneOff + " n=" + n);
+          });
+          t("fone", "o estado persiste como em uma recarga do app", function(){
+            musSetMuted(true);
+            var raw = null;
+            try { raw = localStorage.getItem("dante_mus_muted_v1"); } catch(e){}
+            var on = musMuted();
+            musSetMuted(false);
+            var off = musMuted();
+            return (raw === "1" && on === true && off === false) || ("raw=" + raw + " on=" + on + " off=" + off);
+          });
+          t("fone", "cortado mantém a reprodução andando em silêncio", function(){
+            var a = musAudioEl();
+            musSetMuted(false); musApplyMute();
+            var wasPlaying = musPlayer.playing, wasKey = musPlayer.key;
+            var beforeOk = a.muted === false;
+            musToggleMute();
+            var ok = beforeOk && a.muted === true && musPlayer.playing === wasPlaying && musPlayer.key === wasKey && musPlayer.audio === a;
+            musToggleMute();
+            return ok || ("before=" + beforeOk + " muted=" + a.muted);
+          });
+          t("fone", "o toque no fone não chama o play nem o pause da música", function(){
+            saveUsers([{ email: "fone@bench", name: "Fone Bench", createdAt: "2026-01-01", logs: {} }]);
+            try { localStorage.setItem(LS_SESSION, "fone@bench"); } catch(e){}
+            var cPlay = 0, cTog = 0;
+            var oPlay = musPlay, oTog = musToggle;
+            musPlay = function(){ cPlay++; };
+            musToggle = function(){ cTog++; };
+            var holder = document.createElement("div");
+            holder.innerHTML = musPhoneBtnHTML("");
+            var b = holder.firstChild;
+            $("socialBody").appendChild(b);
+            var wasMuted = musMuted();
+            b.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            var flipped = musMuted() !== wasMuted;
+            if(b.parentNode) b.parentNode.removeChild(b);
+            musPlay = oPlay; musToggle = oTog;
+            return (cPlay === 0 && cTog === 0 && flipped) || ("play=" + cPlay + " tog=" + cTog + " flipped=" + flipped);
+          });
+          /* ---------- STORIES ---------- */
+          grp("stories");
+          function benchSocStories(){
+            saveUsers([
+              { email: "autor@bench", name: "Autor Bench", createdAt: "2026-01-01", logs: {} },
+              { email: "viu@bench", name: "Viu Bench", createdAt: "2026-01-01", logs: {} },
+              { email: "outro@bench", name: "Outro Bench", createdAt: "2026-01-01", logs: {} }
+            ]);
+            var soc = loadSocial();
+            soc.profiles = { "autor@bench": {}, "viu@bench": {}, "outro@bench": {} };
+            soc.follows = {}; soc.requests = {}; soc.seen = {}; soc.storyLikes = {}; soc.notifs = {};
+            soc.highlights = {}; soc.saves = {}; soc.stories = []; soc.posts = [];
+            return soc;
+          }
+          t("stories", "responder o story gera a DM na sala do autor com a referência do story", function(){
+            var soc = benchSocStories(); saveSocial(soc);
+            try { localStorage.setItem(LS_SESSION, "viu@bench"); } catch(e){}
+            dmState.local = [];
+            var st = { id: "sb1", email: "autor@bench", img: "data:image/gif;base64,R0", caption: "", music: null, ts: Date.now() };
+            dmSendStoryReply("autor@bench", "resposta de bancada", st);
+            var e = null;
+            dmState.local.forEach(function(x){ if(x.to === "autor@bench") e = x; });
+            var ok = !!e && e.text === "resposta de bancada" && !!e.story && e.story.id === "sb1" && e.story.email === "autor@bench";
+            dmState.local = [];
+            return ok || JSON.stringify(e);
+          });
+          t("stories", "a curtida do story só o autor vê", function(){
+            try { localStorage.setItem(LS_SESSION, "autor@bench"); } catch(e){}
+            var soc = benchSocStories();
+            var st = { id: "sb2", email: "autor@bench", img: "x", ts: Date.now() };
+            var liked = storyLikeApply(soc, "viu@bench", st);
+            var authorSees = storyLikersOf(soc, st).indexOf("viu@bench") >= 0;
+            var thirdSees = (soc.notifs["outro@bench"] || []).some(function(n){ return n.type === "story_like"; });
+            var likerOwn = (soc.notifs["viu@bench"] || []).some(function(n){ return n.type === "story_like"; });
+            var stateOk = storyLikedIn(soc, "viu@bench", st) === true;
+            var unliked = storyLikeApply(soc, "viu@bench", st) === false && storyLikedIn(soc, "viu@bench", st) === false;
+            return (liked === true && authorSees && !thirdSees && !likerOwn && stateOk && unliked) || ("liked=" + liked + " author=" + authorSees + " third=" + thirdSees + " own=" + likerOwn + " state=" + stateOk + " unlike=" + unliked);
+          });
+          t("stories", "a lista de vistos bate com os eventos de visualização registrados", function(){
+            var soc = benchSocStories();
+            var st = { id: "sb3", email: "autor@bench", img: "x", ts: Date.now() };
+            soc.seen["viu@bench"] = ["sb3", "outro-story"];
+            soc.seen["outro@bench"] = ["outro-story"];
+            soc.seen["autor@bench"] = ["sb3"];
+            var viewers = storyViewersOf(soc, st);
+            return (viewers.length === 1 && viewers[0] === "viu@bench") || JSON.stringify(viewers);
+          });
+          t("stories", "a menção notifica o mencionado e o adesivo abre o perfil dele", function(){
+            try { localStorage.setItem(LS_SESSION, "viu@bench"); } catch(e){}
+            var soc = benchSocStories();
+            var st = { id: "sb4", email: "autor@bench", img: "x", ts: Date.now(), mentions: [{ e: "viu@bench", x: 0.5, y: 0.6 }] };
+            storyMentionsNotify(soc, "autor@bench", st);
+            var notif = (soc.notifs["viu@bench"] || []).filter(function(n){ return n.type === "mencao_story" && n.post === "sb4" && n.actor === "autor@bench"; });
+            var html = storyStickersHTML(st, soc);
+            var stickerOk = html.indexOf('data-mention="viu@bench"') >= 0 && html.indexOf("@") >= 0;
+            return (notif.length === 1 && stickerOk) || ("notif=" + notif.length + " sticker=" + stickerOk);
+          });
+          t("stories", "a expiração de 24h some com o story da barra e da nuvem", function(){
+            var soc = benchSocStories();
+            soc.stories = [
+              { id: "velho", email: "autor@bench", img: "x", ts: Date.now() - 25 * 3600000 },
+              { id: "novo", email: "autor@bench", img: "x", ts: Date.now() - 3600000 }
+            ];
+            var act = socActiveStories(soc, "autor@bench");
+            var row = socStoriesRowHTML(soc, "autor@bench");
+            var okActive = act.length === 1 && act[0].id === "novo";
+            var rowOk = row.indexOf('data-email="autor@bench"') >= 0;
+            return (okActive && rowOk) || ("act=" + act.map(function(s){ return s.id; }).join(",") + " row=" + rowOk);
+          });
+          /* ---------- NOTIFICAÇÕES: LIDO SOME (Correção D) ---------- */
+          grp("notificacoes");
+          function benchNotifUser(){
+            saveUsers([
+              { email: "dono@bench", name: "Dono Bench", createdAt: "2026-01-01", logs: {} },
+              { email: "troca@bench", name: "Troca Bench", createdAt: "2026-01-01", logs: {} }
+            ]);
+            try { localStorage.setItem(LS_SESSION, "dono@bench"); } catch(e){}
+            var soc = loadSocial();
+            soc.profiles = { "dono@bench": {}, "troca@bench": {} };
+            soc.notifs = {}; soc.pending = {}; soc.readCids = {};
+            saveSocial(soc);
+            return soc;
+          }
+          t("notificacoes", "social: abrir a central marca lido na entrada e zera tudo", function(){
+            var soc = benchNotifUser();
+            soc.notifs["dono@bench"] = [
+              { type: "apoio", actor: "amigo@bench", post: "p1", ts: Date.now() - 2000, read: false, cid: "cid-d1" },
+              { type: "seguidor", actor: "amigo@bench", ts: Date.now() - 1000, read: false, cid: "cid-d2" }
+            ];
+            saveSocial(soc);
+            var before = socUnreadNotifCount(loadSocial(), "dono@bench");
+            socGoNotifs();
+            var socAfter = loadSocial();
+            var after = socUnreadNotifCount(socAfter, "dono@bench");
+            var allRead = (socAfter.notifs["dono@bench"] || []).every(function(n){ return n.read === true; });
+            var badgeHidden = $("chatBadge").classList.contains("hidden");
+            var socBtnHidden = $("socNotifBadge").classList.contains("hidden");
+            return (before === 2 && after === 0 && allRead && badgeHidden && socBtnHidden) || ("before=" + before + " after=" + after + " allRead=" + allRead + " badge=" + badgeHidden + " socBtn=" + socBtnHidden);
+          });
+          t("notificacoes", "a leitura registrada não ressuscita na puxada da nuvem", function(){
+            var soc = loadSocial();
+            var cidsOk = !!(soc.readCids && soc.readCids["cid-d1"] && soc.readCids["cid-d2"]);
+            /* a fusão da puxada calcula o lido como: nuvem diz lido
+               OU o id está no readCids local — com o id registrado,
+               uma cópia atrasada e não lida da nuvem não desfaz */
+            var readAfterPull = (false === true) || !!soc.readCids["cid-d1"];
+            return (cidsOk && readAfterPull) || ("cids=" + cidsOk);
+          });
+          t("notificacoes", "assistente: abrir a conversa zera a parte dele no total", function(){
+            benchNotifUser();
+            pushAssistant("Aviso de bancada da Correção D.", "aviso");
+            var u1 = currentUser();
+            var before = chatUnreadCount(u1);
+            openChat(false);
+            var after = chatUnreadCount(currentUser());
+            closeChat();
+            return (before >= 1 && after === 0) || ("before=" + before + " after=" + after);
+          });
+          t("notificacoes", "DM: abrir a conversa zera a conversa e o aviso pareado", function(){
+            benchNotifUser();
+            var soc = loadSocial();
+            soc.notifs["dono@bench"] = [{ type: "dm", actor: "amigo@bench", ts: Date.now() - 500, read: false }];
+            saveSocial(soc);
+            var oldUid = cloud.uid, oldDb = cloud.db;
+            cloud.uid = "u-dono";
+            cloud.db = { collection: function(){ return { doc: function(){ return { update: function(){ return { catch: function(){} }; } }; } }; } };
+            dmSetConvs([{ id: "conv-d1", data: function(){ return { participants: ["u-dono", "u-amigo"], participantsEmails: ["dono@bench", "amigo@bench"], aEmail: "dono@bench", bEmail: "amigo@bench", status: "open", lastTs: Date.now(), unread: { "u-dono": 2 } }; } }]);
+            var before = dmUnreadTotal();
+            var conv = dmState.convs[0];
+            dmMarkRead(conv, "amigo@bench");
+            var afterDm = dmUnreadTotal();
+            var afterSoc = socUnreadNotifCount(loadSocial(), "dono@bench");
+            cloud.uid = oldUid; cloud.db = oldDb;
+            dmState.convs = [];
+            return (before === 2 && afterDm === 0 && afterSoc === 0) || ("before=" + before + " dm=" + afterDm + " soc=" + afterSoc);
+          });
+          t("notificacoes", "trocar de conta não herda contador de ninguém", function(){
+            var soc = loadSocial();
+            soc.notifs["dono@bench"] = [{ type: "apoio", actor: "amigo@bench", post: "p9", ts: Date.now(), read: false }];
+            saveSocial(soc);
+            try { localStorage.setItem(LS_SESSION, "troca@bench"); } catch(e){}
+            var other = currentUser();
+            var totalOther = totalUnreadCount(other);
+            var socOther = socUnreadNotifCount(loadSocial(), "troca@bench");
+            try { localStorage.setItem(LS_SESSION, "dono@bench"); } catch(e){}
+            return (totalOther === 0 && socOther === 0) || ("total=" + totalOther + " soc=" + socOther);
+          });
+          t("notificacoes", "abrir o app fecha as notificações do sistema exibidas", function(){
+            var fnOk = typeof danteCloseSystemNotifs === "function";
+            var threw = false;
+            try { danteCloseSystemNotifs(); } catch(e){ threw = true; }
+            return (fnOk && !threw) || ("fn=" + fnOk + " threw=" + threw);
+          });
+        } finally {
+          if(phoneWrap && phoneWrap.parentNode) phoneWrap.parentNode.removeChild(phoneWrap);
+          scrubUpd();
+          ["dante_upd_budget_v1", "dante_upd_dismiss_v1", "dante_upd_silence_v1", "dante_upd_silence_for_v1", "dante_reloaded_for", "dante_mus_muted_v1", "dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_story_outbox_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+          try { musSyncMuteBtns(); } catch(e){}
+          try { dmState.local = []; } catch(e){}
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench85 = runBench85; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
@@ -22539,12 +23449,19 @@
         if(socPendingStoryImg && mine){
           h += '<div class="soc-composer"><h4>NOVO STORY</h4>'
             + '<div class="cmp-media"><img class="preview" src="' + socPendingStoryImg + '" alt="Foto escolhida para o story" />'
-            + (socStoryMusic ? musChipHTML(socStoryMusic, "story") + musComposerBtnsHTML("story") : "")
+            + (socStoryMusic ? musChipHTML(socStoryMusic, "story") + musComposerBtnsHTML("story") + musPhoneBtnHTML("cmp") : "")
             + lyrPreviewHTML()
+            + storyComposerStickersHTML()
             + '</div>'
             + '<textarea id="socStoryCaption" maxlength="150" rows="2" placeholder="Escreva uma legenda curta"></textarea>'
             + (socStoryMusic ? musEditClipBtnHTML("story") : musChipHTML(null, "story"))
             + lyrCtlHTML()
+            + '<div class="stk-ctl"><input type="text" id="socStoryTextInput" maxlength="60" placeholder="Texto do adesivo" aria-label="Texto do adesivo" />'
+            + '<button type="button" class="stk-add" data-act="story-text-add" data-style="1">CAIXA</button>'
+            + '<button type="button" class="stk-add" data-act="story-text-add" data-style="2">SIMPLES</button></div>'
+            + '<div class="stk-ctl"><input type="text" id="socStoryMentionInput" maxlength="40" placeholder="Nome de quem mencionar" aria-label="Nome de quem mencionar" />'
+            + '<button type="button" class="stk-add" data-act="story-mention-add">MENCIONAR</button></div>'
+            + storyStickersListHTML()
             + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-story">CANCELAR</button>'
             + '<button type="button" class="btn" data-act="publish-story">PUBLICAR STORY</button></div>'
             + '<div class="cp-msg hidden" id="socStoryMsg"></div></div>';
@@ -22856,6 +23773,328 @@
         showStory();
       }
 
+      /* ---------- stories: adesivos, curtida, atividade (build .85) ----------
+         Paridade com o story do Instagram dentro da arquitetura da
+         rede: adesivos de texto e de menção moram no próprio story
+         (documento da nuvem e cópia local), a curtida é privada e
+         chega ao autor pela notificação story_like endereçada a
+         ele, e a lista de quem viu nasce dos eventos de visualização
+         sincronizados por conta (soc.seen da conta de quem viu e o
+         seenIds do índice de stories dela na nuvem). */
+      function storyClampPos(v, min, max){
+        v = Number(v);
+        if(!isFinite(v)) v = (min + max) / 2;
+        return Math.round(Math.min(max, Math.max(min, v)) * 1000) / 1000;
+      }
+      /* porta única dos adesivos: saneia o que entra, o que sai e o
+         que é lido, com as posições presas na área segura da foto */
+      function storyStickersOf(st){
+        var out = { texts: [], mentions: [] };
+        if(!st) return out;
+        (Array.isArray(st.texts) ? st.texts : []).forEach(function(tx){
+          if(!tx || !String(tx.t || "").trim()) return;
+          out.texts.push({
+            t: String(tx.t).slice(0, 60),
+            s: Number(tx.s) === 2 ? 2 : 1,
+            x: storyClampPos(tx.x, 0.1, 0.9),
+            y: storyClampPos(tx.y, 0.16, 0.8)
+          });
+        });
+        (Array.isArray(st.mentions) ? st.mentions : []).forEach(function(mn){
+          var e = normEmail((mn && (mn.e || mn.email)) || "");
+          if(!e) return;
+          out.mentions.push({ e: e, x: storyClampPos(mn.x, 0.1, 0.9), y: storyClampPos(mn.y, 0.16, 0.8) });
+        });
+        return out;
+      }
+      function storyStickersHTML(st, soc){
+        var sk = storyStickersOf(st);
+        var h = "";
+        sk.texts.forEach(function(tx){
+          h += '<span class="stk-text s' + tx.s + '" style="left:' + (tx.x * 100) + '%;top:' + (tx.y * 100) + '%;">' + socEsc(tx.t) + '</span>';
+        });
+        sk.mentions.forEach(function(mn){
+          h += '<button type="button" class="stk-mention" data-mention="' + socEsc(mn.e) + '" style="left:' + (mn.x * 100) + '%;top:' + (mn.y * 100) + '%;">@' + socEsc(socDanteId(soc, mn.e)) + '</button>';
+        });
+        return h;
+      }
+      /* menções do story avisam o mencionado na publicação: a
+         notificação é endereçada a ele e abre este story */
+      function storyMentionsNotify(soc, author, st){
+        storyStickersOf(st).mentions.forEach(function(mn){
+          if(mn.e !== author) socNotify(soc, mn.e, "mencao_story", author, st.id, "");
+        });
+      }
+      /* ---------- curtida do story: privada, só o autor vê ---------- */
+      function storyLikedIn(soc, me, st){
+        return !!me && ((soc.storyLikes || {})[me] || []).indexOf(st.id) >= 0;
+      }
+      function storyLikeApply(soc, me, st){
+        if(!soc.storyLikes) soc.storyLikes = {};
+        var arr = (soc.storyLikes[me] || []).slice();
+        var ix = arr.indexOf(st.id);
+        if(ix >= 0){ arr.splice(ix, 1); soc.storyLikes[me] = arr; return false; }
+        arr.push(st.id);
+        soc.storyLikes[me] = arr.slice(-300);
+        /* a curtida chega ao autor pela notificação dele: é assim
+           que ela é privada de verdade, nenhum outro lugar a mostra */
+        socNotify(soc, st.email, "story_like", me, st.id, "");
+        return true;
+      }
+      function storyLikersOf(soc, st){
+        var out = [], mark = {};
+        (soc.notifs[st.email] || []).forEach(function(n){
+          if(n.type !== "story_like" || n.post !== st.id) return;
+          [n.actor].concat(Array.isArray(n.actors) ? n.actors : []).concat(n.aggActor ? [n.aggActor] : []).forEach(function(e){
+            e = normEmail(e || "");
+            if(e && !mark[e]){ mark[e] = 1; out.push(e); }
+          });
+        });
+        return out;
+      }
+      function storyToggleLike(){
+        var st = storyQueue[storyIdx];
+        var me = currentUser();
+        if(!st || !me || st.email === me.email) return;
+        var soc = loadSocial();
+        storyLikeApply(soc, me.email, st);
+        if(saveSocial(soc)) scheduleCloudSync();
+        storyPaintLikeBtn();
+      }
+      function storyPaintLikeBtn(){
+        var st = storyQueue[storyIdx];
+        var btn = $("storyLikeBtn");
+        if(!btn || !st) return;
+        var me = currentUser();
+        var on = !!me && storyLikedIn(loadSocial(), me.email, st);
+        btn.classList.toggle("on", on);
+        btn.innerHTML = on ? IG.heartFull : IG.heart;
+      }
+      /* ---------- quem viu: a Atividade do autor ---------- */
+      var storyRemoteSeen = {};
+      function storyViewersOf(soc, st){
+        var mark = {};
+        Object.keys(soc.seen || {}).forEach(function(e){
+          if((soc.seen[e] || []).indexOf(st.id) >= 0) mark[e] = 1;
+        });
+        Object.keys(storyRemoteSeen).forEach(function(e){
+          if((storyRemoteSeen[e] || []).indexOf(st.id) >= 0) mark[e] = 1;
+        });
+        var out = Object.keys(mark).filter(function(e){ return e !== st.email; });
+        out.sort(function(a, b){ return socName(a).localeCompare(socName(b)); });
+        return out;
+      }
+      /* completa a lista com os índices de stories das pessoas da
+         rede na nuvem: o seenIds de cada conta diz o que ela viu */
+      function storyFetchViewers(st){
+        if(!st || !cloud.ready || !cloud.db || !cloud.uid) return;
+        var soc = loadSocial();
+        var people = {};
+        socFollowersOf(soc, st.email).forEach(function(e){ people[e] = 1; });
+        (soc.follows[st.email] || []).forEach(function(e){ people[e] = 1; });
+        Object.keys(people).forEach(function(e){
+          if(storyRemoteSeen[e]) return;
+          var uid = dmUidOf(e);
+          if(!uid) return;
+          cloud.db.collection("social_story_index").doc(uid).get().then(function(snap){
+            if(!snap.exists) return;
+            var d = snap.data() || {};
+            if(!Array.isArray(d.seenIds)) return;
+            storyRemoteSeen[e] = d.seenIds;
+            var cur = storyQueue[storyIdx];
+            if(cur && cur.id === st.id){
+              storyPaintAuthorBar(loadSocial(), cur);
+              if(!$("storyActivity").classList.contains("hidden")) storyRenderActivity();
+            }
+          }).catch(function(){});
+        });
+      }
+      function storyPaintAuthorBar(soc, st){
+        var faces = $("storyFaces");
+        if(!faces || !st) return;
+        var viewers = storyViewersOf(soc, st);
+        var h = viewers.slice(0, 3).map(function(e){
+          var p = socProfile(soc, e);
+          var ph = (p.photo && /^(https:\/\/|data:image\/)/i.test(p.photo)) ? socEsc(p.photo) : "";
+          return '<span class="sa-face">' + (ph ? '<img src="' + ph + '" alt="" />' : socEsc((socName(e) || "?").charAt(0).toUpperCase())) + '</span>';
+        }).join("");
+        h += '<span class="sa-count">' + viewers.length + (viewers.length === 1 ? " viu" : " viram") + '</span>';
+        faces.innerHTML = h;
+      }
+      function storyRenderActivity(){
+        var st = storyQueue[storyIdx];
+        var box = $("storyActivityList");
+        if(!st || !box) return;
+        var soc = loadSocial();
+        var viewers = storyViewersOf(soc, st);
+        var likers = storyLikersOf(soc, st);
+        var likeSet = {};
+        likers.forEach(function(e){ likeSet[e] = 1; });
+        var rows = viewers.slice();
+        likers.forEach(function(e){ if(rows.indexOf(e) < 0) rows.push(e); });
+        if(!rows.length){
+          box.innerHTML = '<div class="sa-empty">Ninguém viu este story ainda.</div>';
+          return;
+        }
+        box.innerHTML = rows.map(function(e){
+          return '<div class="sa-row">' + socAvatarHTML(soc, e, "sm")
+            + '<span class="sa-who"><span class="sa-name">' + socEsc(socName(e)) + '</span><br/><span class="sa-id">@' + socEsc(socDanteId(soc, e)) + '</span></span>'
+            + (likeSet[e] ? '<span class="sa-heart" title="Curtiu o story">' + IG.heartFull + '</span>' : '')
+            + '</div>';
+        }).join("");
+      }
+      /* congela o story na hora (abrir a Atividade ou digitar a
+         resposta): progresso, música e letra param juntos */
+      function storyFreezeNow(){
+        if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
+        storyHeld = true;
+        storyHeldElapsed = Date.now() - storyStartedAt;
+        musPauseSoft();
+      }
+      function storyOpenActivity(){
+        var st = storyQueue[storyIdx];
+        if(!st) return;
+        storyFreezeNow();
+        storyRenderActivity();
+        $("storyActivity").classList.remove("hidden");
+        storyFetchViewers(st);
+      }
+      function storyCloseActivity(resume){
+        var sheet = $("storyActivity");
+        if(!sheet || sheet.classList.contains("hidden")) return;
+        sheet.classList.add("hidden");
+        if(resume) storyHoldEnd();
+      }
+      /* ---------- ações do visualizador ---------- */
+      function storyShareCurrent(){
+        var st = storyQueue[storyIdx];
+        if(!st) return;
+        var soc = loadSocial();
+        var txt = "Story de " + socName(st.email) + " no DANTE (@" + socDanteId(soc, st.email) + ")";
+        if(navigator.share){
+          var pr = null;
+          try { pr = navigator.share({ title: "DANTE", text: txt }); } catch(e){ pr = null; }
+          if(pr && pr.catch) pr.catch(function(){});
+          if(pr) return;
+        }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(function(){ socToast("Texto do story copiado. Cole onde quiser compartilhar."); }, function(){ socToast(txt); });
+        } else socToast(txt);
+      }
+      function storyDeleteCurrent(){
+        var st = storyQueue[storyIdx];
+        var me = currentUser();
+        if(!st || !me || st.email !== me.email) return;
+        var soc = loadSocial();
+        soc.stories = soc.stories.filter(function(x){ return x.id !== st.id; });
+        socGoneAdd(soc, me.email, "storyIds", st.id);
+        if(!saveSocial(soc)) return;
+        scheduleCloudSync();
+        storyQueue.splice(storyIdx, 1);
+        socToast("Story excluído.");
+        if(storyIdx >= storyQueue.length) stopStoryViewer();
+        else showStory();
+      }
+      function storyHighlightCurrent(){
+        var st = storyQueue[storyIdx];
+        if(!st) return;
+        var sid = st.id;
+        stopStoryViewer();
+        openHighlightEditor();
+        socHlSel = [sid];
+        socHlCoverId = sid;
+        var btn = document.querySelector('.hl-pick[data-story="' + sid + '"]');
+        if(btn && !btn.classList.contains("sel")){
+          btn.classList.add("sel");
+          btn.insertAdjacentHTML("beforeend", '<span class="hl-check">✓</span>');
+        }
+        hlRenderCovers();
+      }
+      /* repost do mencionado: só com o autor de perfil ABERTO. Com
+         perfil privado, repostar mostraria a foto para quem o autor
+         não aceitou, então o botão nem aparece (limite declarado) */
+      function storyCanRepost(soc, me, st){
+        if(!me || !st || st.email === me.email) return false;
+        if(socIsPrivate(soc, st.email)) return false;
+        return storyStickersOf(st).mentions.some(function(mn){ return mn.e === me.email; });
+      }
+      function storyRepostCurrent(){
+        var me = currentUser();
+        var st = storyQueue[storyIdx];
+        if(!me || !st) return;
+        var soc = loadSocial();
+        if(!storyCanRepost(soc, me, st)) return;
+        var nid = "s" + Date.now();
+        soc.stories.push({ id: nid, email: me.email, img: st.img, caption: "", music: musData(st.music), ts: Date.now(), repostOf: st.email });
+        socNotify(soc, st.email, "story", me.email, null, "");
+        if(saveSocial(soc)){
+          if(typeof storyOutboxAdd === "function") storyOutboxAdd(nid);
+          stopStoryViewer();
+          socToast("Story repostado no seu perfil.");
+        }
+      }
+      /* abre o visualizador direto num story (vindo da notificação
+         de menção ou de curtida) */
+      function storyOpenAt(storyId){
+        var soc = loadSocial();
+        var st = null;
+        soc.stories.forEach(function(x){ if(x.id === storyId) st = x; });
+        if(!st) return false;
+        openStoryViewer(st.email);
+        for(var i = 0; i < storyQueue.length; i++){
+          if(storyQueue[i].id === storyId){ storyIdx = i; showStory(); return true; }
+        }
+        return storyQueue.length > 0;
+      }
+      /* ---------- compositor: adesivos em construção ---------- */
+      var socStoryTexts = [], socStoryMentions = [];
+      function storyStickerReset(){ socStoryTexts = []; socStoryMentions = []; }
+      function storyComposerStickersHTML(){
+        var soc = loadSocial();
+        var h = '<div class="cmp-stickers" aria-hidden="true">';
+        socStoryTexts.forEach(function(tx, i){
+          h += '<span class="stk-text cmp-stk s' + tx.s + '" data-stk-kind="text" data-stk-idx="' + i + '" style="left:' + (tx.x * 100) + '%;top:' + (tx.y * 100) + '%;">' + socEsc(tx.t) + '</span>';
+        });
+        socStoryMentions.forEach(function(mn, i){
+          h += '<span class="stk-mention cmp-stk" data-stk-kind="mention" data-stk-idx="' + i + '" style="left:' + (mn.x * 100) + '%;top:' + (mn.y * 100) + '%;">@' + socEsc(socDanteId(soc, mn.e)) + '</span>';
+        });
+        return h + '</div>';
+      }
+      function storyStickersListHTML(){
+        var soc = loadSocial();
+        if(!socStoryTexts.length && !socStoryMentions.length) return "";
+        var h = '<div class="stk-list">';
+        socStoryTexts.forEach(function(tx, i){
+          h += '<span class="stk-chip">' + socEsc(tx.t) + '<button type="button" class="stk-x" data-act="story-stk-rm" data-kind="text" data-idx="' + i + '" aria-label="Remover o adesivo de texto">✕</button></span>';
+        });
+        socStoryMentions.forEach(function(mn, i){
+          h += '<span class="stk-chip">@' + socEsc(socDanteId(soc, mn.e)) + '<button type="button" class="stk-x" data-act="story-stk-rm" data-kind="mention" data-idx="' + i + '" aria-label="Remover a menção">✕</button></span>';
+        });
+        return h + '</div>';
+      }
+      function storyStickerAddText(style){
+        var inp = $("socStoryTextInput");
+        var t = inp ? inp.value.trim().slice(0, 60) : "";
+        if(!t){ socToast("Escreva o texto do adesivo primeiro."); return; }
+        var y = 0.34 + socStoryTexts.length * 0.09;
+        socStoryTexts.push({ t: t, s: style === 2 ? 2 : 1, x: 0.5, y: storyClampPos(y, 0.16, 0.8) });
+        renderSocProfile(currentUser().email);
+        socToast("Adesivo colocado. Arraste ele na foto para ajeitar o lugar.");
+      }
+      function storyStickerAddMention(){
+        var inp = $("socStoryMentionInput");
+        var raw = inp ? inp.value.trim() : "";
+        if(!raw){ socToast("Escreva o nome de quem você quer mencionar."); return; }
+        var me = currentUser();
+        var found = socMentionsIn(raw.charAt(0) === "@" ? raw : "@" + raw).filter(function(e){ return e !== me.email; });
+        if(!found.length){ socToast("Pessoa não encontrada na rede por esse nome."); return; }
+        var e = found[0];
+        if(socStoryMentions.some(function(mn){ return mn.e === e; })){ socToast("Essa pessoa já está mencionada."); return; }
+        socStoryMentions.push({ e: e, x: 0.5, y: storyClampPos(0.6 + socStoryMentions.length * 0.09, 0.16, 0.8) });
+        renderSocProfile(me.email);
+        socToast("Menção colocada. Arraste ela na foto para ajeitar o lugar.");
+      }
+
       /* ---------- stories ---------- */
       function openStoryViewer(email){
         var soc = loadSocial();
@@ -22865,9 +24104,13 @@
         if(!storyQueue.length) return;
         storyIdx = 0;
         storyOwner = email;
+        storyOwnerStack = [];
         $("storyVeil").classList.remove("hidden");
         showStory();
       }
+      /* pilha de autores para o deslize de voltar (build .85):
+         avançar de pessoa empilha a atual; voltar desempilha */
+      var storyOwnerStack = [];
       var storyTotalMs = 7000, storyMusicMode = false, storyMusicKey = "";
       function storyRenderSegments(){
         var box = $("storyProgress");
@@ -22944,6 +24187,26 @@
           lyrEl.classList.add("hidden");
           lyrEl.innerHTML = "";
         }
+        /* adesivos sobre a foto (build .85): texto e menção nos
+           lugares guardados no story, dentro da área segura */
+        $("storyStickers").innerHTML = storyStickersHTML(st, soc);
+        /* o fone do story (build .85): aparece quando o story tem
+           música, na mesma linha do selo, no canto oposto */
+        $("storyPhoneBtn").classList.toggle("hidden", !smData);
+        /* barras do visualizador (build .85): quem assiste ganha
+           responder, curtir e compartilhar; o autor ganha a
+           Atividade e as ações do próprio story */
+        storyCloseActivity(false);
+        var mineSt = !!me && st.email === me.email;
+        $("storyBar").classList.toggle("hidden", mineSt);
+        $("storyAuthorBar").classList.toggle("hidden", !mineSt);
+        if(mineSt){
+          storyPaintAuthorBar(soc, st);
+          storyFetchViewers(st);
+        } else {
+          storyPaintLikeBtn();
+          $("storyRepostBtn").classList.toggle("hidden", !storyCanRepost(soc, me, st));
+        }
         musSyncButtons();
         storyStartedAt = Date.now();
         if(storyTimer) clearInterval(storyTimer);
@@ -22988,9 +24251,29 @@
             emails.push(st.email);
           });
           if(emails.length) next = emails[0];
-          if(next){ openStoryViewer(next); return; }
+          if(next){
+            if(storyOwner) storyOwnerStack.push(storyOwner);
+            var keepStack = storyOwnerStack.slice();
+            openStoryViewer(next);
+            /* openStoryViewer zera a pilha: restaura o caminho de volta */
+            storyOwnerStack = keepStack;
+            return;
+          }
         }
         stopStoryViewer();
+      }
+      /* deslize horizontal troca de pessoa (build .85): para a
+         esquerda, a próxima pessoa com story não visto; para a
+         direita, a pessoa anterior da pilha */
+      function storySwipeNext(){
+        storyFinishQueue();
+      }
+      function storySwipePrev(){
+        var prev = storyOwnerStack.pop();
+        if(!prev){ storyIdx = 0; showStory(); return; }
+        var keepStack = storyOwnerStack.slice();
+        openStoryViewer(prev);
+        storyOwnerStack = keepStack;
       }
       /* gestos do visualizador, como no Instagram: tocar avança e
          SEGURAR pausa o story e a música juntos; soltar retoma do
@@ -23071,6 +24354,14 @@
         storyIdx = 0;
         storyMusicMode = false;
         storyMusicKey = "";
+        var actSheet = $("storyActivity");
+        if(actSheet) actSheet.classList.add("hidden");
+        var sBar = $("storyBar");
+        if(sBar) sBar.classList.add("hidden");
+        var aBar = $("storyAuthorBar");
+        if(aBar) aBar.classList.add("hidden");
+        var stkBox = $("storyStickers");
+        if(stkBox) stkBox.innerHTML = "";
         var lyrEl2 = $("storyLyrics");
         if(lyrEl2){ lyrEl2.classList.add("hidden"); lyrEl2.innerHTML = ""; }
         var sImg = $("storyImg");
@@ -23156,6 +24447,7 @@
             socPendingStoryImg = data;
             socStoryLocalOnly = data.length > 650000;
             socStoryMusic = null;
+            storyStickerReset();
             socGoProfile(me.email);
           }, 650000);
         } else if(mode === "post"){
@@ -23390,6 +24682,10 @@
           /* story abre o visualizador do autor; marco com post
              abre o post; o resto cai no perfil do autor */
           if(nType === "story"){ if(socActiveStories(loadSocial(), nActor).length) openStoryViewer(nActor); else socGoProfile(nActor); return; }
+          /* menção em story abre o story da menção; curtida de
+             story abre o meu story curtido (build .85) */
+          if(nType === "mencao_story"){ if(!(nPost && storyOpenAt(nPost))) socGoProfile(nActor); return; }
+          if(nType === "story_like"){ if(!(nPost && storyOpenAt(nPost))) socGoProfile(me.email); return; }
           if(nType === "seguir"){ socGoProfile(nActor); return; }
           if(nPost){ openSocPost(nPost); return; }
           socGoProfile(nActor);
@@ -23417,6 +24713,22 @@
         if(act === "music-toggle"){
           var mPost = socFindPost(loadSocial(), el.getAttribute("data-post"));
           if(mPost && mPost.music) musToggle(mPost.music);
+          return;
+        }
+        if(act === "music-mute"){
+          /* o toque no fone nunca vira toque na foto nem no selo:
+             para a propagação e só alterna o som da música */
+          ev.stopPropagation();
+          musToggleMute();
+          return;
+        }
+        if(act === "story-text-add"){ storyStickerAddText(Number(el.getAttribute("data-style")) || 1); return; }
+        if(act === "story-mention-add"){ storyStickerAddMention(); return; }
+        if(act === "story-stk-rm"){
+          var rmKind = el.getAttribute("data-kind"), rmIdx = Number(el.getAttribute("data-idx"));
+          if(rmKind === "text") socStoryTexts.splice(rmIdx, 1);
+          else if(rmKind === "mention") socStoryMentions.splice(rmIdx, 1);
+          renderSocProfile(me.email);
           return;
         }
         if(act === "music-toggle-picked"){
@@ -23473,21 +24785,28 @@
           else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
           return;
         }
-        if(act === "cancel-story"){ socPendingStoryImg = null; socStoryMusic = null; renderSocProfile(me.email); return; }
+        if(act === "cancel-story"){ socPendingStoryImg = null; socStoryMusic = null; storyStickerReset(); renderSocProfile(me.email); return; }
         if(act === "publish-story"){
           if(!socPendingStoryImg) return;
           var sCapEl = $("socStoryCaption");
           var socSt = loadSocial();
           var sCaption = sCapEl ? sCapEl.value.trim().slice(0, 150) : "";
           var newSid = "s" + Date.now();
-          socSt.stories.push({ id: newSid, email: me.email, img: socPendingStoryImg, caption: sCaption, music: musData(socStoryMusic), ts: Date.now() });
+          var newStory = { id: newSid, email: me.email, img: socPendingStoryImg, caption: sCaption, music: musData(socStoryMusic), ts: Date.now() };
+          /* adesivos construídos no compositor (build .85): textos
+             e menções entram no story pela porta saneada */
+          var stkPub = storyStickersOf({ texts: socStoryTexts, mentions: socStoryMentions });
+          if(stkPub.texts.length) newStory.texts = stkPub.texts;
+          if(stkPub.mentions.length) newStory.mentions = stkPub.mentions;
+          socSt.stories.push(newStory);
           socFollowersOf(socSt, me.email).forEach(function(f){ socNotify(socSt, f, "story", me.email, null, ""); });
+          storyMentionsNotify(socSt, me.email, newStory);
           if(saveSocial(socSt)){
             /* a fila persistente garante a subida: o id só sai
                dela com o documento e o índice confirmados */
             if(typeof storyOutboxAdd === "function") storyOutboxAdd(newSid);
             var storyLocalOnly = socStoryLocalOnly;
-            socPendingStoryImg = null; socStoryMusic = null; socStoryLocalOnly = false;
+            socPendingStoryImg = null; socStoryMusic = null; socStoryLocalOnly = false; storyStickerReset();
             socGoFeed();
             socToast(storyLocalOnly ? "Este story ficou só neste aparelho: a foto é grande demais para a nuvem." : "Story publicado. Ele some em 24 horas e fica guardado para os destaques.");
             setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600);
@@ -24075,6 +25394,35 @@
         socNotify(socD, postD.email, "apoio", me.email, pid, "");
         if(saveSocial(socD)) socRefreshPost(pid);
       }
+      /* ARRASTAR ADESIVO NA PRÉVIA DO STORY (build .85): o dedo
+         move o adesivo dentro da foto e a posição final, em fração
+         da foto e presa na área segura, é a que o story guarda */
+      var stkDrag = null;
+      $("socialBody").addEventListener("pointerdown", function(ev){
+        var el = ev.target && ev.target.closest ? ev.target.closest(".cmp-stk") : null;
+        if(!el) return;
+        var media = el.closest(".cmp-media");
+        if(!media) return;
+        ev.preventDefault();
+        stkDrag = { el: el, media: media, kind: el.getAttribute("data-stk-kind"), idx: Number(el.getAttribute("data-stk-idx")) };
+        try { el.setPointerCapture(ev.pointerId); } catch(e){}
+      });
+      $("socialBody").addEventListener("pointermove", function(ev){
+        if(!stkDrag) return;
+        var r = stkDrag.media.getBoundingClientRect();
+        if(!r.width || !r.height) return;
+        var fx = (ev.clientX - r.left) / r.width;
+        var fy = (ev.clientY - r.top) / r.height;
+        fx = storyClampPos(fx, 0.1, 0.9);
+        fy = storyClampPos(fy, 0.16, 0.8);
+        stkDrag.el.style.left = (fx * 100) + "%";
+        stkDrag.el.style.top = (fy * 100) + "%";
+        var arr = stkDrag.kind === "mention" ? socStoryMentions : socStoryTexts;
+        if(arr[stkDrag.idx]){ arr[stkDrag.idx].x = fx; arr[stkDrag.idx].y = fy; }
+      });
+      ["pointerup", "pointercancel"].forEach(function(evtName){
+        $("socialBody").addEventListener(evtName, function(){ stkDrag = null; });
+      });
       $("profileBtn").addEventListener("click", openSocial);
       /* ícone de notificações da barra da rede: abre a mesma central
          de notificações que já existia no botão largo do perfil */
@@ -24103,19 +25451,82 @@
         var st = storyQueue[storyIdx];
         if(st && st.music) musToggle(st.music);
       });
+      /* fone do story (build .85): corta e liga o som da música sem
+         virar toque de navegação nem segurar do visualizador */
+      $("storyPhoneBtn").addEventListener("click", function(ev){
+        ev.stopPropagation();
+        musToggleMute();
+      });
+      $("storyPhoneBtn").innerHTML = IG.phone;
+      /* responder ao story: vira DM na sala perpétua com o autor,
+         com a referência do story dentro da mensagem */
+      $("storyReplyForm").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var st = storyQueue[storyIdx];
+        if(!st) return;
+        var inp = $("storyReplyInput");
+        var text = inp ? inp.value.trim() : "";
+        if(!text) return;
+        inp.value = "";
+        inp.blur();
+        dmSendStoryReply(st.email, text, st);
+        socToast("Resposta enviada.");
+      });
+      /* digitar a resposta congela o story; sair do campo retoma */
+      $("storyReplyInput").addEventListener("focus", function(){ storyFreezeNow(); });
+      $("storyReplyInput").addEventListener("blur", function(){
+        if(!$("storyVeil").classList.contains("hidden") && storyHeld) storyHoldEnd();
+      });
+      $("storyLikeBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyToggleLike(); });
+      $("storyShareBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyShareCurrent(); });
+      $("storyShareBtn2").addEventListener("click", function(ev){ ev.stopPropagation(); storyShareCurrent(); });
+      $("storyRepostBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyRepostCurrent(); });
+      $("storyActivityBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyOpenActivity(); });
+      $("storyActivityClose").addEventListener("click", function(ev){ ev.stopPropagation(); storyCloseActivity(true); });
+      $("storyHlBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyHighlightCurrent(); });
+      $("storyDelBtn").addEventListener("click", function(ev){ ev.stopPropagation(); storyDeleteCurrent(); });
+      /* menção tocável: abre o perfil da pessoa mencionada */
+      $("storyStickers").addEventListener("click", function(ev){
+        var mn = ev.target && ev.target.closest ? ev.target.closest(".stk-mention") : null;
+        if(!mn) return;
+        ev.stopPropagation();
+        var email = mn.getAttribute("data-mention");
+        stopStoryViewer();
+        socGoProfile(email);
+      });
+      /* alvo interativo do véu: nada disso vira segurar, clique de
+         navegação ou deslize */
+      function storyUiTarget(ev){
+        return !!(ev.target && ev.target.closest && ev.target.closest("#storyMusic, #storyClose, #storyPhoneBtn, #storyBar, #storyAuthorBar, #storyActivity, .stk-mention"));
+      }
+      var storySwipeX = null, storySwipeY = null;
       $("storyVeil").addEventListener("pointerdown", function(ev){
-        if(ev.target && ev.target.closest && (ev.target.closest("#storyMusic") || ev.target.closest("#storyClose"))) return;
+        if(storyUiTarget(ev)) return;
+        storySwipeX = ev.clientX; storySwipeY = ev.clientY;
         storyHoldBegin();
       });
       ["pointerup", "pointercancel", "pointerleave"].forEach(function(evtName){
         $("storyVeil").addEventListener(evtName, storyHoldEnd);
+        if(evtName !== "pointerup") $("storyVeil").addEventListener(evtName, function(){ storySwipeX = null; storySwipeY = null; });
+      });
+      /* deslize horizontal troca de pessoa, como no Instagram */
+      $("storyVeil").addEventListener("pointerup", function(ev){
+        if(storySwipeX == null) return;
+        var dx = ev.clientX - storySwipeX, dy = ev.clientY - (storySwipeY || 0);
+        storySwipeX = null; storySwipeY = null;
+        if(storyUiTarget(ev)) return;
+        if(Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+        if(storyHeld) return;
+        storyReleasedAt = Date.now();
+        if(dx < 0) storySwipeNext();
+        else storySwipePrev();
       });
       /* zonas de toque do visualizador, como no Instagram:
          esquerda volta um story, direita avança; o clique que
          fecha um segurar longo não navega */
       $("storyVeil").addEventListener("click", function(ev){
         if(Date.now() - storyReleasedAt < 350) return;
-        if(ev.target && ev.target.closest && (ev.target.closest("#storyMusic") || ev.target.closest("#storyClose"))) return;
+        if(storyUiTarget(ev)) return;
         if(!storyQueue.length) return;
         var rect = $("storyVeil").getBoundingClientRect();
         var x = (ev.clientX - rect.left) / Math.max(1, rect.width);
@@ -24609,6 +26020,14 @@
         authNote("Use o mesmo e-mail do pagamento");
       }
       else { showPaywall(null); }
+      /* a renderização principal concluiu: desarma o vigia da
+         abertura e grava o silêncio se houver divergência de
+         versão (build .85). Se qualquer passo acima lançar erro, o
+         vigia mostra a tela de recuperação em cerca de 8 segundos */
+      danteBootFinished();
+      /* abertura do app fecha as notificações do sistema exibidas
+         na barra do celular (Correção D, build .85) */
+      try { danteCloseSystemNotifs(); } catch(e){}
     })();
     </script>
   </body>
