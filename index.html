@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.90" />
+    <meta name="dante-build" content="20261222.91" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1410,6 +1410,12 @@
       .ring-wrap{border-radius:50%;padding:3px;background:#22C55E;display:inline-block;line-height:0;flex:0 0 auto;}
       .ring-wrap.seen{background:var(--line);}
       .ring-wrap .soc-avatar{border:3px solid #0a0a13;}
+      /* linhas de pessoas: o anel não muda o tamanho do avatar.
+         O avatar puro mede 46px; dentro do anel ele mede 40px e
+         os 3px de cada lado do .ring-wrap completam os mesmos
+         46px, então a linha .soc-person tem sempre a mesma
+         altura, com story e sem story */
+      .soc-person .ring-wrap .soc-avatar{width:40px;height:40px;font-size:16px;}
       .mini-lung{display:inline-block;width:34px;height:34px;flex:0 0 auto;}
       .mini-lung svg{width:100%;height:100%;display:block;}
       .dante-badge{
@@ -1489,7 +1495,10 @@
       .ig-counter.static{cursor:default;}
       .ig-name{font-family:var(--disp);font-weight:900;font-size:15.5px;color:var(--ink);margin-top:13px;line-height:1.35;word-break:break-word;}
       .ig-id{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--gold-l);margin-top:1px;letter-spacing:.02em;line-height:1.35;}
-      .soc-person .pe-id{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .soc-person .pe-id{
+        font-family:var(--disp);font-weight:700;font-size:13px;color:var(--gold-l);line-height:1.35;margin-top:1px;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
       .soc-adm-user .ad-id{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--gold-l);line-height:1.4;}
       .ig-bio{font-size:14.5px;color:var(--ink);line-height:1.5;margin-top:2px;word-break:break-word;white-space:pre-line;}
       .ig-bio .bio-hint{color:var(--faint);}
@@ -1571,7 +1580,7 @@
       .ig-search{padding:12px 14px 10px;position:sticky;top:0;background:rgba(10,10,19,.97);z-index:3;}
       .ig-search input{
         width:100%;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);
-        font-size:15px;padding:10px 14px;border-radius:11px;outline:none;min-height:46px;
+        font-size:16px;padding:10px 14px;border-radius:11px;outline:none;min-height:48px;
       }
       .ig-search input:focus{border-color:var(--gold);}
       .soc-sec-title{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.07em;color:var(--muted);margin:20px 14px 8px;}
@@ -1585,7 +1594,7 @@
       .people-search .ps-ico svg{width:20px;height:20px;display:block;}
       .people-search input{
         width:100%;background:rgba(255,255,255,.07);border:2px solid var(--line);color:var(--ink);
-        font-size:15px;padding:10px 14px 10px 42px;border-radius:11px;outline:none;min-height:46px;
+        font-size:16px;padding:10px 14px 10px 42px;border-radius:11px;outline:none;min-height:48px;
       }
       .people-search input:focus{border-color:var(--gold);}
       .people-note{font-size:13px;color:var(--faint);line-height:1.5;margin:2px 14px 6px;}
@@ -1619,17 +1628,74 @@
         margin-top:9px;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
         font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
       }
-      .soc-person{display:flex;align-items:center;gap:11px;padding:9px 14px;flex-wrap:wrap;}
-      .soc-person .pe-info{flex:1;min-width:170px;cursor:pointer;}
-      .soc-person .pe-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .soc-person .pe-sub{font-size:12.5px;color:var(--faint);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      /* ---------- linhas de pessoas: três elementos, sem quebra ----------
+         Avatar, texto e uma ação só, no padrão da busca do
+         Instagram com a pele do DANTE. Nada quebra de linha,
+         nada é cortado: o texto trunca e o botão tem largura
+         fixa em qualquer estado. */
+      .soc-person{
+        position:relative;display:flex;align-items:center;gap:12px;
+        padding:10px 14px;min-height:72px;flex-wrap:nowrap;
+      }
+      .soc-person::after{
+        content:"";position:absolute;left:78px;right:14px;bottom:0;height:1px;
+        background:rgba(240,205,126,.10);pointer-events:none;
+      }
+      .soc-person .pe-ava{
+        flex:0 0 52px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+        cursor:pointer;line-height:0;
+      }
+      .soc-person .pe-info{flex:1 1 auto;min-width:0;cursor:pointer;}
+      .soc-person .pe-name{
+        font-family:var(--disp);font-weight:800;font-size:15px;color:var(--ink);line-height:1.3;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .soc-person .pe-sub{
+        font-size:12.5px;color:var(--faint);line-height:1.35;margin-top:1px;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .soc-person .pe-reason{
+        font-size:12.5px;color:var(--gold-l);line-height:1.35;margin-top:1px;font-weight:600;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      /* ação de amizade: caixa única e estável em todos os estados.
+         Largura, altura e raio nunca mudam; só cor e rótulo mudam.
+         Nenhum estado usa fundo transparente e nenhum estado tem
+         ícone: o botão é sempre texto dentro de uma caixa cheia,
+         então não existe estado capaz de virar traço ou borda solta */
       .follow-btn{
-        flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
-        font-family:var(--disp);font-weight:800;font-size:13px;padding:0 14px;cursor:pointer;min-height:38px;
+        flex:0 0 132px;width:132px;min-width:132px;max-width:132px;
+        height:44px;min-height:44px;max-height:44px;box-sizing:border-box;
+        display:inline-flex;align-items:center;justify-content:center;
+        background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
+        font-family:var(--disp);font-weight:800;font-size:12.5px;letter-spacing:0;line-height:1.1;
+        padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
       }
       .follow-btn.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
-      .follow-btn.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
-      .ig-prof-btns button.follow-main.pending{background:transparent;color:var(--gold-l);border-color:var(--gold);}
+      .follow-btn.pending{background:var(--panel2);color:var(--gold-l);border-color:var(--gold);}
+      .follow-btn.accept{background:var(--gold);color:#14100c;border-color:rgba(0,0,0,.4);}
+      .follow-btn.decline{background:var(--panel2);color:var(--muted);border-color:var(--line);}
+      .follow-btn.armed{background:rgba(122,14,30,.30);color:var(--pink-l);border-color:var(--pink-l);}
+      .follow-btn:active{transform:translateY(1px);}
+      /* convite recebido: o par ocupa exatamente a caixa do botão
+         único, 132px no total, sem empurrar mensagem nem a linha */
+      .follow-pair{
+        flex:0 0 132px;width:132px;min-width:132px;max-width:132px;
+        display:inline-flex;gap:6px;box-sizing:border-box;
+      }
+      .follow-pair .follow-btn{flex:1 1 0;width:auto;min-width:0;max-width:none;padding:0 4px;}
+      /* perfil: o follow-main herda a caixa da fileira ig-prof-btns
+         (flex 1, 36px) e só troca cor e rótulo entre os estados */
+      .ig-prof-btns button.follow-main.following{background:var(--panel2);color:var(--muted);border-color:var(--line);}
+      .ig-prof-btns button.follow-main.pending{background:var(--panel2);color:var(--gold-l);border-color:var(--gold);}
+      .ig-prof-btns button.follow-main.decline{background:var(--panel2);color:var(--muted);border-color:var(--line);}
+      .ig-prof-btns button.follow-main.armed{background:rgba(122,14,30,.30);color:var(--pink-l);border-color:var(--pink-l);}
+      /* seguro contra botão fantasma: botão de relação sem rótulo
+         não renderiza caixa nenhuma */
+      .follow-btn:empty,.follow-main:empty{display:none!important;}
+      /* excecao da lista de seguidores (harmonizacao): com o botao
+         REMOVER na mesma linha, o de vinculo encolhe para 92px */
+      .soc-person:has(.req-btn) .follow-btn{flex-basis:92px;width:92px;min-width:92px;max-width:92px;}
       /* ---------- sugestões de amigos: cartão com motivo e dispensa ----------
          Cada sugestão mostra o motivo real calculado pelo algoritmo
          (quem segue em comum, segue você, interesse em comum, novo na
@@ -1641,6 +1707,47 @@
         cursor:pointer;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;
       }
       .sugg-x:active{color:var(--ink);background:rgba(255,255,255,.06);}
+/* ---------- Amigos: estados vazios e de espera (build .91) ---------- */
+/* esqueleto no ritmo exato da linha do diretório: mesmo padding,
+   mesmo gap, avatar de 46px, botão de 38px. Nada gira sozinho. */
+.ppl-skel{padding:2px 0 6px;}
+.ppl-sk-row{display:flex;align-items:center;gap:11px;padding:9px 14px;min-height:56px;}
+.ppl-sk-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--glass-3);border:1px solid var(--glass-line);}
+.ppl-sk-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;}
+.ppl-sk-bar{height:12px;border-radius:6px;background:var(--glass-3);}
+.ppl-sk-bar.name{width:46%;}
+.ppl-sk-bar.id{width:30%;height:10px;}
+.ppl-sk-btn{flex:0 0 auto;width:86px;height:38px;border-radius:10px;background:var(--glass-3);}
+.ppl-sk-title{height:12px;width:42%;border-radius:6px;background:var(--glass-3);margin:20px 14px 10px;}
+.ppl-skel .ppl-sk-av,.ppl-skel .ppl-sk-bar,.ppl-skel .ppl-sk-btn,.ppl-skel .ppl-sk-title{
+  animation:pplPulse 1.15s ease-in-out infinite alternate;
+}
+.ppl-skel .ppl-sk-row:nth-child(3) .ppl-sk-av,.ppl-skel .ppl-sk-row:nth-child(3) .ppl-sk-bar{animation-delay:.12s;}
+.ppl-skel .ppl-sk-row:nth-child(4) .ppl-sk-av,.ppl-skel .ppl-sk-row:nth-child(4) .ppl-sk-bar{animation-delay:.24s;}
+@keyframes pplPulse{from{opacity:.45;}to{opacity:1;}}
+@media (prefers-reduced-motion: reduce){
+  .ppl-skel .ppl-sk-av,.ppl-skel .ppl-sk-bar,.ppl-skel .ppl-sk-btn,.ppl-skel .ppl-sk-title{animation:none;}
+  .ppl-in{animation:none;}
+}
+/* faixa discreta de dados guardados (E5): vidro leve, sem borda de
+   alerta, some sozinha quando a rede volta */
+.ppl-stale{
+  display:flex;align-items:center;gap:8px;margin:10px 14px 2px;padding:9px 12px;
+  background:var(--glass-1);border:1px solid var(--glass-line);border-radius:11px;box-shadow:var(--glass-hi);
+  color:var(--muted);font-size:12.5px;line-height:1.45;
+}
+.ppl-stale .st-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--gold);}
+/* botão de saída dos vazios: mesmo desenho do .search-clear, maior
+   para virar alvo de toque confortável dentro do bloco */
+.ppl-act{
+  margin-top:12px;background:none;border:none;color:var(--gold-l);font-family:var(--disp);
+  font-weight:800;font-size:13.5px;padding:10px 14px;min-height:44px;cursor:pointer;
+}
+.ppl-act:active{transform:translateY(1px);}
+/* botão de convite em voo: rótulo igual, toque travado, leve recuo */
+.follow-btn.busy,.req-btn.busy{opacity:.55;pointer-events:none;}
+/* linha nova que entra por baixo (E7): sobe 6px e aparece, uma vez */
+.ppl-in{animation:fadeUp .3s ease both;}
       .sugg-note{font-size:13px;color:var(--faint);line-height:1.5;margin:2px 14px 6px;}
       /* perfil privado: nota de bloqueio e ações de solicitação */
       .soc-priv-note{margin:26px 14px 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.55;}
@@ -3081,12 +3188,82 @@
         background:var(--glass-1);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);
         backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
       }
-      /* linha do diretório: uma fileira só, no máximo 72px */
-      .dir-row{min-height:56px;max-height:72px;overflow:hidden;}
-      .dir-row .soc-badge,.dir-row .pe-badge{transform:scale(.82);}
+      /* linha do diretório: fileira única de 72px, sem teto de
+         altura e sem corte; a regra antiga de escala mirava
+         classes inexistentes e saiu junto */
+      .dir-row{min-height:72px;}
+      /* leveza (frente 07): o navegador pula a pintura das linhas
+         fora da tela entre as ja renderizadas */
+      .soc-person.dir-row{content-visibility:auto;contain-intrinsic-size:auto 64px;}
       .list-tabs{display:flex;gap:8px;padding:10px 12px 4px;}
       .list-tabs button{flex:1;}
       .follow-btn.armed,.follow-main.armed{outline:2px solid var(--pink-l);}
+/* ---------- Amigos .91 · responsividade e toque ----------
+   A linha nunca quebra: só a coluna de textos encolhe e corta.
+   Avatar, selo, botões e X têm tamanho fechado. */
+#socPeopleView,#socListView,#socExploreResults{box-sizing:border-box;}
+.soc-person{
+  box-sizing:border-box;width:100%;flex-wrap:nowrap;
+  gap:10px;padding:10px 12px;min-height:68px;
+  -webkit-tap-highlight-color:transparent;
+}
+.soc-person>*{box-sizing:border-box;}
+.soc-person>span[data-act="open-user"],.soc-person>span[data-act="open-story"]{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  min-width:48px;min-height:48px;touch-action:manipulation;
+}
+.soc-person .pe-info{
+  flex:1 1 auto;min-width:0;overflow:hidden;
+  min-height:48px;display:flex;flex-direction:column;justify-content:center;
+  touch-action:manipulation;
+}
+.soc-person .pe-name,
+.soc-person .pe-id,
+.soc-person .pe-sub,
+.soc-person .pe-reason{
+  min-width:0;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.msg-btn{flex:0 0 44px;width:44px;height:44px;min-height:44px;touch-action:manipulation;}
+.sugg-x{
+  flex:0 0 44px;width:44px;height:44px;min-height:44px;
+  font-size:17px;touch-action:manipulation;
+}
+.req-btn{min-height:44px;height:44px;touch-action:manipulation;}
+
+/* busca fixa no topo da rolagem, sem zoom e sem salto ao focar */
+.people-search,.ig-search{
+  padding:10px 12px;gap:8px;
+  overscroll-behavior:contain;
+}
+.people-search .ps-in,.ig-search input{flex:1 1 auto;min-width:0;}
+.people-search input,.ig-search input{
+  font-size:16px;min-height:48px;height:48px;
+}
+.search-clear{
+  flex:0 0 auto;min-width:52px;max-width:64px;height:44px;min-height:44px;
+  padding:0 8px;white-space:nowrap;touch-action:manipulation;
+}
+/* a lista rola sob a busca fixa e a última linha nunca cola na barra */
+.social-body{overscroll-behavior-y:contain;scroll-padding-bottom:76px;}
+#socPeopleResults,#socListResults{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+
+/* selo compacto: percentual e pulmão, sem o rótulo de duas linhas */
+/* tela bem estreita: o selo sai da linha e o nome ganha o espaço */
+@media (max-width:340px){
+  .soc-person{gap:8px;padding:8px 10px;}
+/* tela maior: coluna de leitura centrada, linha não estica sem fim */
+@media (min-width:600px){
+  .soc-person{padding:10px 16px;}
+  #socPeopleView .people-search,
+  #socPeopleView #socPeopleResults,
+  #socListView #socListResults{
+    max-width:640px;margin-left:auto;margin-right:auto;width:100%;
+  }
+@media (prefers-reduced-motion: reduce){
+  .social-body{scroll-behavior:auto;}
+}
+.social-body{scroll-behavior:smooth;}
 </style>
   </head>
   <body>
@@ -4337,7 +4514,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.90";
+      var DANTE_BUILD_MARK = "20261222.91";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -5600,23 +5777,36 @@
         return normText(String(raw || "").replace(/^@+/, "").trim()).replace(/\s+/g, ".").replace(/[^a-z0-9.]/g, "");
       }
       function danteIdMatch(id, rawQuery){
-        var idn = danteIdQueryNorm(rawQuery);
-        if(!idn || !id) return false;
-        if(id.indexOf(idn) >= 0) return true;
-        return id.replace(/\./g, "").indexOf(idn.replace(/\./g, "")) >= 0;
+        return socIdNormMatch(normText(id || ""), danteIdQueryNorm(rawQuery));
       }
-      /* BUSCA POR NOME: digitando QUALQUER PARTE do nome, a pessoa
-         aparece. Cada palavra digitada precisa existir em algum ponto
-         do nome completo, sem diferenciar acento nem maiúsculas
-         (normText cuida dos dois): "gui", "guilherme", "lourenço" e
-         "gui louren" encontram todos os Guilhermes da rede, de
-         qualquer ambiente. */
+      /* núcleo do casamento de @ID com os dois lados já
+         normalizados: contém o termo, com ou sem os pontos */
+      function socIdNormMatch(idn, idq){
+        if(!idn || !idq) return false;
+        if(idn.indexOf(idq) >= 0) return true;
+        return idn.replace(/\./g, "").indexOf(idq.replace(/\./g, "")) >= 0;
+      }
       function nameMatches(name, rawQuery){
-        var n = normText(name || "");
         var toks = normText(rawQuery || "").split(/\s+/).filter(function(t){ return !!t; });
+        return socNameToksMatch(normText(name || ""), toks);
+      }
+      /* núcleo do casamento de nome: cada palavra digitada precisa
+         existir em algum ponto do nome já normalizado */
+      function socNameToksMatch(nmn, toks){
         if(!toks.length) return false;
-        for(var i = 0; i < toks.length; i++){ if(n.indexOf(toks[i]) < 0) return false; }
+        for(var i = 0; i < toks.length; i++){ if(nmn.indexOf(toks[i]) < 0) return false; }
         return true;
+      }
+      /* a pessoa casa com o termo? Termo com @ procura só no @ID;
+         termo sem @ procura no nome e no @ID. Recebe os valores já
+         normalizados da renderização para não renormalizar por
+         pessoa a cada tecla. */
+      function socPersonMatchesNorm(nmn, idn, rawQuery){
+        var q = String(rawQuery || "");
+        if(q.trim().charAt(0) === "@") return socIdNormMatch(idn, danteIdQueryNorm(q));
+        var toks = normText(q).split(/\s+/).filter(function(t){ return !!t; });
+        if(!toks.length) return false;
+        return socNameToksMatch(nmn, toks) || socIdNormMatch(idn, danteIdQueryNorm(q));
       }
       function setLocalDanteId(email, id){
         email = normEmail(email);
@@ -12240,7 +12430,7 @@
          não o apaga, porque a verdade dele é o servidor. */
       var danteSrv = {
         profKey: "", profAt: 0,
-        dirBusy: false, dirQ: null, dirAt: 0, dirTotal: null,
+        dirBusy: false, dirQ: null, dirAt: 0, dirTotal: null, dirPending: null, dirAnswered: false, dirOk: false,
         feedBusy: false, feedAt: 0, feedOrder: null,
         suggBusy: false, suggAt: 0, suggKey: "", suggList: null, suggReasons: {}
       };
@@ -12340,32 +12530,142 @@
          srvDir que o servidor não lista mais sai do espelho, e
          registro srvDir cujo uid ganhou registro de verdade neste
          aparelho também sai: o de verdade fica. */
+      /* lápides do diretório (build .91): uid de conta que o
+         servidor declarou excluída ou bloqueada. Guardadas no
+         aparelho para um espelho velho não ressuscitar a pessoa
+         entre uma busca completa e outra. */
+      var LS_DIR_GONE = "dante_dir_gone_v1";
+      function danteSrvGoneUids(){
+        try { return JSON.parse(localStorage.getItem(LS_DIR_GONE)) || {}; } catch(e){ return {}; }
+      }
+      function danteSrvMarkGone(uid){
+        if(!uid) return;
+        try {
+          var g = danteSrvGoneUids();
+          if(!g[uid]){ g[uid] = 1; localStorage.setItem(LS_DIR_GONE, JSON.stringify(g)); }
+        } catch(e){}
+      }
+      function danteSrvIsGoneUid(uid){ return !!uid && !!danteSrvGoneUids()[uid]; }
+      function danteSrvIsGoneEmail(email){
+        var uid = null;
+        try { uid = danteSrvUidOfEmail(email); } catch(e){}
+        return danteSrvIsGoneUid(uid);
+      }
+      /* email real de uma pessoa do diretório: a resposta não
+         traz email, então a ordem é o mapa da nuvem, o registro
+         com o uid e o registro com o danteId. Sem nada disso, a
+         chave sintética segue valendo como provisória. */
+      function danteSrvRealEmailOf(p, users){
+        if(p.email) return normEmail(p.email);
+        var em = null;
+        try {
+          Object.keys(cloudUidByEmail || {}).forEach(function(e){
+            if(cloudUidByEmail[e] === p.uid) em = e;
+          });
+        } catch(e){}
+        if(em) return normEmail(em);
+        for(var i = 0; i < users.length; i++){
+          var u = users[i];
+          if(!u) continue;
+          if(u.uid === p.uid && !u.srvDir) return normEmail(u.email);
+          if(p.danteId && u.danteId === p.danteId && u.email) return normEmail(u.email);
+        }
+        return null;
+      }
+      /* absorve o registro sintético no registro real de mesmo
+         email: o real fica, o sintético sai, e o perfil social
+         migra de chave. Devolve true se absorveu. */
+      function danteSrvAbsorbSrvDir(users, soc, srvU, realU){
+        if(!srvU || !realU || srvU === realU) return false;
+        if(!realU.uid && srvU.uid) realU.uid = srvU.uid;
+        if(!realU.danteId && srvU.danteId) realU.danteId = srvU.danteId;
+        if(soc.profiles[srvU.email] && !soc.profiles[realU.email]){
+          soc.profiles[realU.email] = soc.profiles[srvU.email];
+        }
+        delete soc.profiles[srvU.email];
+        if(cloudUidByEmail[srvU.email] === srvU.uid) delete cloudUidByEmail[srvU.email];
+        if(srvU.uid) cloudUidByEmail[realU.email] = srvU.uid;
+        var ix = users.indexOf(srvU);
+        if(ix >= 0) users.splice(ix, 1);
+        return true;
+      }
+      /* funde as pessoas do servidor no espelho local.
+         Identidade: uid, depois email real, depois danteId.
+         Com full=true (diretório completo, sem busca), registro
+         srvDir que o servidor não lista mais sai do espelho,
+         mesmo quando a lista vem vazia. Registro com lápide
+         (gone, deleted ou blocked no item) sai na hora, em
+         qualquer busca, e o uid fica marcado neste aparelho. */
       function danteSrvMergePeople(people, full){
-        if(!Array.isArray(people) || !people.length) return false;
+        if(!Array.isArray(people)) return false;
         var users = loadUsers();
         var soc = loadSocial();
         var changed = false;
         var seenUid = {};
-        function findIdx(uid, srv){
+        function findByUid(uid, srv){
           for(var i = 0; i < users.length; i++){
-            if(users[i] && users[i].uid === uid && !!users[i].srvDir === srv) return i;
+            if(users[i] && users[i].uid === uid && !!users[i].srvDir === srv) return users[i];
           }
-          return -1;
+          return null;
+        }
+        function findByEmail(em){
+          for(var i = 0; i < users.length; i++){
+            if(users[i] && normEmail(users[i].email) === em) return users[i];
+          }
+          return null;
         }
         people.forEach(function(p){
           if(!p || !p.uid) return;
+          if(p.gone || p.deleted || p.blocked){
+            danteSrvMarkGone(p.uid);
+            var dead = findByUid(p.uid, false) || findByUid(p.uid, true);
+            if(dead && !(cloud.uid && p.uid === cloud.uid)){
+              delete soc.profiles[dead.email];
+              if(cloudUidByEmail[dead.email] === p.uid) delete cloudUidByEmail[dead.email];
+              users.splice(users.indexOf(dead), 1);
+              changed = true;
+            }
+            return;
+          }
           seenUid[p.uid] = 1;
           if(cloud.uid && p.uid === cloud.uid) return; /* eu mesmo: o registro local manda */
-          var ix = findIdx(p.uid, false);
-          if(ix < 0) ix = findIdx(p.uid, true);
-          if(ix < 0 && p.danteId){
-            /* @ID é único e permanente: casa o registro local que
-               ainda não conhece o uid dele */
+          var realEmail = danteSrvRealEmailOf(p, users);
+          var u = findByUid(p.uid, false) || findByUid(p.uid, true);
+          if(!u && realEmail) u = findByEmail(realEmail);
+          if(!u && p.danteId){
             for(var j = 0; j < users.length; j++){
-              if(users[j] && users[j].danteId === p.danteId && !users[j].uid){ ix = j; users[j].uid = p.uid; changed = true; break; }
+              if(users[j] && users[j].danteId === p.danteId && !users[j].uid){ u = users[j]; u.uid = p.uid; changed = true; break; }
             }
           }
-          var u = ix >= 0 ? users[ix] : null;
+          /* duplicado clássico: existe o sintético deste uid e o
+             real deste email ao mesmo tempo. O real absorve. */
+          if(realEmail){
+            var srvTwin = findByUid(p.uid, true);
+            var realTwin = findByEmail(realEmail);
+            if(srvTwin && realTwin && srvTwin !== realTwin){
+              if(danteSrvAbsorbSrvDir(users, soc, srvTwin, realTwin)) changed = true;
+              u = realTwin;
+            } else if(!u && realTwin){
+              u = realTwin;
+            }
+            if(u && u.srvDir && realEmail && normEmail(u.email) !== realEmail){
+              /* o sintético era a única cópia e o email real
+                 chegou: a cópia adota o email real e deixa de
+                 ser srvDir, sem perder perfil nem uid */
+              var profKey = u.email;
+              u.email = realEmail;
+              u.srvDir = false;
+              u.cloud = true;
+              if(soc.profiles[profKey] && !soc.profiles[realEmail]){
+                soc.profiles[realEmail] = soc.profiles[profKey];
+              }
+              delete soc.profiles[profKey];
+              changed = true;
+            }
+          }
+          /* precedência da frente 06: quem casou sem uid adota o
+             uid do servidor */
+          if(u && !u.uid){ u.uid = p.uid; changed = true; }
           if(!u){
             u = {
               name: p.name || "Pessoa do DANTE", email: danteSrvPersonKey(p.uid), danteId: p.danteId || null,
@@ -12406,7 +12706,7 @@
           users.forEach(function(x){ if(x && x.uid && !x.srvDir) realUid[x.uid] = 1; });
           var kept = [];
           users.forEach(function(x){
-            if(x && x.srvDir && (!seenUid[x.uid] || realUid[x.uid])){
+            if(x && x.srvDir && (!seenUid[x.uid] || realUid[x.uid] || danteSrvIsGoneUid(x.uid))){
               delete soc.profiles[x.email];
               if(cloudUidByEmail[x.email] === x.uid) delete cloudUidByEmail[x.email];
               changed = true;
@@ -12431,7 +12731,7 @@
             fid = ae.id; pos = ae.selectionStart;
           }
         } catch(e){}
-        function rr(id, fn){ var el = $(id); if(el && el.innerHTML){ try { fn(); } catch(e){} } }
+        function rr(id, fn){ var el = $(id); if(el && el.innerHTML && !el.classList.contains("hidden")){ try { fn(); } catch(e){} } }
         rr("socFeedView", function(){ renderSocFeed(); });
         rr("socPeopleView", function(){ renderSocPeople(); });
         rr("socExploreView", function(){ renderSocExplore(); });
@@ -12453,24 +12753,43 @@
       function danteSrvFetchDirectory(q){
         q = String(q || "").trim();
         var now = Date.now();
-        if(danteSrv.dirBusy) return;
+        if(danteSrv.dirBusy){ danteSrv.dirPending = q; return; }
         if(danteSrv.dirQ === q && now - danteSrv.dirAt < (q ? 4000 : 25000)) return;
         danteSrv.dirBusy = true;
         var payload = {};
         if(q) payload.q = q;
         danteServerPost("/social/directory", payload, 10000, function(ok, data){
+          /* carimbos da frente 09 logo ao abrir o callback: a
+             falha tambem responde, e os estados E5 e E6 nascem do
+             redesenho; sem return seco, o pendente no fim do
+             callback continua valendo */
           danteSrv.dirBusy = false;
-          if(!ok || !data || data.ok === false || !Array.isArray(data.people)) return;
-          danteSrv.dirQ = q; danteSrv.dirAt = Date.now();
-          /* o total da rede vem do campo total da resposta completa
-             (sem busca); a linha de contagem da aba Amigos lê daqui e
-             cai para a lista local quando o servidor não responde */
-          var totalChanged = false;
-          if(!q && typeof data.total === "number" && isFinite(data.total) && data.total >= 0){
-            var t = Math.floor(data.total);
-            if(danteSrv.dirTotal !== t){ danteSrv.dirTotal = t; totalChanged = true; }
+          danteSrv.dirAnswered = true;
+          danteSrv.dirOk = !!(ok && data && data.ok !== false && Array.isArray(data.people));
+          var pend = danteSrv.dirPending;
+          danteSrv.dirPending = null;
+          if(!danteSrv.dirOk) danteSrvRerenderSocial();
+          /* resposta velha nao funde nem repinta: o termo dela ja
+             nao e o termo atual das buscas (nem o vazio do
+             diretorio completo) */
+          var curA = String(socPeopleSearch || "").trim();
+          var curB = String(socSearch || "").trim();
+          var stale = !!q && q !== curA && q !== curB;
+          if(danteSrv.dirOk && !stale){
+            /* lapides da frente 06 marcadas antes da fusao */
+            if(Array.isArray(data.goneUids)){
+              data.goneUids.forEach(function(uid){ danteSrvMarkGone(uid); });
+            }
+            danteSrv.dirQ = q; danteSrv.dirAt = Date.now();
+            var totalChanged = false;
+            if(!q && typeof data.total === "number" && isFinite(data.total) && data.total >= 0){
+              var t = Math.floor(data.total);
+              if(danteSrv.dirTotal !== t){ danteSrv.dirTotal = t; totalChanged = true; }
+            }
+            if(danteSrvMergePeople(data.people, !q) || totalChanged) danteSrvRerenderSocial();
           }
-          if(danteSrvMergePeople(data.people, !q) || totalChanged) danteSrvRerenderSocial();
+          if(pend != null && pend !== q) danteSrvFetchDirectory(pend);
+          else if(stale) danteSrvFetchDirectory(curA || curB);
         });
       }
       /* FEED PELO SERVIDOR (POST /social/feed): guarda a ordem dos
@@ -20501,7 +20820,7 @@
       /* comentários (build .84): resposta em andamento por post e
          grupos de respostas abertos; confirmação leve de desfazer
          amizade armada por 3 segundos */
-      var socReplyTo = {}, socShowReplies = {}, socConfirmUnfriend = { email: null, until: 0 };
+      var socReplyTo = {}, socShowReplies = {}, socConfirmUnfriend = { email: null, until: 0 }, socConfirmCancelReq = { email: null, until: 0 };
       var socNav = "profile";
       var socProfileEmail = null;
       var socProfileTab = "grid";
@@ -20950,6 +21269,10 @@
       }
       function userByEmail(email){
         email = normEmail(email);
+        if(socFastByEmail){
+          var fu = socFastByEmail[email];
+          if(fu) return fu;
+        }
         var us = loadUsers();
         for(var i = 0; i < us.length; i++) if(us[i].email === email) return us[i];
         return null;
@@ -21002,18 +21325,42 @@
         var ini = (socName(email) || "?").trim().charAt(0).toUpperCase() || "?";
         return '<span class="soc-avatar ' + (cls || "") + '">' + socEsc(ini) + '</span>';
       }
+      /* estado do anel de story de uma pessoa para um espectador:
+         a ÚNICA conta que desenho e toque consultam. Story conta
+         quando está dentro das 24 horas (socActiveStories), quando
+         o espectador pode ver o conteúdo daquela conta
+         (socCanSeeContent, a mesma trava da bandeja e do perfil) e
+         quando não foi ocultado pela moderação (a mesma trava que
+         openStoryViewer aplica na fila). O visto vem de soc.seen
+         do espectador, o mesmo registro que showStory grava e que
+         a bandeja lê: nenhuma fonte paralela nasce aqui. */
+      function socRingState(soc, email, viewer){
+        var me = viewer || (currentUser() ? currentUser().email : "");
+        var active = socActiveStories(soc, email).filter(function(st){
+          if(me && !socCanSeeContent(soc, me, email)) return false;
+          if(typeof modIsHidden === "function" && typeof modStoryRef === "function"
+             && modIsHidden(modStoryRef(soc, st))) return false;
+          return true;
+        });
+        if(!active.length) return { has:false, allSeen:false, active:[] };
+        var seen = socSeenSet(soc, me);
+        return {
+          has: true,
+          allSeen: active.every(function(st){ return !!seen[st.id]; }),
+          active: active
+        };
+      }
       function socRingAvatarHTML(soc, email, cls, viewer){
-        var active = socActiveStories(soc, email);
-        if(!active.length) return socAvatarHTML(soc, email, cls);
-        /* quem viu é o espectador da renderização: quem chama
-           passando o dono da tela (a fileira de stories) manda
-           nele; sem ele, vale a sessão atual (build .85: a fileira
-           montava o anel pelo usuário da sessão e não pelo me
-           recebido, então o anel de visto não apagava quando a
-           renderização era de outro espectador) */
-        var seen = socSeenSet(soc, viewer || (currentUser() ? currentUser().email : ""));
-        var allSeen = active.every(function(st){ return seen[st.id]; });
-        return '<span class="ring-wrap' + (allSeen ? " seen" : "") + '">' + socAvatarHTML(soc, email, cls) + '</span>';
+        var st = socRingState(soc, email, viewer);
+        if(!st.has) return socAvatarHTML(soc, email, cls);
+        return '<span class="ring-wrap' + (st.allSeen ? " seen" : "") + '">'
+          + socAvatarHTML(soc, email, cls) + '</span>';
+      }
+      /* toque do avatar nas linhas de pessoas: com story visível
+         abre o story daquela pessoa; sem story, vai ao perfil.
+         O nome da linha continua sempre open-user. */
+      function socAvatarTapAct(soc, email, viewer){
+        return socRingState(soc, email, viewer).has ? "open-story" : "open-user";
       }
       var socLungSeq = 0;
       function socMiniLungHTML(user){
@@ -21084,17 +21431,48 @@
         return socIsFollowing(soc, viewer, owner);
       }
       function socFollowBtnHTML(soc, me, email, main){
+        if(!me || !email || email === me) return "";
         var cls = main ? "follow-main" : "follow-btn";
         var esc = socEsc(email);
         var nm = socEsc(socName(email));
-        if(socHasRequest(soc, email, me)) return '<button type="button" class="' + cls + ' pending" data-act="req-accept" data-email="' + esc + '" aria-label="Aceitar o convite de amizade de ' + nm + '">' + (main ? "Aceitar convite" : "ACEITAR") + '</button>';
-        if(socHasRequest(soc, me, email)) return '<button type="button" class="' + cls + ' pending" data-act="toggle-follow" data-email="' + esc + '" aria-label="Cancelar o convite enviado para ' + nm + '">' + (main ? "Convite enviado" : "CONVITE ENVIADO") + '</button>';
-        if(socIsFriend(soc, me, email)){
-          var armed = socConfirmUnfriend.email === email && Date.now() < socConfirmUnfriend.until;
-          return '<button type="button" class="' + cls + ' following' + (armed ? " armed" : "") + '" data-act="toggle-follow" data-email="' + esc + '" aria-label="' + (armed ? "Confirmar: desfazer a amizade com " + nm : "Amigos: tocar para opções de desfazer a amizade com " + nm) + '">' + (armed ? (main ? "Desfazer amizade" : "DESFAZER") : (main ? "Amigos" : "AMIGOS")) + '</button>';
+        function btn(extra, act, state, label, aria){
+          return '<button type="button" class="' + cls + (extra ? " " + extra : "") + '" data-act="' + act + '" data-state="' + state + '" data-email="' + esc + '" aria-label="' + aria + '">' + label + '</button>';
         }
-        if(socIsFollowing(soc, me, email)) return '<button type="button" class="' + cls + ' following" data-act="toggle-follow" data-email="' + esc + '" aria-label="Seguindo ' + nm + ': tocar para deixar de seguir">' + (main ? "Seguindo" : "SEGUINDO") + '</button>';
-        return '<button type="button" class="' + cls + '" data-act="toggle-follow" data-email="' + esc + '" aria-label="Enviar convite de amizade para ' + nm + '">' + (main ? "Convite de amizade" : "CONVITE") + '</button>';
+        /* convite que EU recebi: a linha responde aqui mesmo, com
+           aceitar e recusar lado a lado na mesma caixa do botão
+           único. No perfil os dois entram soltos na fileira, que já
+           é flex; na linha vão dentro do follow-pair */
+        if(socHasRequest(soc, email, me)){
+          var acc = btn("accept", "req-accept", "received", "Aceitar", "Aceitar o convite de amizade de " + nm);
+          var dec = btn("decline", "req-decline", "received", "Recusar", "Recusar o convite de amizade de " + nm);
+          return main ? acc + dec : '<span class="follow-pair">' + acc + dec + '</span>';
+        }
+        /* amigos: o primeiro toque só arma, o segundo desfaz.
+           A armação é a de sempre, socConfirmUnfriend */
+        if(socIsFriend(soc, me, email)){
+          var armedF = socConfirmUnfriend.email === email && Date.now() < socConfirmUnfriend.until;
+          return btn("following" + (armedF ? " armed" : ""), "toggle-follow", armedF ? "friend-armed" : "friend",
+            armedF ? (main ? "Desfazer amizade" : "Desfazer") : "Amigos",
+            armedF ? "Confirmar: desfazer a amizade com " + nm : "Amigos. Tocar para preparar o desfazer da amizade com " + nm);
+        }
+        /* seguindo sem reciprocidade: um toque deixa de seguir,
+           igual ao handler. Testado antes do convite enviado para
+           o rótulo ser sempre o que o primeiro toque executa */
+        if(socIsFollowing(soc, me, email)){
+          return btn("following", "toggle-follow", "following", "Seguindo", "Seguindo " + nm + ". Tocar para deixar de seguir.");
+        }
+        /* convite meu pendente: o primeiro toque só arma o
+           cancelamento, o segundo cancela. A armação é a variável
+           nova socConfirmCancelReq, espelho da do desfazer */
+        if(socHasRequest(soc, me, email)){
+          var armedC = socConfirmCancelReq.email === email && Date.now() < socConfirmCancelReq.until;
+          return btn("pending" + (armedC ? " armed" : ""), "toggle-follow", armedC ? "sent-armed" : "sent",
+            armedC ? (main ? "Cancelar convite" : "Cancelar") : "Convite enviado",
+            armedC ? "Confirmar: cancelar o convite enviado para " + nm : "Convite enviado para " + nm + ". Tocar para preparar o cancelamento.");
+        }
+        /* sem relação: Adicionar manda o convite de amizade, em
+           perfil aberto e em perfil privado, e aguarda o aceite */
+        return btn("", "toggle-follow", "none", "Adicionar", "Enviar convite de amizade para " + nm);
       }
       /* BOTÃO MENSAGEM (build .58): mora ao lado do botão de
          convite/seguir, no perfil e nos cartões da rede, e abre a
@@ -21155,6 +21533,54 @@
       }
       function socFollowersOf(soc, email){
         return Object.keys(soc.follows).filter(function(k){ return soc.follows[k].indexOf(email) >= 0; });
+      }
+      /* ---------- linha de apoio social (build .91) ----------
+         Comuns reais entre mim e o alvo: quem eu sigo (amigo meu
+         entra pelo mesmo caminho, porque amizade é seguir mútuo)
+         e que também segue o alvo. Só entra quem tem conta real,
+         porque sem conta não há nome real para mostrar nem para
+         contar. Alvo privado sem amizade comigo devolve lista
+         vazia: a lista de seguidores de um perfil fechado não se
+         revela para quem está fora. A ordem é amigo meu primeiro,
+         amigo do alvo depois, e no empate a ordem em que eu passei
+         a seguir (o sort é estável). */
+      function socMutualList(soc, me, target){
+        if(!soc || !me || !target || me === target) return [];
+        if(socIsPrivate(soc, target) && !socIsFriend(soc, me, target)) return [];
+        var seen = {}, out = [];
+        socFollowing(soc, me).forEach(function(x){
+          if(!x || x === me || x === target || seen[x]) return;
+          seen[x] = 1;
+          if(!socIsFollowing(soc, x, target)) return;
+          if(!userByEmail(x)) return;
+          out.push(x);
+        });
+        out.sort(function(a, b){
+          var fa = socIsFriend(soc, me, a) ? 0 : 1, fb = socIsFriend(soc, me, b) ? 0 : 1;
+          if(fa !== fb) return fa - fb;
+          var ta = socIsFriend(soc, a, target) ? 0 : 1, tb = socIsFriend(soc, b, target) ? 0 : 1;
+          return ta - tb;
+        });
+        return out;
+      }
+      /* a frase só diz Amigo quando TODAS as pessoas da lista são
+         amigas do alvo; em qualquer outro caso diz Seguido por,
+         que é verdade para cada pessoa da lista. Teto de nomes:
+         dois quando o total é dois, um nome e a contagem exata do
+         restante quando o total passa de dois. Sem nenhum comum,
+         devolve vazio e quem chama decide o silêncio. */
+      function socMutualText(soc, me, target){
+        var list = socMutualList(soc, me, target);
+        if(!list.length) return "";
+        var allFriends = list.every(function(x){ return socIsFriend(soc, x, target); });
+        var verb = allFriends ? "Amigo de " : "Seguido por ";
+        if(list.length === 1) return verb + socName(list[0]);
+        if(list.length === 2) return verb + socName(list[0]) + " e " + socName(list[1]);
+        return verb + socName(list[0]) + " e mais " + (list.length - 1) + " pessoas";
+      }
+      function socMutualLineHTML(soc, me, target){
+        var t = socMutualText(soc, me, target);
+        return t ? '<div class="pe-reason">' + socEsc(t) + '</div>' : "";
       }
       function socPostsOf(soc, email){
         return soc.posts.filter(function(p){ return p.email === email; });
@@ -21428,7 +21854,7 @@
           var outS = [];
           danteSrv.suggList.forEach(function(s){
             var e = s.email;
-            if(!e || e === me || !userByEmail(e)) return;
+            if(!e || e === me || !userByEmail(e) || danteSrvIsGoneEmail(e)) return;
             if(socIsFollowing(soc, me, e) || socHasRequest(soc, me, e)) return;
             if(disS[e] && (Date.now() - disS[e]) < 90 * 86400000) return;
             if(unfS[e] && (Date.now() - unfS[e]) < 30 * 86400000) return;
@@ -21439,9 +21865,9 @@
         var dis = {};
         ((soc.dismissed && soc.dismissed[me]) || []).forEach(function(d){ dis[d.email] = d.ts || 0; });
         var unf = (soc.unfollowed && soc.unfollowed[me]) || {};
-        return loadUsers().map(function(u){ return u.email; })
+        return socDirPeople(userByEmail(me)).map(function(u){ return u.email; })
           .filter(function(e){
-            if(e === me || socIsFollowing(soc, me, e) || socHasRequest(soc, me, e)) return false;
+            if(e === me || socIsFollowing(soc, me, e) || socHasRequest(soc, me, e) || danteSrvIsGoneEmail(e)) return false;
             if(dis[e] && (Date.now() - dis[e]) < 90 * 86400000) return false;
             if(unf[e] && (Date.now() - unf[e]) < 30 * 86400000) return false;
             return true;
@@ -21489,17 +21915,15 @@
       /* cartão de sugestão: foto ou inicial, nome, @ID, selo do
          ambiente, o motivo real e o botão Seguir, com o X de dispensar */
       function socSuggestionRowHTML(soc, me, email){
-        var u = userByEmail(email);
         var d = socSuggestionDetail(soc, me, email);
+        var avAct = socAvatarTapAct(soc, email, me);
         var h = '<div class="soc-person">'
-          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
+          + '<span class="pe-ava" data-act="' + avAct + '" data-email="' + socEsc(email) + '" aria-label="' + (avAct === "open-story" ? "Ver story de " : "Ver perfil de ") + socEsc(socName(email)) + '">' + socRingAvatarHTML(soc, email, "", me) + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
           + '<div class="pe-id">@' + socEsc(socDanteId(soc, email)) + '</div>'
           + (d.reason ? '<div class="pe-reason">' + socEsc(d.reason) + '</div>' : '<div class="pe-sub">Sugestão para você</div>')
           + '</div>';
-        if(u) h += socBadgeHTML(u);
         h += socFollowBtnHTML(soc, me, email, false);
-        h += socMsgBtnHTML(email, false);
         h += '<button type="button" class="sugg-x" data-act="dismiss-sugg" data-email="' + socEsc(email) + '" aria-label="Dispensar sugestão de ' + socEsc(socName(email)) + '">✕</button>';
         h += '</div>';
         return h;
@@ -23686,7 +24110,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23992,7 +24416,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -24332,7 +24756,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -24649,7 +25073,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -24878,7 +25302,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -25219,7 +25643,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -25238,23 +25662,833 @@
       }
       try { window.__danteBench90 = runBench90; } catch(e){}
 
+      /* ---------- BANCADA .91: reforma da área Amigos ----------
+         Cobre os casos automáticos (tipo A) da matriz da frente 10
+         adaptados às harmonizações da integração: selo fora das
+         linhas e presente no perfil, botão único de 132 por 44,
+         título sempre do array renderizado. Dublê de transporte
+         síncrono, estado local restaurado no fim, resultado por
+         grupo com total e aprovados. Os casos manuais e visuais da
+         matriz NÃO entram aqui como automação fingida. */
+      function runBench91(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_dir_gone_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realPost = danteServerPost;
+        var realSave = saveSocial;
+        var realUid = (typeof cloud !== "undefined" && cloud) ? cloud.uid : null;
+        var ME = "eu@b91";
+        /* ---------- regressões primeiro, com o transporte real delas ---------- */
+        var regResults = {};
+        ["85", "86", "87", "88", "89", "90"].forEach(function(n){
+          var fn = window["__danteBench" + n];
+          if(typeof fn !== "function"){ regResults[n] = "nao registrada"; return; }
+          try {
+            var r = fn();
+            regResults[n] = (r && r.total > 0 && r.total === r.pass) ? true : ("total=" + (r && r.total) + " pass=" + (r && r.pass));
+          } catch(e){ regResults[n] = "EXC " + (e && e.message); }
+        });
+        /* ---------- dublê de transporte ---------- */
+        var dirCalls = [], suggCalls = 0, dirResponder = null;
+        function installStub(){
+          danteServerPost = function(path, payload, timeoutMs, cb){
+            var p = {};
+            try { p = JSON.parse(JSON.stringify(payload || {})); } catch(e){}
+            if(path === "/social/directory"){
+              dirCalls.push(p);
+              if(dirResponder){ dirResponder(p, cb); return; }
+              cb(true, { ok: true, people: [], total: 0 });
+              return;
+            }
+            if(path === "/social/suggestions"){ suggCalls++; cb(true, { ok: true, suggestions: [] }); return; }
+            cb(true, {});
+          };
+        }
+        /* ---------- massa de dados ---------- */
+        function U(email, name, createdAt, extra){
+          var u = { email: email, name: name, createdAt: createdAt || "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 };
+          if(extra) Object.keys(extra).forEach(function(k){ u[k] = extra[k]; });
+          return u;
+        }
+        function baseUsers(){
+          return [
+            U(ME, "Eu Bench", "2026-01-01"),
+            U("ana@b91", "Ana Souza", "2026-06-01"),
+            U("igor@b91", "Igor castro", "2026-05-01"),
+            U("gui@b91", "Guilherme", "2026-04-01"),
+            U("lucas@b91", "lucasgatinhodasmeninas", "2026-03-01"),
+            U("zoe@b91", "Zoe Prado", "2026-02-01")
+          ];
+        }
+        function setup(users, socMut){
+          saveUsers(users || baseUsers());
+          try { localStorage.setItem(LS_SESSION, ME); } catch(e){}
+          var soc = loadSocial();
+          soc.profiles = {
+            "eu@b91": { photo: null, bio: "", danteId: "eu.bench" },
+            "ana@b91": { photo: null, bio: "Bio da Ana", danteId: "ana.souza" },
+            "igor@b91": { photo: null, bio: "", danteId: "igor.castro" },
+            "gui@b91": { photo: null, bio: "", danteId: "guilherme" },
+            "lucas@b91": { photo: null, bio: "", danteId: "lucasgatinhodasmeninas" },
+            "zoe@b91": { photo: null, bio: "Bio da Zoe", danteId: "zoe.prado", "private": true },
+            "bia@b91": { photo: null, bio: "", danteId: "bia.prado" },
+            "caio@b91": { photo: null, bio: "", danteId: "caio.reis" }
+          };
+          soc.follows = {}; soc.requests = {}; soc.stories = []; soc.seen = {};
+          soc.dismissed = {}; soc.unfollowed = {}; soc.posts = [];
+          if(socMut) socMut(soc);
+          saveSocial(soc);
+          return soc;
+        }
+        function resetView(){
+          socPeopleSearch = ""; socSearch = "";
+          socPeopleFetchedTerm = null; socPeoplePaintedHTML = null; socPeopleLastShown = 40;
+          danteSrv.dirBusy = false; danteSrv.dirPending = null;
+          danteSrv.dirAnswered = true; danteSrv.dirOk = true; danteSrv.dirQ = "";
+        }
+        function paint(){ socPeoplePaint(); return $("socPeopleResults"); }
+        function rows(){ return document.querySelectorAll("#socPeopleResults .dir-row"); }
+        function titleTxt(){
+          var els = document.querySelectorAll("#socPeopleResults .soc-sec-title");
+          for(var i = 0; i < els.length; i++){ if(els[i].textContent.indexOf("PESSOAS NO DANTE") >= 0) return els[i].textContent; }
+          return els.length ? els[0].textContent : "";
+        }
+        var viewWasHidden = null;
+        try {
+          installStub();
+          /* ---------- LAYOUT (frente 01) ---------- */
+          grp("layout");
+          t("layout", "LAY 01: abertura com 5 pessoas, título do array e 5 linhas", function(){
+            setup(); resetView();
+            viewWasHidden = $("socPeopleView").classList.contains("hidden");
+            $("socPeopleView").classList.remove("hidden");
+            renderSocPeople();
+            return (titleTxt().indexOf("PESSOAS NO DANTE · 5") >= 0 && rows().length === 5)
+              || ("titulo=" + titleTxt() + " linhas=" + rows().length);
+          });
+          t("layout", "LAY 02: cada linha tem 3 elementos (avatar, info, um botão)", function(){
+            var ok = true, det = "";
+            rows().forEach(function(r){
+              if(r.children.length !== 3){ ok = false; det = "filhos=" + r.children.length; }
+              if(!r.querySelector(".pe-ava") || !r.querySelector(".pe-info")){ ok = false; det = "sem pe-ava/pe-info"; }
+              if(!r.querySelector(".follow-btn") && !r.querySelector(".follow-pair")){ ok = false; det = "sem botão"; }
+            });
+            return ok || det;
+          });
+          t("layout", "LAY 03 (harmonizado): selo AUSENTE da linha do diretório e presente no perfil", function(){
+            var soc = loadSocial();
+            var row = socPeopleRowHTML(soc, ME, userByEmail("ana@b91"));
+            if(row.indexOf("dante-badge") >= 0) return "selo na linha";
+            renderSocProfile("ana@b91");
+            var pf = $("socProfileView").innerHTML;
+            return (pf.indexOf("ig-badge-row") >= 0 && pf.indexOf("dante-badge") >= 0) || "selo fora do perfil";
+          });
+          t("layout", "linha do diretório: data-row, sem botão de mensagem e fecho exato", function(){
+            var soc = loadSocial();
+            var row = socPeopleRowHTML(soc, ME, userByEmail("igor@b91"));
+            return (row.indexOf('data-row="igor@b91"') >= 0 && row.indexOf("msg-btn") < 0 && row.slice(-6) === "</div>")
+              || ("row=" + row.slice(0, 80));
+          });
+          t("layout", "linha genérica e sugestão: sem selo, sem mensagem, fecho exato", function(){
+            var soc = loadSocial();
+            var g = socPersonRowHTML(soc, ME, "ana@b91");
+            var s = socSuggestionRowHTML(soc, ME, "ana@b91");
+            return (g.indexOf("dante-badge") < 0 && g.indexOf("msg-btn") < 0 && g.slice(-6) === "</div>"
+              && s.indexOf("dante-badge") < 0 && s.indexOf("msg-btn") < 0 && s.indexOf("sugg-x") >= 0 && s.slice(-6) === "</div>")
+              || "genérica ou sugestão fora do contrato";
+          });
+          t("layout", "botão único mede 132 por 44 e o avatar 52 no DOM", function(){
+            var soc = loadSocial();
+            var tmp = document.createElement("div");
+            tmp.innerHTML = socPeopleRowHTML(soc, ME, userByEmail("ana@b91"));
+            document.body.appendChild(tmp);
+            var b = tmp.querySelector(".follow-btn");
+            var a = tmp.querySelector(".pe-ava");
+            var det = (b && a) ? ("btn=" + b.offsetWidth + "x" + b.offsetHeight + " ava=" + a.offsetWidth) : "sem botão ou avatar";
+            var ok = b && a && b.offsetWidth === 132 && b.offsetHeight === 44 && a.offsetWidth === 52;
+            tmp.remove();
+            return ok || det;
+          });
+          t("layout", "linha nunca quebra: flex-wrap computado é nowrap", function(){
+            var r = document.querySelector("#socPeopleResults .dir-row");
+            if(!r) return "sem linha";
+            var fw = window.getComputedStyle(r).flexWrap;
+            return fw === "nowrap" || ("flexWrap=" + fw);
+          });
+          /* ---------- AVATAR E ANEL (frente 02, 11 casos) ---------- */
+          grp("anel");
+          function ringSoc(mut){
+            var soc = { profiles: { "a@b91": { photo: null, bio: "", danteId: "a.b91" } }, follows: {}, requests: {}, stories: [], seen: {} };
+            if(mut) mut(soc);
+            return soc;
+          }
+          var AGORA = Date.now();
+          function story(id, ts){ return { id: id, email: "a@b91", ts: ts }; }
+          t("anel", "AVA 01: story não visto acende o anel e o toque abre o story", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 3600000)]; });
+            var st = socRingState(soc, "a@b91", ME);
+            var h = socRingAvatarHTML(soc, "a@b91", "", ME);
+            return (st.has && !st.allSeen && h.indexOf("ring-wrap") >= 0 && h.indexOf("ring-wrap seen") < 0 && socAvatarTapAct(soc, "a@b91", ME) === "open-story")
+              || ("has=" + st.has + " seen=" + st.allSeen);
+          });
+          t("anel", "AVA 02: story visto apaga o anel e o toque continua abrindo o story", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 3600000)]; s.seen[ME] = ["st1"]; });
+            var st = socRingState(soc, "a@b91", ME);
+            var h = socRingAvatarHTML(soc, "a@b91", "", ME);
+            return (st.has && st.allSeen && h.indexOf("ring-wrap seen") >= 0 && socAvatarTapAct(soc, "a@b91", ME) === "open-story")
+              || ("has=" + st.has + " seen=" + st.allSeen);
+          });
+          t("anel", "AVA 03: dois stories, um visto: anel aceso (regra every)", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 7200000), story("st2", AGORA - 3600000)]; s.seen[ME] = ["st1"]; });
+            var st = socRingState(soc, "a@b91", ME);
+            return (st.has && !st.allSeen) || ("seen=" + st.allSeen);
+          });
+          t("anel", "AVA 04: story com 24h e 1ms some do anel e o toque vai ao perfil", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 24 * 3600000 - 1)]; });
+            var st = socRingState(soc, "a@b91", ME);
+            return (!st.has && socAvatarTapAct(soc, "a@b91", ME) === "open-user" && socRingAvatarHTML(soc, "a@b91", "", ME) === socAvatarHTML(soc, "a@b91", ""))
+              || ("has=" + st.has);
+          });
+          t("anel", "AVA 05: sem story, avatar puro e toque de perfil", function(){
+            var soc = ringSoc();
+            return (!socRingState(soc, "a@b91", ME).has && socRingAvatarHTML(soc, "a@b91", "", ME).indexOf("ring-wrap") < 0 && socAvatarTapAct(soc, "a@b91", ME) === "open-user")
+              || "anel sem story";
+          });
+          t("anel", "AVA 06: perfil privado sem acesso não mostra anel", function(){
+            var soc = ringSoc(function(s){ s.profiles["a@b91"]["private"] = true; s.stories = [story("st1", AGORA - 3600000)]; });
+            return (!socRingState(soc, "a@b91", ME).has && socAvatarTapAct(soc, "a@b91", ME) === "open-user") || "anel vazou privado";
+          });
+          t("anel", "AVA 07: story ocultado pela moderação não mostra anel", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st9", AGORA - 3600000)]; });
+            modHiddenSet["social_stories:st9"] = 1;
+            var has = socRingState(soc, "a@b91", ME).has;
+            delete modHiddenSet["social_stories:st9"];
+            return has === false || "anel em story ocultado";
+          });
+          t("anel", "AVA 08: privado com o meu seguir mostra o anel", function(){
+            var soc = ringSoc(function(s){ s.profiles["a@b91"]["private"] = true; s.follows[ME] = ["a@b91"]; s.stories = [story("st1", AGORA - 3600000)]; });
+            return socRingState(soc, "a@b91", ME).has === true || "anel sumiu com acesso";
+          });
+          t("anel", "AVA 09: o visto é do espectador explícito, não da sessão", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 3600000)]; s.seen["outro@b91"] = ["st1"]; });
+            var a = socRingState(soc, "a@b91", "outro@b91");
+            var b = socRingState(soc, "a@b91", ME);
+            return (a.allSeen === true && b.allSeen === false) || ("outro=" + a.allSeen + " eu=" + b.allSeen);
+          });
+          t("anel", "AVA 10: meu próprio story conta para mim", function(){
+            var soc = ringSoc(function(s){ s.stories = [story("st1", AGORA - 3600000)]; });
+            return socRingState(soc, "a@b91", "a@b91").has === true || "próprio story sem anel";
+          });
+          t("anel", "AVA 11: com foto, o anel envolve a imagem real", function(){
+            var soc = ringSoc(function(s){ s.profiles["a@b91"].photo = "data:image/png;base64,iVBORw0KGgo="; s.stories = [story("st1", AGORA - 3600000)]; });
+            var h = socRingAvatarHTML(soc, "a@b91", "", ME);
+            return (h.indexOf("ring-wrap") >= 0 && h.indexOf("<img") >= 0) || "foto fora do anel";
+          });
+
+          /* ---------- BUSCA (frente 03) ---------- */
+          grp("busca");
+          t("busca", "BUS 01: nome casa sem acento e sem caixa, dos dois lados", function(){
+            return (nameMatches("José Silva", "jose") && nameMatches("jose silva", "JOSÉ") && nameMatches("Guilherme Lourenço", "gui louren"))
+              || "casamento de nome falhou";
+          });
+          t("busca", "BUS 02: @ID gravado com maiúscula e acento passa a casar", function(){
+            return (danteIdMatch("José.Silva", "jose.silva") && danteIdMatch("ana.souza", "@ana") && !danteIdMatch("ana.souza", "xyz"))
+              || "casamento de @ID falhou";
+          });
+          t("busca", "BUS 03: termo com @ procura só no @ID; sem @, nome e @ID", function(){
+            return (socPersonMatchesNorm("ana souza", "ana.souza", "@souza")
+              && !socPersonMatchesNorm("souza ana", "zzz.qq", "@souza")
+              && socPersonMatchesNorm("ana souza", "x.y", "souza")
+              && socPersonMatchesNorm("ana souza", "ana.souza", "souza"))
+              || "socPersonMatchesNorm fora da regra";
+          });
+          t("busca", "BUS 04: relevância: @ID exato, prefixo de nome, prefixo de @ID, contém", function(){
+            var soc = loadSocial();
+            soc.profiles["exato@b91"] = { photo: null, bio: "", danteId: "jose" };
+            soc.profiles["pnome@b91"] = { photo: null, bio: "", danteId: "zzz.um" };
+            soc.profiles["pid@b91"] = { photo: null, bio: "", danteId: "jose.silva" };
+            soc.profiles["contem@b91"] = { photo: null, bio: "", danteId: "maria.j" };
+            var arr = [
+              { email: "contem@b91", name: "Maria Jose" },
+              { email: "pid@b91", name: "Pedro Alves" },
+              { email: "pnome@b91", name: "Jose Silva" },
+              { email: "exato@b91", name: "Zeca Prado" }
+            ];
+            var got = socPeopleSort(arr, soc, "jose").map(function(u){ return u.email; }).join(",");
+            return got === "exato@b91,pnome@b91,pid@b91,contem@b91" || ("ordem=" + got);
+          });
+          t("busca", "BUS 05: digitar pinta na hora e sincroniza o termo com o Explorar", function(){
+            setup(); resetView(); renderSocPeople();
+            var inp = $("socPeopleSearchInput");
+            inp.value = "igor";
+            inp.dispatchEvent(new Event("input"));
+            return (socPeopleSearch === "igor" && socSearch === "igor" && rows().length === 1 && titleTxt().indexOf("1 de 5") >= 0)
+              || ("termo=" + socPeopleSearch + " linhas=" + rows().length + " titulo=" + titleTxt());
+          });
+          t("busca", "BUS 06: Limpar zera os dois termos e a lista completa volta", function(){
+            var clr = $("socPeopleClear");
+            clr.click();
+            return (socPeopleSearch === "" && socSearch === "" && $("socPeopleSearchInput").value === "" && rows().length === 5)
+              || ("termo=" + socPeopleSearch + " linhas=" + rows().length);
+          });
+          t("busca", "BUS 07: pintura com HTML idêntico não troca os nós da lista", function(){
+            var antes = document.querySelector("#socPeopleResults .dir-row");
+            socPeoplePaint();
+            var depois = document.querySelector("#socPeopleResults .dir-row");
+            return (antes && antes === depois) || "nó da linha foi trocado";
+          });
+          t("busca", "BUS 08: termo com @ acha pelo @ID e o título conta M de N", function(){
+            socPeopleSearch = "@guilherme"; socSearch = "@guilherme";
+            paint();
+            var n = rows().length;
+            var r0 = n ? rows()[0].getAttribute("data-row") : "";
+            socPeopleSearch = ""; socSearch = "";
+            return (n === 1 && r0 === "gui@b91" && titleTxt().indexOf("1 de 5") >= 0)
+              || ("n=" + n + " row=" + r0 + " titulo=" + titleTxt());
+          });
+          /* ---------- AMIZADE (frente 04) ---------- */
+          grp("amizade");
+          function relSoc(mut){
+            var soc = { profiles: {}, follows: {}, requests: {}, stories: [], seen: {} };
+            if(mut) mut(soc);
+            return soc;
+          }
+          t("amizade", "AMI 01: sem relação mostra Adicionar (estado none)", function(){
+            setup();
+            var b = socFollowBtnHTML(relSoc(), ME, "ana@b91", false);
+            return (b.indexOf(">Adicionar<") >= 0 && b.indexOf('data-state="none"') >= 0) || b;
+          });
+          t("amizade", "AMI 02: convite enviado mostra Convite enviado (estado sent)", function(){
+            var soc = relSoc(function(s){ s.requests["ana@b91"] = [ME]; });
+            var b = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            return (b.indexOf(">Convite enviado<") >= 0 && b.indexOf('data-state="sent"') >= 0) || b;
+          });
+          t("amizade", "AMI 03: convite enviado armado mostra Cancelar (estado sent-armed)", function(){
+            var soc = relSoc(function(s){ s.requests["ana@b91"] = [ME]; });
+            socConfirmCancelReq = { email: "ana@b91", until: Date.now() + 3000 };
+            var b = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            socConfirmCancelReq = { email: null, until: 0 };
+            return (b.indexOf(">Cancelar<") >= 0 && b.indexOf('data-state="sent-armed"') >= 0) || b;
+          });
+          t("amizade", "AMI 04: convite recebido mostra o par Aceitar e Recusar na mesma caixa", function(){
+            var soc = relSoc(function(s){ s.requests[ME] = ["ana@b91"]; });
+            var b = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            if(b.indexOf("follow-pair") < 0 || b.indexOf(">Aceitar<") < 0 || b.indexOf(">Recusar<") < 0) return b;
+            var tmp = document.createElement("div");
+            tmp.innerHTML = b;
+            document.body.appendChild(tmp);
+            var pair = tmp.querySelector(".follow-pair");
+            var btns = tmp.querySelectorAll(".follow-btn");
+            var w = pair ? pair.offsetWidth : 0, h0 = btns.length ? btns[0].offsetHeight : 0;
+            tmp.remove();
+            return (w === 132 && h0 === 44 && btns.length === 2) || ("par=" + w + " alt=" + h0);
+          });
+          t("amizade", "AMI 05: convites cruzados: o par de resposta vence o convite enviado", function(){
+            var soc = relSoc(function(s){ s.requests[ME] = ["ana@b91"]; s.requests["ana@b91"] = [ME]; });
+            var b = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            return b.indexOf("follow-pair") >= 0 || b;
+          });
+          t("amizade", "AMI 06: amigos mostra Amigos; armado mostra Desfazer", function(){
+            var soc = relSoc(function(s){ s.follows[ME] = ["ana@b91"]; s.follows["ana@b91"] = [ME]; });
+            var b1 = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            socConfirmUnfriend = { email: "ana@b91", until: Date.now() + 3000 };
+            var b2 = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            socConfirmUnfriend = { email: null, until: 0 };
+            return (b1.indexOf(">Amigos<") >= 0 && b1.indexOf('data-state="friend"') >= 0
+              && b2.indexOf(">Desfazer<") >= 0 && b2.indexOf('data-state="friend-armed"') >= 0) || (b1 + " | " + b2);
+          });
+          t("amizade", "AMI 07: seguindo sem reciprocidade mostra Seguindo e vence convite pendente", function(){
+            var soc = relSoc(function(s){ s.follows[ME] = ["ana@b91"]; s.requests["ana@b91"] = [ME]; });
+            var b = socFollowBtnHTML(soc, ME, "ana@b91", false);
+            return (b.indexOf(">Seguindo<") >= 0 && b.indexOf('data-state="following"') >= 0) || b;
+          });
+          t("amizade", "AMI 08: minha própria conta não ganha botão", function(){
+            return socFollowBtnHTML(relSoc(), ME, ME, false) === "" || "botão para mim mesmo";
+          });
+          t("amizade", "AMI 09: tocar em Convite enviado arma; tocar de novo cancela", function(){
+            setup(null, function(s){ s.requests["ana@b91"] = [ME]; });
+            resetView(); renderSocPeople();
+            var btn = document.querySelector('#socPeopleResults [data-row="ana@b91"] .follow-btn');
+            if(!btn) return "sem botão";
+            btn.click();
+            var armado = socConfirmCancelReq.email === "ana@b91" && socHasRequest(loadSocial(), ME, "ana@b91");
+            var btn2 = document.querySelector('#socPeopleResults [data-row="ana@b91"] .follow-btn');
+            if(btn2) btn2.click();
+            var cancelou = !socHasRequest(loadSocial(), ME, "ana@b91");
+            return (armado && cancelou) || ("armado=" + armado + " cancelou=" + cancelou);
+          });
+          t("amizade", "AMI 10: aceitar pelo par da linha nasce a amizade mútua", function(){
+            setup(null, function(s){ s.requests[ME] = ["gui@b91"]; });
+            resetView(); renderSocPeople();
+            var btn = document.querySelector('#socPeopleResults [data-act="req-accept"][data-email="gui@b91"]');
+            if(!btn) return "sem Aceitar";
+            btn.click();
+            var soc = loadSocial();
+            return (socIsFriend(soc, ME, "gui@b91") && !socHasRequest(soc, "gui@b91", ME))
+              || "amizade não nasceu";
+          });
+          /* ---------- APOIO SOCIAL (frente 05) ---------- */
+          grp("apoio");
+          function apoioSetup(){
+            var users = baseUsers();
+            users.push(U("bia@b91", "Bia Prado", "2026-01-15"));
+            users.push(U("caio@b91", "Caio Reis", "2026-01-20"));
+            return setup(users, function(s){
+              s.follows[ME] = ["igor@b91", "gui@b91", "ana@b91", "ghost@b91"];
+              s.follows["igor@b91"] = [ME, "lucas@b91", "gui@b91", "zoe@b91", "caio@b91"];
+              s.follows["gui@b91"] = ["lucas@b91", "caio@b91", "igor@b91"];
+              s.follows["ana@b91"] = ["lucas@b91", "bia@b91"];
+              s.follows["lucas@b91"] = ["igor@b91", "gui@b91"];
+              s.follows["caio@b91"] = ["igor@b91", "gui@b91"];
+              s.follows["ghost@b91"] = ["caio@b91"];
+              s.follows["zoe@b91"] = [];
+              s.profiles["lucas@b91"].bio = "BIO DO LUCAS";
+            });
+          }
+          t("apoio", "APO 01: três comuns, nem todos amigos: Seguido por 1 nome e mais 2 pessoas", function(){
+            var soc = apoioSetup();
+            var txt = socMutualText(soc, ME, "lucas@b91");
+            return txt === "Seguido por Igor castro e mais 2 pessoas" || ("txt=" + txt);
+          });
+          t("apoio", "APO 02: um comum amigo do alvo: Amigo de", function(){
+            var soc = apoioSetup();
+            var txt = socMutualText(soc, ME, "gui@b91");
+            return txt === "Amigo de Igor castro" || ("txt=" + txt);
+          });
+          t("apoio", "APO 03: um comum que só segue: Seguido por, com o nome real", function(){
+            var soc = apoioSetup();
+            var txt = socMutualText(soc, ME, "bia@b91");
+            return txt === "Seguido por Ana Souza" || ("txt=" + txt);
+          });
+          t("apoio", "APO 04: dois comuns, todos amigos do alvo: Amigo de A e B", function(){
+            var soc = apoioSetup();
+            var txt = socMutualText(soc, ME, "caio@b91");
+            return txt === "Amigo de Igor castro e Guilherme" || ("txt=" + txt);
+          });
+          t("apoio", "APO 05: alvo privado sem amizade comigo: linha de comuns vazia", function(){
+            var soc = apoioSetup();
+            return socMutualText(soc, ME, "zoe@b91") === "" || "vazou seguidor de perfil fechado";
+          });
+          t("apoio", "APO 06: alvo privado com amizade comigo: linha normal", function(){
+            var soc = apoioSetup();
+            soc.follows[ME].push("zoe@b91");
+            soc.follows["zoe@b91"] = [ME];
+            var txt = socMutualText(soc, ME, "zoe@b91");
+            return txt === "Seguido por Igor castro" || ("txt=" + txt);
+          });
+          t("apoio", "APO 07: e-mail sem conta real fica fora da lista e da contagem", function(){
+            var soc = apoioSetup();
+            var list = socMutualList(soc, ME, "caio@b91");
+            return (list.length === 2 && list.indexOf("ghost@b91") < 0) || ("lista=" + list.join(","));
+          });
+          t("apoio", "APO 08: no diretório a linha entra sob o @ID; na genérica vence a bio", function(){
+            var soc = apoioSetup();
+            var lucas = userByEmail("lucas@b91");
+            var row = socPeopleRowHTML(soc, ME, lucas);
+            var gen = socPersonRowHTML(soc, ME, "lucas@b91");
+            return (row.indexOf('<div class="pe-reason">Seguido por Igor castro e mais 2 pessoas</div>') >= 0
+              && gen.indexOf("pe-reason") >= 0 && gen.indexOf("BIO DO LUCAS") < 0)
+              || "linha de apoio fora do lugar";
+          });
+          t("apoio", "APO 09: minha própria linha nunca tem comuns", function(){
+            var soc = apoioSetup();
+            return socMutualText(soc, ME, ME) === "" || "comum de mim mesmo";
+          });
+
+          /* ---------- DADOS E DIRETÓRIO (frente 06) ---------- */
+          grp("dados");
+          t("dados", "DAD 01: título nasce do array: sem termo o total, com termo M de N", function(){
+            setup(); resetView(); renderSocPeople();
+            var t1 = titleTxt(), n1 = rows().length;
+            socPeopleSearch = "ana"; paint();
+            var t2 = titleTxt(), n2 = rows().length;
+            socPeopleSearch = "";
+            return (t1.indexOf("PESSOAS NO DANTE · 5") >= 0 && n1 === 5 && t2.indexOf("PESSOAS NO DANTE · 1 de 5") >= 0 && n2 === 1)
+              || ("t1=" + t1 + " n1=" + n1 + " t2=" + t2 + " n2=" + n2);
+          });
+          t("dados", "DAD 02: fusão por @ID absorve o sintético no registro real", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"), U("real@b91", "Pessoa Real", "2026-01-05", { danteId: "pessoa.real" })]);
+            danteSrvMergePeople([{ uid: "ureal1", name: "Pessoa Real", danteId: "pessoa.real", createdAt: "2026-01-05" }], false);
+            var users = loadUsers();
+            var reais = users.filter(function(u){ return u.email === "real@b91"; });
+            var sint = users.filter(function(u){ return u.email === danteSrvPersonKey("ureal1"); });
+            return (reais.length === 1 && reais[0].uid === "ureal1" && sint.length === 0)
+              || ("reais=" + reais.length + " uid=" + (reais[0] && reais[0].uid) + " sint=" + sint.length);
+          });
+          t("dados", "DAD 03: fusão só pelo mapa uid e-mail não cria sintético", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"), U("map@b91", "Pessoa Mapa", "2026-01-06")]);
+            cloudUidByEmail["map@b91"] = "umap1";
+            danteSrvMergePeople([{ uid: "umap1", name: "Pessoa Mapa", createdAt: "2026-01-06" }], false);
+            var users = loadUsers();
+            var sint = users.filter(function(u){ return u.email === danteSrvPersonKey("umap1"); });
+            var naLista = socDirPeople(userByEmail(ME)).filter(function(u){ return u.email === "map@b91"; });
+            delete cloudUidByEmail["map@b91"];
+            return (sint.length === 0 && naLista.length === 1) || ("sint=" + sint.length + " lista=" + naLista.length);
+          });
+          t("dados", "DAD 04: busca completa vazia purga todo registro srvDir", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"),
+              U(danteSrvPersonKey("uold"), "Velho", "2026-01-01", { srvDir: true, uid: "uold", cloud: true })]);
+            danteSrvMergePeople([], true);
+            return !userByEmail(danteSrvPersonKey("uold")) || "srvDir sobreviveu à lista vazia";
+          });
+          t("dados", "DAD 05: busca completa sem um uid purga só o ausente", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"),
+              U(danteSrvPersonKey("ua"), "A", "2026-01-01", { srvDir: true, uid: "ua", cloud: true }),
+              U(danteSrvPersonKey("ub"), "B", "2026-01-01", { srvDir: true, uid: "ub", cloud: true })]);
+            danteSrvMergePeople([{ uid: "ua", name: "A", createdAt: "2026-01-01" }], true);
+            return (!!userByEmail(danteSrvPersonKey("ua")) && !userByEmail(danteSrvPersonKey("ub"))) || "purga errada";
+          });
+          t("dados", "DAD 06: item com lápide some na hora e o espelho velho não ressuscita", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"), U("t@b91", "Tomb", "2026-01-01", { uid: "utomb" })]);
+            danteSrvMergePeople([{ uid: "utomb", gone: true }], false);
+            var saiu = !userByEmail("t@b91") && danteSrvIsGoneUid("utomb");
+            saveUsers([U(ME, "Eu Bench", "2026-01-01"), U("t@b91", "Tomb", "2026-01-01", { uid: "utomb" })]);
+            var fora = socDirPeople(userByEmail(ME)).filter(function(u){ return u.email === "t@b91"; }).length === 0;
+            return (saiu && fora) || ("saiu=" + saiu + " fora=" + fora);
+          });
+          t("dados", "DAD 07: goneUids da resposta marca a lápide e purga pelo fetch", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"),
+              U(danteSrvPersonKey("ug1"), "G1", "2026-01-01", { srvDir: true, uid: "ug1", cloud: true })]);
+            dirResponder = function(p, cb){ cb(true, { ok: true, people: [], total: 0, goneUids: ["ug1"] }); };
+            danteSrv.dirBusy = false; danteSrv.dirQ = null; danteSrv.dirAt = 0; danteSrv.dirAnswered = false;
+            danteSrvFetchDirectory("");
+            dirResponder = null;
+            return (danteSrvIsGoneUid("ug1") && !userByEmail(danteSrvPersonKey("ug1")) && danteSrv.dirAnswered && danteSrv.dirOk)
+              || "goneUids não aplicado";
+          });
+          t("dados", "DAD 08: falha do diretório carimba respondido e não ok", function(){
+            dirResponder = function(p, cb){ cb(false, null); };
+            danteSrv.dirBusy = false; danteSrv.dirQ = null; danteSrv.dirAt = 0; danteSrv.dirAnswered = false; danteSrv.dirOk = true;
+            danteSrvFetchDirectory("");
+            dirResponder = null;
+            return (danteSrv.dirAnswered === true && danteSrv.dirOk === false)
+              || ("resp=" + danteSrv.dirAnswered + " ok=" + danteSrv.dirOk);
+          });
+          t("dados", "DAD 09: pedido com o diretório ocupado fica pendente, não se perde", function(){
+            danteSrv.dirBusy = true; danteSrv.dirPending = null;
+            danteSrvFetchDirectory("ana");
+            var pend = danteSrv.dirPending;
+            danteSrv.dirBusy = false; danteSrv.dirPending = null;
+            return pend === "ana" || ("pend=" + pend);
+          });
+          t("dados", "DAD 10: resposta velha é descartada sem fundir e o termo atual é pedido", function(){
+            setup();
+            var pendentes = [];
+            dirResponder = function(p, cb){ pendentes.push({ q: p.q || "", cb: cb }); };
+            socPeopleSearch = "jose"; socSearch = "jose";
+            danteSrv.dirBusy = false; danteSrv.dirQ = null; danteSrv.dirAt = 0;
+            danteSrvFetchDirectory("jo");
+            if(pendentes.length !== 1){ dirResponder = null; socPeopleSearch = ""; socSearch = ""; return "fetch não saiu"; }
+            pendentes[0].cb(true, { ok: true, people: [{ uid: "ujo", name: "Jo", createdAt: "2026-01-01" }], total: 1 });
+            var fundiu = !!userByEmail(danteSrvPersonKey("ujo"));
+            var repediu = pendentes.length === 2 && pendentes[1].q === "jose";
+            if(pendentes.length === 2) pendentes[1].cb(true, { ok: true, people: [], total: 0 });
+            dirResponder = null; socPeopleSearch = ""; socSearch = "";
+            return (!fundiu && repediu) || ("fundiu=" + fundiu + " repediu=" + repediu);
+          });
+          t("dados", "DAD 11: ordem total estável: recente, nome normalizado, e-mail", function(){
+            var got = socDirSortPeople([
+              { name: "Bia", email: "b@x", createdAt: "2026-01-02" },
+              { name: "Ana", email: "a@x", createdAt: "2026-01-02" },
+              { name: "Cid", email: "c@x", createdAt: "2026-01-03" },
+              { name: "Zed", email: "z@x", createdAt: null }
+            ]).map(function(u){ return u.name; }).join(",");
+            return got === "Cid,Ana,Bia,Zed" || ("ordem=" + got);
+          });
+          t("dados", "DAD 12: minha conta fica fora também pelo uid da nuvem", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01"), U("clone@b91", "Clone", "2026-01-01", { uid: "uidme91" })]);
+            if(typeof cloud !== "undefined" && cloud) cloud.uid = "uidme91";
+            var n = socDirPeople(userByEmail(ME)).filter(function(u){ return u.email === "clone@b91"; }).length;
+            return n === 0 || "clone do meu uid apareceu";
+          });
+          /* ---------- LEVEZA (frente 07) ---------- */
+          grp("leveza");
+          t("leveza", "LEV 01: userByEmail consulta o mapa rápido antes do cadastro", function(){
+            socFastByEmail = { "fantasma@b91": { email: "fantasma@b91", name: "Fantasma" } };
+            var via = userByEmail("fantasma@b91");
+            socFastByEmail = null;
+            var sem = userByEmail("fantasma@b91");
+            return (via && via.name === "Fantasma" && sem === null) || "mapa rápido não valeu";
+          });
+          t("leveza", "LEV 02: primeira pintura com teto de 40 linhas e lotes de 60", function(){
+            var users = [U(ME, "Eu Bench", "2026-01-01")];
+            var emails = [];
+            for(var i = 0; i < 120; i++){ var em = "p" + i + "@b91"; emails.push(em); users.push(U(em, "Bench Pessoa " + i, "2026-01-01")); }
+            setup(users, function(s){ s.follows[ME] = emails.slice(); });
+            resetView(); socPeopleLastShown = 40;
+            paint();
+            var n1 = rows().length, temSent = !!document.getElementById("socPeopleMore"), tit = titleTxt();
+            socPeopleRenderMore();
+            var n2 = rows().length;
+            socPeopleRenderMore();
+            var n3 = rows().length, sent2 = !!document.getElementById("socPeopleMore");
+            return (n1 === 40 && temSent && tit.indexOf("· 120") >= 0 && n2 === 100 && n3 === 120 && !sent2)
+              || ("n1=" + n1 + " n2=" + n2 + " n3=" + n3 + " tit=" + tit);
+          });
+          t("leveza", "LEV 03: com termo de busca, tudo que casou pinta de uma vez", function(){
+            socPeopleSearch = "bench pessoa";
+            paint();
+            var n = rows().length;
+            socPeopleSearch = "";
+            return n === 120 || ("n=" + n);
+          });
+          t("leveza", "LEV 04: sugestões com validade de 60s pela chave de dispensas", function(){
+            var realST = window.setTimeout, scheduled = 0;
+            window.setTimeout = function(fn, ms){ scheduled++; return 0; };
+            var fresh = -1, stale = -1;
+            try {
+              var soc = loadSocial();
+              var dis = (soc.dismissed && soc.dismissed[ME]) || [];
+              socPeopleSuggKey = dis.length + "|" + (dis.length ? (dis[dis.length - 1].ts || 0) : 0);
+              socPeopleSuggAt = Date.now();
+              socPeopleKickSuggestions(soc, { email: ME });
+              fresh = scheduled;
+              socPeopleSuggAt = 0;
+              socPeopleKickSuggestions(soc, { email: ME });
+              stale = scheduled;
+            } finally { window.setTimeout = realST; }
+            return (fresh === 0 && stale === 1) || ("fresh=" + fresh + " stale=" + stale);
+          });
+          t("leveza", "LEV 05: redesenho do servidor pula vistas ocultas", function(){
+            var fv = $("socFeedView");
+            var prevHTML = fv.innerHTML, prevCls = fv.className;
+            fv.innerHTML = '<div id="b91feedmark">X</div>';
+            fv.classList.add("hidden");
+            danteSrvRerenderSocial();
+            var kept = fv.innerHTML.indexOf("b91feedmark") >= 0;
+            fv.innerHTML = prevHTML; fv.className = prevCls;
+            return kept || "vista oculta foi redesenhada";
+          });
+          /* ---------- RESPONSIVIDADE (frente 08) ---------- */
+          grp("responsividade");
+          function cssTexts(){
+            var out = [];
+            for(var i = 0; i < document.styleSheets.length; i++){
+              try {
+                var rules = document.styleSheets[i].cssRules;
+                for(var j = 0; j < rules.length; j++) out.push(rules[j].cssText || "");
+              } catch(e){}
+            }
+            return out.join("\n");
+          }
+          t("responsividade", "RES 01: regras da frente 08 estão na folha (content-visibility, respiro, reserva)", function(){
+            var css = cssTexts();
+            return (css.indexOf("content-visibility") >= 0 && css.indexOf("scroll-padding-bottom") >= 0 && css.indexOf("safe-area-inset-bottom") >= 0 && css.indexOf("640px") >= 0)
+              || "regra da frente 08 não encontrada";
+          });
+          t("responsividade", "RES 02: campo de busca com fonte de 16px e altura de 48px", function(){
+            setup(); resetView(); renderSocPeople();
+            var real = $("socPeopleSearchInput");
+            var tmp = document.createElement("div");
+            tmp.innerHTML = real.closest(".people-search").outerHTML;
+            document.body.appendChild(tmp);
+            var inp = tmp.querySelector("input");
+            var fs = window.getComputedStyle(inp).fontSize;
+            var hh = inp.offsetHeight;
+            tmp.remove();
+            return (fs === "16px" && hh === 48) || ("fs=" + fs + " h=" + hh);
+          });
+          t("responsividade", "RES 03: Limpar com alvo de toque de 44px", function(){
+            var real = $("socPeopleClear");
+            if(!real) return "sem Limpar";
+            var tmp = document.createElement("div");
+            tmp.innerHTML = real.closest(".people-search").outerHTML;
+            document.body.appendChild(tmp);
+            var c = tmp.querySelector(".search-clear");
+            var hh = c ? c.offsetHeight : 0;
+            tmp.remove();
+            return hh >= 44 || ("h=" + hh);
+          });
+          t("responsividade", "RES 04: botão de mensagem com 44 por 44 onde ele mora", function(){
+            var tmp = document.createElement("div");
+            tmp.className = "soc-person";
+            tmp.innerHTML = socMsgBtnHTML("ana@b91", false);
+            document.body.appendChild(tmp);
+            var b = tmp.querySelector(".msg-btn");
+            var ok = b && b.offsetWidth === 44 && b.offsetHeight === 44;
+            var det = b ? (b.offsetWidth + "x" + b.offsetHeight) : "sem botão";
+            tmp.remove();
+            return ok || det;
+          });
+          t("responsividade", "RES 05: X da sugestão com alvo de 44px", function(){
+            var soc = loadSocial();
+            var tmp = document.createElement("div");
+            tmp.innerHTML = socSuggestionRowHTML(soc, ME, "ana@b91");
+            document.body.appendChild(tmp);
+            var x = tmp.querySelector(".sugg-x");
+            var ok = x && x.offsetWidth === 44 && x.offsetHeight === 44;
+            var det = x ? (x.offsetWidth + "x" + x.offsetHeight) : "sem X";
+            tmp.remove();
+            return ok || det;
+          });
+          t("responsividade", "RES 06: coluna de texto com toque mínimo e reticências", function(){
+            var tmp = document.createElement("div");
+            tmp.innerHTML = socPersonRowHTML(loadSocial(), ME, "lucas@b91");
+            document.body.appendChild(tmp);
+            var info = tmp.querySelector(".pe-info");
+            var nm = tmp.querySelector(".pe-name");
+            var ok = info && nm && info.offsetHeight >= 48 && window.getComputedStyle(nm).textOverflow === "ellipsis";
+            tmp.remove();
+            return ok || "coluna fora da medida";
+          });
+          /* ---------- ESTADOS (frente 09) ---------- */
+          grp("estados");
+          t("estados", "E1: primeira abertura sem resposta mostra o esqueleto de 6 linhas", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01")]);
+            danteSrv.dirAnswered = false; danteSrv.dirOk = false;
+            socPeopleSearch = "";
+            var res = paint();
+            return (res.innerHTML.indexOf("ppl-skel") >= 0 && res.innerHTML.indexOf("Carregando pessoas") >= 0)
+              || "sem esqueleto E1";
+          });
+          t("estados", "E2: termo aguardando o servidor mostra esqueleto curto, nunca o vazio", function(){
+            setup(); danteSrv.dirAnswered = true; danteSrv.dirOk = true;
+            danteSrv.dirQ = "outro"; danteSrv.dirBusy = true;
+            socPeopleSearch = "zzz";
+            var res = paint();
+            danteSrv.dirBusy = false; socPeopleSearch = "";
+            return (res.innerHTML.indexOf("ppl-skel") >= 0 && res.innerHTML.indexOf("Ninguém encontrado") < 0)
+              || "E2 virou vazio cedo demais";
+          });
+          t("estados", "E3: busca respondida sem resultado, com o botão Limpar a busca", function(){
+            setup(); danteSrv.dirAnswered = true; danteSrv.dirOk = true; danteSrv.dirQ = "zzz"; danteSrv.dirBusy = false;
+            socPeopleSearch = "zzz";
+            var res = paint();
+            var okTxt = res.innerHTML.indexOf("Ninguém encontrado com essa busca.") >= 0;
+            var btn = res.querySelector('[data-act="people-clear-search"]');
+            var okBtn = !!btn && btn.textContent.indexOf("Limpar a busca") >= 0;
+            if(btn) btn.click();
+            var voltou = socPeopleSearch === "" && rows().length === 5;
+            return (okTxt && okBtn && voltou) || ("txt=" + okTxt + " btn=" + okBtn + " voltou=" + voltou);
+          });
+          t("estados", "E4: diretório vazio de verdade mostra o texto de só você", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01")]);
+            danteSrv.dirAnswered = true; danteSrv.dirOk = true; socPeopleSearch = "";
+            var res = paint();
+            return (res.innerHTML.indexOf("Só você por aqui, por enquanto.") >= 0
+              && res.innerHTML.indexOf("Quem criar uma conta no DANTE aparece nesta lista.") >= 0)
+              || "E4 fora do texto";
+          });
+          t("estados", "E5: sem conexão com dados no aparelho mostra a faixa e a lista", function(){
+            setup(); danteSrv.dirAnswered = true; danteSrv.dirOk = false; socPeopleSearch = "";
+            var res = paint();
+            return (res.innerHTML.indexOf("Mostrando as pessoas guardadas neste aparelho.") >= 0 && rows().length === 5)
+              || "E5 sem faixa ou sem lista";
+          });
+          t("estados", "E6: sem conexão e sem nada mostra o texto e o Tentar de novo", function(){
+            setup([U(ME, "Eu Bench", "2026-01-01")]);
+            danteSrv.dirAnswered = true; danteSrv.dirOk = false; socPeopleSearch = "";
+            var res = paint();
+            var btn = res.querySelector('[data-act="people-retry"]');
+            return (res.innerHTML.indexOf("Sem conexão no momento.") >= 0
+              && res.innerHTML.indexOf("Confira a sua internet e tente de novo.") >= 0
+              && !!btn && btn.textContent.indexOf("Tentar de novo") >= 0)
+              || "E6 fora do texto";
+          });
+          t("estados", "E8: falha ao gravar o convite volta o botão e mostra o aviso exato", function(){
+            setup(); resetView(); renderSocPeople();
+            var btn = document.querySelector('#socPeopleResults [data-row="igor@b91"] .follow-btn');
+            if(!btn) return "sem botão do Igor";
+            saveSocial = function(){ return false; };
+            try { btn.click(); } finally { saveSocial = realSave; }
+            var toast = $("socToast") ? $("socToast").textContent : "";
+            var semConvite = !socHasRequest(loadSocial(), ME, "igor@b91");
+            return (toast === "O convite não foi enviado. Tente de novo." && semConvite)
+              || ("toast=" + toast + " semConvite=" + semConvite);
+          });
+          t("estados", "E9: falha ao gravar o aceite mantém o convite e mostra o aviso exato", function(){
+            setup(null, function(s){ s.requests[ME] = ["gui@b91"]; });
+            resetView(); renderSocPeople();
+            var btn = document.querySelector('#socPeopleResults [data-act="req-accept"][data-email="gui@b91"]');
+            if(!btn) return "sem Aceitar";
+            saveSocial = function(){ return false; };
+            try { btn.click(); } finally { saveSocial = realSave; }
+            var toast = $("socToast") ? $("socToast").textContent : "";
+            var pendente = socHasRequest(loadSocial(), "gui@b91", ME);
+            return (toast === "Não deu para aceitar agora. Tente de novo." && pendente)
+              || ("toast=" + toast + " pendente=" + pendente);
+          });
+          t("estados", "E10: sugestões vazias são silêncio: nenhum bloco, a lista segue", function(){
+            setup(null, function(s){
+              s.follows[ME] = ["ana@b91", "igor@b91", "gui@b91", "lucas@b91", "zoe@b91"];
+            });
+            danteSrv.dirAnswered = true; danteSrv.dirOk = true; socPeopleSearch = "";
+            var res = paint();
+            return (res.innerHTML.indexOf("SUGESTÕES PARA VOCÊ") < 0 && rows().length === 5)
+              || "bloco de sugestões vazio apareceu";
+          });
+          /* ---------- REGRESSÃO E VERSÃO ---------- */
+          grp("regressao");
+          ["85", "86", "87", "88", "89", "90"].forEach(function(n){
+            t("regressao", "bancada ." + n + " registrada e aprovada", function(){
+              return regResults[n] === true || ("__danteBench" + n + ": " + regResults[n]);
+            });
+          });
+          grp("versao");
+          t("versao", "fonte única: meta, constante interna e marca rodando são a .91", function(){
+            var U2 = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.91" && U2.mark === "20261222.91" && U2.running === "20261222.91")
+              || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
+          });
+        } finally {
+          danteServerPost = realPost;
+          saveSocial = realSave;
+          if(typeof cloud !== "undefined" && cloud) cloud.uid = realUid;
+          try { socConfirmCancelReq = { email: null, until: 0 }; socConfirmUnfriend = { email: null, until: 0 }; } catch(e){}
+          try { socPeopleSearch = ""; socSearch = ""; } catch(e){}
+          if(viewWasHidden) $("socPeopleView").classList.add("hidden");
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_dir_gone_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench91 = runBench91; } catch(e){}
+
+
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
          prefixo de nome, prefixo de arroba, contém */
       function socPeopleSort(people, soc, term){
-        var t = normText(term || "").replace(/^@/, "");
-        if(!t) return people;
+        var tName = normText(term || "");
+        var tId = danteIdQueryNorm(term || "");
+        if(!tName && !tId) return people;
         function rank(u){
-          var id = normText(socDanteId(soc, u.email)).replace(/^@/, "");
+          var id = danteIdQueryNorm(socDanteId(soc, u.email));
           var nm = normText(u.name || "");
-          if(id === t) return 0;
-          if(nm.indexOf(t) === 0) return 1;
-          if(id.indexOf(t) === 0) return 2;
+          if(tId && id === tId) return 0;
+          if(tName && nm.indexOf(tName) === 0) return 1;
+          if(tId && id.indexOf(tId) === 0) return 2;
           return 3;
         }
         return people.slice().sort(function(a, b){
           var d = rank(a) - rank(b);
-          return d !== 0 ? d : String(a.name || "").localeCompare(String(b.name || ""));
+          if(d !== 0) return d;
+          var n = normText(a.name || "").localeCompare(normText(b.name || ""));
+          if(n !== 0) return n;
+          return normEmail(a.email).localeCompare(normEmail(b.email));
         });
       }
       /* fonte própria do Explorar (build .84): engajamento e
@@ -25306,9 +26540,9 @@
         var q = socSearch.trim().toLowerCase();
         var h = "";
         if(q){
-          var people = loadUsers().filter(function(u){
+          var people = socDirPeople(me).filter(function(u){
             var prof = socProfile(soc, u.email);
-            return u.email !== me.email && (nameMatches(u.name, socSearch) || normText(prof.bio || "").indexOf(normText(socSearch)) >= 0 || danteIdMatch(socDanteId(soc, u.email), socSearch));
+            return (nameMatches(u.name, socSearch) || normText(prof.bio || "").indexOf(normText(socSearch)) >= 0 || danteIdMatch(socDanteId(soc, u.email), socSearch));
           });
           people = socPeopleSort(people, soc, socSearch);
           h += '<div class="soc-sec-title">PESSOAS</div>';
@@ -25357,80 +26591,365 @@
          cadastros mais recentes primeiro, e a lupinha filtra pelo
          nome enquanto a pessoa digita. Tocar em alguém abre o perfil
          dela, com seguir e tudo que a rede já tem. */
+      /* data de cadastro comparável: milissegundos, com zero
+         para data ausente ou ilegível. Zero vai para o fim na
+         ordenação, nunca para hoje. */
+      function socDirCreatedMs(u){
+        var v = u && u.createdAt;
+        if(v == null || v === "") return 0;
+        if(typeof v === "number" && isFinite(v)) return v;
+        var s = String(v);
+        if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return Date.parse(s + "T12:00:00") || 0;
+        var t = Date.parse(s);
+        return isNaN(t) ? 0 : t;
+      }
+      /* ordem total e estável: cadastro mais recente primeiro,
+         desempate por nome normalizado e por email. A mesma
+         entrada produz sempre a mesma saída, venha o registro
+         do aparelho, do Firestore ou do diretório. */
+      function socDirSortPeople(list){
+        return list.slice().sort(function(a, b){
+          var d = socDirCreatedMs(b) - socDirCreatedMs(a);
+          if(d !== 0) return d;
+          var n = normText(a.name || "").localeCompare(normText(b.name || ""));
+          if(n !== 0) return n;
+          return normEmail(a.email).localeCompare(normEmail(b.email));
+        });
+      }
+      /* a lista da rede, uma só para Amigos, Explorar e
+         sugestões: fundida por email e por uid, sem a própria
+         conta, sem lápides, sem sintético duplicado de real. */
+      function socDirPeople(me){
+        var raw = loadUsers();
+        var byEmail = {}, byUid = {}, out = [];
+        raw.forEach(function(u){
+          if(!u || !normEmail(u.email)) return;
+          if(me && (normEmail(u.email) === normEmail(me.email) || (cloud.uid && u.uid && u.uid === cloud.uid))) return;
+          if(u.deleted || u.blocked || danteSrvIsGoneUid(u.uid) || danteSrvIsGoneEmail(u.email)) return;
+          var em = normEmail(u.email);
+          var prev = byEmail[em] || (u.uid ? byUid[u.uid] : null);
+          if(prev){
+            /* duplicado: o registro real vence o sintético;
+               o perdedor sai e o vencedor herda uid e danteId */
+            var win = prev.srvDir && !u.srvDir ? u : prev;
+            var lose = win === u ? prev : u;
+            if(!win.uid && lose.uid) win.uid = lose.uid;
+            if(!win.danteId && lose.danteId) win.danteId = lose.danteId;
+            if(win !== prev){
+              out[out.indexOf(prev)] = win;
+              byEmail[em] = win;
+              if(win.uid) byUid[win.uid] = win;
+            }
+            return;
+          }
+          byEmail[em] = u;
+          if(u.uid) byUid[u.uid] = u;
+          out.push(u);
+        });
+        /* sintético cujo uid o mapa liga a um email real que
+           também está na lista: é a mesma pessoa, fica o real */
+        return out.filter(function(u){
+          if(!u.srvDir || !u.uid) return true;
+          var realEm = danteSrvEmailOfUid(u.uid);
+          return !(realEm && normEmail(realEm) !== normEmail(u.email) && byEmail[normEmail(realEm)]);
+        });
+      }
+function socBtnBusy(el){ if(el) el.classList.add("busy"); }
+function socBtnBack(el){ if(el) el.classList.remove("busy"); }
+function socPeopleSkelHTML(n){
+  var row = '<div class="ppl-sk-row" aria-hidden="true"><span class="ppl-sk-av"></span>'
+    + '<span class="ppl-sk-info"><span class="ppl-sk-bar name"></span><span class="ppl-sk-bar id"></span></span>'
+    + '<span class="ppl-sk-btn"></span></div>';
+  var h = '<div class="ppl-skel" role="status" aria-label="Carregando pessoas"><div class="ppl-sk-title"></div>';
+  for(var i = 0; i < (n || 6); i++) h += row;
+  return h + '</div>';
+}
+function socPeopleStaleHTML(){
+  return '<div class="ppl-stale" role="status"><span class="st-dot" aria-hidden="true"></span>'
+    + '<span>Mostrando as pessoas guardadas neste aparelho.</span></div>';
+}
+function socPeopleNoResultHTML(){
+  return '<div class="soc-empty flat">Ninguém encontrado com essa busca.<br/>'
+    + '<button type="button" class="ppl-act" data-act="people-clear-search">Limpar a busca</button></div>';
+}
+function socPeopleAloneHTML(){
+  return '<div class="soc-empty">Só você por aqui, por enquanto.<br/>'
+    + 'Quem criar uma conta no DANTE aparece nesta lista.</div>';
+}
+function socPeopleOfflineHTML(){
+  return '<div class="soc-empty">Sem conexão no momento.<br/>'
+    + 'Confira a sua internet e tente de novo.<br/>'
+    + '<button type="button" class="ppl-act" data-act="people-retry">Tentar de novo</button></div>';
+}
+function socPeopleSyncResults(res, h, people, soc, me){
+  var oldList = res.querySelector(".ppl-list");
+  var newWrap = document.createElement("div");
+  newWrap.innerHTML = h;
+  var newList = newWrap.querySelector(".ppl-list");
+  if(oldList && newList){
+    /* mesma lista na tela: entra quem é novo, sai quem sumiu,
+       e linha que já existia só troca por dentro se o HTML mudou
+       (estado do botão de convite), sem renascer */
+    var keep = {};
+    /* foto das linhas novas ANTES de mover qualquer nó: mover
+       filhos de uma coleção viva durante a leitura pula linhas */
+    var newRows = Array.prototype.slice.call(newList.children);
+    newRows.forEach(function(nRow){
+      var key = nRow.getAttribute("data-row"); keep[key] = 1;
+      var oRow = oldList.querySelector('[data-row="' + key + '"]');
+      if(!oRow){
+        nRow.classList.add("ppl-in");
+        var idx = newRows.indexOf(nRow);
+        oldList.insertBefore(nRow, oldList.children[idx] || null);
+      } else if(oRow.innerHTML !== nRow.innerHTML){
+        oRow.innerHTML = nRow.innerHTML;
+      } else {
+        var oIdx = Array.prototype.indexOf.call(oldList.children, oRow);
+        var nIdx = newRows.indexOf(nRow);
+        if(oIdx !== nIdx) oldList.insertBefore(oRow, oldList.children[nIdx] || null);
+      }
+    });
+    Array.prototype.slice.call(oldList.children).forEach(function(oRow){
+      if(!keep[oRow.getAttribute("data-row")]) oRow.remove();
+    });
+    /* título, sugestões e faixa: troca o miolo em volta da lista,
+       preservando o nó da lista e a rolagem */
+    var marker = document.createElement("div");
+    oldList.parentNode.replaceChild(marker, oldList);
+    res.innerHTML = newWrap.innerHTML;
+    var slot = res.querySelector(".ppl-list");
+    if(slot) slot.parentNode.replaceChild(oldList, slot);
+    else marker.parentNode.replaceChild(oldList, marker);
+    return;
+  }
+  res.innerHTML = h;
+}
       function socPeopleRowHTML(soc, me, u){
-        /* diretório enxuto (build .84): uma fileira só, nome e
-           arroba, selo pequeno, sem parágrafo de jornada */
-        var h = '<div class="soc-person dir-row">'
-          + '<span data-act="open-user" data-email="' + socEsc(u.email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, u.email, "") + '</span>'
+        /* diretório enxuto (build .91): avatar com anel de story,
+           nome, arroba e a linha de comuns quando existe; um botão
+           só de 132 por 44. O selo de saúde mora no perfil e a
+           mensagem mora no perfil e na lista de conversas.
+           data-row é a chave da reconciliação da frente 09. */
+        var avAct = socAvatarTapAct(soc, u.email, me);
+        var h = '<div class="soc-person dir-row" data-row="' + socEsc(u.email) + '">'
+          + '<span class="pe-ava" data-act="' + avAct + '" data-email="' + socEsc(u.email) + '" aria-label="' + (avAct === "open-story" ? "Ver story de " : "Ver perfil de ") + socEsc(u.name) + '">' + socRingAvatarHTML(soc, u.email, "", me) + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(u.email) + '"><div class="pe-name">' + socEsc(u.name) + '</div>'
-          + '<div class="pe-id">@' + socEsc(socDanteId(soc, u.email)) + '</div></div>'
-          + socBadgeHTML(u);
+          + '<div class="pe-id">@' + socEsc(socDanteId(soc, u.email)) + '</div>'
+          + socMutualLineHTML(soc, me, u.email) + '</div>';
         if(u.email !== me){
           h += socFollowBtnHTML(soc, me, u.email, false);
-          h += socMsgBtnHTML(u.email, false);
         }
         h += '</div>';
         return h;
       }
       var socPeopleTimer = null, socPeopleFetchedTerm = null;
+      /* busca de Amigos (build .91): o temporizador agora é só do
+         servidor; a pintura local é imediata. socPeoplePaintedHTML
+         guarda o último HTML aplicado nos resultados para não
+         repintar o que não mudou (frente 03). */
+      var socPeoplePaintedHTML = null;
+      /* leveza (frente 07): mapa rápido da renderização, ligado só
+         durante a montagem síncrona das linhas; lotes de 40 mais
+         60 com geração que invalida observadores antigos;
+         sugestões com validade de 60s pela chave de dispensas */
+      var socFastByEmail = null;
+      var socPeopleState = null, socPeopleGen = 0, socPeopleObs = null;
+      var socPeopleSuggAt = 0, socPeopleSuggKey = null, socPeopleLastShown = 40;
+      var SOC_PEOPLE_FIRST = 40, SOC_PEOPLE_BATCH = 60;
+      function socPeopleFastMap(all){
+        var m = {};
+        (all || []).forEach(function(u){ if(u && u.email) m[normEmail(u.email)] = u; });
+        return m;
+      }
+      /* sugestões com validade de 60s (frente 07, P4): a guarda
+         dispara em setTimeout 0, depois da pintura, e a chave é o
+         número de dispensas com o carimbo da última */
+      function socPeopleKickSuggestions(soc, me){
+        var dis = (soc.dismissed && soc.dismissed[me.email]) || [];
+        var last = dis.length ? (dis[dis.length - 1].ts || 0) : 0;
+        var key = dis.length + "|" + last;
+        if(Date.now() - socPeopleSuggAt <= 60000 && key === socPeopleSuggKey) return;
+        setTimeout(function(){
+          socPeopleSuggAt = Date.now(); socPeopleSuggKey = key;
+          danteSrvFetchSuggestions();
+        }, 0);
+      }
+      /* pede o diretório ao servidor para o termo que estiver no
+         campo AGORA; chamado só pelo temporizador da digitação e
+         pela limpeza, nunca com termo capturado antes */
+      function socPeopleFetchNow(){
+        var term = socPeopleSearch.trim();
+        if(socPeopleFetchedTerm === term) return;
+        socPeopleFetchedTerm = term;
+        danteSrvFetchDirectory(term);
+      }
+      function socPeopleScheduleFetch(){
+        if(socPeopleTimer) clearTimeout(socPeopleTimer);
+        socPeopleTimer = setTimeout(function(){
+          socPeopleTimer = null;
+          socPeopleFetchNow();
+        }, 350);
+      }
       function renderSocPeople(){
         var me = currentUser(); if(!me) return;
-        var soc = loadSocial();
-        /* o diretório do agente só é pedido quando o termo muda */
-        if(socPeopleFetchedTerm !== socPeopleSearch){ socPeopleFetchedTerm = socPeopleSearch; danteSrvFetchDirectory(socPeopleSearch.trim()); }
-        danteSrvFetchSuggestions();
-        socEnsureProfiles(soc);
-        /* campo sticky como no Explorar: nasce uma vez e o
+        /* campo fixo como no Explorar: nasce uma vez e o
            redesenho troca só os resultados, sem perder o foco */
         if(!$("socPeopleSearchInput")){
+          socPeoplePaintedHTML = null;
           $("socPeopleView").innerHTML = '<div class="people-search"><div class="ps-in"><span class="ps-ico">' + IG.search + '</span>'
             + '<input type="search" id="socPeopleSearchInput" placeholder="Pesquisar por nome ou @ID" value="' + socEsc(socPeopleSearch) + '" aria-label="Pesquisar pessoas por nome ou @ID" autocomplete="off" /></div>'
             + '<button type="button" class="search-clear" id="socPeopleClear">Limpar</button></div>'
-            + '<div id="socPeopleResults"></div>';
+            + '<div id="socPeopleResults" aria-live="polite"></div>';
           var inp0 = $("socPeopleSearchInput");
           inp0.addEventListener("input", function(){
             socPeopleSearch = inp0.value;
             socSearch = inp0.value; /* termo compartilhado com o Explorar */
-            if(socPeopleTimer) clearTimeout(socPeopleTimer);
-            socPeopleTimer = setTimeout(renderSocPeople, 250);
+            socPeoplePaint();
+            socPeopleScheduleFetch();
           });
           $("socPeopleClear").addEventListener("click", function(){
+            if(socPeopleTimer){ clearTimeout(socPeopleTimer); socPeopleTimer = null; }
             socPeopleSearch = "";
             socSearch = "";
-            inp0.value = "";
-            renderSocPeople();
-            inp0.focus();
+            socPeopleFetchedTerm = null;
+            var inp = $("socPeopleSearchInput");
+            if(inp) inp.value = "";
+            socPeoplePaint();
+            socPeopleFetchNow();
+            if(inp) inp.focus();
           });
+          if(socPeopleFetchedTerm !== socPeopleSearch) socPeopleFetchNow();
+        } else {
+          /* quem está digitando manda no campo: só sincroniza o
+             valor quando o foco está fora dele */
+          var inp1 = $("socPeopleSearchInput");
+          if(inp1 && document.activeElement !== inp1 && inp1.value !== socPeopleSearch) inp1.value = socPeopleSearch;
+          /* redesenho vindo de fora (servidor, nuvem) busca o
+             diretório uma vez por termo, sem espera */
+          if(socPeopleFetchedTerm !== socPeopleSearch) socPeopleFetchNow();
         }
+        socPeoplePaint();
+      }
+      /* pinta só os resultados da aba Amigos (build .91): os dados
+         vêm da lista única socDirPeople ordenada por
+         socDirSortPeople (frente 06); o filtro usa o índice pré
+         normalizado da frente 03; o título nasce do array exibido;
+         os estados são os da frente 09; a guarda de HTML idêntico
+         da 03 vem primeiro, com a reconciliação da 09 por baixo e
+         os lotes da 07 por cima. Sem chamada explícita a
+         socEnsureProfiles: loadSocial já a executa (P5). */
+      function socPeoplePaint(){
+        var me = currentUser(); if(!me) return;
         var res = $("socPeopleResults");
         if(!res) return;
-        var q = normText(socPeopleSearch.trim());
-        /* a minha própria conta fica fora do diretório */
-        var all = loadUsers().filter(function(u){ return u.email !== me.email; }).slice().sort(function(a, b){
-          var ca = a.createdAt || "", cb = b.createdAt || "";
-          if(ca !== cb) return ca < cb ? 1 : -1;
-          return String(a.name || "").localeCompare(String(b.name || ""));
+        if(socPeopleObs){ socPeopleObs.disconnect(); socPeopleObs = null; }
+        socPeopleGen++;
+        var soc = loadSocial();
+        var raw = socPeopleSearch;
+        var q = normText(raw.trim());
+        var all = socDirSortPeople(socDirPeople(me));
+        /* índice leve desta pintura: nome e @ID normalizados uma
+           vez por pessoa, sem reler a lista a cada comparação */
+        var idx = all.map(function(u){
+          var prof = soc.profiles[u.email] || {};
+          var id = prof.danteId || u.danteId || danteIdBase(u.name || String(u.email || "").split("@")[0]);
+          return { u: u, nmn: normText(u.name || ""), idn: normText(id) };
         });
-        var people = q ? all.filter(function(u){
-          return nameMatches(u.name, socPeopleSearch) || danteIdMatch(socDanteId(soc, u.email), socPeopleSearch);
-        }) : all;
-        if(q) people = socPeopleSort(people, soc, socPeopleSearch);
+        var people = q ? idx.filter(function(x){
+          return socPersonMatchesNorm(x.nmn, x.idn, raw);
+        }).map(function(x){ return x.u; }) : all;
+        if(q) people = socPeopleSort(people, soc, raw);
+        socPeopleKickSuggestions(soc, me);
+        var fastMap = socPeopleFastMap(all);
+        var waitingDir = !danteSrv.dirAnswered;
+        var termPending = !!q && danteSrv.dirQ !== raw.trim()
+          && (danteSrv.dirBusy || !danteSrv.dirAnswered);
         var h = "";
+        if(!q && danteSrv.dirAnswered && !danteSrv.dirOk && all.length) h += socPeopleStaleHTML(); /* E5 */
         if(!q){
-          var suggP = socSuggestionsHTML(soc, me.email, 6);
+          var suggP = "";
+          socFastByEmail = fastMap;
+          try { suggP = socSuggestionsHTML(soc, me.email, 6); } finally { socFastByEmail = null; }
           if(suggP) h += suggP;
         }
-        /* título único com o total, sem parágrafos explicativos */
-        h += '<div class="soc-sec-title">PESSOAS NO DANTE · ' + all.length + '</div>';
-        if(!people.length){
-          h += '<div class="soc-empty flat">Ninguém encontrado com essa busca.</div>';
+        /* o título nasce do array exibido: sem filtro, o total das
+           linhas; com filtro, as linhas do filtro sobre o total.
+           dirTotal não entra: ele inclui a própria conta */
+        h += '<div class="soc-sec-title">PESSOAS NO DANTE · '
+          + (q ? (people.length + ' de ' + all.length) : all.length) + '</div>';
+        if(people.length){
+          var shown = q ? people.length : Math.min(people.length, Math.max(SOC_PEOPLE_FIRST, socPeopleLastShown || SOC_PEOPLE_FIRST));
+          h += '<div class="ppl-list">';
+          socFastByEmail = fastMap;
+          try { for(var pi = 0; pi < shown; pi++) h += socPeopleRowHTML(soc, me.email, people[pi]); }
+          finally { socFastByEmail = null; }
+          h += '</div>';
+          if(shown < people.length) h += '<div id="socPeopleMore" style="height:8px;"></div>';
+          socPeopleState = { soc: soc, meEmail: me.email, people: people, idx: shown, byEmail: fastMap };
+          socPeopleLastShown = shown;
+        } else if(waitingDir && !q){
+          h = socPeopleSkelHTML(6);                            /* E1 */
+          socPeopleState = null;
+        } else if(termPending){
+          h += socPeopleSkelHTML(3).replace(' role="status" aria-label="Carregando pessoas"', ' aria-hidden="true"'); /* E2 */
+          socPeopleState = null;
+        } else if(q){
+          h += socPeopleNoResultHTML();                       /* E3 */
+          socPeopleState = null;
+        } else if(!danteSrv.dirOk && danteSrv.dirAnswered){
+          h += socPeopleOfflineHTML();                        /* E6 */
+          socPeopleState = null;
         } else {
-          people.forEach(function(u){ h += socPeopleRowHTML(soc, me.email, u); });
+          h += socPeopleAloneHTML();                          /* E4 */
+          socPeopleState = null;
         }
         h += '<div style="height:8px;"></div>';
-        res.innerHTML = h;
+        if(h === socPeoplePaintedHTML){ socPeopleArmObserver(); return; }
+        socPeoplePaintedHTML = h;
+        socPeopleSyncResults(res, h, people, soc, me.email);
+        socPeopleArmObserver();
       }
-
+      /* lotes da frente 07: insere o próximo lote no fim da lista
+         viva, com o mapa rápido ligado durante a montagem */
+      function socPeopleRenderMore(){
+        var st = socPeopleState;
+        if(!st || st.idx >= st.people.length) return;
+        var list = document.querySelector("#socPeopleResults .ppl-list");
+        if(!list) return;
+        var end = Math.min(st.people.length, st.idx + SOC_PEOPLE_BATCH);
+        var h = "";
+        socFastByEmail = st.byEmail;
+        try { for(var i = st.idx; i < end; i++) h += socPeopleRowHTML(st.soc, st.meEmail, st.people[i]); }
+        finally { socFastByEmail = null; }
+        var tmp = document.createElement("div");
+        tmp.innerHTML = h;
+        while(tmp.firstChild) list.appendChild(tmp.firstChild);
+        st.idx = end;
+        socPeopleLastShown = end;
+        var res = $("socPeopleResults");
+        if(res) socPeoplePaintedHTML = res.innerHTML;
+        if(st.idx >= st.people.length){
+          var sentinel = document.getElementById("socPeopleMore");
+          if(sentinel) sentinel.remove();
+          if(socPeopleObs){ socPeopleObs.disconnect(); socPeopleObs = null; }
+        }
+      }
+      function socPeopleArmObserver(){
+        var st = socPeopleState;
+        if(!st || st.idx >= st.people.length) return;
+        var sentinel = document.getElementById("socPeopleMore");
+        if(!sentinel) return;
+        var gen = socPeopleGen;
+        if(window.IntersectionObserver){
+          socPeopleObs = new IntersectionObserver(function(entries){
+            if(gen !== socPeopleGen) return;
+            for(var i = 0; i < entries.length; i++){ if(entries[i].isIntersecting){ socPeopleRenderMore(); break; } }
+          }, { root: document.getElementById("socialBody") || null, rootMargin: "600px 0px" });
+          socPeopleObs.observe(sentinel);
+        } else {
+          while(socPeopleState && socPeopleState.idx < socPeopleState.people.length) socPeopleRenderMore();
+        }
+      }
       /* ---------- áudios ---------- */
       function renderSocAudios(){
         var me = currentUser(); if(!me) return;
@@ -25461,18 +26980,21 @@
         var u = userByEmail(email);
         var prof = socProfile(soc, email);
         /* perfil privado sem amizade comigo: a bio não aparece na
-           linha (build .84), como no perfil fechado do Instagram */
+           linha, como no perfil fechado do Instagram */
         var hideBio = email !== me && socIsPrivate(soc, email) && !socIsFriend(soc, me, email);
         var sub = hideBio ? "" : (prof.bio ? prof.bio : (u ? "Entrou no DANTE " + socTimeAgo(new Date((u.createdAt || todayKey()) + "T12:00:00").getTime()) : ""));
+        /* comum real vence a bio no único lugar de apoio da linha;
+           sem comum, vale a regra de sempre (frente 05) */
+        var mutualTxt = socMutualText(soc, me, email);
+        var avAct = socAvatarTapAct(soc, email, me);
         var h = '<div class="soc-person">'
-          + '<span data-act="open-user" data-email="' + socEsc(email) + '" style="cursor:pointer;">' + socRingAvatarHTML(soc, email, "") + '</span>'
+          + '<span class="pe-ava" data-act="' + avAct + '" data-email="' + socEsc(email) + '" aria-label="' + (avAct === "open-story" ? "Ver story de " : "Ver perfil de ") + socEsc(socName(email)) + '">' + socRingAvatarHTML(soc, email, "", me) + '</span>'
           + '<div class="pe-info" data-act="open-user" data-email="' + socEsc(email) + '"><div class="pe-name">' + socEsc(socName(email)) + '</div>'
           + '<div class="pe-id">@' + socEsc(socDanteId(soc, email)) + '</div>'
-          + '<div class="pe-sub">' + socEsc(sub) + '</div></div>';
-        if(u) h += socBadgeHTML(u);
+          + (mutualTxt ? '<div class="pe-reason">' + socEsc(mutualTxt) + '</div>' : (sub ? '<div class="pe-sub">' + socEsc(sub) + '</div>' : ''))
+          + '</div>';
         if(email !== me){
           h += socFollowBtnHTML(soc, me, email, false);
-          h += socMsgBtnHTML(email, false);
         }
         h += '</div>';
         return h;
@@ -25597,8 +27119,7 @@
              MENSAGEM mora junto, sem duplicar sistemas. A ordem é
              sempre a mesma: relação, Mensagem, Compartilhar */
           h += '<div class="ig-prof-btns">'
-            + '<button type="button" class="req-btn accept" data-act="req-accept" data-email="' + socEsc(email) + '">ACEITAR</button>'
-            + '<button type="button" class="req-btn decline" data-act="req-decline" data-email="' + socEsc(email) + '">RECUSAR</button>'
+            + socFollowBtnHTML(soc, me.email, email, true)
             + socMsgBtnHTML(email, true)
             + '<button type="button" data-act="share-profile" data-email="' + socEsc(email) + '" aria-label="Compartilhar o perfil de ' + socEsc(socName(email)) + '">' + IG.send + '</button>'
             + '</div>';
@@ -27357,6 +28878,13 @@
           }
           /* convite pendente: tocar de novo cancela o convite */
           if(socHasRequest(soc4, me.email, target3)){
+            if(!(socConfirmCancelReq.email === target3 && Date.now() < socConfirmCancelReq.until)){
+              socConfirmCancelReq = { email: target3, until: Date.now() + 3000 };
+              socRerender();
+              socToast("Toque de novo em Cancelar para encerrar o convite.");
+              return;
+            }
+            socConfirmCancelReq = { email: null, until: 0 };
             var rl = (soc4.requests[target3] || []).slice();
             rl.splice(rl.indexOf(me.email), 1);
             soc4.requests[target3] = rl;
@@ -27370,20 +28898,43 @@
              dono do perfil aceitar ou recusar, avisado com
              prioridade alta na central dele. Aceito, nasce a
              amizade mútua e o acesso ao perfil abre. */
+          socBtnBusy(el);
           if(!soc4.requests[target3]) soc4.requests[target3] = [];
           soc4.requests[target3].push(me.email);
           socAlgoOnFollow(soc4, me.email, target3);
           socNotify(soc4, target3, "solicitacao", me.email, null, "");
-          if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
-          if(saveSocial(soc4)){ socRerender(); socToast("Convite de amizade enviado. Quando a pessoa aceitar, vocês serão amigos aqui."); }
+          var savedInvite = false;
+          try { savedInvite = saveSocial(soc4); } catch(e){ savedInvite = false; }
+          if(savedInvite){
+            if(typeof cloudPushRequest === "function") cloudPushRequest(me.email, target3, "pending");
+            socRerender();
+            socToast("Convite de amizade enviado. Quando a pessoa aceitar, vocês serão amigos aqui.");
+          } else {
+            /* volta completa (E8): desfaz no objeto e redesenha,
+               então o botão renasce com o rótulo anterior */
+            var ixInv = soc4.requests[target3].indexOf(me.email);
+            if(ixInv >= 0) soc4.requests[target3].splice(ixInv, 1);
+            socBtnBack(el);
+            socRerender();
+            socToast("O convite não foi enviado. Tente de novo.");
+          }
           return;
         }
         if(act === "req-accept"){
           var reqFrom = el.getAttribute("data-email");
           var socR = loadSocial();
-          if(socAcceptRequest(socR, me.email, reqFrom) && saveSocial(socR)){
+          socBtnBusy(el);
+          var accepted = false;
+          try { accepted = socAcceptRequest(socR, me.email, reqFrom) && saveSocial(socR); } catch(e){ accepted = false; }
+          if(accepted){
             socAfterReqChange();
             socToast("Você e " + socName(reqFrom) + " agora são amigos.");
+          } else {
+            /* volta do aceite (E9): relê o social salvo, o convite
+               segue pendente e o botão volta a Aceitar */
+            socBtnBack(el);
+            socRerender();
+            socToast("Não deu para aceitar agora. Tente de novo.");
           }
           return;
         }
@@ -27394,6 +28945,18 @@
             socAfterReqChange();
             socToast("Convite encerrado.");
           }
+          return;
+        }
+        if(act === "people-clear-search"){
+          var clr = $("socPeopleClear");
+          if(clr){ clr.click(); }              /* reaproveita o Limpar, que já devolve o foco ao campo */
+          return;
+        }
+        if(act === "people-retry"){
+          danteSrv.dirQ = null; danteSrv.dirAt = 0; danteSrv.dirAnswered = false;
+          renderSocPeople();                   /* volta ao esqueleto E1 */
+          danteSrvFetchDirectory(socPeopleSearch.trim());
+          danteSrvFetchSuggestions();
           return;
         }
         if(act === "dm-open"){ dmOpenThread(el.getAttribute("data-email")); return; }
