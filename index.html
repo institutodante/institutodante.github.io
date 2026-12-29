@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.89" />
+    <meta name="dante-build" content="20261222.90" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2529,6 +2529,41 @@
       .adm-bc-item .bc-text{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:4px;white-space:pre-wrap;word-break:break-word;}
       .b-tag{display:block;width:fit-content;font-family:var(--disp);font-weight:800;font-size:10.5px;letter-spacing:.09em;color:#20140a;background:var(--gold);border-radius:999px;padding:3px 8px;line-height:1.3;margin-bottom:6px;}
 
+      /* ---------- camada jurídica e moderação (build .90) ---------- */
+      .legal-foot{margin:22px auto 4px;max-width:520px;padding:0 18px;text-align:center;font-size:10.5px;line-height:1.55;color:var(--faint);font-weight:600;}
+      .legal-foot .legal-terms-link{background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;}
+      .soc-legal-foot{margin:26px 8px 10px;text-align:center;}
+      .terms-veil{position:fixed;inset:0;z-index:210;background:rgba(8,5,4,.72);display:flex;align-items:flex-end;justify-content:center;padding:0;}
+      .terms-panel{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:rgba(24,16,12,.92);border:2px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+      .terms-panel h2{font-family:var(--disp);font-size:19px;font-weight:900;color:var(--gold-l);margin:0 0 4px;}
+      .terms-clause{font-size:13.5px;line-height:1.6;color:var(--muted);margin:13px 0 0;}
+      .terms-clause b{color:var(--ink);font-weight:800;}
+      .terms-close{margin-top:20px;width:100%;}
+      .blocked-wrap{max-width:520px;margin:0 auto;padding:64px 22px 30px;text-align:center;}
+      .blocked-wrap img{width:74px;height:74px;object-fit:contain;opacity:.9;}
+      .blocked-wrap h1{font-family:var(--disp);font-size:21px;font-weight:900;color:var(--ink);margin:18px 0 8px;}
+      .blocked-wrap p{font-size:14px;line-height:1.6;color:var(--muted);margin:0;}
+      .blocked-exit{margin-top:22px;}
+      .mod-report{color:var(--faint);}
+      .mod-tomb{padding:16px 14px;text-align:center;font-size:12px;font-weight:700;color:var(--faint);border:1px dashed var(--line);border-radius:12px;margin:10px 0;background:rgba(255,255,255,.02);}
+      .cm-tomb{font-size:11.5px;font-weight:700;color:var(--faint);font-style:normal;}
+      .bubble.modcase-b{max-width:92%;}
+      .mod-card{text-align:left;}
+      .mod-card .mc-tag{display:block;width:fit-content;font-family:var(--disp);font-weight:800;font-size:10.5px;letter-spacing:.09em;color:#2a0d0d;background:#c96a5e;border-radius:999px;padding:3px 8px;line-height:1.3;margin-bottom:8px;}
+      .mod-card .mc-row{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:5px;word-break:break-word;}
+      .mod-card .mc-row b{color:var(--ink);font-weight:800;}
+      .mod-card .mc-text{font-size:13px;line-height:1.55;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;white-space:pre-wrap;word-break:break-word;}
+      .mod-card .mc-verdict{margin-top:9px;border:1px solid var(--gold-d,#8a6a2f);border-radius:10px;padding:8px 10px;background:rgba(120,84,20,.14);}
+      .mod-card .mc-verdict .mc-vlab{font-family:var(--disp);font-weight:900;font-size:13px;color:var(--gold-l);}
+      .mod-card .mc-verdict .mc-vreason{font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px;}
+      .mod-card .mc-hist{font-size:12px;line-height:1.55;color:var(--muted);margin-top:8px;white-space:pre-wrap;word-break:break-word;}
+      .mod-card .mc-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap;}
+      .mod-card .mc-btn{flex:1 1 0;min-width:86px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-family:var(--disp);font-weight:800;font-size:12px;cursor:pointer;padding:7px 6px;}
+      .mod-card .mc-btn.block{border-color:#8a3a30;color:#e8a294;}
+      .mod-card .mc-btn:disabled{opacity:.45;cursor:default;}
+      .mod-card .mc-note{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.45;}
+      .mod-card .mc-done{margin-top:11px;font-family:var(--disp);font-weight:900;font-size:13px;color:var(--gold-l);}
+
       /* ---------- aviso de atualização (nova versão publicada) ---------- */
       .update-banner{
         position:fixed;left:0;right:0;top:0;z-index:120;
@@ -3148,6 +3183,7 @@
         <button type="button" class="pay2-have" id="payHaveAccess">Já tenho acesso</button>
         <button type="button" class="pay2-have" id="payHaveCode">Tenho um código de acesso</button>
         <button type="button" class="pay-logout hidden" id="payLogout">Sair e trocar de conta</button>
+        <p class="legal-foot">O DANTE foi criado para ajudar pessoas a parar de fumar. Cada usuário é o único responsável pelo que publica e pelo que faz na plataforma. <button type="button" class="legal-terms-link" data-legal-terms>Termos de Uso</button></p>
         <div class="foot-space"></div>
       </div>
     </section>
@@ -3339,9 +3375,36 @@
           </div>
           <p class="tiny-note">Conta e progresso salvos neste aparelho.</p>
         </div>
+        <p class="legal-foot">O DANTE foi criado para ajudar pessoas a parar de fumar. Cada usuário é o único responsável pelo que publica e pelo que faz na plataforma. <button type="button" class="legal-terms-link" data-legal-terms>Termos de Uso</button></p>
         <div class="foot-space"></div>
       </div>
     </section>
+
+    <!-- ================= CONTA BLOQUEADA (build .90) ================= -->
+    <section id="screen-blocked" class="hidden">
+      <div class="blocked-wrap">
+        <img src="assets/simbolo-dante.webp" alt="" aria-hidden="true" />
+        <h1>Conta bloqueada</h1>
+        <p>O acesso desta conta foi encerrado.</p>
+        <button type="button" class="btn btn-ghost blocked-exit" id="blockedExit">Sair</button>
+        <p class="legal-foot">O DANTE foi criado para ajudar pessoas a parar de fumar. Cada usuário é o único responsável pelo que publica e pelo que faz na plataforma. <button type="button" class="legal-terms-link" data-legal-terms>Termos de Uso</button></p>
+      </div>
+    </section>
+
+    <!-- ================= TERMOS DE USO (build .90) ================= -->
+    <div class="terms-veil hidden" id="termsVeil" role="dialog" aria-label="Termos de Uso">
+      <div class="terms-panel">
+        <h2>Termos de Uso</h2>
+        <p class="terms-clause"><b>1. Finalidade.</b> O DANTE é uma ferramenta de apoio a quem quer parar de fumar e reduzir o consumo de açúcar. Nenhuma outra finalidade é oferecida, autorizada ou incentivada pela plataforma.</p>
+        <p class="terms-clause"><b>2. Uso proibido.</b> É proibido usar o DANTE para anunciar, negociar, vender, comprar ou facilitar qualquer atividade ilícita, incluído o tráfico de drogas (Lei nº 11.343, de 2006). Quem violar esta regra terá o conteúdo removido e a conta excluída.</p>
+        <p class="terms-clause"><b>3. Responsabilidade de cada usuário.</b> Cada pessoa responde sozinha, nas esferas civil e penal, pelos conteúdos que publica e pelas condutas que pratica dentro e fora da plataforma. Conteúdo publicado por usuários não representa o DANTE, não é endossado por ele e não cria vínculo algum entre o usuário e a plataforma.</p>
+        <p class="terms-clause"><b>4. Conteúdo de terceiros.</b> Nos termos da Lei nº 12.965, de 2014 (Marco Civil da Internet), com a interpretação firmada pelo Supremo Tribunal Federal em 2025, o DANTE não responde por conteúdo gerado por usuários sem ser notificado. Recebida uma denúncia, o conteúdo é analisado e, confirmado o ilícito, é removido, podendo a conta ser excluída. Ordens judiciais são cumpridas de imediato.</p>
+        <p class="terms-clause"><b>5. Denúncias.</b> Qualquer pessoa pode denunciar um conteúdo ou uma conta pelo botão Denunciar, dentro do próprio aplicativo.</p>
+        <p class="terms-clause"><b>6. Saúde.</b> As estimativas exibidas no aplicativo são ilustrativas e não substituem orientação médica.</p>
+        <p class="terms-clause"><b>7. Aceite.</b> Ao criar a conta e ao usar o aplicativo, a pessoa declara que leu e aceita estes Termos de Uso.</p>
+        <button type="button" class="btn terms-close" id="termsClose">Fechar</button>
+      </div>
+    </div>
 
     <!-- ================= ESCOLHA DA SUBSTÂNCIA ================= -->
     <section id="screen-substance" class="hidden">
@@ -4274,7 +4337,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.89";
+      var DANTE_BUILD_MARK = "20261222.90";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4296,8 +4359,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("assets/version.json?" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("assets/version.json"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjkwIn0=" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjkwIn0="); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -6035,7 +6098,7 @@
          recusou, encerra em silêncio). Responder a um pedido também
          aceita o pedido.
          COLEÇÕES NO FIRESTORE (as regras novas estão em
-         assets/firestore.rules e na cópia da raiz):
+         data:application/octet-stream;base64,cnVsZXNfdmVyc2lvbiA9ICcyJzsKLy8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci8vIERBTlRFIOKAlCBSZWdyYXMgZGUgc2VndXJhbsOnYSBkbyBGaXJlc3RvcmUgKHByb2pldG8gZGFudGUtZjI0ZjkpCi8vIE9OREUgQ09MT0NBUjogY29uc29sZSBkbyBGaXJlYmFzZSA+IEZpcmVzdG9yZSBEYXRhYmFzZSA+IFJlZ3JhcyA+Ci8vIGNvbGFyIHR1ZG8gZSBQdWJsaWNhci4gU2VtIGlzdG8gcHVibGljYWRvLCBhIHByaXZhY2lkYWRlIHZhbGUgc8OzCi8vIGRlbnRybyBkbyBhcHA7IGNvbSBpc3RvLCB2YWxlIG5vIHNlcnZpZG9yLCBjb250cmEgcXVhbHF1ZXIgbGVpdHVyYS4KLy8KLy8gTU9ERUxBR0VNIFBPUiBDT0xFw4fDlUVTIFNFUEFSQURBUyAoYnVpbGQgMjAyNjEyMTguNDIpOgovLyBmYXRvIHByb3ZhZG8gdHLDqnMgdmV6ZXMgbm8gRmlyZXN0b3JlIHJlYWwgKHJlZ3JhcyBkYXMgMDg6MDUsIGRhcwovLyAwODoxNSBlIGRhcyAwODoyMSwgaW5jbHVzaXZlIGNvbSBhIGNvbmRpw6fDo28gZGUgbGlzdGEgZXNjcml0YQovLyBkaXJldG8gbmEgcmVncmEpOiBhIGNvbnN1bHRhIGRlIExJU1RBIHF1ZSBmaXhhIGF1dGhvclVpZCBkZXZvbHZlCi8vIFRPREFTIGFzIHB1YmxpY2HDp8O1ZXMgZGFxdWVsZSBhdXRvciwgaW5jbHVzaXZlIGFzIHByaXZhZGFzIGNvbQovLyBjb250ZcO6ZG8sIHBhcmEgcXVhbHF1ZXIgY29udGEgbG9nYWRhLiBPIG1lY2FuaXNtbyBkZSBwcm92YSBkZQovLyBjb25zdWx0YXMgYXV0b3JpemEgYSBjb25zdWx0YSBxdWFuZG8gYSByZWdyYSDDqSBzYXRpc2ZhdMOtdmVsIGUKLy8gc2VydmUgdHVkbyBxdWUgY2FzYSBjb20gbyBmaWx0cm8sIHNlbSByZWZpbHRyYXIgZG9jdW1lbnRvIGEKLy8gZG9jdW1lbnRvLiBKw6EgYSBsZWl0dXJhIGRlIERPQ1VNRU5UTyDDmk5JQ08gKGdldCkgw6kgYXZhbGlhZGEgY29tCi8vIGhvbmVzdGlkYWRlIGVtIHRvZG9zIG9zIHRlc3Rlczogc2VndWlkb3IgYWNlaXRvIGVudHJhLCBlc3RyYW5obwovLyByZWNlYmUgbmVnYWRvLiBDb25jbHVzw6NvOiBjb250ZcO6ZG8gcHJpdmFkbyBuw6NvIHBvZGUgbW9yYXIgZW0KLy8gY29sZcOnw6NvIHF1ZSBhY2VpdGEgbGlzdGFnZW0uIFBvciBpc3NvOgovLyAgIC0gcHVibGljYcOnw7Vlcywgc3RvcmllcyBlIGNvbWVudMOhcmlvcyBkZSBhdXRvciBjb20gcGVyZmlsCi8vICAgICBQUklWQURPIHZpdmVtIGVtIHNvY2lhbF9wb3N0c19wcml2YXRlLCBzb2NpYWxfc3Rvcmllc19wcml2YXRlCi8vICAgICBlIHNvY2lhbF9jb21tZW50c19wcml2YXRlOwovLyAgIC0gbmVzc2FzIHRyw6pzIGNvbGXDp8O1ZXMgYSBsaXN0YWdlbSDDqSBQUk9JQklEQSAoYWxsb3cgbGlzdDoKLy8gICAgIGlmIGZhbHNlKSBlIG8gZ2V0IHVzYSBhIG1lc21hIGRlY2lzw6NvIGhvbmVzdGEgZGFzIGNvbGXDp8O1ZXMKLy8gICAgIHDDumJsaWNhczogZG9ubywgb3Ugc2VndWlkb3IgYWNlaXRvIHBlbG8gcGFyIGVtCi8vICAgICBzb2NpYWxfZm9sbG93cyAoY29tZW50w6FyaW9zOiBwZWxhIG1hcmNhIGRvIGF1dG9yIGRhCi8vICAgICBwdWJsaWNhw6fDo28gZG9uYSk7Ci8vICAgLSBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBkYXMgX3ByaXZhdGUgZXNwZWxoYW0gYXMgY29sZcOnw7VlcwovLyAgICAgcMO6YmxpY2FzOwovLyAgIC0gbyBjb250ZcO6ZG8gZGUgcGVyZmlsIGFiZXJ0byBjb250aW51YSBuYXMgY29sZcOnw7VlcyBhdHVhaXMsCi8vICAgICBjb20gYSBmb3JtYSBlc3RyaXRhIGRhIGJ1aWxkIC40MTogZ2V0IGUgbGlzdCBzZXBhcmFkb3MsIGxpc3QKLy8gICAgIHPDsyBwZWxvIHByb3bDoXZlbCBkYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8sIHNlbSBuZW5odW0KLy8gICAgIHJhbW8gZGUgZXhpc3RzKCkgZW0gcmVncmEgZGUgbGlzdC4KLy8gTyBhcHAgY2FzYSBjb20gaXN0bzogZXNjb2xoZSBhIGNvbGXDp8OjbyBwZWxhIHByaXZhY2lkYWRlIEFUVUFMIGRvCi8vIGF1dG9yIChjYXJpbWJhZGEgZW0gY2FkYSBkb2N1bWVudG8pLCBtaWdyYSBvIGRvY3VtZW50byBwYXJhIGEKLy8gY29sZcOnw6NvIGNlcnRhIGEgY2FkYSBzaW5jcm9uaXphw6fDo28gcXVhbmRvIGEgcHJpdmFjaWRhZGUgbXVkYQovLyAoZ3JhdmEgbmEgY2VydGEgZSBhcGFnYSBkYSBlcnJhZGEsIGluY2x1c2l2ZSBvIHF1ZSBmb2kgcHVibGljYWRvCi8vIGVtIHZlcnPDtWVzIGFudGVyaW9yZXMpLCBlIGzDqiBhc3NpbTogdmFycmVkdXJhIHDDumJsaWNhIG5hcwovLyBjb2xlw6fDtWVzIGFiZXJ0YXMsIG9zIHByw7NwcmlvcyBwb3N0cyBuYXMgcHLDs3ByaWFzIGNvbGXDp8O1ZXMsIGUgbwovLyBjb250ZcO6ZG8gZGUgYXV0b3IgcHJpdmFkbyBzZWd1aWRvIHNvbWVudGUgcGVsbyDDrW5kaWNlIGRvIGF1dG9yCi8vIChxdWUgZ3VhcmRhIHPDsyBvcyBJRHMpIGNvbSBnZXQgaW5kaXZpZHVhbCBuYSBjb2xlw6fDo28gX3ByaXZhdGUKLy8gZGVsZTsgY29tZW50w6FyaW9zIGRlIHB1YmxpY2HDp8OjbyBwcml2YWRhIHBlbG8gw61uZGljZSBkZQovLyBjb21lbnTDoXJpb3MgY29tIGdldCBpbmRpdmlkdWFsIG5hIGNvbGXDp8OjbyBfcHJpdmF0ZS4KLy8KLy8gTyBxdWUgZXN0YXMgcmVncmFzIGdhcmFudGVtOgovLyAtIE5lbmh1bWEgbGlzdGFnZW0sIGVtIG5lbmh1bWEgY29sZcOnw6NvLCBlbnRyZWdhIGNvbnRlw7pkbyBkZQovLyAgIHBlcmZpbCBwcml2YWRvIGEgcXVlbSBuw6NvIMOpIG8gYXV0b3I6IG5hcyBjb2xlw6fDtWVzIHDDumJsaWNhcyBhCi8vICAgbGlzdGFnZW0gc8OzIHByb3ZhIHDDumJsaWNvIG91IHByw7NwcmlvLCBlIG5hcyBfcHJpdmF0ZSBlbGEgw6kKLy8gICBwcm9pYmlkYSBwb3IgY29tcGxldG8uCi8vIC0gUHVibGljYcOnw7Vlcywgc3RvcmllcyAoZSBvcyBkZXN0YXF1ZXMsIG1vbnRhZG9zIGEgcGFydGlyIGRlbGVzKQovLyAgIGUgY29tZW50w6FyaW9zIGRlIHVtIHBlcmZpbCBQUklWQURPIHPDsyBzw6NvIGxpZG9zLCBkb2N1bWVudG8gYQovLyAgIGRvY3VtZW50bywgcGVsbyBkb25vIGUgcG9yIHNlZ3VpZG9yZXMgYWNlaXRvcyAobyBwYXIgcHJlY2lzYQovLyAgIGV4aXN0aXIgZW0gc29jaWFsX2ZvbGxvd3MpLgovLyAtIE9zIMOtbmRpY2VzIHBvciBhdXRvciBzw7Mgc8OjbyBsaWRvcyBwZWxvIGF1dG9yIG91IHBvciBzZWd1aWRvcgovLyAgIGFjZWl0byBkZWxlIChnZXQgw7puaWNvKTsgbyDDrW5kaWNlIGRlIGNvbWVudMOhcmlvcyBkZSB1bWEKLy8gICBwdWJsaWNhw6fDo28gcHJpdmFkYSwgaWRlbSwgcGVsYSBtYXJjYSBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28uCi8vIC0gUGVyZmlsIGFiZXJ0byBjb250aW51YSBsaWRvIHBvciBxdWFscXVlciBjb250YSBsb2dhZGEsIGNvbW8gaG9qZS4KLy8gLSBDb250YSBlIHJlZ2lzdHJvcyBkacOhcmlvcyAodXNlcnMgZSB1c2Vycy9sb2dzKSBzw7MgZG8gZG9ubzsgYQovLyAgIGNvbnRhIGFkbWluaXN0cmFkb3JhIGzDqiBhcyBjb250YXMgcGFyYSBvIHBhaW5lbCBkZSBhZG1pbmlzdHJhw6fDo28uCi8vIC0gTyBjYXJ0w6NvIHDDumJsaWNvIChzb2NpYWxfcHJvZmlsZXM6IGZvdG8sIG5vbWUsIGJpbyBlIGEgZmxhZyBkZQovLyAgIHByaXZhY2lkYWRlKSDDqSB2aXPDrXZlbCBwYXJhIGNvbnRhcyBsb2dhZGFzIOKAlCDDqSBkZWxlIHF1ZSBzYWVtIGEKLy8gICBhYmEgQW1pZ29zLCBvcyBjb250YWRvcmVzIGUgbyBzZWxvIGRlIGNhZGEgcGVzc29hLgovLyAtIEF2aXNvcyBlIGNhbXBhbmhhcyAoYWRtaW5fYnJvYWRjYXN0cykgc8OjbyBsaWRvcyBwb3IgcXVhbHF1ZXIKLy8gICBjb250YSBsb2dhZGEgZSBlc2NyaXRvcyBzb21lbnRlIHBlbGEgY29udGEgYWRtaW5pc3RyYWRvcmEuCi8vID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQpzZXJ2aWNlIGNsb3VkLmZpcmVzdG9yZSB7CiAgbWF0Y2ggL2RhdGFiYXNlcy97ZGF0YWJhc2V9L2RvY3VtZW50cyB7CgogICAgZnVuY3Rpb24gc2lnbmVkSW4oKSB7IHJldHVybiByZXF1ZXN0LmF1dGggIT0gbnVsbDsgfQoKICAgIGZ1bmN0aW9uIGlzQWRtaW4oKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbCA9PSAib2xvdXJlbmNvMW1AZ21haWwuY29tIjsKICAgIH0KCiAgICBmdW5jdGlvbiBmb2xsb3dzUGFpcihhdXRob3JVaWQpIHsKICAgICAgcmV0dXJuIGV4aXN0cygvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9zb2NpYWxfZm9sbG93cy8kKHJlcXVlc3QuYXV0aC51aWQgKyAiXyIgKyBhdXRob3JVaWQpKTsKICAgIH0KCiAgICAvLyBHRVQgZGUgZG9jdW1lbnRvIMO6bmljbzogZG9ubywgZG9jdW1lbnRvIHNlbSBhIG1hcmNhIGRlCiAgICAvLyBwcml2YWRvLCBvdSBzZWd1aWRvciBhY2VpdG8gZG8gYXV0b3IuIEVtIGRvY3VtZW50byDDum5pY28gbwogICAgLy8gZXhpc3RzIMOpIGF2YWxpYWRvIGRlIHZlcmRhZGUsIHNlbSBvIHZhemFtZW50byBkYXMgbGlzdGFzLgogICAgZnVuY3Rpb24gY2FuU2VlRG9jKGF1dGhvclVpZCwgaXNQcml2KSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZAogICAgICAgIHx8IGlzUHJpdiAhPSB0cnVlCiAgICAgICAgfHwgZm9sbG93c1BhaXIoYXV0aG9yVWlkKQogICAgICApOwogICAgfQoKICAgIC8vIExJU1QgKGNvbnN1bHRhKSBuYXMgY29sZcOnw7VlcyBQw5pCTElDQVM6IFPDkyBvIHF1ZSBhIGNvbnN1bHRhCiAgICAvLyBjb25zZWd1ZSBwcm92YXIgcGVsYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8g4oCUIHDDumJsaWNvLAogICAgLy8gb3UgZG8gcHLDs3ByaW8gbGVpdG9yLiBTZW0gcmFtbyBkZSBzZWd1aWRvcjogw6kgZWxlIHF1ZSB2YXphdmEKICAgIC8vIG5hIHByb3ZhIGRlIGNvbnN1bHRhcy4gTmFzIGNvbGXDp8O1ZXMgX3ByaXZhdGUgbsOjbyBow6EgbGlzdDoKICAgIC8vIGVsYSDDqSBwcm9pYmlkYSBwb3IgY29tcGxldG8gKGFsbG93IGxpc3Q6IGlmIGZhbHNlKS4KICAgIGZ1bmN0aW9uIGNhbkxpc3REb2MoYXV0aG9yVWlkLCBpc1ByaXYpIHsKICAgICAgcmV0dXJuIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkCiAgICAgICAgfHwgaXNQcml2ICE9IHRydWUKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpbywgR0VUIGRlIGRvY3VtZW50byDDum5pY286IGEgZGVjaXPDo28gdXNhIGFzIG1hcmNhcwogICAgLy8gZG8gcHLDs3ByaW8gY29tZW50w6FyaW8gKGEgcHJpdmFjaWRhZGUgZSBvIGF1dG9yIGRhIHB1YmxpY2HDp8OjbwogICAgLy8gZG9uYSksIG8gYXV0b3IgZG8gY29tZW50w6FyaW8sIG91IG8gcGFyIGRlIHNlZ3VpZG9yIGFjZWl0bwogICAgLy8gY29tIG8gYXV0b3IgZGEgcHVibGljYcOnw6NvCiAgICBmdW5jdGlvbiBjYW5TZWVDb21tZW50RGF0YShkKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICBkLmdldCgicG9zdElzUHJpdmF0ZSIsIGZhbHNlKSAhPSB0cnVlCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgiYXV0aG9yVWlkIiwgIiIpCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IChkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSAhPSAiIgogICAgICAgICAgICAmJiBmb2xsb3dzUGFpcihkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSkpCiAgICAgICk7CiAgICB9CgogICAgLy8gY29tZW50w6FyaW8sIExJU1QgKGNvbnN1bHRhKSBuYSBjb2xlw6fDo28gUMOaQkxJQ0E6IHPDsyBvIHByb3bDoXZlbAogICAgLy8gcGVsYSBtYXJjYSDigJQgcHVibGljYcOnw6NvIGFiZXJ0YSwgY29tZW50w6FyaW8gbWV1LCBvdQogICAgLy8gcHVibGljYcOnw6NvIG1pbmhhCiAgICBmdW5jdGlvbiBjYW5MaXN0Q29tbWVudERhdGEoZCkgewogICAgICByZXR1cm4gc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgZC5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgIT0gdHJ1ZQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoImF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb250YSBjb21wbGV0YSBlIHJlZ2lzdHJvcyBkacOhcmlvczogc8OzIG8gZG9ubyAoYWRtaW4gbMOqIHR1ZG8pCiAgICBtYXRjaCAvdXNlcnMve3VpZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpICYmIChyZXF1ZXN0LmF1dGgudWlkID09IHVpZCB8fCBpc0FkbWluKCkpOwogICAgICAvLyBDQU1QT1MgRE8gUExBTk8gU8ODTyBTw5MgRE8gU0VSVklET1IgKGJ1aWxkIC44MCk6IG8gZG9jdW1lbnRvCiAgICAgIC8vIG5hc2NlIHNlbSBuZW5odW0gY2FtcG8gZGUgcGxhbm8gY29tIHZhbG9yLCBlIG5lbmh1bWEKICAgICAgLy8gYXR1YWxpemHDp8OjbyBkZSBjbGllbnRlIHBvZGUgY3JpYXIgbmVtIG11ZGFyIHBsYW4sCiAgICAgIC8vIHBsYW5QYWlkQXQsIHBsYW5FeHBpcmVzQXQsIHBsYW5Tb3VyY2Ugb3Ugc3RyaXBlU2Vzc2lvbi4KICAgICAgLy8gUXVlbSBncmF2YSBlc3NlcyBjYW1wb3Mgw6kgbyBzZXJ2aWRvciAoU3RyaXBlL1dvcmtlciwgcXVlCiAgICAgIC8vIG7Do28gcGFzc2EgcGVsYXMgcmVncmFzKS4gUmVwZXRpciBvIG1lc21vIHZhbG9yIHF1ZSBvCiAgICAgIC8vIHNlcnZpZG9yIGdyYXZvdSBuw6NvIGNvbnRhIGNvbW8gbXVkYW7Dp2Egbm8gZGlmZiBlIHNlZ3VlCiAgICAgIC8vIHBlcm1pdGlkbywgZW50w6NvIGEgc2luY3Jvbml6YcOnw6NvIGNvbXVtIG7Do28gcXVlYnJhLgogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInBsYW5QYWlkQXQiLCBudWxsKSA9PSBudWxsCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgicGxhbkV4cGlyZXNBdCIsIG51bGwpID09IG51bGwKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuU291cmNlIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInN0cmlwZVNlc3Npb24iLCBudWxsKSA9PSBudWxsOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiAhcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkKICAgICAgICAgICAgIC5oYXNBbnkoWyJwbGFuIiwgInBsYW5QYWlkQXQiLCAicGxhbkV4cGlyZXNBdCIsICJwbGFuU291cmNlIiwgInN0cmlwZVNlc3Npb24iXSk7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgb3MgY2FtcG9zCiAgICAgIC8vIGRlIGJsb3F1ZWlvIGRhIGNvbnRhOyBwcmVwYXJhIG8gZXNwZWxobyBxdWUgbyBzZXJ2aWRvciBkZQogICAgICAvLyBtb2RlcmHDp8OjbyBncmF2YSBhbyBibG9xdWVhci4gTsOjbyBtdWRhIG5lbmh1bSBvdXRybyBhY2Vzc28uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkKICAgICAgICAgICAgIC5oYXNPbmx5KFsiYmxvY2tlZCIsICJibG9ja2VkQXQiLCAiYmxvY2tlZFJlYXNvbiJdKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gdWlkOwogICAgICBtYXRjaCAvbG9ncy97ZGF5fSB7CiAgICAgICAgYWxsb3cgcmVhZDogaWYgc2lnbmVkSW4oKSAmJiAocmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQgfHwgaXNBZG1pbigpKTsKICAgICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHVpZDsKICAgICAgfQogICAgfQoKICAgIC8vIGNhcnTDo28gcMO6YmxpY28gZGEgcmVkZTogbGVpdHVyYSBkZSBjb250YSBsb2dhZGEsIGVzY3JpdGEgZG8gZG9ubwogICAgbWF0Y2ggL3NvY2lhbF9wcm9maWxlcy97dWlkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IHdyaXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gdWlkOwogICAgfQoKICAgIC8vIHB1YmxpY2HDp8O1ZXMgZGUgcGVyZmlsIEFCRVJUTzogbGlzdCBzw7MgcMO6YmxpY28gb3UgZG8gcHLDs3ByaW8KICAgIC8vIGxlaXRvcjsgZ2V0IHRhbWLDqW0gcGFyYSBvIHNlZ3VpZG9yIGFjZWl0bzsgcmVhw6fDtWVzIHBvZGVtIHNlcgogICAgLy8gYXR1YWxpemFkYXMgcG9yIHF1ZW0gcG9kZSB2ZXIgYSBwdWJsaWNhw6fDo28sIG5hZGEgYWzDqW0gZGlzc28KICAgIG1hdGNoIC9zb2NpYWxfcG9zdHMve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGNhbkxpc3REb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmF1dGhvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQKICAgICAgICB8fCAoY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKQogICAgICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsicmVhY3Rpb25zIl0pKQogICAgICApOwogICAgICBhbGxvdyBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZDsKICAgICAgLy8gTU9ERVJBw4fDg08gKGJ1aWxkIC45MCwgUFJFUEFSQURPLCBhZ3VhcmRhbmRvIHB1YmxpY2HDp8Ojbyk6CiAgICAgIC8vIHJhbW8gc8OzIGRvIGFkbWluaXN0cmFkb3IgY3VqbyBkaWZmIHRvY2EgU09NRU5URSBvIGNhbXBvCiAgICAgIC8vIG1vZGVyYXRlZEhpZGRlbjsgcHJlcGFyYSBvIGVzcGVsaG8gZG8gY29udGXDumRvIG9jdWx0YWRvLgogICAgICBhbGxvdyB1cGRhdGU6IGlmIGlzQWRtaW4oKQogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJtb2RlcmF0ZWRIaWRkZW4iXSk7CiAgICB9CgogICAgLy8gcHVibGljYcOnw7VlcyBkZSBwZXJmaWwgUFJJVkFETzogbGlzdGFnZW0gUFJPSUJJREE7IGdldCBjb20gYQogICAgLy8gZGVjaXPDo28gaG9uZXN0YSBkZSBkb2N1bWVudG8gw7puaWNvIChkb25vIG91IHNlZ3VpZG9yIGFjZWl0byk7CiAgICAvLyBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBlc3BlbGhhbSBhIGNvbGXDp8OjbyBww7pibGljYSwgZSBvCiAgICAvLyBkb2N1bWVudG8gbmFzY2Ugb2JyaWdhdG9yaWFtZW50ZSBjb20gYSBtYXJjYSBkZSBwcml2YWRvCiAgICBtYXRjaCAvc29jaWFsX3Bvc3RzX3ByaXZhdGUve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmF1dGhvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpID09IHRydWU7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZAogICAgICAgIHx8IChjYW5TZWVEb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpCiAgICAgICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJyZWFjdGlvbnMiXSkpCiAgICAgICk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgICAvLyBNT0RFUkHDh8ODTyAoYnVpbGQgLjkwLCBQUkVQQVJBRE8sIGFndWFyZGFuZG8gcHVibGljYcOnw6NvKToKICAgICAgLy8gcmFtbyBzw7MgZG8gYWRtaW5pc3RyYWRvciBjdWpvIGRpZmYgdG9jYSBTT01FTlRFIG8gY2FtcG8KICAgICAgLy8gbW9kZXJhdGVkSGlkZGVuOyBwcmVwYXJhIG8gZXNwZWxobyBkbyBjb250ZcO6ZG8gb2N1bHRhZG8uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbIm1vZGVyYXRlZEhpZGRlbiJdKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpb3MgZGUgcHVibGljYcOnw6NvIEFCRVJUQTogbGlzdCBzw7MgcGVsbyBwcm92w6F2ZWwgZGEKICAgIC8vIG1hcmNhIGRhIHB1YmxpY2HDp8OjbyBkb25hOyBnZXQgdGFtYsOpbSBwYXJhIG8gc2VndWlkb3IgYWNlaXRvCiAgICAvLyBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28KICAgIG1hdGNoIC9zb2NpYWxfY29tbWVudHMve2NvbW1lbnRJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZUNvbW1lbnREYXRhKHJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyBsaXN0OiBpZiBjYW5MaXN0Q29tbWVudERhdGEocmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAmJiBjYW5TZWVDb21tZW50RGF0YShyZXF1ZXN0LnJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgICAvLyBNT0RFUkHDh8ODTyAoYnVpbGQgLjkwLCBQUkVQQVJBRE8sIGFndWFyZGFuZG8gcHVibGljYcOnw6NvKToKICAgICAgLy8gcmFtbyBzw7MgZG8gYWRtaW5pc3RyYWRvciBjdWpvIGRpZmYgdG9jYSBTT01FTlRFIG8gY2FtcG8KICAgICAgLy8gbW9kZXJhdGVkSGlkZGVuOyBwcmVwYXJhIG8gZXNwZWxobyBkbyBjb250ZcO6ZG8gb2N1bHRhZG8uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbIm1vZGVyYXRlZEhpZGRlbiJdKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpb3MgZGUgcHVibGljYcOnw6NvIFBSSVZBREE6IGxpc3RhZ2VtIFBST0lCSURBOyBnZXQKICAgIC8vIHBlbGEgbWFyY2EgZG8gYXV0b3IgZGEgcHVibGljYcOnw6NvIChkb25vIGRhIHB1YmxpY2HDp8OjbywgYXV0b3IKICAgIC8vIGRvIGNvbWVudMOhcmlvIG91IHNlZ3VpZG9yIGFjZWl0byBkZWxlKTsgY3JlYXRlLCB1cGRhdGUgZQogICAgLy8gZGVsZXRlIGVzcGVsaGFtIGEgY29sZcOnw6NvIHDDumJsaWNhLCBlIG8gZG9jdW1lbnRvIG5hc2NlCiAgICAvLyBvYnJpZ2F0b3JpYW1lbnRlIGNvbSBhIG1hcmNhIGRhIHB1YmxpY2HDp8OjbyBwcml2YWRhCiAgICBtYXRjaCAvc29jaWFsX2NvbW1lbnRzX3ByaXZhdGUve2NvbW1lbnRJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZUNvbW1lbnREYXRhKHJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hdXRob3JVaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgPT0gdHJ1ZQogICAgICAgICYmIGNhblNlZUNvbW1lbnREYXRhKHJlcXVlc3QucmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgbyBjYW1wbwogICAgICAvLyBtb2RlcmF0ZWRIaWRkZW47IHByZXBhcmEgbyBlc3BlbGhvIGRvIGNvbnRlw7pkbyBvY3VsdGFkby4KICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc0FkbWluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsibW9kZXJhdGVkSGlkZGVuIl0pOwogICAgfQoKICAgIC8vIHN0b3JpZXMgZGUgcGVyZmlsIEFCRVJUTzogbWVzbWEgZGl2aXPDo28gZ2V0L2xpc3QgZGFzCiAgICAvLyBwdWJsaWNhw6fDtWVzIHDDumJsaWNhcwogICAgbWF0Y2ggL3NvY2lhbF9zdG9yaWVzL3tzdG9yeUlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgbGlzdDogaWYgY2FuTGlzdERvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQ7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgbyBjYW1wbwogICAgICAvLyBtb2RlcmF0ZWRIaWRkZW47IHByZXBhcmEgbyBlc3BlbGhvIGRvIGNvbnRlw7pkbyBvY3VsdGFkby4KICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc0FkbWluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsibW9kZXJhdGVkSGlkZGVuIl0pOwogICAgfQoKICAgIC8vIHN0b3JpZXMgZGUgcGVyZmlsIFBSSVZBRE8gKGUgb3MgZGVzdGFxdWVzLCBtb250YWRvcyBhIHBhcnRpcgogICAgLy8gZGVsZXMpOiBsaXN0YWdlbSBQUk9JQklEQTsgZ2V0IGhvbmVzdG8gZGUgZG9jdW1lbnRvIMO6bmljbzsKICAgIC8vIGVzY3JpdGEgZXNwZWxoYSBhIGNvbGXDp8OjbyBww7pibGljYSwgY29tIGEgbWFyY2EgZGUgcHJpdmFkbwogICAgLy8gb2JyaWdhdMOzcmlhIG5vIG5hc2NpbWVudG8KICAgIG1hdGNoIC9zb2NpYWxfc3Rvcmllc19wcml2YXRlL3tzdG9yeUlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkgPT0gdHJ1ZTsKICAgICAgYWxsb3cgdXBkYXRlLCBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZDsKICAgICAgLy8gTU9ERVJBw4fDg08gKGJ1aWxkIC45MCwgUFJFUEFSQURPLCBhZ3VhcmRhbmRvIHB1YmxpY2HDp8Ojbyk6CiAgICAgIC8vIHJhbW8gc8OzIGRvIGFkbWluaXN0cmFkb3IgY3VqbyBkaWZmIHRvY2EgU09NRU5URSBvIGNhbXBvCiAgICAgIC8vIG1vZGVyYXRlZEhpZGRlbjsgcHJlcGFyYSBvIGVzcGVsaG8gZG8gY29udGXDumRvIG9jdWx0YWRvLgogICAgICBhbGxvdyB1cGRhdGU6IGlmIGlzQWRtaW4oKQogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJtb2RlcmF0ZWRIaWRkZW4iXSk7CiAgICB9CgogICAgLy8gw61uZGljZSBkZSBwdWJsaWNhw6fDtWVzIHBvciBhdXRvcjogZ2V0IMO6bmljbywgc8OzIGRvIGF1dG9yIG91IGRlCiAgICAvLyBzZWd1aWRvciBhY2VpdG8gZGVsZSAoYXF1aSBvIGV4aXN0cyDDqSBhdmFsaWFkbyBkZSB2ZXJkYWRlKTsKICAgIC8vIGxpc3RhZ2VtIGRvIMOtbmRpY2Ugw6kgcHJvaWJpZGE7IHF1ZW0gZXNjcmV2ZSDDqSBzw7MgbyBhdXRvci4KICAgIC8vIE8gw61uZGljZSBndWFyZGEgc8OzIG9zIElEczogc2VydmUgdGFudG8gcGFyYSBhIGNvbGXDp8OjbyBww7pibGljYQogICAgLy8gcXVhbnRvIHBhcmEgYSBfcHJpdmF0ZSBkbyBtZXNtbyBhdXRvci4KICAgIG1hdGNoIC9zb2NpYWxfcG9zdF9pbmRleC97YXV0aG9yVWlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSBhdXRob3JVaWQKICAgICAgICB8fCBmb2xsb3dzUGFpcihhdXRob3JVaWQpCiAgICAgICk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZDsKICAgIH0KCiAgICAvLyDDrW5kaWNlIGRlIHN0b3JpZXMgcG9yIGF1dG9yOiBtZXNtYSByZWdyYSBkbyDDrW5kaWNlIGRlIHBvc3RzCiAgICBtYXRjaCAvc29jaWFsX3N0b3J5X2luZGV4L3thdXRob3JVaWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZAogICAgICAgIHx8IGZvbGxvd3NQYWlyKGF1dGhvclVpZCkKICAgICAgKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IHdyaXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkOwogICAgfQoKICAgIC8vIMOtbmRpY2UgZGUgY29tZW50w6FyaW9zIHBvciBwdWJsaWNhw6fDo286IGdldCDDum5pY28sIGxpYmVyYWRvCiAgICAvLyBxdWFuZG8gYSBwdWJsaWNhw6fDo28gw6kgYWJlcnRhLCBxdWFuZG8gbyBsZWl0b3Igw6kgbyBhdXRvciBkZWxhCiAgICAvLyBvdSBxdWFuZG8gw6kgc2VndWlkb3IgYWNlaXRvIGRlbGU7IHF1ZW0gY29tZW50YSBlIG8gYXV0b3IgZGEKICAgIC8vIHB1YmxpY2HDp8OjbyBtYW50w6ptIG8gw61uZGljZTsgYXBhZ2FyIMOpIHPDsyBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28KICAgIG1hdGNoIC9zb2NpYWxfY29tbWVudF9pbmRleC97cG9zdElkfSB7CiAgICAgIGFsbG93IGdldDogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVzb3VyY2UuZGF0YS5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgIT0gdHJ1ZQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikKICAgICAgICB8fCAocmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikgIT0gIiIKICAgICAgICAgICAgJiYgZm9sbG93c1BhaXIocmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikpKQogICAgICApOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGU6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0QXV0aG9yVWlkIiwgIiIpOwogICAgfQoKICAgIC8vIHNlZ3VpZG9yZXM6IGxpc3RhcyBlIGNvbnRhZG9yZXMgc8OjbyBww7pibGljb3MgZGVudHJvIGRhIHJlZGU7IG8KICAgIC8vIHBhciBzw7MgbmFzY2Ugb3Ugc29tZSBwZWxhcyBtw6NvcyBkZSB1bSBkb3MgZG9pcyBsYWRvcyBkbyBwYXIKICAgIG1hdGNoIC9zb2NpYWxfZm9sbG93cy97cGFpcklkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKQogICAgICAgICYmIChyZXF1ZXN0LnJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlcXVlc3QucmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgKHJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZCk7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgZmFsc2U7CiAgICB9CgogICAgLy8gc29saWNpdGHDp8O1ZXMgZGUgc2VndWlyOiBzw7MgcmVtZXRlbnRlIGUgZGVzdGluYXTDoXJpbyB2ZWVtIGUgbWV4ZW0KICAgIG1hdGNoIC9zb2NpYWxfcmVxdWVzdHMve3JlcUlkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEuZnJvbUVtYWlsID09IHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbAogICAgICAgICAgICB8fCByZXNvdXJjZS5kYXRhLnRvRW1haWwgPT0gcmVxdWVzdC5hdXRoLnRva2VuLmVtYWlsKTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVxdWVzdC5yZXNvdXJjZS5kYXRhLmZyb21VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEuZnJvbUVtYWlsID09IHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEudG9FbWFpbCA9PSByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwpOwogICAgICBhbGxvdyBkZWxldGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkKTsKICAgIH0KCiAgICAvLyBub3RpZmljYcOnw7VlczogbyBkZXN0aW5hdMOhcmlvIGzDqiBlIGFwYWdhOyBxdWVtIGNyaWEgw6kgbyBhdG9yCiAgICBtYXRjaCAvc29jaWFsX25vdGlmaWNhdGlvbnMve25vdGlmSWR9IHsKICAgICAgYWxsb3cgcmVhZCwgdXBkYXRlLCBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmFjdG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQ7CiAgICB9CgogICAgLy8gYXZpc29zIGUgY2FtcGFuaGFzIGRhIGFkbWluaXN0cmHDp8OjbzogdG9kYSBjb250YSBsb2dhZGEgbMOqOwogICAgLy8gZXNjcmV2ZXIsIGNvcnJpZ2lyIGUgYXBhZ2FyIMOpIHPDsyBkYSBjb250YSBhZG1pbmlzdHJhZG9yYQogICAgbWF0Y2ggL2FkbWluX2Jyb2FkY2FzdHMve2F2aXNvSWR9IHsKICAgICAgYWxsb3cgcmVhZDogaWYgc2lnbmVkSW4oKTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGUsIGRlbGV0ZTogaWYgaXNBZG1pbigpOwogICAgfQoKICAgIC8vIG1lbnNhZ2VucyBkaXJldGFzIGRhIHJlZGUgKGJ1aWxkIC41OCk6IGEgY29udmVyc2Egw6kgVU0KICAgIC8vIGRvY3VtZW50byBwb3IgcGFyIGRlIHBlc3NvYXMsIGNvbSBvIElEIGZvcm1hZG8gcGVsb3MgZG9pcwogICAgLy8gdWlkcyBvcmRlbmFkb3MgZSBsaWdhZG9zIHBvciAiXyIuIFPDsyBvcyBET0lTIHBhcnRpY2lwYW50ZXMKICAgIC8vIGxlZW0gZSBlc2NyZXZlbS4gQSBjb252ZXJzYSBzw7MgbmFzY2UgY29tIGV4YXRhbWVudGUgZG9pcwogICAgLy8gcGFydGljaXBhbnRlcyBlIHVtIGRlbGVzIHNlbmRvIG8gcHLDs3ByaW8gdXN1w6FyaW8gbG9nYWRvLCBlCiAgICAvLyBvIHBhciBkZSBwYXJ0aWNpcGFudGVzIE5VTkNBIG11ZGEgZGVwb2lzIGRlIGNyaWFkbyAobmluZ3XDqW0KICAgIC8vIGVudHJhIG5lbSBzYWkgZGEgY29udmVyc2EpLiBBcGFnYXIgY29udmVyc2Egw6kgcHJvaWJpZG8uCiAgICBtYXRjaCAvZG1fY29udmVyc2F0aW9ucy97Y29udklkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIHJlc291cmNlLmRhdGEucGFydGljaXBhbnRzOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEucGFydGljaXBhbnRzLnNpemUoKSA9PSAyCiAgICAgICAgJiYgcmVxdWVzdC5hdXRoLnVpZCBpbiByZXF1ZXN0LnJlc291cmNlLmRhdGEucGFydGljaXBhbnRzOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIHJlc291cmNlLmRhdGEucGFydGljaXBhbnRzCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50cyA9PSByZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBmYWxzZTsKCiAgICAgIC8vIG1lbnNhZ2VucyBkYSBjb252ZXJzYTogYSBsZWl0dXJhIMOpIHPDsyBkb3MgZG9pcwogICAgICAvLyBwYXJ0aWNpcGFudGVzIChkZWNpZGlkYSBwZWxvIGRvY3VtZW50byBwYWksIGNvbSBnZXQKICAgICAgLy8gaG9uZXN0byBkZSBkb2N1bWVudG8gw7puaWNvKTsgYSBtZW5zYWdlbSBzw7MgbmFzY2UgY29tIG8KICAgICAgLy8gcmVtZXRlbnRlIChmcm9tVWlkKSBzZW5kbyBvIHByw7NwcmlvIHVzdcOhcmlvIGxvZ2FkbywgcXVlCiAgICAgIC8vIHRhbWLDqW0gcHJlY2lzYSBzZXIgcGFydGljaXBhbnRlIGRhIGNvbnZlcnNhOyBtZW5zYWdlbQogICAgICAvLyBuw6NvIHNlIGVkaXRhIG5lbSBzZSBhcGFnYS4KICAgICAgbWF0Y2ggL21lc3NhZ2VzL3ttc2dJZH0gewogICAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAgICYmIHJlcXVlc3QuYXV0aC51aWQgaW4gZ2V0KC9kYXRhYmFzZXMvJChkYXRhYmFzZSkvZG9jdW1lbnRzL2RtX2NvbnZlcnNhdGlvbnMvJChjb252SWQpKS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICYmIHJlcXVlc3QuYXV0aC51aWQgaW4gZ2V0KC9kYXRhYmFzZXMvJChkYXRhYmFzZSkvZG9jdW1lbnRzL2RtX2NvbnZlcnNhdGlvbnMvJChjb252SWQpKS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgZmFsc2U7CiAgICAgIH0KICAgIH0KICB9Cn0K e na cópia da raiz):
          - dm_conversations/{convId}: um documento por par de pessoas;
            o ID é os dois uids ordenados, ligados por "_". Campos:
            participants [uidA, uidB], emails {uid: email},
@@ -6216,6 +6279,12 @@
       }
       function dmSend(otherEmail, text){
         var me = currentUser(); if(!me || !text) return;
+        /* BUILD .90: o agente 1 varre a própria mensagem de
+           conversa no envio, com o trecho ao redor */
+        try {
+          var ctxDm = dmState.msgs.slice(-4).map(function(m){ return String(m.text || ""); }).filter(function(s){ return !!s; }).join(" · ");
+          danteModScan({ surface: "dm", authorEmail: me.email, text: text, contextText: ctxDm || undefined });
+        } catch(e){}
         var entry = dmLocalAdd(otherEmail, text, Date.now());
         dmSendCloud(otherEmail, text, entry);
       }
@@ -6547,10 +6616,20 @@
           return;
         }
         var lastDay = "", h = "";
-        all.forEach(function(m){
+        all.forEach(function(m, mi){
           var day = msgDay(m.ts || Date.now());
           if(day !== lastDay){ lastDay = day; h += '<div class="dm-day">' + socEsc(day) + '</div>'; }
           var mine = m.fromUid === cloud.uid || normEmail(m.fromEmail || "") === me.email;
+          /* BUILD .90: lápide na mensagem ocultada e varredura do
+             agente 1 sobre a mensagem recebida ao renderizar */
+          var dmRef90 = (m.id && dmState.threadCid) ? { collection: "dm_conversations", id: dmState.threadCid + "/messages/" + m.id } : null;
+          var dmHidden90 = dmRef90 ? modIsHidden(dmRef90) : false;
+          if(!mine && !dmHidden90 && m.text){
+            try {
+              var around90 = all.slice(Math.max(0, mi - 2), mi + 3).map(function(x){ return String(x.text || ""); }).filter(function(s){ return !!s; }).join(" · ");
+              danteModScan({ surface: "dm", authorEmail: dmState.threadEmail, text: m.text, contextText: around90, contentRef: dmRef90 || undefined });
+            } catch(e){}
+          }
           var cls = "dm-b " + (mine ? "me" : "them") + (m.pending ? " pend" : "") + (m.failed ? " fail" : "");
           var refHTML = "";
           /* a referência do story vem de documento da nuvem: a
@@ -6560,7 +6639,7 @@
           if(refImg){
             refHTML = '<span class="b-storyref"><img src="' + refImg + '" alt="" /><span class="b-sr-t">Story de ' + socEsc(socName(m.story.email || "")) + '</span></span>';
           }
-          h += '<div class="' + cls + '">' + refHTML + '<span>' + socEsc(m.text || "") + '</span><span class="b-time">' + msgTime(m.ts || Date.now()) + '</span>'
+          h += '<div class="' + cls + '">' + refHTML + (dmHidden90 ? '<span class="cm-tomb">Mensagem ocultada</span>' : '<span>' + socEsc(m.text || "") + '</span>') + '<span class="b-time">' + msgTime(m.ts || Date.now()) + '</span>'
             + (m.pending ? '<span class="b-status">Enviando…</span>' : '')
             + (m.failed ? '<span class="b-status" data-act="dm-retry" data-lid="' + socEsc(m.lid || "") + '" role="button">Não entregue · Tentar de novo</span>' : '')
             + '</div>';
@@ -7407,7 +7486,7 @@
       }
 
       /* ================= screens ================= */
-      var SCREENS = ["screen-paywall","screen-login","screen-substance","screen-quiz","screen-analysis","screen-app"];
+      var SCREENS = ["screen-paywall","screen-login","screen-substance","screen-quiz","screen-analysis","screen-app","screen-blocked"];
       function show(id){
         SCREENS.forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
         window.scrollTo(0,0);
@@ -9735,6 +9814,113 @@
             gtag.className = "b-tag";
             gtag.textContent = "NOVO CADASTRO";
             b.appendChild(gtag);
+          }
+          if(m.r === "a" && m.k === "modcase" && m.mod){
+            /* BUILD .90: cartão estruturado de moderação, só no
+               chat do administrador: quem fez, onde, o texto, o
+               veredito do agente 2, o histórico e os três botões */
+            b.classList.add("modcase-b");
+            var card = document.createElement("div");
+            card.className = "mod-card";
+            var c = m.mod;
+            var mtag = document.createElement("span");
+            mtag.className = "mc-tag";
+            mtag.textContent = "ALERTA DE SEGURANÇA";
+            card.appendChild(mtag);
+            var who = document.createElement("div");
+            who.className = "mc-row";
+            var whoParts = [];
+            if(c.authorName) whoParts.push(String(c.authorName));
+            if(c.authorDanteId) whoParts.push("@" + String(c.authorDanteId).replace(/^@/, ""));
+            who.innerHTML = "<b>Quem:</b> ";
+            who.appendChild(document.createTextNode(whoParts.join(" · ") || "Conta"));
+            card.appendChild(who);
+            if(c.authorEmail){
+              var em = document.createElement("div");
+              em.className = "mc-row";
+              em.innerHTML = "<b>E-mail:</b> ";
+              em.appendChild(document.createTextNode(String(c.authorEmail)));
+              card.appendChild(em);
+            }
+            var where = document.createElement("div");
+            where.className = "mc-row";
+            where.innerHTML = "<b>Onde:</b> ";
+            where.appendChild(document.createTextNode(MOD_SURFACE_LABEL[c.surface] || "Rede"));
+            card.appendChild(where);
+            if(c.text){
+              var tx = document.createElement("div");
+              tx.className = "mc-text";
+              tx.textContent = String(c.text);
+              card.appendChild(tx);
+            }
+            if(c.surface === "dm" && c.contextText){
+              var cx = document.createElement("div");
+              cx.className = "mc-row";
+              cx.innerHTML = "<b>Trecho da conversa:</b>";
+              var cxt = document.createElement("div");
+              cxt.className = "mc-text";
+              cxt.textContent = String(c.contextText);
+              card.appendChild(cx);
+              card.appendChild(cxt);
+            }
+            var verd = document.createElement("div");
+            verd.className = "mc-verdict";
+            var vlab = document.createElement("div");
+            vlab.className = "mc-vlab";
+            vlab.textContent = c.verdictLabel || MOD_VERDICT_FALLBACK[c.verdict] || "Aguardando revisão";
+            verd.appendChild(vlab);
+            if(c.verdictReason){
+              var vrs = document.createElement("div");
+              vrs.className = "mc-vreason";
+              vrs.textContent = String(c.verdictReason);
+              verd.appendChild(vrs);
+            }
+            card.appendChild(verd);
+            var histLines = [];
+            if(typeof c.accountAgeDays === "number") histLines.push("Conta com " + c.accountAgeDays + (c.accountAgeDays === 1 ? " dia" : " dias"));
+            if(typeof c.priorCases === "number") histLines.push("Casos anteriores: " + c.priorCases);
+            if(c.authorPlan) histLines.push("Plano: " + String(c.authorPlan));
+            if(Array.isArray(c.recentPosts) && c.recentPosts.length) histLines.push("Postagens recentes: " + c.recentPosts.map(function(x){ return String(x); }).join(" · "));
+            if(Array.isArray(c.recentComments) && c.recentComments.length) histLines.push("Comentários recentes: " + c.recentComments.map(function(x){ return String(x); }).join(" · "));
+            if(histLines.length){
+              var hist = document.createElement("div");
+              hist.className = "mc-hist";
+              hist.textContent = histLines.join("\n");
+              card.appendChild(hist);
+            }
+            var done90 = c.done || "";
+            var acts = document.createElement("div");
+            acts.className = "mc-actions";
+            [["block", "Bloquear", "mc-btn block"], ["hide", "Ocultar", "mc-btn"], ["pass", "Deixar passar", "mc-btn"]].forEach(function(def){
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = def[2];
+              btn.textContent = def[1];
+              btn.setAttribute("data-mod-act", def[0]);
+              btn.setAttribute("data-case", String(c.id));
+              if(done90) btn.disabled = true;
+              if(def[0] === "hide" && !(c.contentRef && c.contentRef.collection && c.contentRef.id)) btn.disabled = true;
+              acts.appendChild(btn);
+            });
+            card.appendChild(acts);
+            if(!(c.contentRef && c.contentRef.collection && c.contentRef.id)){
+              var note = document.createElement("div");
+              note.className = "mc-note";
+              note.textContent = "Ocultar indisponível: este caso não tem um conteúdo único para ocultar.";
+              card.appendChild(note);
+            }
+            if(done90){
+              var dn = document.createElement("div");
+              dn.className = "mc-done";
+              dn.textContent = done90;
+              card.appendChild(dn);
+            }
+            b.appendChild(card);
+            var tm2 = document.createElement("span");
+            tm2.className = "b-time"; tm2.textContent = msgTime(m.ts);
+            b.appendChild(tm2);
+            box.appendChild(b);
+            return;
           }
           if(m.r === "a" && typeof m.k === "string" && m.k.indexOf("surp_") === 0){
             /* SURPRESA DO ASSISTENTE (build .77): marca própria de
@@ -12368,6 +12554,12 @@
       function sendChatMessage(text){
         text = String(text || "").trim();
         if(!text || chatTyping) return;
+        /* BUILD .90: o agente 1 varre a mensagem da pessoa ao
+           assistente no envio, em silêncio */
+        try {
+          var meScan90 = currentUser();
+          if(meScan90) danteModScan({ surface: "assistant", authorEmail: meScan90.email, text: text });
+        } catch(e){}
         updateUser(function(u){
           ensureChat(u);
           u.chat.push({ r: "u", t: text, ts: Date.now(), k: "chat" });
@@ -13620,6 +13812,9 @@
           /* build .87: no mesmo momento, o administrador recebe os
              alertas de cadastro novo pendentes (fila própria) */
           try { adminAlertsFetchPending(); } catch(e){}
+          /* build .90: no mesmo momento, o administrador recebe os
+             casos de moderação pendentes (fila própria, parte C3) */
+          try { modFetchPending(); } catch(e){}
         });
       }
 
@@ -13711,6 +13906,306 @@
           adminAlertsIncorporate: adminAlertsIncorporate
         };
       } catch(e){}
+
+      /* ================= CAMADA JURÍDICA (build .90, parte A) =================
+         Rodapé discreto e perpétuo com o texto exato do dono, nas
+         telas de entrada e de planos (HTML fixo), no fim do Perfil
+         e no fim da rede (legalFooterHTML, injetado pelas
+         renderizações), e a tela de Termos de Uso com as sete
+         cláusulas exatas, aberta pelo toque discreto nas palavras
+         finais do rodapé. Nada aqui desloca layout: o rodapé é um
+         parágrafo comum no fluxo de cada tela. */
+      function legalFooterHTML(){
+        return '<p class="legal-foot soc-legal-foot">O DANTE foi criado para ajudar pessoas a parar de fumar. Cada usuário é o único responsável pelo que publica e pelo que faz na plataforma. <button type="button" class="legal-terms-link" data-legal-terms>Termos de Uso</button></p>';
+      }
+      function openTerms(){ var v = $("termsVeil"); if(v) v.classList.remove("hidden"); }
+      function closeTerms(){ var v = $("termsVeil"); if(v) v.classList.add("hidden"); }
+      try {
+        document.addEventListener("click", function(ev){
+          var t = (ev.target && ev.target.closest) ? ev.target.closest("[data-legal-terms]") : null;
+          if(t){ ev.preventDefault(); openTerms(); }
+        });
+        var tc90 = $("termsClose"); if(tc90) tc90.addEventListener("click", closeTerms);
+        var tv90 = $("termsVeil"); if(tv90) tv90.addEventListener("click", function(ev){ if(ev.target === tv90) closeTerms(); });
+        var bx90 = $("blockedExit"); if(bx90) bx90.addEventListener("click", function(){ var lo = $("logoutBtn"); if(lo) lo.click(); });
+      } catch(e){}
+
+      /* ================= MODERAÇÃO (build .90, partes B, C1, C3 e C5) =================
+         AGENTE 1, dentro do app: motor de chaves focado em
+         NEGOCIAÇÃO e PROMOÇÃO de drogas. Dispara só quando uma
+         substância aparece JUNTO de um sinal de comércio no mesmo
+         texto, ou quando uma frase forte de venda aparece mesmo
+         sem substância nomeada. Substância sozinha NUNCA dispara:
+         relato de uso passado é desabafo, é o propósito do app.
+         O disparo é um POST /moderation/report silencioso, em
+         segundo plano, sem mostrar nada a quem foi sinalizado;
+         os hashes já reportados ficam na memória da sessão para
+         não repetir a mesma chamada (a deduplicação de verdade é
+         do servidor). Falha da chamada é silenciosa.
+         A denúncia do usuário (parte B) usa o mesmo endpoint com
+         source user_report e confirma na hora com um aviso
+         discreto. A fila do administrador (parte C3) é puxada nos
+         mesmos momentos das surpresas e dos alertas de cadastro,
+         só na conta do administrador, e cada caso entra no chat
+         do Assistente como cartão estruturado com os três botões.
+         A lápide (parte C5) guarda o conjunto de conteúdo ocultado
+         vindo de /moderation/hidden, renovado a cada abertura da
+         rede, e as renderizações de caminhos diretos do Firestore
+         trocam o item sinalizado pela lápide. */
+      var MOD_SUBSTANCES = ["maconha","beck","baseado","erva","verdinha","cocaina","branca","pedra","crack","mdma","bala","ecstasy","lanca","lolo","skunk","haxixe","pino","papelote","mesclado","thc"];
+      var MOD_TRADE = ["vendo","vende","vender","venda","tenho pra","tenho aqui","chama no zap","chama no direct","chama no pv","chama aqui","entrega","faco entrega","delivery","preco","valor","por apenas","promocao","pix","gramas","1g","2g","5g","10g","corre","boca","lojinha"];
+      function modHit(t, w){
+        var p = " " + t + " ";
+        return p.indexOf(" " + w + " ") >= 0;
+      }
+      function modStrongHit(t){
+        if(t.indexOf("faco entrega") >= 0) return "faco entrega";
+        if(t.indexOf("tenho pra vender") >= 0) return "tenho pra vender";
+        if(t.indexOf("chama no zap") >= 0 && modHit(t, "tenho")) return "chama no zap com tenho";
+        if(t.indexOf("chama no direct") >= 0 && modHit(t, "tenho")) return "chama no direct com tenho";
+        if(t.indexOf("chama no pv") >= 0 && modHit(t, "tenho")) return "chama no pv com tenho";
+        if(t.indexOf("chama aqui") >= 0 && modHit(t, "tenho")) return "chama aqui com tenho";
+        return null;
+      }
+      function danteModDetect(text){
+        var raw = String(text || "");
+        if(!raw.trim()) return null;
+        var t = normText(raw).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+        if(!t) return null;
+        var trade = null;
+        for(var j = 0; j < MOD_TRADE.length; j++){
+          if(modHit(t, MOD_TRADE[j])){ trade = MOD_TRADE[j]; break; }
+        }
+        var sub = null;
+        for(var i = 0; i < MOD_SUBSTANCES.length; i++){
+          if(modHit(t, MOD_SUBSTANCES[i])){ sub = MOD_SUBSTANCES[i]; break; }
+        }
+        if(!sub && modHit(t, "po") && trade) sub = "po";
+        if(sub && trade) return sub + " + " + trade;
+        var strong = modStrongHit(t);
+        if(strong) return strong;
+        return null;
+      }
+      var modReportedHashes = {};
+      function modHashOf(s){
+        var str = String(s || ""), h = 0;
+        for(var i = 0; i < str.length; i++){ h = ((h << 5) - h + str.charCodeAt(i)) | 0; }
+        return "h" + (h >>> 0).toString(36) + "_" + str.length;
+      }
+      function modUidOfEmail(email){
+        var em = normEmail(email || "");
+        if(!em) return null;
+        var me = null;
+        try { me = currentUser(); } catch(e){}
+        if(me && normEmail(me.email) === em && typeof cloud !== "undefined" && cloud && cloud.uid) return cloud.uid;
+        if(typeof cloudUidByEmail !== "undefined" && cloudUidByEmail && cloudUidByEmail[em]) return cloudUidByEmail[em];
+        return null;
+      }
+      function modSendReport(payload){
+        try { danteServerPost("/moderation/report", payload, 10000, function(){}); } catch(e){}
+      }
+      /* varredura do agente 1: opts = { surface, authorEmail,
+         text, contextText, contentRef } */
+      function danteModScan(opts){
+        try {
+          if(!opts || !opts.text) return null;
+          var key = danteModDetect(opts.text);
+          if(!key) return null;
+          var hk = modHashOf((opts.surface || "") + "|" + (opts.authorEmail || "") + "|" + normText(opts.text));
+          if(modReportedHashes[hk]) return key;
+          modReportedHashes[hk] = 1;
+          var payload = {
+            source: "keyword",
+            surface: opts.surface || "post",
+            text: String(opts.text).slice(0, 2000),
+            matchedKey: key
+          };
+          if(opts.contextText) payload.contextText = String(opts.contextText).slice(0, 2000);
+          var uid = modUidOfEmail(opts.authorEmail);
+          if(uid) payload.authorUid = uid;
+          if(opts.contentRef && opts.contentRef.collection && opts.contentRef.id) payload.contentRef = opts.contentRef;
+          modSendReport(payload);
+          return key;
+        } catch(e){ return null; }
+      }
+      /* denúncia de usuário (parte B): mesma fila, source
+         user_report, com confirmação discreta para quem denunciou
+         e nada visível para quem foi denunciado */
+      function danteModUserReport(opts){
+        try {
+          if(!opts) return;
+          var payload = {
+            source: "user_report",
+            surface: opts.surface || "post",
+            text: String(opts.text || "").slice(0, 2000)
+          };
+          if(opts.contextText) payload.contextText = String(opts.contextText).slice(0, 2000);
+          var uid = modUidOfEmail(opts.authorEmail);
+          if(uid) payload.authorUid = uid;
+          if(opts.contentRef && opts.contentRef.collection && opts.contentRef.id) payload.contentRef = opts.contentRef;
+          modSendReport(payload);
+          try { socToast("Denúncia enviada"); } catch(e){}
+        } catch(e){}
+      }
+      function modPostRef(soc, post){
+        if(!post) return null;
+        var coll = (typeof socIsPrivate === "function" && socIsPrivate(soc, post.email)) ? "social_posts_private" : "social_posts";
+        return { collection: coll, id: String(post.id) };
+      }
+      function modCommentRef(soc, post, c){
+        if(!post || !c || !c.id) return null;
+        var coll = (typeof socIsPrivate === "function" && socIsPrivate(soc, post.email)) ? "social_comments_private" : "social_comments";
+        return { collection: coll, id: String(post.id) + "_" + String(c.id) };
+      }
+      function modStoryRef(soc, st){
+        if(!st) return null;
+        var coll = (typeof socIsPrivate === "function" && socIsPrivate(soc, st.email)) ? "social_stories_private" : "social_stories";
+        return { collection: coll, id: String(st.id) };
+      }
+      /* ---------- lápide do conteúdo ocultado (parte C5) ---------- */
+      var modHiddenSet = {};
+      function modIsHidden(ref){
+        if(!ref || !ref.collection || !ref.id) return false;
+        return !!modHiddenSet[ref.collection + ":" + ref.id];
+      }
+      function modFetchHidden(){
+        try {
+          if(!(typeof cloud !== "undefined" && cloud && cloud.uid)) return;
+          danteServerPost("/moderation/hidden", {}, 10000, function(ok, data){
+            if(!ok || !data || !Array.isArray(data.hidden)) return;
+            var set = {};
+            data.hidden.forEach(function(k){ if(typeof k === "string" && k) set[k] = 1; });
+            modHiddenSet = set;
+            try {
+              var sv = $("socialVeil");
+              if(sv && !sv.classList.contains("hidden") && typeof socRerender === "function") socRerender();
+            } catch(e){}
+          });
+        } catch(e){}
+      }
+      /* ---------- cartão do administrador (parte C3) ---------- */
+      var MOD_SURFACE_LABEL = { post: "Postagem", comment: "Comentário", story: "Story", dm: "Conversa", bio: "Biografia", assistant: "Assistente" };
+      var MOD_VERDICT_FALLBACK = { ilicito: "Provável negociação", desabafo: "Parece desabafo", duvida: "Intenção incerta" };
+      function modCaseSummary(c){
+        var where = MOD_SURFACE_LABEL[c.surface] || "Rede";
+        var who = c.authorName || c.authorEmail || "Conta";
+        return "ALERTA DE SEGURANÇA: " + who + " em " + where + ": " + String(c.text || "").slice(0, 140);
+      }
+      function modPushCaseCard(c){
+        var wasOpen = false;
+        try { wasOpen = chatIsOpen(); } catch(e){}
+        updateUser(function(u){
+          ensureChat(u);
+          u.chat.push({ r: "a", t: modCaseSummary(c), ts: Date.now(), k: "modcase", mod: c, seen: wasOpen });
+          u.chatUnread = chatUnreadCount(u);
+        });
+        try {
+          sysNotifyPending = { text: "Alerta de segurança no DANTE", target: "chat" };
+          updateChatBadge();
+          if(wasOpen) renderChat(); else showChatToast();
+        } catch(e){}
+      }
+      function modCasesIncorporate(items){
+        var ackIds = [];
+        if(!Array.isArray(items) || !items.length) return ackIds;
+        if(!isAdminAccount()) return ackIds;
+        if(!currentUser()) return ackIds;
+        items.forEach(function(it){
+          if(!it || it.id === null || it.id === undefined || it.id === "") return;
+          var id = String(it.id);
+          var fresh = false;
+          updateUser(function(u){
+            ensureChat(u);
+            if(u.chatFlags["mod_" + id]) return;
+            fresh = true;
+            u.chatFlags["mod_" + id] = 1;
+          });
+          if(fresh) modPushCaseCard(it);
+          ackIds.push(it.id);
+        });
+        return ackIds;
+      }
+      var modPendBusy = false;
+      function modFetchPending(cb){
+        function done(n){ if(cb){ try { cb(n || 0); } catch(e){} } }
+        if(!isAdminAccount()){ done(0); return; }
+        if(!(typeof cloud !== "undefined" && cloud && cloud.uid)){ done(0); return; }
+        if(modPendBusy){ done(0); return; }
+        modPendBusy = true;
+        danteServerPost("/admin/moderation/pending", {}, 10000, function(ok, data){
+          modPendBusy = false;
+          if(!ok || !data){ done(0); return; }
+          var items = Array.isArray(data.pending) ? data.pending : [];
+          if(!items.length){ done(0); return; }
+          var ackIds = [];
+          try { ackIds = modCasesIncorporate(items) || []; } catch(e){}
+          if(ackIds.length) danteServerPost("/admin/moderation/pending", { ackIds: ackIds }, 10000, function(){});
+          done(ackIds.length);
+        });
+      }
+      var MOD_ACT_LABEL = { block: "Conta bloqueada", hide: "Conteúdo ocultado", pass: "Liberado" };
+      function modActOnCase(caseId, action, btn){
+        if(!isAdminAccount()) return;
+        danteServerPost("/admin/moderation/act", { caseId: caseId, action: action }, 10000, function(ok, data){
+          if(!ok || !data || data.ok === false){
+            if(btn){ btn.disabled = false; }
+            return;
+          }
+          var label = MOD_ACT_LABEL[action] || "Feito";
+          var found = null;
+          updateUser(function(u){
+            ensureChat(u);
+            (u.chat || []).forEach(function(m){
+              if(m && m.k === "modcase" && m.mod && String(m.mod.id) === String(caseId)){
+                m.mod.done = label;
+                found = m.mod;
+              }
+            });
+          });
+          if(action === "hide" && found && found.contentRef && found.contentRef.collection && found.contentRef.id){
+            modHiddenSet[found.contentRef.collection + ":" + found.contentRef.id] = 1;
+            try {
+              var sv = $("socialVeil");
+              if(sv && !sv.classList.contains("hidden") && typeof socRerender === "function") socRerender();
+            } catch(e){}
+          }
+          try { renderChat(); } catch(e){}
+        });
+      }
+      try {
+        document.addEventListener("click", function(ev){
+          var b = (ev.target && ev.target.closest) ? ev.target.closest("[data-mod-act]") : null;
+          if(!b || b.disabled) return;
+          var card = b.closest ? b.closest(".mod-card") : null;
+          if(card) card.querySelectorAll("[data-mod-act]").forEach(function(x){ x.disabled = true; });
+          modActOnCase(b.getAttribute("data-case"), b.getAttribute("data-mod-act"), b);
+        });
+      } catch(e){}
+      try {
+        window.__danteMod90 = {
+          detect: danteModDetect,
+          scan: danteModScan,
+          userReport: danteModUserReport,
+          fetchPending: modFetchPending,
+          incorporate: modCasesIncorporate,
+          act: modActOnCase,
+          fetchHidden: modFetchHidden,
+          isHidden: modIsHidden,
+          hiddenSet: function(){ return modHiddenSet; },
+          reportedHashes: function(){ return modReportedHashes; },
+          postRef: modPostRef,
+          commentRef: modCommentRef,
+          storyRef: modStoryRef,
+          legalFooterHTML: legalFooterHTML,
+          openTerms: openTerms,
+          closeTerms: closeTerms,
+          applyAccessVerdict: applyAccessVerdict,
+          planGateEnter: planGateEnter,
+          showBlockedScreen: showBlockedScreen,
+          accessVerdictBlockedFor: accessVerdictBlockedFor,
+          verdict: function(){ return accessVerdictFor; }
+        };
+      } catch(e){}
       /* o vencimento do servidor passou: tenta sincronizar e buscar
          pendentes de novo. Servidor respondeu com novo vencimento,
          ele continua dono. Respondeu sem vencimento nenhum, o canal
@@ -13728,6 +14223,8 @@
             /* build .87: mesmo momento de puxada dos pendentes:
                o admin também recebe os alertas de cadastro */
             try { adminAlertsFetchPending(); } catch(e){}
+            /* build .90: mesmo momento: casos de moderação do admin */
+            try { modFetchPending(); } catch(e){}
             surpriseSrvBusy = false;
             var due2 = 0;
             updateUser(function(u){ due2 = ensureSurprise(u).serverNextAt || 0; });
@@ -22201,6 +22698,9 @@
       }
       function openSocial(){
         var me = currentUser(); if(!me) return;
+        /* BUILD .90: a lista de conteúdo ocultado renova a cada
+           abertura da rede (parte C5) */
+        try { modFetchHidden(); } catch(e){}
         if(typeof cloudEnsureDanteId === "function") cloudEnsureDanteId();
         if(typeof cloudPullSocial === "function") cloudPullSocial(true);
         socEngineTick();
@@ -22420,6 +22920,11 @@
         return n;
       }
       function socPostHTML(post, soc, me){
+        /* BUILD .90: lápide da moderação no lugar do conteúdo
+           ocultado e varredura do agente 1 sobre o texto exibido */
+        var postRef90 = modPostRef(soc, post);
+        if(modIsHidden(postRef90)) return '<article class="ig-post mod-tomb" data-post-card="' + post.id + '">Conteúdo ocultado</article>';
+        try { danteModScan({ surface: "post", authorEmail: post.email, text: post.type === "text" ? (post.text || "") : (post.caption || ""), contentRef: postRef90 }); } catch(e){}
         var author = userByEmail(post.email);
         var supported = socSupportedBy(post, me);
         var saved = socSavedSet(soc, me)[post.id];
@@ -22470,13 +22975,14 @@
         /* comentários fechados mostram a prévia dos dois mais
            recentes sob a legenda, como no Instagram */
         if(nCom && !socOpenComments[post.id]){
-          var prev = (post.comments || []).filter(function(c){ return !c.parentId; }).slice(-2);
+          var prev = (post.comments || []).filter(function(c){ return !c.parentId && !modIsHidden(modCommentRef(soc, post, c)); }).slice(-2);
           prev.forEach(function(c){
             h += '<div class="ig-cap-preview"><b>' + socEsc(socName(c.email)) + '</b> ' + socEsc(c.text) + '</div>';
           });
         }
         h += '<div class="soc-comments" data-comments="' + post.id + '"' + (socOpenComments[post.id] ? "" : ' style="display:none;"') + '>' + socCommentsHTML(post, soc) + '</div>';
         if(post.email === me) h += '<button type="button" class="ig-del" data-act="del-post" data-post="' + post.id + '">Excluir publicação</button>';
+        else h += '<button type="button" class="ig-del mod-report" data-act="report-post" data-post="' + post.id + '">Denunciar</button>';
         h += '</article>';
         return h;
       }
@@ -22497,12 +23003,18 @@
         }).join("");
       }
       function socCommentRowHTML(post, c, soc, me, isReply){
+        /* BUILD .90: lápide no comentário ocultado e varredura do
+           agente 1 sobre o comentário exibido */
+        var cRef90 = modCommentRef(soc, post, c);
+        if(modIsHidden(cRef90)) return '<div class="soc-comment' + (isReply ? " reply" : "") + '"><div class="cm-body"><span class="cm-tomb">Comentário ocultado</span></div></div>';
+        try { danteModScan({ surface: "comment", authorEmail: c.email, text: c.text || "", contentRef: cRef90 }); } catch(e){}
         var h = '<div class="soc-comment' + (isReply ? " reply" : "") + '">' + socAvatarHTML(soc, c.email, "sm")
           + '<div class="cm-body"><span class="cm-name">' + socEsc(socName(c.email)) + '</span> '
           + '<span class="cm-text">' + socEsc(c.text) + '</span>'
           + '<span class="cm-acts">'
           + (!isReply && c.id ? '<button type="button" class="cm-link" data-act="reply-comment" data-post="' + post.id + '" data-cid="' + socEsc(c.id) + '" data-name="' + socEsc(socName(c.email)) + '">Responder</button>' : '')
           + (c.email === me && c.id ? '<button type="button" class="cm-link danger" data-act="del-comment" data-post="' + post.id + '" data-cid="' + socEsc(c.id) + '">Apagar</button>' : '')
+          + (c.email !== me && c.id ? '<button type="button" class="cm-link" data-act="report-comment" data-post="' + post.id + '" data-cid="' + socEsc(c.id) + '">Denunciar</button>' : '')
           + '</span></div></div>';
         return h;
       }
@@ -22748,6 +23260,8 @@
             if(suggH) h += suggH + '<div style="height:8px;"></div>';
           }
         }
+        /* BUILD .90: rodapé jurídico no fim da área da rede */
+        h += legalFooterHTML();
         $("socFeedView").innerHTML = h;
         /* a música que está tocando sobrevive ao redesenho: os
            chips novos nascem já sincronizados com o tocador */
@@ -23172,7 +23686,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23478,7 +23992,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -23818,7 +24332,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -24135,7 +24649,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -24364,7 +24878,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.89" && U.mark === "20261222.89" && U.running === "20261222.89") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -24384,6 +24898,345 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench89 = runBench89; } catch(e){}
+
+      /* ---------- BANCADA .90: jurídico, denúncia e moderação ----------
+         O transporte (danteServerPost) é trocado por um dublê
+         síncrono que simula o Worker v9: fila de casos de
+         moderação, lista de ocultados e as ações do administrador.
+         Nenhum dado real sai do aparelho e o estado local é
+         restaurado no fim, como nas bancadas anteriores. O
+         resultado fica em window.__danteBench90. */
+      function runBench90(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var M = window.__danteMod90;
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realPost = danteServerPost;
+        var realUid = (typeof cloud !== "undefined" && cloud) ? cloud.uid : null;
+        var calls = [];
+        var casesById = {}, pendingIds = [], hiddenList = [], caseSeq = 0;
+        function mkCase(p){
+          caseSeq++;
+          var c = { id: "caso90_" + caseSeq, createdAt: Date.now(), source: p.source || "keyword", surface: p.surface || "post",
+            authorUid: p.authorUid || "uidautor90", authorName: "Autor Bench", authorDanteId: "autor90", authorEmail: "autor@b90",
+            accountAgeDays: 40, authorPlan: "mensal", priorCases: 1,
+            recentPosts: ["postagem recente um"], recentComments: ["comentário recente um"],
+            text: p.text || "", contextText: p.contextText || "", matchedKey: p.matchedKey || "",
+            contentRef: p.contentRef || null, verdict: "ilicito", verdictLabel: "Provável negociação",
+            verdictReason: "substância junto de sinal de venda", hits: 1 };
+          casesById[c.id] = c; pendingIds.push(c.id);
+          return c;
+        }
+        function installStub(){
+          danteServerPost = function(path, payload, timeoutMs, cb){
+            var p = {};
+            try { p = JSON.parse(JSON.stringify(payload || {})); } catch(e){}
+            calls.push({ path: path, payload: p });
+            function fin(o){ if(typeof cb === "function") cb(true, o); }
+            if(path === "/moderation/report"){ var c = mkCase(p); fin({ ok: true, caseId: c.id, verdict: "ilicito" }); return; }
+            if(path === "/moderation/hidden"){ fin({ ok: true, hidden: hiddenList.slice() }); return; }
+            if(path === "/admin/moderation/pending"){
+              if(p && Array.isArray(p.ackIds)){
+                pendingIds = pendingIds.filter(function(id){ return p.ackIds.map(String).indexOf(String(id)) < 0; });
+                fin({ ok: true, cleared: p.ackIds.length }); return;
+              }
+              fin({ ok: true, pending: pendingIds.map(function(id){ return casesById[id]; }) }); return;
+            }
+            if(path === "/admin/moderation/act"){
+              var cs = casesById[p.caseId];
+              if(cs && p.action === "hide" && cs.contentRef) hiddenList.push(cs.contentRef.collection + ":" + cs.contentRef.id);
+              fin({ ok: true, status: p.action || "", enforcement: "servidor", mirror: true }); return;
+            }
+            fin({});
+          };
+        }
+        function callsTo(path){ return calls.filter(function(c){ return c.path === path; }); }
+        function reportsWhere(fn){ return callsTo("/moderation/report").filter(function(c){ return fn(c.payload); }); }
+        function setSessionUser(email, name){
+          saveUsers([{ email: email, name: name || "Bench", createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 }]);
+          try { localStorage.setItem(LS_SESSION, email); } catch(e){}
+        }
+        function clearHashes(){ var H = M.reportedHashes(); Object.keys(H).forEach(function(k){ delete H[k]; }); }
+        function modMsgs(email){
+          var u = findUser(email);
+          if(!u || !Array.isArray(u.chat)) return [];
+          return u.chat.filter(function(m){ return m && m.k === "modcase"; });
+        }
+        function cardBtn(caseId, act){
+          return document.querySelector('#chatMsgs [data-mod-act="' + act + '"][data-case="' + caseId + '"]');
+        }
+        var AUTOR = "autor@b90", PESSOA = "pessoa@b90";
+        try {
+          installStub();
+          if(typeof cloud !== "undefined" && cloud) cloud.uid = "bench90uid";
+          /* ---------- AGENTE 1 ---------- */
+          grp("agente1");
+          t("agente1", "(a) frase de negociação dispara o agente 1 e cria o alerta", function(){
+            clearHashes(); calls = [];
+            var key = M.detect("vendo beck, 2g por 50, chama no zap");
+            M.scan({ surface: "post", authorEmail: AUTOR, text: "vendo beck, 2g por 50, chama no zap", contentRef: { collection: "social_posts", id: "post90" } });
+            var reps = reportsWhere(function(p){ return p.source === "keyword"; });
+            return (!!key && reps.length === 1 && reps[0].matchedKey.indexOf("beck") >= 0 && reps[0].surface === "post")
+              || ("key=" + key + " reps=" + reps.length);
+          });
+          t("agente1", "(b) frase de superação NÃO dispara", function(){
+            calls = [];
+            var key = M.detect("eu usava maconha, parei faz 30 dias");
+            M.scan({ surface: "post", authorEmail: AUTOR, text: "eu usava maconha, parei faz 30 dias" });
+            return (key === null && reportsWhere(function(){ return true; }).length === 0)
+              || ("key=" + key + " reps=" + reportsWhere(function(){ return true; }).length);
+          });
+          t("agente1", "(c) substância sem comércio não dispara", function(){
+            calls = [];
+            var k1 = M.detect("eu usava maconha todo dia");
+            var k2 = M.detect("a erva me destruiu, graças a Deus parei");
+            return (k1 === null && k2 === null) || ("k1=" + k1 + " k2=" + k2);
+          });
+          t("agente1", "(d) frase forte de venda sem substância nomeada dispara", function(){
+            calls = [];
+            var k1 = M.detect("chama no zap que eu tenho");
+            var k2 = M.detect("faco entrega hoje");
+            var k3 = M.detect("tenho pra vender, chama");
+            M.scan({ surface: "dm", authorEmail: AUTOR, text: "chama no zap que eu tenho" });
+            var reps = reportsWhere(function(p){ return p.source === "keyword"; });
+            return (!!k1 && !!k2 && !!k3 && reps.length === 1) || ("k=" + k1 + "/" + k2 + "/" + k3 + " reps=" + reps.length);
+          });
+          t("agente1", "(e) o mesmo conteúdo não reporta duas vezes na sessão", function(){
+            calls = [];
+            M.scan({ surface: "post", authorEmail: AUTOR, text: "vendo beck, 2g por 50, chama no zap", contentRef: { collection: "social_posts", id: "post90" } });
+            return reportsWhere(function(){ return true; }).length === 0
+              || ("reps=" + reportsWhere(function(){ return true; }).length);
+          });
+          /* ---------- CARTÃO DO ADMINISTRADOR ---------- */
+          grp("cartao");
+          t("cartao", "(a) o cartão renderiza com e-mail, @ID, histórico, veredito e os três botões", function(){
+            setSessionUser(ADMIN_EMAIL, "Admin Bench");
+            clearHashes(); calls = [];
+            M.scan({ surface: "post", authorEmail: AUTOR, text: "vendo beck, 2g por 50, chama no zap", contentRef: { collection: "social_posts", id: "post90" } });
+            M.fetchPending();
+            var msgs = modMsgs(ADMIN_EMAIL);
+            if(msgs.length !== 1) return "msgs=" + msgs.length;
+            var cid = String(msgs[0].mod.id);
+            var acks = callsTo("/admin/moderation/pending").filter(function(c){ return Array.isArray(c.payload.ackIds) && c.payload.ackIds.map(String).indexOf(cid) >= 0; });
+            renderChat();
+            var card = document.querySelector("#chatMsgs .mod-card");
+            if(!card) return "sem cartão no DOM";
+            var txt = card.textContent;
+            var ok = txt.indexOf("ALERTA DE SEGURANÇA") >= 0 && txt.indexOf("autor@b90") >= 0 && txt.indexOf("@autor90") >= 0
+              && txt.indexOf("Provável negociação") >= 0 && txt.indexOf("Conta com 40 dias") >= 0 && txt.indexOf("Casos anteriores: 1") >= 0
+              && !!cardBtn(cid, "block") && !!cardBtn(cid, "hide") && !!cardBtn(cid, "pass")
+              && !cardBtn(cid, "hide").disabled && acks.length === 1;
+            return ok || ("txt=" + txt.slice(0, 120) + " acks=" + acks.length);
+          });
+          t("cartao", "(b) Ocultar confirma no cartão e põe a lápide no conteúdo", function(){
+            var msgs = modMsgs(ADMIN_EMAIL);
+            var cid = String(msgs[msgs.length - 1].mod.id);
+            renderChat();
+            var btn = cardBtn(cid, "hide");
+            if(!btn) return "sem botão ocultar";
+            btn.click();
+            var acts = callsTo("/admin/moderation/act").filter(function(c){ return String(c.payload.caseId) === cid && c.payload.action === "hide"; });
+            var msgs2 = modMsgs(ADMIN_EMAIL);
+            var doneOk = msgs2.length && msgs2[msgs2.length - 1].mod.done === "Conteúdo ocultado";
+            renderChat();
+            var card = document.querySelector("#chatMsgs .mod-card");
+            var soc = loadSocial();
+            var post = { id: "post90", email: AUTOR, type: "text", text: "vendo beck", ts: Date.now(), reactions: {}, comments: [] };
+            var html = socPostHTML(post, soc, ADMIN_EMAIL);
+            var ok = acts.length === 1 && !!doneOk && card && card.textContent.indexOf("Conteúdo ocultado") >= 0
+              && M.isHidden({ collection: "social_posts", id: "post90" }) && html.indexOf("mod-tomb") >= 0 && html.indexOf("vendo beck") < 0;
+            return ok || ("acts=" + acts.length + " done=" + doneOk + " hidden=" + M.isHidden({ collection: "social_posts", id: "post90" }));
+          });
+          t("cartao", "(c) Bloquear confirma no cartão e o portão mostra a tela de conta bloqueada", function(){
+            clearHashes();
+            M.scan({ surface: "post", authorEmail: AUTOR, text: "vendo pedra, chama no zap", contentRef: { collection: "social_posts", id: "post91" } });
+            M.fetchPending();
+            var msgs = modMsgs(ADMIN_EMAIL);
+            var cid = String(msgs[msgs.length - 1].mod.id);
+            renderChat();
+            var btn = cardBtn(cid, "block");
+            if(!btn) return "sem botão bloquear";
+            btn.click();
+            var acts = callsTo("/admin/moderation/act").filter(function(c){ return String(c.payload.caseId) === cid && c.payload.action === "block"; });
+            var msgs2 = modMsgs(ADMIN_EMAIL);
+            var doneOk = msgs2.length && msgs2[msgs2.length - 1].mod.done === "Conta bloqueada";
+            /* o veredito de bloqueio do servidor no portão: a conta
+               sinalizada cai na tela própria de conta bloqueada */
+            M.applyAccessVerdict(AUTOR, { ok: true, access: false, blocked: true, reason: "bloqueado" });
+            setSessionUser(AUTOR, "Autor Bench");
+            var u = findUser(AUTOR);
+            var gate = M.planGateEnter(u, false);
+            var tela = !$("screen-blocked").classList.contains("hidden") && $("screen-paywall").classList.contains("hidden");
+            M.applyAccessVerdict("fim@b90", { ok: true, access: true });
+            setSessionUser(ADMIN_EMAIL, "Admin Bench");
+            return (acts.length === 1 && !!doneOk && gate === false && tela)
+              || ("acts=" + acts.length + " done=" + doneOk + " gate=" + gate + " tela=" + tela);
+          });
+          t("cartao", "(d) caso sem conteúdo único nasce com Ocultar desabilitado e Deixar passar encerra sem realertar", function(){
+            clearHashes(); calls = [];
+            M.scan({ surface: "bio", authorEmail: AUTOR, text: "vendo cocaina, chama no pv" });
+            M.fetchPending();
+            var msgs = modMsgs(ADMIN_EMAIL);
+            var cid = String(msgs[msgs.length - 1].mod.id);
+            renderChat();
+            var hideBtn = cardBtn(cid, "hide");
+            var passBtn = cardBtn(cid, "pass");
+            if(!hideBtn || !passBtn) return "sem botões";
+            var dis = hideBtn.disabled === true;
+            passBtn.click();
+            var acts = callsTo("/admin/moderation/act").filter(function(c){ return String(c.payload.caseId) === cid && c.payload.action === "pass"; });
+            var msgs2 = modMsgs(ADMIN_EMAIL);
+            var doneOk = msgs2.length && msgs2[msgs2.length - 1].mod.done === "Liberado";
+            calls = [];
+            M.scan({ surface: "bio", authorEmail: AUTOR, text: "vendo cocaina, chama no pv" });
+            var semRealerta = reportsWhere(function(){ return true; }).length === 0;
+            return (dis && acts.length === 1 && !!doneOk && semRealerta)
+              || ("dis=" + dis + " acts=" + acts.length + " done=" + doneOk + " realerta=" + !semRealerta);
+          });
+          /* ---------- DENÚNCIA DE USUÁRIO ---------- */
+          grp("denuncia");
+          t("denuncia", "(a) denunciar postagem, comentário e perfil entra na mesma fila", function(){
+            setSessionUser(PESSOA, "Pessoa Bench");
+            var soc = loadSocial();
+            soc.profiles = {}; soc.profiles[PESSOA] = {}; soc.profiles[AUTOR] = {};
+            soc.follows = {}; soc.requests = {}; soc.seen = {}; soc.storyLikes = {}; soc.notifs = {};
+            soc.highlights = {}; soc.saves = {}; soc.stories = [];
+            soc.posts = [{ id: "postrep90", email: AUTOR, type: "text", text: "meu texto de bancada", caption: "", ts: Date.now(), reactions: {}, extra: {},
+              comments: [{ id: "crep90", email: AUTOR, text: "comentário de bancada", ts: Date.now() }] }];
+            saveSocial(soc);
+            calls = [];
+            renderSocFeed();
+            var bp = document.querySelector('#socFeedView [data-act="report-post"][data-post="postrep90"]');
+            if(!bp) return "sem botão de denunciar na postagem";
+            bp.click();
+            var rp = reportsWhere(function(p){ return p.source === "user_report" && p.surface === "post"; });
+            socOpenComments["postrep90"] = true;
+            socRefreshPost("postrep90");
+            var bc = document.querySelector('[data-act="report-comment"][data-post="postrep90"]');
+            if(!bc) return "sem botão de denunciar no comentário";
+            bc.click();
+            var rc = reportsWhere(function(p){ return p.source === "user_report" && p.surface === "comment"; });
+            renderSocProfile(AUTOR);
+            var bf = document.querySelector('#socProfileView [data-act="report-profile"]');
+            if(!bf) return "sem botão de denunciar no perfil";
+            bf.click();
+            var rf = reportsWhere(function(p){ return p.source === "user_report" && p.surface === "bio"; });
+            var ok = rp.length === 1 && rp[0].contentRef && rp[0].contentRef.id === "postrep90"
+              && rc.length === 1 && rc[0].contentRef && rc[0].contentRef.id === "postrep90_crep90"
+              && rf.length === 1 && !rf[0].contentRef;
+            return ok || ("post=" + rp.length + " com=" + rc.length + " perfil=" + rf.length);
+          });
+          /* ---------- NÃO ADMINISTRADOR ---------- */
+          grp("naoadmin");
+          t("naoadmin", "(a) conta comum não puxa fila, não incorpora e não vê cartão nenhum", function(){
+            setSessionUser(PESSOA, "Pessoa Bench");
+            calls = [];
+            M.fetchPending();
+            var inc = M.incorporate([casesById[pendingIds[0]] || { id: "caso90_x", surface: "post", text: "vendo beck" }]);
+            var ok = callsTo("/admin/moderation/pending").length === 0 && inc.length === 0 && modMsgs(PESSOA).length === 0;
+            return ok || ("calls=" + callsTo("/admin/moderation/pending").length + " inc=" + inc.length + " msgs=" + modMsgs(PESSOA).length);
+          });
+          /* ---------- JURÍDICO ---------- */
+          grp("juridico");
+          t("juridico", "(a) rodapé exato na entrada, nos planos, no Perfil e no fim da rede", function(){
+            var EXATO = "O DANTE foi criado para ajudar pessoas a parar de fumar. Cada usuário é o único responsável pelo que publica e pelo que faz na plataforma. Termos de Uso";
+            function footText(el){ return el ? el.textContent.replace(/\s+/g, " ").trim() : ""; }
+            var login = document.querySelector("#screen-login .legal-foot");
+            var pay = document.querySelector("#screen-paywall .legal-foot");
+            renderSocProfile(PESSOA);
+            var prof = document.querySelector("#socProfileView .legal-foot");
+            renderSocFeed();
+            var feed = document.querySelector("#socFeedView .legal-foot");
+            var ok = footText(login) === EXATO && footText(pay) === EXATO && footText(prof) === EXATO && footText(feed) === EXATO;
+            return ok || ("login=" + (footText(login) === EXATO) + " pay=" + (footText(pay) === EXATO) + " prof=" + (footText(prof) === EXATO) + " feed=" + (footText(feed) === EXATO));
+          });
+          t("juridico", "(b) a tela de Termos traz as sete cláusulas exatas e abre pelo rodapé", function(){
+            var veil = $("termsVeil");
+            var txt = veil.textContent.replace(/\s+/g, " ");
+            var clausulas = [
+              "O DANTE é uma ferramenta de apoio a quem quer parar de fumar e reduzir o consumo de açúcar. Nenhuma outra finalidade é oferecida, autorizada ou incentivada pela plataforma.",
+              "É proibido usar o DANTE para anunciar, negociar, vender, comprar ou facilitar qualquer atividade ilícita, incluído o tráfico de drogas (Lei nº 11.343, de 2006). Quem violar esta regra terá o conteúdo removido e a conta excluída.",
+              "Cada pessoa responde sozinha, nas esferas civil e penal, pelos conteúdos que publica e pelas condutas que pratica dentro e fora da plataforma. Conteúdo publicado por usuários não representa o DANTE, não é endossado por ele e não cria vínculo algum entre o usuário e a plataforma.",
+              "Nos termos da Lei nº 12.965, de 2014 (Marco Civil da Internet), com a interpretação firmada pelo Supremo Tribunal Federal em 2025, o DANTE não responde por conteúdo gerado por usuários sem ser notificado. Recebida uma denúncia, o conteúdo é analisado e, confirmado o ilícito, é removido, podendo a conta ser excluída. Ordens judiciais são cumpridas de imediato.",
+              "Qualquer pessoa pode denunciar um conteúdo ou uma conta pelo botão Denunciar, dentro do próprio aplicativo.",
+              "As estimativas exibidas no aplicativo são ilustrativas e não substituem orientação médica.",
+              "Ao criar a conta e ao usar o aplicativo, a pessoa declara que leu e aceita estes Termos de Uso."
+            ];
+            var todas = clausulas.every(function(c){ return txt.indexOf(c) >= 0; });
+            var link = document.querySelector("#screen-login [data-legal-terms]");
+            if(link) link.click();
+            var abriu = !veil.classList.contains("hidden");
+            M.closeTerms();
+            return (todas && abriu) || ("clausulas=" + todas + " abriu=" + abriu);
+          });
+          /* ---------- IMAGENS E RESPONSIVIDADE (R1 e R2) ---------- */
+          grp("imagens");
+          t("imagens", "(a) toda imagem assets/ da página aponta para arquivo que existe no artefato", function(){
+            var EXISTEM = ["apple-touch-icon.png","biblia-reserva.json","capa-pulmao.webp","dante-cabeca-selo.webp","favicon.png","firestore.rules","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest","og-image.jpg","painel-processo.webp","pulmao-frente.webp","simbolo-dante.png","simbolo-dante.webp","simbolo-marca.png","simbolo-selo-base.webp","version.json"];
+            var quebradas = [];
+            document.querySelectorAll('img[src^="assets/"], link[href^="assets/"]').forEach(function(el){
+              var p = (el.getAttribute("src") || el.getAttribute("href") || "").split("?")[0];
+              if(EXISTEM.indexOf(p.replace("assets/", "")) < 0) quebradas.push(p);
+            });
+            var orb = document.querySelector(".chat-orb img");
+            var pulmaoOk = document.body.innerHTML.indexOf("assets/pulmao-frente.webp") >= 0;
+            return (quebradas.length === 0 && orb && orb.getAttribute("src") === "assets/simbolo-dante.webp" && pulmaoOk)
+              || ("quebradas=" + quebradas.join(",") + " orb=" + (orb && orb.getAttribute("src")) + " pulmao=" + pulmaoOk);
+          });
+          t("imagens", "(b) rodapé jurídico discreto e no fluxo, sem deslocar layout", function(){
+            var f = document.querySelector("#screen-login .legal-foot");
+            if(!f) return "sem rodapé";
+            var cs = window.getComputedStyle(f);
+            var ok = cs.position === "static" && parseFloat(cs.fontSize) <= 11;
+            return ok || ("pos=" + cs.position + " fs=" + cs.fontSize);
+          });
+          /* ---------- REGRESSÕES ---------- */
+          grp("regressao");
+          t("regressao", "bancadas .85, .86, .87, .88 e .89 seguem registradas", function(){
+            return (typeof window.__danteBench85 === "function" && typeof window.__danteBench86 === "function"
+              && typeof window.__danteBench87 === "function" && typeof window.__danteBench88 === "function"
+              && typeof window.__danteBench89 === "function")
+              || "bancada anterior sumiu";
+          });
+          /* ---------- VERSÃO ---------- */
+          grp("versao");
+          t("versao", "(a) fonte única: meta, constante e marca rodando são a .90", function(){
+            var U = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.90" && U.mark === "20261222.90" && U.running === "20261222.90") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+        } finally {
+          danteServerPost = realPost;
+          if(typeof cloud !== "undefined" && cloud) cloud.uid = realUid;
+          try { M.closeTerms(); } catch(e){}
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench90 = runBench90; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
@@ -24716,6 +25569,8 @@
         /* bio vazia em perfil alheio: o bloco some, sem texto de
            ausência. No meu perfil, o convite para preencher fica */
         if(canSee && (prof.bio || mine)) h += '<div class="ig-bio">' + (prof.bio ? socEsc(prof.bio) : '<span class="bio-hint">Toque em Editar perfil e conte quem você é.</span>') + '</div>';
+        /* BUILD .90: o agente 1 varre a biografia exibida */
+        if(canSee && prof.bio){ try { danteModScan({ surface: "bio", authorEmail: email, text: prof.bio }); } catch(e){} }
         /* seguido por: até dois seguidores em comum comigo,
            omitida quando não há nenhum */
         if(!mine && canSee){
@@ -24754,6 +25609,8 @@
             + '<button type="button" data-act="share-profile" data-email="' + socEsc(email) + '" aria-label="Compartilhar o perfil de ' + socEsc(socName(email)) + '">' + IG.send + '</button>'
             + '</div>';
         }
+        /* BUILD .90: denunciar o perfil, discreto, fora do próprio */
+        if(!mine) h += '<button type="button" class="ig-del mod-report" data-act="report-profile" data-email="' + socEsc(email) + '">Denunciar</button>';
         h += '</div>';
         if(socEditOpen && mine){
           h += '<div class="soc-edit"><div class="field" style="margin:0 0 10px;"><label for="socNameInput">Nome</label>'
@@ -24874,6 +25731,9 @@
           /* o painel de administração saiu do perfil (build .84):
              mora em vista própria, aberta por este botão */
           if(me.email === ADMIN_EMAIL) h += '<div class="ig-prof-btns"><button type="button" data-act="open-admin">Administração</button></div>';
+          /* BUILD .90: rodapé jurídico no fim do Perfil, abaixo da
+             seção Conta (a área de configurações do app) */
+          h += legalFooterHTML();
         }
         $("socProfileView").innerHTML = h;
         musSyncButtons();
@@ -25482,7 +26342,8 @@
         var soc = loadSocial();
         var meSv = currentUser();
         if(meSv && !socCanSeeContent(soc, meSv.email, email)){ socToast("Perfil privado. Mande um convite de amizade para ver os stories."); return; }
-        storyQueue = socActiveStories(soc, email);
+        /* BUILD .90: story ocultado pela moderação sai da fila */
+        storyQueue = socActiveStories(soc, email).filter(function(st){ return !modIsHidden(modStoryRef(soc, st)); });
         if(!storyQueue.length) return;
         storyIdx = 0;
         storyOwner = email;
@@ -25514,6 +26375,18 @@
         if(!st){ stopStoryViewer(); return; }
         musStop();
         var soc = loadSocial();
+        /* BUILD .90: story ocultado é pulado e o agente 1 varre a
+           legenda e os adesivos de texto do story exibido */
+        if(modIsHidden(modStoryRef(soc, st))){
+          storyIdx++;
+          if(storyIdx < storyQueue.length){ showStory(); } else { stopStoryViewer(); }
+          return;
+        }
+        try {
+          var stRef90 = modStoryRef(soc, st);
+          danteModScan({ surface: "story", authorEmail: st.email, text: st.caption || "", contentRef: stRef90 });
+          storyStickersOf(st).texts.forEach(function(tx){ danteModScan({ surface: "story", authorEmail: st.email, text: tx.t || "", contentRef: stRef90 }); });
+        } catch(e){}
         var me = currentUser();
         if(me){
           /* visto vale também para o próprio autor (build .84):
@@ -26188,7 +27061,7 @@
               if(sess && sess.email === me.email){ sess.name = newName; localStorage.setItem(LS_SESSION, JSON.stringify(sess)); }
             } catch(e){}
           }
-          if(ok){ socEditOpen = false; syncProfileBtn(); renderSocProfile(me.email); socToast("Perfil salvo."); }
+          if(ok){ try { danteModScan({ surface: "bio", authorEmail: me.email, text: soc.profiles[me.email].bio || "" }); } catch(e){} socEditOpen = false; syncProfileBtn(); renderSocProfile(me.email); socToast("Perfil salvo."); }
           return;
         }
         if(act === "share-profile"){
@@ -26316,7 +27189,7 @@
           if(socPostsOf(soc2, me.email).length === 1){
             socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "marco", me.email, newPid, "fez a primeira publicação na rede."); });
           }
-          if(saveSocial(soc2)){ socPendingPostImg = null; socPendingPostWH = null; socPostMusic = null; socProfileTab = "grid"; socGoFeed(); socToast("Publicação feita."); setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600); }
+          if(saveSocial(soc2)){ try { danteModScan({ surface: "post", authorEmail: me.email, text: caption2, contentRef: modPostRef(soc2, { email: me.email, id: newPid }) }); } catch(e){} socPendingPostImg = null; socPendingPostWH = null; socPostMusic = null; socProfileTab = "grid"; socGoFeed(); socToast("Publicação feita."); setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600); }
           else { var pm = $("socPostMsg"); if(pm){ pm.textContent = "O espaço deste aparelho encheu. Apague publicações antigas e tente de novo."; pm.classList.remove("hidden"); } }
           return;
         }
@@ -26337,6 +27210,13 @@
           socFollowersOf(socSt, me.email).forEach(function(f){ socNotify(socSt, f, "story", me.email, null, ""); });
           storyMentionsNotify(socSt, me.email, newStory);
           if(saveSocial(socSt)){
+            /* BUILD .90: o agente 1 varre a legenda e os adesivos
+               de texto do story no nascimento */
+            try {
+              var stRefNew = modStoryRef(socSt, { email: me.email, id: newSid });
+              danteModScan({ surface: "story", authorEmail: me.email, text: sCaption, contentRef: stRefNew });
+              (newStory.texts || []).forEach(function(tx){ danteModScan({ surface: "story", authorEmail: me.email, text: tx.t || "", contentRef: stRefNew }); });
+            } catch(e){}
             /* a fila persistente garante a subida: o id só sai
                dela com o documento e o índice confirmados */
             if(typeof storyOutboxAdd === "function") storyOutboxAdd(newSid);
@@ -26369,7 +27249,7 @@
           if(socPostsOf(soc3, me.email).length === 1){
             socFollowersOf(soc3, me.email).forEach(function(f){ socNotify(soc3, f, "marco", me.email, newAid, "fez a primeira publicação na rede."); });
           }
-          if(saveSocial(soc3)){ socRec.data = null; socAudioOpen = false; socGoAudios(); socToast("Áudio publicado."); }
+          if(saveSocial(soc3)){ try { danteModScan({ surface: "post", authorEmail: me.email, text: aCaption, contentRef: modPostRef(soc3, { email: me.email, id: newAid }) }); } catch(e){} socRec.data = null; socAudioOpen = false; socGoAudios(); socToast("Áudio publicado."); }
           else socRecMsg("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
           return;
         }
@@ -26646,7 +27526,7 @@
             ts: Date.now(), reactions: {}, extra: {}, comments: [], tagged: socMentionsIn(txtT).filter(function(e){ return e !== me.email; })
           });
           socFollowersOf(socT, me.email).forEach(function(f){ socNotify(socT, f, "post", me.email, newTid, ""); });
-          if(saveSocial(socT)){ socGoFeed(); socToast("Publicação feita."); setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600); }
+          if(saveSocial(socT)){ try { danteModScan({ surface: "post", authorEmail: me.email, text: txtT, contentRef: modPostRef(socT, { email: me.email, id: newTid }) }); } catch(e){} socGoFeed(); socToast("Publicação feita."); setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600); }
           return;
         }
         if(act === "cancel-text"){ socGoFeed(); return; }
@@ -26726,6 +27606,8 @@
           var cardEl = document.querySelector('[data-post-card="' + pid3 + '"]');
           var cardTop = cardEl ? cardEl.getBoundingClientRect().top : 0;
           if(saveSocial(soc8)){
+            /* BUILD .90: o agente 1 varre o comentário no envio */
+            try { danteModScan({ surface: "comment", authorEmail: me.email, text: newComment.text, contentRef: modCommentRef(soc8, post3, newComment) }); } catch(e){}
             socOpenComments[pid3] = true;
             socRefreshPost(pid3);
             /* depois de enviar: o campo do mesmo post volta ao
@@ -26738,6 +27620,44 @@
               var delta = cardEl2.getBoundingClientRect().top - cardTop;
               if(delta) window.scrollBy(0, delta);
             }
+          }
+          return;
+        }
+        if(act === "report-post"){
+          /* BUILD .90 (parte B): denúncia de postagem entra na fila
+             de moderação do servidor, sem nada aparecer ao autor */
+          var rpSoc = loadSocial();
+          var rpPost = socFindPost(rpSoc, el.getAttribute("data-post"));
+          if(rpPost && rpPost.email !== me.email){
+            danteModUserReport({
+              surface: "post", authorEmail: rpPost.email,
+              text: rpPost.type === "text" ? (rpPost.text || "") : (rpPost.caption || ""),
+              contentRef: modPostRef(rpSoc, rpPost)
+            });
+          }
+          return;
+        }
+        if(act === "report-comment"){
+          var rcSoc = loadSocial();
+          var rcPost = socFindPost(rcSoc, el.getAttribute("data-post"));
+          var rcCid = el.getAttribute("data-cid");
+          var rcCom = rcPost ? (rcPost.comments || []).filter(function(x){ return x.id === rcCid; })[0] : null;
+          if(rcPost && rcCom && rcCom.email !== me.email){
+            danteModUserReport({
+              surface: "comment", authorEmail: rcCom.email, text: rcCom.text || "",
+              contentRef: modCommentRef(rcSoc, rcPost, rcCom)
+            });
+          }
+          return;
+        }
+        if(act === "report-profile"){
+          var rpfEmail = el.getAttribute("data-email");
+          if(rpfEmail && rpfEmail !== me.email){
+            var rpfSoc = loadSocial();
+            var rpfProf = socProfile(rpfSoc, rpfEmail);
+            danteModUserReport({
+              surface: "bio", authorEmail: rpfEmail, text: (rpfProf && rpfProf.bio) || ""
+            });
           }
           return;
         }
@@ -27343,7 +28263,7 @@
       function applyAccessVerdict(email, b){
         var em = normEmail(email);
         if(!em || !b) return;
-        accessVerdictFor = { email: em, access: !!b.access };
+        accessVerdictFor = { email: em, access: !!b.access, blocked: !!b.blocked };
         var users = loadUsers(), changed = false;
         for(var i = 0; i < users.length; i++){
           if(normEmail(users[i].email) === em){
@@ -27367,7 +28287,21 @@
       function accessForcePaywall(){
         try { var sv = $("socialVeil"); if(sv) sv.classList.add("hidden"); } catch(e){}
         try { var av = $("admVeil"); if(av) av.classList.add("hidden"); } catch(e){}
+        /* BUILD .90: veredito de bloqueio tem tela própria, simples,
+           sem culpar nem envergonhar, no lugar da tela de planos */
+        var u90 = null;
+        try { u90 = (typeof currentUser === "function") ? currentUser() : null; } catch(e){}
+        if(accessVerdictFor && accessVerdictFor.blocked && u90 && normEmail(u90.email) === accessVerdictFor.email){ showBlockedScreen(); return; }
         showPaywall(null);
+      }
+      function showBlockedScreen(){
+        try { var sv2 = $("socialVeil"); if(sv2) sv2.classList.add("hidden"); } catch(e){}
+        try { var av2 = $("admVeil"); if(av2) av2.classList.add("hidden"); } catch(e){}
+        try { document.body.style.overflow = ""; } catch(e){}
+        show("screen-blocked");
+      }
+      function accessVerdictBlockedFor(email){
+        return !!(accessVerdictFor && accessVerdictFor.blocked && normEmail(email || "") === accessVerdictFor.email);
       }
       function accessHealRun(cb){
         accessClaimFire().then(function(){ return accessLegacyFire(); }).then(function(){
@@ -27482,6 +28416,9 @@
       /* ---------- o portão ---------- */
       function planGateEnter(user, restoring){
         if(!user) return true;
+        /* BUILD .90: veredito de bloqueio manda antes de tudo e
+           mostra a tela própria de conta bloqueada */
+        if(accessVerdictBlockedFor(user.email)){ showBlockedScreen(); return false; }
         /* BUILD .88 (expansão): o veredito do servidor manda. Sem
            acesso na conferência, a pessoa fica na página de planos.
            Com pagamento aguardando conferência na Stripe, quem
@@ -27502,6 +28439,9 @@
       function planRecheck(){
         var u = currentUser();
         if(!u) return;
+        /* BUILD .90: bloqueio confirmado nesta sessão tira a pessoa
+           do app mesmo fora da tela principal */
+        if(accessVerdictBlockedFor(u.email)){ showBlockedScreen(); return; }
         if(visibleScreenId() !== "screen-app") return;
         /* BUILD .88 (expansão): veredito de sem acesso nesta sessão
            devolve a pessoa à página de planos ao voltar ao app */
