@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.85" />
+    <meta name="dante-build" content="20261222.86" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -1512,11 +1512,19 @@
       .soc-edit-msg{font-size:13px;color:var(--pink-l);line-height:1.45;margin-top:7px;}
       .ig-badge-row{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
       .ig-badge-note{font-size:12.5px;color:var(--muted);font-family:var(--disp);font-weight:700;}
-      .ig-prof-btns{display:flex;gap:8px;margin-top:14px;}
+      /* barrinha fina do perfil (build .86): altura baixa no
+         padrão do Instagram, texto pequeno e proporcionado, e o
+         botão do avião compacto, nunca um terço da fileira. Sem
+         altura definida, o svg do avião nascia no tamanho
+         natural e esticava a fileira inteira em blocos gigantes. */
+      .ig-prof-btns{display:flex;gap:8px;margin-top:12px;align-items:stretch;}
       .ig-prof-btns button{
-        flex:1;background:var(--panel2);border:2px solid var(--line);border-radius:11px;color:var(--ink);
-        font-family:var(--disp);font-weight:800;font-size:14px;cursor:pointer;min-height:42px;padding:8px 6px;
+        flex:1 1 0;background:var(--panel2);border:2px solid var(--line);border-radius:9px;color:var(--ink);
+        font-family:var(--disp);font-weight:800;font-size:13px;cursor:pointer;height:36px;min-height:36px;padding:0 10px;
+        display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.15;
       }
+      .ig-prof-btns button svg{width:17px;height:17px;flex:0 0 auto;display:block;}
+      .ig-prof-btns button[data-act="share-profile"]{flex:0 0 46px;padding:0;}
       .ig-prof-btns button:active{transform:translateY(1px);}
       .ig-prof-btns button.follow-main{background:var(--gold);color:#14100c;border-color:rgba(0,0,0,.4);}
       .ig-prof-btns button.following{background:var(--panel2);color:var(--muted);}
@@ -1962,8 +1970,14 @@
       .mus-chip-photo .mc-disc{position:relative;flex:0 0 auto;width:38px;height:38px;}
       .mus-chip-photo .mc-cover{
         width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;background:#000;
+        will-change:transform;
       }
-      .mus-chip-photo.playing .mc-cover{animation:musSpin 5.5s linear infinite;}
+      /* a rotação do disco NÃO é animação CSS (build .86): quem
+         gira a capinha é o centro do tocador, quadro a quadro, a
+         partir do ângulo guardado no estado dele. Animação CSS
+         recomeçava a volta do zero a cada redesenho da lista;
+         o ângulo central atravessa renders, telas e remontagens
+         sem pular nem reiniciar. */
       .mus-chip-photo .mc-ring{position:absolute;inset:-3px;width:44px;height:44px;transform:rotate(-90deg);pointer-events:none;}
       .mus-chip-photo .mc-ring circle{fill:none;stroke-width:2.6;}
       .mus-chip-photo .mc-ring .mc-ring-bg{stroke:rgba(255,255,255,.22);}
@@ -1994,7 +2008,6 @@
       .mus-chip-photo.loading .mc-disc{animation:musPulse 1s ease-in-out infinite;}
       @keyframes musPulse{0%,100%{opacity:1;}50%{opacity:.45;}}
       @media (prefers-reduced-motion: reduce){
-        .mus-chip-photo.playing .mc-cover{animation:none;}
         .mus-chip-photo.playing .mc-eq i{animation:none;}
         .mus-chip-photo.loading .mc-disc{animation:none;}
       }
@@ -2085,8 +2098,8 @@
         backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
       }
       .story-music .mc-disc{position:relative;flex:0 0 auto;width:38px;height:38px;}
-      .story-music .mc-cover{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;background:#000;}
-      .story-music.playing .mc-cover{animation:musSpin 5.5s linear infinite;}
+      .story-music .mc-cover{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;background:#000;will-change:transform;}
+      /* rotação central do tocador (build .86), como no chip do feed */
       .story-music .mc-ring{position:absolute;inset:-3px;width:44px;height:44px;transform:rotate(-90deg);pointer-events:none;}
       .story-music .mc-ring circle{fill:none;stroke-width:2.6;}
       .story-music .mc-ring .mc-ring-bg{stroke:rgba(255,255,255,.22);}
@@ -2098,7 +2111,6 @@
       .story-music .mus-play-btn.loading::after{inset:7px;}
       .story-music.loading .mc-disc{animation:musPulse 1s ease-in-out infinite;}
       @media (prefers-reduced-motion: reduce){
-        .story-music.playing .mc-cover{animation:none;}
         .story-music.loading .mc-disc{animation:none;}
       }
       /* ---------- stories: barra, atividade e adesivos (build .85) ----------
@@ -2872,10 +2884,10 @@
       }
       @media (min-width:390px){ .ig-prof{margin-left:14px;margin-right:14px;} }
       .ig-prof-btns button{
-        background:var(--glass-2);border:1px solid var(--glass-line);min-height:42px;
+        background:var(--glass-2);border:1px solid var(--glass-line);min-height:36px;
         box-shadow:var(--glass-hi);
       }
-      .ig-prof-btns button.follow-main{min-height:42px;}
+      .ig-prof-btns button.follow-main{min-height:36px;}
       .ig-followed-by{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:6px;}
       /* grade: respiro de 3px e tiles arredondados */
       .ig-grid{gap:3px;padding:3px;}
@@ -4157,7 +4169,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.85";
+      var DANTE_BUILD_MARK = "20261222.86";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4179,8 +4191,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NSJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NSJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NiJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NiJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -20775,7 +20787,8 @@
       var musPlayer = {
         audio:null, key:null, music:null, playing:false, loading:false,
         clip:null, acc:0, segT0:0, usedAlt:false, wantPlay:false,
-        needSeek:false, watch:null, lastT:-1, lastAdvAt:0, playedKey:null, error:false, stallCount:0
+        needSeek:false, watch:null, lastT:-1, lastAdvAt:0, playedKey:null, error:false, stallCount:0,
+        discAngle:0, discLast:0, discRaf:0
       };
       /* ---------- som da música: ligado ou cortado (build .85) ----------
          UM estado só da música social, compartilhado por feed,
@@ -20938,12 +20951,15 @@
           musPlayer.loading = false;
           musPlayer.playing = true;
           musPlayer.lastAdvAt = Date.now();
+          musDiscStart();
           musSyncButtons();
         });
-        a.addEventListener("play", function(){ musPlayer.playing = true; musSyncButtons(); });
+        a.addEventListener("play", function(){ musPlayer.playing = true; musDiscStart(); musSyncButtons(); });
         a.addEventListener("pause", function(){
           if(musPlayer.playing) musFoldElapsed();
           musPlayer.playing = false;
+          /* o disco para no ângulo em que estava (build .86) */
+          musDiscStop();
           /* pausa sem intenção de tocar apaga o carregando:
              nenhum botão fica girando por um play cancelado */
           if(!musPlayer.wantPlay) musPlayer.loading = false;
@@ -21056,6 +21072,7 @@
       function musFinish(){
         var a = musPlayer.audio;
         if(a){ try { a.pause(); } catch(e){} }
+        musDiscStop();
         musPlayer.playing = false;
         musPlayer.loading = false;
         musPlayer.wantPlay = false;
@@ -21143,6 +21160,8 @@
         musStopWatch();
         musPlayer.music = d;
         musPlayer.key = key;
+        /* faixa nova, volta nova: o disco recomeça do zero */
+        musDiscReset();
         musPlayer.clip = clip;
         musPlayer.acc = 0;
         musPlayer.usedAlt = false;
@@ -21183,6 +21202,8 @@
         var a = musPlayer.audio;
         if(a){ try { a.pause(); } catch(e){} }
         musStopWatch();
+        musPlayer.discAngle = 0;
+        musDiscStop();
         musPlayer.key = null;
         musPlayer.music = null;
         musPlayer.clip = null;
@@ -21215,6 +21236,56 @@
         a.preload = "auto";
         try { a.load(); } catch(e){}
       }
+      /* ---------- disco girando (build .86) ----------
+         A capinha gira a partir do CENTRO do tocador: um laço de
+         quadros soma o tempo decorrido ao ângulo guardado no
+         estado (uma volta calma a cada 6 segundos) e pinta esse
+         ângulo em todo disco visível da faixa atual. O ângulo
+         mora no tocador, não no DOM: redesenhar a lista, trocar
+         de tela dentro da rede ou remontar o chip não reinicia a
+         volta, porque o disco novo nasce pintado no ângulo em
+         que a música está. Pausou, o laço para e o ângulo congela
+         onde estava; cortou o som no fone, a reprodução segue e
+         o disco segue girando. Faixa nova começa a volta do zero.
+         Com movimento reduzido no aparelho, o disco fica parado. */
+      var MUS_DISC_TURN_MS = 6000;
+      function musDiscReduced(){
+        try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; }
+      }
+      function musDiscPaint(){
+        var key = musPlayer.key, ang = musPlayer.discAngle || 0;
+        document.querySelectorAll("[data-mus-disc]").forEach(function(el){
+          el.style.transform = (key && el.getAttribute("data-mus-disc") === key) ? ("rotate(" + ang.toFixed(1) + "deg)") : "";
+        });
+      }
+      function musDiscTick(ts){
+        musPlayer.discRaf = 0;
+        if(!musPlayer.playing) { musPlayer.discLast = 0; return; }
+        if(musPlayer.discLast){
+          var dt = ts - musPlayer.discLast;
+          /* salto grande (aba escondida, quadro preso) não vira
+             pulo do disco: o avanço por quadro é limitado */
+          if(dt > 0) musPlayer.discAngle = ((musPlayer.discAngle || 0) + Math.min(dt, 100) * 360 / MUS_DISC_TURN_MS) % 360;
+        }
+        musPlayer.discLast = ts;
+        musDiscPaint();
+        musPlayer.discRaf = requestAnimationFrame(musDiscTick);
+      }
+      function musDiscStart(){
+        if(musDiscReduced()){ musDiscPaint(); return; }
+        if(musPlayer.discRaf) return;
+        musPlayer.discLast = 0;
+        musPlayer.discRaf = requestAnimationFrame(musDiscTick);
+      }
+      function musDiscStop(){
+        if(musPlayer.discRaf){ cancelAnimationFrame(musPlayer.discRaf); musPlayer.discRaf = 0; }
+        musPlayer.discLast = 0;
+        musDiscPaint();
+      }
+      function musDiscReset(){
+        musPlayer.discAngle = 0;
+        musDiscPaint();
+      }
       function musSyncButtons(){
         document.querySelectorAll("[data-mus-btn]").forEach(function(b){
           var on = !!musPlayer.music && b.getAttribute("data-mus-btn") === musPlayer.key;
@@ -21229,6 +21300,8 @@
           ch.classList.toggle("loading", on && musPlayer.loading);
         });
         musPaintProgress();
+        /* discos recém montados nascem no ângulo atual da volta */
+        musDiscPaint();
         /* os fones de todas as superfícies ressincronizam juntos */
         musSyncMuteBtns();
       }
@@ -21255,7 +21328,7 @@
       }
       function musDiscHTML(m, key){
         return '<span class="mc-disc">'
-          + (m.cover ? '<img class="mc-cover" src="' + socEsc(m.cover) + '" alt="" loading="lazy" />' : '<span class="mc-cover"></span>')
+          + (m.cover ? '<img class="mc-cover" data-mus-disc="' + socEsc(key) + '" src="' + socEsc(m.cover) + '" alt="" loading="lazy" />' : '<span class="mc-cover" data-mus-disc="' + socEsc(key) + '"></span>')
           + '<svg class="mc-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="mc-ring-bg" cx="22" cy="22" r="19"></circle><circle class="mc-ring-fg" data-mus-ring="' + socEsc(key) + '" cx="22" cy="22" r="19"></circle></svg>'
           + '</span>';
       }
@@ -21847,7 +21920,15 @@
       function socShowView(view, title){
         if(socViewNow === "notif" && view !== "notif") socMarkNotifsOnExit();
         socViewNow = view;
-        musStop();
+        /* PRIORIDADE DA MÚSICA (build .86): trocar de tela DENTRO
+           da rede (feed, perfil, publicação aberta, comentários,
+           mensagens, compositor) NÃO para a música que a pessoa
+           mandou tocar. O tocador vive fora das vistas e nenhuma
+           troca interna o desliga. A música só para quando a
+           pessoa pausa, toca a de outro post ou FECHA a rede
+           social: quem desliga é o closeSocial, e só ele. Até a
+           .85 esta função chamava musStop e qualquer tela nova
+           cortava a música no meio. */
         if(view !== "dmthread" && typeof dmCloseThread === "function") dmCloseThread();
         Object.keys(SOC_VIEWS).forEach(function(k){
           $(SOC_VIEWS[k]).classList.toggle("hidden", k !== view);
@@ -21900,10 +21981,15 @@
         document.body.style.overflow = "";
         savePlace();
       }
-      function socGoFeed(){
-        socFeedShown = 10;
+      function socGoFeed(keepPlace){
+        /* keepPlace (build .86): voltar de uma postagem aberta
+           mantém quantas postagens já estavam carregadas e a
+           rolagem exata em que a pessoa estava */
+        if(keepPlace) socFeedShown = Math.max(socFeedShownSave || 10, 10);
+        else socFeedShown = 10;
         renderSocFeed();
         socShowView("feed", "DANTE");
+        if(keepPlace) $("socialBody").scrollTop = socFeedScrollSave || 0;
         /* o feed lê da nuvem como a aba Amigos já lia (build .84):
            entrar na casinha puxa posts e stories frescos de todo
            mundo, e a tela se redesenha sozinha quando a puxada
@@ -22107,6 +22193,14 @@
             var ar = Math.min(1, Math.max(0.8, post.w / post.h));
             arStyle = ' style="aspect-ratio:' + ar.toFixed(3) + ';"';
           }
+          /* TOQUE NA FOTO (build .86): a foto inteira é a zona de
+             toque da postagem, pelo ouvinte próprio dela na rede
+             (o mesmo que separa o toque simples do toque duplo do
+             apoio): toque simples abre a postagem e a música dela
+             toca pela abertura; dentro da postagem aberta, o
+             toque alterna tocar e pausar. O selo e o fone são
+             botões próprios por cima da foto e o toque neles
+             nunca cai neste gesto. */
           h += '<div class="ig-post-media"><img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '"' + arStyle + ' />'
             + (post.music ? musChipPhotoHTML(post) + musPhoneBtnHTML("") : "")
             + '</div>';
@@ -22831,7 +22925,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.85" && U.mark === "20261222.85" && U.running === "20261222.85") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.86" && U.mark === "20261222.86" && U.running === "20261222.86") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23055,6 +23149,320 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench85 = runBench85; } catch(e){}
+
+      /* bancada da build .86: a experiência da música nas
+         postagens, com as funções reais. Toque na foto, autoplay
+         da publicação, prioridade que atravessa rolagem, redesenho
+         e telas internas, disco girando a partir do centro, palco
+         para a mídia nativa, barrinha fina do perfil e a saída da
+         rede. O estado local tocado é restaurado ao fim. */
+      function runBench86(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_mus_muted_v1", "dante_story_outbox_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var musA = { id: "a1", name: "Faixa A", artist: "Artista A", cover: "", preview: "https://example.com/faixa-a.mp3", source: "itunes", start: 0, dur: 45 };
+        var musB = { id: "b1", name: "Faixa B", artist: "Artista B", cover: "", preview: "https://example.com/faixa-b.mp3", source: "deezer", start: 0, dur: 50 };
+        var keyA = musKeyOf(musData(musA)), keyB = musKeyOf(musData(musB));
+        var GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
+        function imgPost(id, ts, music){
+          return { id: id, email: "autor@b86", type: "img", img: GIF, caption: "Foto " + id, music: music || null, w: 800, h: 1000, ts: ts, reactions: {}, comments: [], tagged: [] };
+        }
+        function setup86(){
+          saveUsers([
+            { email: "dono@b86", name: "Dono Bench", createdAt: "2026-01-01", logs: {} },
+            { email: "autor@b86", name: "Autor Bench", createdAt: "2026-01-01", logs: {} }
+          ]);
+          try { localStorage.setItem(LS_SESSION, "dono@b86"); } catch(e){}
+          var soc = loadSocial();
+          soc.profiles = { "dono@b86": {}, "autor@b86": {} };
+          soc.follows = { "dono@b86": ["autor@b86"] };
+          soc.requests = {}; soc.seen = {}; soc.storyLikes = {}; soc.notifs = {};
+          soc.highlights = {}; soc.saves = {}; soc.stories = [];
+          var now = Date.now();
+          var pA = imgPost("pa86", now - 1000, musA);
+          pA.comments = [{ id: "c1", email: "autor@b86", text: "Primeiro comentário", ts: now - 500 }];
+          soc.posts = [
+            pA,
+            imgPost("pb86", now - 2000, musB),
+            imgPost("pc86", now - 3000, null),
+            { id: "pd86", email: "autor@b86", type: "audio", audio: "https://example.com/voz.mp3", img: null, caption: "Áudio", music: null, ts: now - 4000, reactions: {}, comments: [], tagged: [] },
+            imgPost("pf861", now - 5000, null), imgPost("pf862", now - 6000, null),
+            imgPost("pf863", now - 7000, null), imgPost("pf864", now - 8000, null),
+            imgPost("pf865", now - 9000, null), imgPost("pf866", now - 10000, null)
+          ];
+          saveSocial(soc);
+        }
+        /* estado de reprodução montado à mão, sem rede: a faixa é
+           a prioridade, tocando, com 4,25s já corridos no trecho */
+        function statePlaying(m){
+          musStop();
+          var a = musAudioEl();
+          musPlayer.music = musData(m);
+          musPlayer.key = musKeyOf(musPlayer.music);
+          musPlayer.clip = musClipOf(musPlayer.music);
+          musPlayer.playing = true; musPlayer.loading = false; musPlayer.wantPlay = true; musPlayer.error = false;
+          musPlayer.acc = 4.25; musPlayer.segT0 = 0;
+          return a;
+        }
+        function stateIntact(a, key){
+          return musPlayer.key === key && musPlayer.playing === true && musPlayer.wantPlay === true
+            && musPlayer.audio === a && Math.abs(musPlayer.acc - 4.25) < 0.001;
+        }
+        try {
+          setup86();
+          /* ---------- VERSÃO ---------- */
+          grp("versao");
+          t("versao", "fonte única: meta, constante e marca rodando são a .86", function(){
+            var U = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.86" && U.mark === "20261222.86" && U.running === "20261222.86") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+          /* ---------- TOQUE E ABERTURA ---------- */
+          grp("toque");
+          t("toque", "(a) tocar na foto toca a música daquele post e abre a postagem", function(){
+            musStop();
+            socGoFeed();
+            var img = document.querySelector('#socFeedView .ig-post-img[data-post="pa86"]');
+            if(!img) return "sem foto no feed";
+            /* o gesto da foto recebe os toques de verdade: dois
+               toques rápidos caem no toque duplo do apoio, prova
+               de que o ouvinte da foto é quem manda nela */
+            img.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            img.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            var socD = loadSocial();
+            var postD = socFindPost(socD, "pa86");
+            var gestureOk = !!postD && socSupportedBy(postD, "dono@b86");
+            /* o toque simples cai em socPhotoTap ao fim da janela
+               do toque duplo: é ela que a bancada chama direto */
+            musStop();
+            socPhotoTap("pa86");
+            var ok = gestureOk && musPlayer.key === keyA && musPlayer.wantPlay === true && socPostCtx === "pa86" && !$("socPostView").classList.contains("hidden");
+            var det = "gesto=" + gestureOk + " key=" + musPlayer.key + " want=" + musPlayer.wantPlay + " ctx=" + socPostCtx;
+            musStop();
+            return ok || det;
+          });
+          t("toque", "(i) abrir a postagem toca a música sem tocar no selo nem na foto", function(){
+            musStop();
+            openSocPost("pb86");
+            var ok = musPlayer.key === keyB && musPlayer.wantPlay === true;
+            var det = "key=" + musPlayer.key + " want=" + musPlayer.wantPlay;
+            musStop();
+            return ok || det;
+          });
+          t("toque", "(i) redesenho da postagem aberta não religa a música pausada nela", function(){
+            openSocPost("pb86");
+            var a = statePlaying(musB);
+            musToggle(musB);
+            a.dispatchEvent(new Event("pause"));
+            var pausedOk = musPlayer.wantPlay === false && musPlayer.playing === false;
+            openSocPost("pb86");
+            var ok = pausedOk && musPlayer.wantPlay === false && musPlayer.key === keyB;
+            var det = "paused=" + pausedOk + " want=" + musPlayer.wantPlay + " key=" + musPlayer.key;
+            musStop();
+            return ok || det;
+          });
+          /* ---------- PRIORIDADE ---------- */
+          grp("prioridade");
+          t("prioridade", "(b) rolar o feed inteiro, ida e volta, não corta nem pausa", function(){
+            socGoFeed();
+            var a = statePlaying(musA);
+            var body = $("socialBody");
+            body.scrollTop = 0; body.dispatchEvent(new Event("scroll"));
+            socFeedShown += 10; renderSocFeed();
+            body.scrollTop = 99999; body.dispatchEvent(new Event("scroll"));
+            socFeedShown += 10; renderSocFeed();
+            body.scrollTop = 0; body.dispatchEvent(new Event("scroll"));
+            renderSocFeed();
+            var ok = stateIntact(a, keyA);
+            var det = "key=" + musPlayer.key + " play=" + musPlayer.playing + " acc=" + musPlayer.acc;
+            musStop();
+            return ok || det;
+          });
+          t("prioridade", "(c) re-renders da lista e das superfícies não cortam, não pausam, não reiniciam", function(){
+            socGoFeed();
+            var a = statePlaying(musA);
+            renderSocFeed();
+            socRefreshPost("pa86");
+            socShowView("profile", "Perfil"); renderSocProfile("dono@b86");
+            socShowView("feed", "DANTE"); renderSocFeed();
+            var ok = stateIntact(a, keyA);
+            var det = "key=" + musPlayer.key + " play=" + musPlayer.playing + " acc=" + musPlayer.acc;
+            musStop();
+            return ok || det;
+          });
+          t("prioridade", "(iii) abrir comentários e apoiar durante a reprodução não interrompe", function(){
+            socGoFeed();
+            var a = statePlaying(musA);
+            var cbtn = document.querySelector('#socFeedView [data-act="toggle-comments"][data-post="pa86"]');
+            var rbtn = document.querySelector('#socFeedView [data-act="react"][data-type="apoio"][data-post="pa86"]');
+            if(!cbtn || !rbtn){ musStop(); return "sem botões no cartão"; }
+            cbtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            rbtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            var ok = stateIntact(a, keyA);
+            var det = "key=" + musPlayer.key + " play=" + musPlayer.playing + " acc=" + musPlayer.acc;
+            musStop();
+            return ok || det;
+          });
+          t("prioridade", "(iv) rolar até as postagens de imagem seguintes mantém a música tocando", function(){
+            socGoFeed();
+            var a = statePlaying(musA);
+            socFeedShown += 10; renderSocFeed();
+            $("socialBody").scrollTop = 99999;
+            $("socialBody").dispatchEvent(new Event("scroll"));
+            renderSocFeed();
+            var chip = document.querySelector('#socFeedView [data-mus-chip="' + keyA + '"]');
+            var ok = stateIntact(a, keyA) && !!chip && chip.classList.contains("playing");
+            var det = "key=" + musPlayer.key + " play=" + musPlayer.playing + " chip=" + !!chip;
+            musStop();
+            return ok || det;
+          });
+          t("prioridade", "(d) abrir no meio da música continua do ponto, e voltar mantém tocando no mesmo ponto do feed", function(){
+            $("socialVeil").classList.remove("hidden");
+            socGoFeed();
+            var a = statePlaying(musA);
+            var body = $("socialBody");
+            body.scrollTop = 100000;
+            var y0 = body.scrollTop;
+            openSocPost("pa86");
+            var midOk = stateIntact(a, keyA) && socPostCtx === "pa86";
+            socGoReturn();
+            var ok = midOk && y0 > 50 && stateIntact(a, keyA) && Math.abs(body.scrollTop - y0) <= 2 && !$("socFeedView").classList.contains("hidden");
+            var det = "mid=" + midOk + " y0=" + y0 + " y=" + body.scrollTop + " intact=" + stateIntact(a, keyA);
+            musStop();
+            $("socialVeil").classList.add("hidden");
+            return ok || det;
+          });
+          t("prioridade", "(e) tocar a música de outro post transfere a prioridade com troca limpa", function(){
+            musStop();
+            musPlay(musA);
+            var a1 = musPlayer.audio, k1 = musPlayer.key;
+            musPlay(musB);
+            var ok = k1 === keyA && musPlayer.key === keyB && musPlayer.audio === a1 && musAudioEl() === a1
+              && (a1.src || "").indexOf("faixa-b.mp3") >= 0 && musPlayer.wantPlay === true;
+            var det = "k1=" + k1 + " k2=" + musPlayer.key + " src=" + a1.src;
+            musStop();
+            return ok || det;
+          });
+          t("prioridade", "(f) pausar guarda o ponto, retomar continua, o fone silencia sem cortar", function(){
+            var a = statePlaying(musA);
+            musToggle(musA);
+            a.dispatchEvent(new Event("pause"));
+            var paused = musPlayer.wantPlay === false && musPlayer.playing === false && musPlayer.key === keyA;
+            musToggle(musA);
+            var resumed = musPlayer.wantPlay === true && musPlayer.key === keyA;
+            musSetMuted(false); musApplyMute();
+            var preMute = a.muted === false;
+            musToggleMute();
+            var mutedOk = preMute && a.muted === true && musPlayer.key === keyA && musPlayer.wantPlay === true;
+            musToggleMute();
+            var unmuted = a.muted === false;
+            musStop();
+            return (paused && resumed && mutedOk && unmuted) || ("paused=" + paused + " resumed=" + resumed + " muted=" + mutedOk + " unmuted=" + unmuted);
+          });
+          t("prioridade", "(v) mídia nativa que começa a tocar assume o palco e a música cede", function(){
+            socGoFeed();
+            var a = statePlaying(musA);
+            var au = document.querySelector('#socFeedView .ig-post-audio audio');
+            if(!au){ musStop(); return "sem áudio nativo no feed"; }
+            au.dispatchEvent(new Event("play"));
+            a.dispatchEvent(new Event("pause"));
+            var ok = musPlayer.playing === false && musPlayer.wantPlay === false && musPlayer.key === keyA && Math.abs(musPlayer.acc - 4.25) < 0.001;
+            var det = "play=" + musPlayer.playing + " want=" + musPlayer.wantPlay + " key=" + musPlayer.key + " acc=" + musPlayer.acc;
+            musStop();
+            return ok || det;
+          });
+          /* ---------- DISCO ---------- */
+          grp("disco");
+          t("disco", "(g) o disco gira contínuo do centro, atravessa a remontagem sem reiniciar e congela no pause", function(){
+            var rafOrig = window.requestAnimationFrame;
+            window.requestAnimationFrame = function(){ return 1; };
+            try {
+              var holder = document.createElement("div");
+              holder.innerHTML = musChipPhotoHTML({ id: "pa86", music: musA });
+              document.body.appendChild(holder);
+              statePlaying(musA);
+              musPlayer.discAngle = 0; musPlayer.discLast = 0;
+              musDiscTick(1000);
+              for(var tt = 1016; tt <= 2504; tt += 16) musDiscTick(tt);
+              var ang = musPlayer.discAngle;
+              var img1 = holder.querySelector("[data-mus-disc]");
+              var tr1 = img1 ? img1.style.transform : "";
+              holder.innerHTML = musChipPhotoHTML({ id: "pa86", music: musA });
+              musSyncButtons();
+              var img2 = holder.querySelector("[data-mus-disc]");
+              var tr2 = img2 ? img2.style.transform : "";
+              musPlayer.playing = false; musDiscStop();
+              var frozen = musPlayer.discAngle;
+              musDiscTick(4000);
+              var stillFrozen = musPlayer.discAngle === frozen;
+              if(holder.parentNode) holder.parentNode.removeChild(holder);
+              musStop();
+              var ok = ang > 80 && ang < 100 && tr1.indexOf("rotate(") === 0 && tr2 === tr1 && stillFrozen;
+              return ok || ("ang=" + ang + " tr1=" + tr1 + " tr2=" + tr2 + " frozen=" + stillFrozen);
+            } finally { window.requestAnimationFrame = rafOrig; }
+          });
+          /* ---------- PERFIL ---------- */
+          grp("perfil");
+          t("perfil", "(vi) os três botões do perfil moram numa barrinha fina e proporcionada", function(){
+            $("socialVeil").classList.remove("hidden");
+            renderSocProfile("dono@b86");
+            socShowView("profile", "Perfil");
+            var row = document.querySelector('#socProfileView .ig-prof-btns');
+            if(!row){ $("socialVeil").classList.add("hidden"); return "sem fileira de botões"; }
+            var hs = [], share = null, svgW = 0;
+            row.querySelectorAll("button").forEach(function(b){
+              hs.push(b.offsetHeight);
+              if(b.getAttribute("data-act") === "share-profile"){
+                share = b;
+                var svg = b.querySelector("svg");
+                if(svg) svgW = svg.getBoundingClientRect().width;
+              }
+            });
+            var okH = hs.length >= 3 && hs.every(function(h){ return h >= 30 && h <= 40; });
+            var okS = !!share && share.offsetWidth <= 52 && svgW > 0 && svgW <= 20;
+            var det = "h=" + hs.join(",") + " shareW=" + (share ? share.offsetWidth : -1) + " svg=" + svgW;
+            $("socialVeil").classList.add("hidden");
+            return (okH && okS) || det;
+          });
+          /* ---------- SAÍDA ---------- */
+          grp("saida");
+          t("saida", "(h) sair da rede social interrompe a música", function(){
+            statePlaying(musA);
+            closeSocial();
+            var ok = musPlayer.music === null && musPlayer.key === null && musPlayer.playing === false && musPlayer.wantPlay === false;
+            return ok || ("music=" + musPlayer.music + " key=" + musPlayer.key + " play=" + musPlayer.playing);
+          });
+        } finally {
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_mus_muted_v1", "dante_story_outbox_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+          try { musStop(); } catch(e){}
+          try { $("socialVeil").classList.add("hidden"); } catch(e){}
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench86 = runBench86; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
@@ -23651,18 +24059,30 @@
       }
       function socGoReturn(){
         var me = currentUser(); if(!me) return;
-        if(socReturnView === "feed") socGoFeed();
+        if(socReturnView === "feed") socGoFeed(true);
         else if(socReturnView === "explore") socGoExplore();
         else if(socReturnView === "people") socGoPeople();
         else if(socReturnView === "audios") socGoAudios();
         else socGoProfile(socProfileEmail || me.email);
       }
+      /* rolagem e páginas do feed guardadas ao abrir uma
+         postagem (build .86): o voltar cai no mesmo ponto */
+      var socFeedScrollSave = 0, socFeedShownSave = 10;
+      /* o toque na foto que PAUSOU a música daquele post e abriu
+         a postagem marca esta trava: o autoplay da abertura não
+         religa o que a pessoa acabou de pausar */
+      var socOpenSuppressAuto = false;
       function openSocPost(pid){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
         var post = socFindPost(soc, pid);
         if(!post) return;
+        var alreadyOpen = (socPostCtx === pid) && !$("socPostView").classList.contains("hidden");
         socReturnView = socCurrentMainView();
+        if(socReturnView === "feed"){
+          socFeedScrollSave = $("socialBody").scrollTop;
+          socFeedShownSave = socFeedShown;
+        }
         socPostCtx = pid;
         socOpenComments[pid] = true;
         socLearn(soc, me.email, post.email, "visita");
@@ -23670,6 +24090,47 @@
         $("socPostView").innerHTML = socPostHTML(post, soc, me.email);
         musSyncButtons();
         socShowView("post", "Publicação");
+        /* AUTOPLAY DA PUBLICAÇÃO (build .86): abrir a postagem de
+           um post com música já toca a música dele, sem tocar no
+           selo nem na foto, e ela vira a prioridade na hora. Se
+           já é ela tocando ou carregando, o tocador não é tocado
+           e ela continua do ponto em que estava, sem reinício.
+           O redesenho da MESMA postagem já aberta não dispara o
+           autoplay de novo: nada religa uma música que a pessoa
+           pausou dentro da publicação. */
+        var suppress = socOpenSuppressAuto; socOpenSuppressAuto = false;
+        if(post.music && !alreadyOpen && !suppress){
+          var md = musData(post.music);
+          if(md){
+            var busy = musPlayer.key === musKeyOf(md) && (musPlayer.playing || (musPlayer.loading && musPlayer.wantPlay));
+            if(!busy) musPlay(md);
+          }
+        }
+      }
+      /* TOQUE SIMPLES NA FOTO (build .86): é o destino do toque
+         simples do ouvinte da foto (o mesmo que separa o toque
+         duplo do apoio). Dentro da postagem já aberta, alterna
+         tocar e pausar a música dela. No feed e nas listas, abre
+         a postagem: a música deste post toca pela abertura, e se
+         ela já estava tocando, o toque é o pausar de sempre e a
+         postagem abre pausada, sem o autoplay religar. */
+      function socPhotoTap(pid){
+        var post = socFindPost(loadSocial(), pid);
+        if(!post) return;
+        var inOpenView = !$("socPostView").classList.contains("hidden") && socPostCtx === pid;
+        if(inOpenView){
+          if(post.music) musToggle(post.music);
+          return;
+        }
+        if(post.music){
+          var md = musData(post.music);
+          var playingThis = !!md && musPlayer.key === musKeyOf(md) && (musPlayer.playing || (musPlayer.loading && musPlayer.wantPlay));
+          if(playingThis){
+            musToggle(post.music);
+            socOpenSuppressAuto = true;
+          }
+        }
+        openSocPost(pid);
       }
       /* COMPOSITOR DE TEXTO (build .84): post type text, com o
          texto no campo próprio text, nunca na legenda */
@@ -25330,6 +25791,19 @@
       /* a guarda da barra também roda a cada rolagem do corpo da rede:
          se algo cobriu ou desmontou a barra, ela volta na mesma hora */
       $("socialBody").addEventListener("scroll", function(){ ensureSocNav(); }, { passive:true });
+      /* PALCO PARA A MÍDIA NATIVA (build .86): quando um elemento
+         de mídia da própria rede começa a tocar (hoje os posts de
+         áudio, pelo controle nativo dele), a música cede o palco
+         e pausa, sem perder o ponto nem a prioridade. É a ÚNICA
+         parada automática dentro da rede: rolagem, visibilidade
+         da postagem, redesenho de lista e troca de tela interna
+         NÃO passam por aqui e nunca pausam a música. O tocador
+         de música não mora no DOM, então o play dele não cai
+         neste ouvinte. */
+      $("socialBody").addEventListener("play", function(ev){
+        var tg = ev.target;
+        if(tg && (tg.tagName === "AUDIO" || tg.tagName === "VIDEO")) musPauseSoft();
+      }, true);
       $("socCreateSheet").addEventListener("click", function(ev){
         var b = ev.target && ev.target.closest ? ev.target.closest("[data-create]") : null;
         if(!b){ if(ev.target === this){ this.classList.add("hidden"); ensureSocNav(); savePlace(); } return; }
@@ -25370,7 +25844,10 @@
         ev.stopPropagation();
         ev.preventDefault();
         if(imgTapTimer) clearTimeout(imgTapTimer);
-        imgTapTimer = setTimeout(function(){ imgTapTimer = null; imgTapPid = null; openSocPost(pid); }, 300);
+        /* o toque simples espera a janela do toque duplo e cai
+           no gesto da foto da build .86: abrir tocando a música
+           (ou alternar a música dentro da postagem aberta) */
+        imgTapTimer = setTimeout(function(){ imgTapTimer = null; imgTapPid = null; socPhotoTap(pid); }, 300);
       }, true);
       function socDoubleTapSupport(img, pid){
         var media = img.closest ? img.closest(".ig-post-media") : null;
