@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.86" />
+    <meta name="dante-build" content="20261222.87" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -4169,7 +4169,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.86";
+      var DANTE_BUILD_MARK = "20261222.87";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4191,8 +4191,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NiJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NiJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NyJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NyJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -7236,6 +7236,13 @@
                 if(u2) cloudPushUser(u2);
               });
             }
+            /* BUILD .87: conta nova criada e perfil pronto: avisa o
+               servidor UMA vez, em segundo plano, para o alerta de
+               cadastro cair no chat do administrador. Falha
+               silenciosa: nada aqui trava nem quebra o cadastro.
+               Só neste fluxo (cadastro novo): login de conta
+               existente nunca chama isto. */
+            try { adminSignupAlertFire(); } catch(e){}
           };
           if(fbu.updateProfile) fbu.updateProfile({ displayName: name }).then(proceed).catch(proceed);
           else proceed();
@@ -9594,6 +9601,14 @@
             tag.className = "b-tag";
             tag.textContent = "AVISO DO DANTE";
             b.appendChild(tag);
+          }
+          if(m.r === "a" && m.k === "signup"){
+            /* BUILD .87: alerta de cadastro novo, só no chat do
+               administrador, com etiqueta própria curta */
+            var gtag = document.createElement("span");
+            gtag.className = "b-tag";
+            gtag.textContent = "NOVO CADASTRO";
+            b.appendChild(gtag);
           }
           if(m.r === "a" && typeof m.k === "string" && m.k.indexOf("surp_") === 0){
             /* SURPRESA DO ASSISTENTE (build .77): marca própria de
@@ -13474,8 +13489,102 @@
         var now = Date.now();
         if(now - surpriseRoundAt < 45000) return;
         surpriseRoundAt = now;
-        surpriseServerSync(function(){ surpriseFetchPending(); });
+        surpriseServerSync(function(){
+          surpriseFetchPending();
+          /* build .87: no mesmo momento, o administrador recebe os
+             alertas de cadastro novo pendentes (fila própria) */
+          try { adminAlertsFetchPending(); } catch(e){}
+        });
       }
+
+      /* ================= ALERTA DE CADASTRO NOVO AO ADMIN (build .87) =================
+         Ordem do dono (2026-12-29): SEMPRE que um usuário NOVO se
+         cadastra no DANTE, o administrador recebe o aviso NO CHAT
+         DELE dentro do app, dizendo qual e-mail se cadastrou e que
+         já está utilizando. O servidor (Worker) guarda a fila:
+         (a) GATILHO: só na conclusão do cadastro novo (cloudSignUp,
+         depois que a conta e o perfil existem), o app chama POST
+         /admin/signup-alert com o idToken da conta recém-criada,
+         em segundo plano e com falha silenciosa. Login de conta
+         existente NUNCA chama. O servidor garante um alerta por
+         conta (idempotente por uid);
+         (b) ENTREGA: nos mesmos momentos em que o app puxa o
+         /surprises/pending, se a conta logada for a do
+         administrador (ADMIN_EMAIL), o app puxa POST
+         /admin/alerts/pending com {} e injeta cada alerta no chat
+         do Assistente como mensagem do próprio DANTE, pelo caminho
+         único pushAssistant, com a etiqueta NOVO CADASTRO (kind
+         "signup"). O texto já vem pronto do servidor. Depois de
+         injetar, confirma com POST /admin/alerts/pending e
+         { ackIds }, no mesmo padrão das surpresas;
+         (c) UMA ÚNICA VEZ: o id de cada alerta incorporado fica
+         gravado nas flags da conta do admin (chatFlags "sa_<id>",
+         que viaja na nuvem como nas flags dos anúncios): puxada
+         repetida ou app reiniciado nunca duplica a mensagem;
+         (d) NÃO É SURPRESA: fila e injeção próprias. Não entra na
+         cadência das surpresas, não respeita o silêncio de 22h às
+         08h, não usa o banco de versículos nem os tipos surp. Só o
+         transporte é o mesmo (danteServerPost e o padrão de ack).
+         Conta que não é admin nunca puxa e nunca vê estes alertas. */
+      function isAdminAccount(){
+        var u = currentUser();
+        var em = "";
+        if(u && u.email) em = normEmail(u.email);
+        if(!em && typeof cloud !== "undefined" && cloud && cloud.email) em = normEmail(cloud.email);
+        return !!em && em === ADMIN_EMAIL;
+      }
+      function adminSignupAlertFire(){
+        /* segundo plano, falha silenciosa: o cadastro nunca espera
+           nem quebra por causa deste aviso */
+        try { danteServerPost("/admin/signup-alert", {}, 10000, function(){}); } catch(e){}
+      }
+      function adminAlertsIncorporate(items){
+        var ackIds = [];
+        if(!Array.isArray(items) || !items.length) return ackIds;
+        if(!isAdminAccount()) return ackIds;
+        if(!currentUser()) return ackIds;
+        items.forEach(function(it){
+          if(!it || it.id === null || it.id === undefined || it.id === "") return;
+          var id = String(it.id);
+          var text = (typeof it.text === "string") ? it.text : "";
+          var fresh = false;
+          updateUser(function(u){
+            ensureChat(u);
+            if(u.chatFlags["sa_" + id]) return;
+            fresh = true;
+            u.chatFlags["sa_" + id] = 1;
+          });
+          if(fresh && text) pushAssistant(text, "signup");
+          ackIds.push(it.id);
+        });
+        return ackIds;
+      }
+      var adminAlertBusy = false;
+      function adminAlertsFetchPending(cb){
+        function done(n){ if(cb){ try { cb(n || 0); } catch(e){} } }
+        if(!isAdminAccount()){ done(0); return; }
+        if(!(typeof cloud !== "undefined" && cloud && cloud.uid)){ done(0); return; }
+        if(adminAlertBusy){ done(0); return; }
+        adminAlertBusy = true;
+        danteServerPost("/admin/alerts/pending", {}, 10000, function(ok, data){
+          adminAlertBusy = false;
+          if(!ok || !data){ done(0); return; }
+          var items = surprisePendingList(data);
+          if(!items.length){ done(0); return; }
+          var ackIds = [];
+          try { ackIds = adminAlertsIncorporate(items) || []; } catch(e){}
+          if(ackIds.length) danteServerPost("/admin/alerts/pending", { ackIds: ackIds }, 10000, function(){});
+          done(ackIds.length);
+        });
+      }
+      try {
+        window.__danteAdmin87 = {
+          isAdminAccount: isAdminAccount,
+          adminSignupAlertFire: adminSignupAlertFire,
+          adminAlertsFetchPending: adminAlertsFetchPending,
+          adminAlertsIncorporate: adminAlertsIncorporate
+        };
+      } catch(e){}
       /* o vencimento do servidor passou: tenta sincronizar e buscar
          pendentes de novo. Servidor respondeu com novo vencimento,
          ele continua dono. Respondeu sem vencimento nenhum, o canal
@@ -13490,6 +13599,9 @@
         surpriseSrvBusy = true;
         surpriseServerSync(function(okSync){
           surpriseFetchPending(function(){
+            /* build .87: mesmo momento de puxada dos pendentes:
+               o admin também recebe os alertas de cadastro */
+            try { adminAlertsFetchPending(); } catch(e){}
             surpriseSrvBusy = false;
             var due2 = 0;
             updateUser(function(u){ due2 = ensureSurprise(u).serverNextAt || 0; });
@@ -22925,7 +23037,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.86" && U.mark === "20261222.86" && U.running === "20261222.86") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23227,11 +23339,11 @@
           setup86();
           /* ---------- VERSÃO ---------- */
           grp("versao");
-          t("versao", "fonte única: meta, constante e marca rodando são a .86", function(){
+          t("versao", "fonte única: meta, constante e marca rodando são a .87", function(){
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.86" && U.mark === "20261222.86" && U.running === "20261222.86") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -23463,6 +23575,131 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench86 = runBench86; } catch(e){}
+
+      /* ================= BANCADA .87: alerta de cadastro novo ao admin =================
+         O transporte (danteServerPost) é trocado por um dublê
+         síncrono que registra as chamadas e devolve um alerta
+         falso: nenhum dado real sai do aparelho e o estado local
+         é restaurado no fim, como nas bancadas anteriores. */
+      function runBench87(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realPost = danteServerPost;
+        var realUid = (typeof cloud !== "undefined" && cloud) ? cloud.uid : null;
+        var calls = [];
+        var fakeAlert = { id: "al87a", text: "Novo cadastro no DANTE: novo@b87.com (@novo87) acabou de se cadastrar e já está utilizando" };
+        function installStub(){
+          danteServerPost = function(path, payload, timeoutMs, cb){
+            var p = {};
+            try { p = JSON.parse(JSON.stringify(payload || {})); } catch(e){}
+            calls.push({ path: path, payload: p });
+            if(typeof cb === "function"){
+              if(path === "/admin/alerts/pending" && !(p && p.ackIds)) cb(true, { pending: [fakeAlert] });
+              else cb(true, {});
+            }
+          };
+        }
+        function countPath(path){ return calls.filter(function(c){ return c.path === path; }).length; }
+        function ackCalls(){
+          return calls.filter(function(c){ return c.path === "/admin/alerts/pending" && c.payload && Array.isArray(c.payload.ackIds) && c.payload.ackIds.length > 0; });
+        }
+        function setSessionUser(email, name){
+          saveUsers([{ email: email, name: name || "Bench", createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 }]);
+          try { localStorage.setItem(LS_SESSION, email); } catch(e){}
+        }
+        function signupMsgs(email){
+          var u = findUser(email);
+          if(!u || !Array.isArray(u.chat)) return [];
+          return u.chat.filter(function(m){ return m && m.k === "signup"; });
+        }
+        try {
+          installStub();
+          if(typeof cloud !== "undefined" && cloud) cloud.uid = "bench87uid";
+          /* ---------- GATILHO ---------- */
+          grp("gatilho");
+          t("gatilho", "(a) conclusão de cadastro dispara exatamente 1 chamada a /admin/signup-alert", function(){
+            calls = [];
+            adminSignupAlertFire();
+            var inSignup = cloudSignUp.toString().split("adminSignupAlertFire").length - 1 === 1;
+            var n = countPath("/admin/signup-alert");
+            return (n === 1 && inSignup) || ("calls=" + n + " inSignup=" + inSignup);
+          });
+          t("gatilho", "(b) fluxo de login dispara 0 chamadas de alerta de cadastro", function(){
+            var src = cloudSignIn.toString();
+            var clean = src.indexOf("adminSignupAlertFire") < 0 && src.indexOf("signup-alert") < 0;
+            calls = [];
+            return (clean && countPath("/admin/signup-alert") === 0) || ("clean=" + clean + " calls=" + countPath("/admin/signup-alert"));
+          });
+          /* ---------- ENTREGA AO ADMIN ---------- */
+          grp("entrega");
+          t("entrega", "(c) admin puxa o alerta: 1 mensagem do DANTE no chat, etiqueta NOVO CADASTRO e ack enviado", function(){
+            setSessionUser(ADMIN_EMAIL, "Admin Bench");
+            calls = [];
+            adminAlertsFetchPending();
+            var msgs = signupMsgs(ADMIN_EMAIL);
+            var acks = ackCalls();
+            var ackOk = acks.length === 1 && acks[0].payload.ackIds.map(String).indexOf("al87a") >= 0;
+            renderChat();
+            var tagOk = false;
+            document.querySelectorAll("#chatMsgs .b-tag").forEach(function(x){ if(x.textContent === "NOVO CADASTRO") tagOk = true; });
+            var ok = msgs.length === 1 && msgs[0].t === fakeAlert.text && ackOk && tagOk;
+            return ok || ("msgs=" + msgs.length + " ack=" + ackOk + " tag=" + tagOk);
+          });
+          t("entrega", "(c2) puxada repetida do mesmo alerta não duplica a mensagem", function(){
+            calls = [];
+            adminAlertsFetchPending();
+            var msgs = signupMsgs(ADMIN_EMAIL);
+            return msgs.length === 1 || ("msgs=" + msgs.length);
+          });
+          /* ---------- NÃO ADMIN ---------- */
+          grp("naoadmin");
+          t("naoadmin", "(d) conta não admin não puxa e não injeta alerta nenhum", function(){
+            setSessionUser("pessoa@b87", "Pessoa Bench");
+            calls = [];
+            adminAlertsFetchPending();
+            var inc = adminAlertsIncorporate([fakeAlert]);
+            var ok = countPath("/admin/alerts/pending") === 0 && inc.length === 0 && signupMsgs("pessoa@b87").length === 0;
+            return ok || ("calls=" + countPath("/admin/alerts/pending") + " inc=" + inc.length + " msgs=" + signupMsgs("pessoa@b87").length);
+          });
+          /* ---------- VERSÃO ---------- */
+          grp("versao");
+          t("versao", "(e) fonte única: meta, constante e marca rodando são a .87", function(){
+            var U = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+        } finally {
+          danteServerPost = realPost;
+          if(typeof cloud !== "undefined" && cloud) cloud.uid = realUid;
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench87 = runBench87; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
