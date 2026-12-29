@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.87" />
+    <meta name="dante-build" content="20261222.88" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2781,6 +2781,17 @@
       .painel-item .pi-meta{font-size:13px;color:var(--muted);line-height:1.55;margin-top:3px;}
       .painel-item .pi-meta b{color:var(--ink);font-family:var(--disp);}
       .painel-item .pi-dead{color:#ffb3ba;font-weight:800;}
+      /* ACESSO do administrador (build .88): seletor de duração,
+         código grande e botão de revogar, no mesmo vidro do painel */
+      #admAcessoView .painel-item{margin-left:0;margin-right:0;}
+      .acesso-days{display:flex;gap:8px;margin:0 0 12px;}
+      .acesso-days button{flex:1;padding:11px 6px;border-radius:12px;border:1px solid var(--bronze);background:rgba(255,255,255,.04);color:var(--muted);font-family:var(--disp);font-weight:800;font-size:14px;cursor:pointer;}
+      .acesso-days button.on{border-color:var(--gold);color:var(--gold-l);background:rgba(217,164,65,.12);}
+      .acesso-codebox{margin-top:16px;padding:18px 14px;border-radius:16px;border:1px solid var(--bronze);background:rgba(255,255,255,.04);text-align:center;}
+      .acesso-code-lab{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;}
+      .acesso-code{font-family:var(--disp);font-weight:900;font-size:46px;letter-spacing:.3em;padding-left:.3em;color:var(--gold-l);line-height:1.2;margin:6px 0 2px;}
+      .acesso-code-meta{font-size:13.5px;color:var(--muted);margin-bottom:14px;word-break:break-all;}
+      .painel-item .pi-revoke{margin-top:9px;padding:7px 14px;border-radius:10px;border:1px solid var(--bronze);background:transparent;color:#ffb3ba;font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.05em;cursor:pointer;}
     
       /* ================= VIDRO (build .84) =================
          A rede inteira ganha a pele de vidro do DANTE sobre a
@@ -3117,6 +3128,7 @@
         <button type="button" class="btn pay2-cta" id="payMainBtn">Começar com o trimestral · R$ 59,90</button>
         <p class="pay2-secure">Pagamento seguro pela Stripe. Pagamento único: nada é cobrado de novo sem você pedir.</p>
         <button type="button" class="pay2-have" id="payHaveAccess">Já tenho acesso</button>
+        <button type="button" class="pay2-have" id="payHaveCode">Tenho um código de acesso</button>
         <button type="button" class="pay-logout hidden" id="payLogout">Sair e trocar de conta</button>
         <div class="foot-space"></div>
       </div>
@@ -3293,7 +3305,20 @@
           </form>
           <div class="divider">OU</div>
           <button type="button" class="btn btn-google" id="googleBtn"><span class="g-badge">G</span> Continuar com o Google</button>
-          <p class="switch-mode"><span id="switchText">Ainda não tem conta?</span> <a id="switchMode" role="button" tabindex="0">Criar conta</a></p>
+          <p class="switch-mode"><a id="haveCodeLink" role="button" tabindex="0">Tenho um código de acesso</a></p>
+          <div id="codeBox" class="hidden">
+            <div id="codeError" class="form-err hidden"></div>
+            <div class="field">
+              <label for="codeEmail">E-mail</label>
+              <input id="codeEmail" type="email" autocomplete="email" placeholder="voce@email.com" />
+            </div>
+            <div class="field">
+              <label for="codeInput">Código de acesso</label>
+              <input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+            </div>
+            <button type="button" class="btn btn-blood" id="codeSubmit" style="width:100%;">ENTRAR COM O CÓDIGO</button>
+            <p class="switch-mode"><a id="codeBack" role="button" tabindex="0">Voltar</a></p>
+          </div>
           <p class="tiny-note">Conta e progresso salvos neste aparelho.</p>
         </div>
         <div class="foot-space"></div>
@@ -3830,6 +3855,42 @@
               </div>
             </div>
           </div>
+          <div id="admAcessoView" class="hidden">
+            <div class="adm-pad">
+              <h2 style="font-family:var(--disp);font-weight:900;font-size:17px;margin:2px 0 6px;">ACESSO</h2>
+              <p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0;">Quem tem acesso ao DANTE, as liberações por código e os códigos que ainda aguardam uso.</p>
+              <div id="admAcessoError" class="form-err hidden" style="margin-top:12px;"></div>
+              <div class="adm-sec">GERAR LIBERAÇÃO</div>
+              <div class="field" style="margin-top:12px;">
+                <label for="admAccessEmail">E-mail da pessoa</label>
+                <input id="admAccessEmail" type="email" autocomplete="off" placeholder="voce@email.com" />
+              </div>
+              <div class="acesso-days" id="admAccessDays" role="radiogroup" aria-label="Duração da liberação">
+                <button type="button" data-days="7" aria-checked="false">7 dias</button>
+                <button type="button" data-days="30" class="on" aria-checked="true">30 dias</button>
+                <button type="button" data-days="90" aria-checked="false">90 dias</button>
+              </div>
+              <button class="btn" id="admAccessGen" type="button" style="background:var(--gold);width:100%;">GERAR O CÓDIGO</button>
+              <div id="admAccessCodeBox" class="acesso-codebox hidden">
+                <div class="acesso-code-lab">Código de acesso</div>
+                <div class="acesso-code" id="admAccessCode">000000</div>
+                <div class="acesso-code-meta" id="admAccessCodeMeta"></div>
+                <button class="btn btn-ghost" id="admAccessCopy" type="button" style="width:100%;">COPIAR O CÓDIGO</button>
+              </div>
+              <div class="adm-sec">QUEM TEM ACESSO</div>
+              <div id="admAcessoPeople"><p class="adm-empty">Toque em atualizar para ler o acesso.</p></div>
+              <div class="adm-sec">CÓDIGOS PENDENTES</div>
+              <div id="admAcessoPending"><p class="adm-empty">Nenhum código pendente.</p></div>
+              <div id="admAcessoWaitingWrap" class="hidden">
+                <div class="adm-sec">AGUARDANDO A CONTA</div>
+                <p class="adm-sec-sub">Código já usado e a conta ainda não foi criada.</p>
+                <div id="admAcessoWaiting"></div>
+              </div>
+              <div style="margin-top:18px;">
+                <button class="btn btn-ghost" id="admAcessoRefresh" type="button" style="width:100%;">ATUALIZAR O ACESSO</button>
+              </div>
+            </div>
+          </div>
           <div id="admBcView" class="hidden">
             <div class="adm-pad">
               <h2 style="font-family:var(--disp);font-weight:900;font-size:17px;margin:2px 0 6px;">DISPARAR ANÚNCIO</h2>
@@ -3874,6 +3935,10 @@
           <button type="button" id="admNavPainel" aria-label="Painel: compradores da Stripe">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-9"/></svg>
             PAINEL
+          </button>
+          <button type="button" id="admNavAcesso" aria-label="Acesso: quem tem acesso e liberações por código">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.3 12.2 8.2-8.2"/><path d="M16.5 6.5l3 3"/><path d="M14 9l2.5 2.5"/></svg>
+            ACESSO
           </button>
           <button type="button" id="admNavBc" aria-label="Anúncio: disparar para todos os usuários">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-6-4.5 14.5L13 13z"/><path d="M13 13 21 5"/><path d="M7 20.5c.8.5 1.8.5 2.6 0"/></svg>
@@ -4169,7 +4234,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.87";
+      var DANTE_BUILD_MARK = "20261222.88";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4191,8 +4256,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NyJ9" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44NyJ9"); return r.json(); })
+            return fetch("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44OCJ9" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6ICIyMDI2MTIyMi44OCJ9"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -4716,21 +4781,13 @@
       }
       function cloudOnAuth(fbu){
         if(!fbu){ cloud.uid = null; cloud.email = null; return; }
-        /* BUILD .73: primeiro acesso que CRIARIA uma conta nova
-           (sem conta local neste aparelho, sem documento de conta
-           na nuvem e sem retorno de pagamento) não deixa conta
-           criada: apaga o usuário de autenticação recém criado,
-           encerra a sessão e volta à página de pagamento. Conta
-           existente (local, documento na nuvem ou administradora)
-           e retorno de pagamento seguem o fluxo normal de hoje. */
-        var em0 = normEmail(fbu.email);
-        if(em0 !== ADMIN_EMAIL && !hasPendingPlan() && !findUser(em0) && cloud.db){
-          cloud.db.collection("users").doc(fbu.uid).get().then(function(snap){
-            if(snap && snap.exists){ cloudOnAuthProceed(fbu); }
-            else { blockAccountCreation(fbu); }
-          }).catch(function(){ cloudOnAuthProceed(fbu); });
-          return;
-        }
+        /* BUILD .88 (expansão, substitui a exclusão da .73): conta
+           que existe sem nenhuma origem de acesso NÃO é apagada
+           nunca. Quem decide é a conferência do servidor
+           (/access/status), rodada no fluxo pós login: sem acesso,
+           a pessoa cai na página de planos e fica lá até pagar ou
+           ser liberada. Criar conta continua travado nas portas de
+           criação (cadastro por e-mail, Google e fluxo local). */
         cloudOnAuthProceed(fbu);
       }
       function cloudOnAuthProceed(fbu){
@@ -4754,6 +4811,9 @@
             localStorage.setItem(LS_SESSION, cloud.email);
             afterLogin(u, true);
           }
+          /* BUILD .88: abertura com sessão restaurada também roda
+             a autocura do acesso, junto das chamadas pós login */
+          try { accessSelfHeal(); } catch(e){}
           /* quem já tinha conta local ganha o documento social na
              nuvem neste login, e quem já tinha recebe o resumo e o
              ambiente atualizados, para aparecer para todo mundo.
@@ -7209,8 +7269,10 @@
         });
       }
       function cloudSignUp(name, email, pass){
-        /* BUILD .73: cadastro na nuvem só com retorno de pagamento */
-        if(!hasPendingPlan()){ blockAccountCreation(null); return; }
+        /* BUILD .73: cadastro na nuvem só com retorno de pagamento.
+           BUILD .88: a liberação por código resgatada para ESTE
+           e-mail é a segunda via da mesma trava. */
+        if(!creationUnlocked(email)){ blockAccountCreation(null); return; }
         cloud.auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
           var fbu = cred.user;
           /* a sessão da nuvem é assumida já no cadastro, sem esperar o
@@ -7243,6 +7305,25 @@
                Só neste fluxo (cadastro novo): login de conta
                existente nunca chama isto. */
             try { adminSignupAlertFire(); } catch(e){}
+            /* BUILD .88: cadastro que nasceu da liberação por
+               código confirma a liberação no servidor logo depois
+               (claim), em segundo plano e com falha silenciosa: o
+               plano da liberação é gravado no documento da conta.
+               Se falhar aqui, a autocura do próximo login resolve. */
+            try {
+              if(hasPendingReleaseFor(email)){ clearPendingRelease(); accessClaimFire(); }
+            } catch(e){}
+            /* BUILD .88 (expansão): conferência do servidor logo
+               depois de criar a conta, por qualquer via oficial.
+               Sem acesso no veredito, a pessoa vai para a página
+               de planos; com pagamento aguardando a conferência
+               da Stripe, quem decide é aquela verificação. */
+            try {
+              var nu88 = findUser(email);
+              if(nu88) accessConference(nu88, function(){
+                if(accessVerdictFor && normEmail(email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()) accessForcePaywall();
+              });
+            } catch(e){}
           };
           if(fbu.updateProfile) fbu.updateProfile({ displayName: name }).then(proceed).catch(proceed);
           else proceed();
@@ -7255,6 +7336,11 @@
             if(u) startSession(u);
             return cloudEnsureDanteId().then(function(){ cloudPullSocial(true); });
           });
+        }).then(function(){
+          /* BUILD .88: autocura do acesso a cada login (claim da
+             liberação e concessão dos cadastros antigos), em
+             segundo plano e com falha silenciosa */
+          try { accessSelfHeal(); } catch(e){}
         }).catch(function(err){ authError(cloudErrMsg(err)); });
       }
       function todayKey(d){
@@ -18979,13 +19065,19 @@
         pendingCreate = false;
         $("nameField").classList.toggle("hidden", mode === "login");
         $("authSubmit").textContent = mode === "login" ? "ENTRAR" : "CRIAR MINHA CONTA";
-        $("switchText").textContent = mode === "login" ? "Ainda não tem conta?" : "Já tem conta?";
-        $("switchMode").textContent = mode === "login" ? "Criar conta" : "Entrar";
         $("authPass").setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
         $("authError").classList.add("hidden");
         $("authNote").classList.add("hidden");
+        /* BUILD .88: voltar para o modo entrar destrava o campo de
+           e-mail que o resgate do código deixou travado */
+        if(mode === "login"){ var ae0 = $("authEmail"); if(ae0) ae0.readOnly = false; }
       }
-      $("switchMode").addEventListener("click", function(){ setAuthMode(authMode === "login" ? "register" : "login"); });
+      /* BUILD .88 (expansão): a tela de entrada NÃO tem mais a
+         opção de criar conta. Ela é só para ENTRAR com e-mail e
+         senha de conta que já existe. O modo de criar conta
+         (setAuthMode "register") só é aberto pelo app, em dois
+         caminhos oficiais: o retorno do pagamento confirmado e o
+         resgate do código de acesso aprovado pelo servidor. */
       function authError(msg){
         var e = $("authError"); e.textContent = msg; e.classList.remove("hidden");
         $("authNote").classList.add("hidden");
@@ -19022,8 +19114,9 @@
         startSession(u);
       }
       function createAccountNow(name, email, pass, provider){
-        /* BUILD .73: nenhuma criação local sem retorno de pagamento */
-        if(!hasPendingPlan()){ blockAccountCreation(null); return; }
+        /* BUILD .73: nenhuma criação local sem retorno de pagamento.
+           BUILD .88: nem sem a liberação por código deste e-mail. */
+        if(!creationUnlocked(email)){ blockAccountCreation(null); return; }
         var done = function(h){
           var users = loadUsers();
           users.push({ name: name, email: email, passHash: h, provider: provider, createdAt: todayKey(), substance: null, quiz: null, damage: null, startDate: null, logs: {} });
@@ -19088,8 +19181,9 @@
            qualquer aparelho. Sem nuvem, vale o fluxo local abaixo. */
         if(cloud.ready){
           if(authMode === "register"){
-            /* BUILD .73: criar conta só com retorno de pagamento */
-            if(!hasPendingPlan()){ blockAccountCreation(null); return; }
+            /* BUILD .73: criar conta só com retorno de pagamento.
+               BUILD .88: ou com a liberação por código deste e-mail. */
+            if(!creationUnlocked(email)){ blockAccountCreation(null); return; }
             if(name.length < 2){ authError("Digite seu nome para criar a conta."); return; }
             if(!pass || pass.length < 6){ authError("A senha precisa de pelo menos 6 caracteres."); return; }
             authNote("Criando a sua conta na nuvem...");
@@ -19103,9 +19197,15 @@
         }
         var u = findUser(email);
         if(u){ enterExisting(u, pass); return; }
+        /* BUILD .88 (expansão): no modo entrar, e-mail sem conta
+           NÃO vira cadastro: a tela de entrada é só para entrar.
+           Criar conta só acontece no modo de criar conta, aberto
+           pelo retorno do pagamento ou pelo resgate do código. */
+        if(authMode === "login"){ authError("E-mail ou senha incorretos. Confira os dados e tente de novo."); return; }
         /* BUILD .73: e-mail desconhecido criaria conta nova na hora;
-           sem retorno de pagamento, não cria e volta ao pagamento */
-        if(!hasPendingPlan()){ blockAccountCreation(null); return; }
+           sem retorno de pagamento, não cria e volta ao pagamento.
+           BUILD .88: a liberação por código deste e-mail destrava. */
+        if(!creationUnlocked(email)){ blockAccountCreation(null); return; }
         /* e-mail novo neste aparelho: o cadastro nasce aqui, na hora,
            pedindo só o nome se ele ainda não foi digitado */
         if(name.length < 2){
@@ -19137,21 +19237,12 @@
                   cloudPullSocial(true);
                 });
               };
-              /* BUILD .73: primeiro acesso Google que criaria conta
-                 nova (sem conta local, sem documento na nuvem) e sem
-                 retorno de pagamento não deixa conta criada */
-              var isNewGoogle = !!(res.additionalUserInfo && res.additionalUserInfo.isNewUser);
-              if(gem !== ADMIN_EMAIL && !hasPendingPlan() && !findUser(gem)){
-                if(isNewGoogle){ blockAccountCreation(res.user); return; }
-                if(cloud.db){
-                  cloud.db.collection("users").doc(res.user.uid).get().then(function(snap){
-                    if(snap && snap.exists){ doGooglePull(); }
-                    else { blockAccountCreation(res.user); }
-                  }).catch(function(){ doGooglePull(); });
-                  return;
-                }
-                blockAccountCreation(res.user); return;
-              }
+              /* BUILD .88 (expansão): primeiro acesso Google NÃO
+                 entra direto e NÃO apaga conta nenhuma. A sessão
+                 segue e a conferência do servidor (/access/status),
+                 que roda no fluxo pós login, decide: conta Google
+                 com acesso entra normal; conta nova sem origem de
+                 acesso cai na página de planos e fica lá. */
               doGooglePull();
             }
           }).catch(function(err){
@@ -19177,8 +19268,9 @@
         var u = findUser(email);
         if(!u){
           /* BUILD .73: Google local que criaria conta nova exige
-             retorno de pagamento, como os demais caminhos */
-          if(!hasPendingPlan()){ $("googleModal").classList.add("hidden"); blockAccountCreation(null); return; }
+             retorno de pagamento, como os demais caminhos.
+             BUILD .88: ou a liberação por código deste e-mail. */
+          if(!creationUnlocked(email)){ $("googleModal").classList.add("hidden"); blockAccountCreation(null); return; }
           if(name.length < 2){ err.textContent = "Digite o nome da sua conta Google para criar o cadastro na hora."; err.classList.remove("hidden"); return; }
           var users = loadUsers();
           users.push({ name: name, email: email, passHash: null, provider: "google", createdAt: todayKey(), substance: null, quiz: null, damage: null, startDate: null, logs: {} });
@@ -19300,11 +19392,14 @@
         $("admUserView").classList.toggle("hidden", which !== "user");
         $("admBcView").classList.toggle("hidden", which !== "bc");
         $("admPainelView").classList.toggle("hidden", which !== "painel");
+        $("admAcessoView").classList.toggle("hidden", which !== "acesso");
         $("admNavHome").classList.toggle("on", which === "home" || which === "user");
         $("admNavBc").classList.toggle("on", which === "bc");
         $("admNavPainel").classList.toggle("on", which === "painel");
+        $("admNavAcesso").classList.toggle("on", which === "acesso");
         $("admHeadSub").textContent = which === "bc" ? "Disparar anúncio para todos"
           : which === "painel" ? "Painel de compradores"
+          : which === "acesso" ? "Acesso e liberações"
           : which === "user" ? "Ficha do usuário"
           : "Usuários do DANTE";
         var body = $("admBody"); if(body) body.scrollTop = 0;
@@ -23037,7 +23132,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -23343,7 +23438,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -23683,7 +23778,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.87" && U.mark === "20261222.87" && U.running === "20261222.87") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -23700,6 +23795,328 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench87 = runBench87; } catch(e){}
+
+      /* ================= BANCADA .88: ACESSO, códigos, concessão e portas =================
+         Transporte dublê no workerPost (promessas síncronas) e na
+         sessão da nuvem: nenhum dado real sai do aparelho e o
+         estado local é restaurado no fim, como nas bancadas
+         anteriores. Cobre a área ACESSO do admin, o resgate do
+         código, a autocura (claim e legacy), a conferência do
+         servidor e o fechamento das portas de criar conta. */
+      function runBench88(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        function syncP(val){
+          var self = {
+            then: function(fn){
+              var out;
+              try { out = fn ? fn(val) : val; } catch(e){ return syncP(undefined); }
+              if(out && typeof out.then === "function"){
+                var got = false, gv;
+                try { out.then(function(v){ got = true; gv = v; }); } catch(e){}
+                if(got) return syncP(gv);
+                return out;
+              }
+              return syncP(out);
+            },
+            catch: function(){ return self; }
+          };
+          return self;
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realPost = workerPost;
+        var realAuth = cloud.auth, realReady = cloud.ready, realUid = cloud.uid;
+        var calls = [];
+        var redeemMode = "ok";
+        var FUT = new Date(Date.now() + 30 * 86400000).toISOString();
+        var PAST = new Date(Date.now() - 5 * 86400000).toISOString();
+        var listData = {
+          ok: true,
+          pessoas: [
+            { uid: "u1", name: "Compradora", email: "paga@b88.com", danteId: "paga88", plan: "mensal", planSource: "stripe", planExpiresAt: FUT, origem: "pagamento", status: "ativo", diasRestantes: 30 },
+            { uid: "u2", name: "Liberado", email: "livre@b88.com", danteId: "livre88", plan: "experimente", planSource: "liberacao", planExpiresAt: FUT, origem: "liberacao", status: "ativo", diasRestantes: 7 },
+            { uid: "u3", name: "Antigo", email: "antigo@b88.com", danteId: "antigo88", plan: "legado", planSource: "existente", planExpiresAt: FUT, origem: "cadastro_existente", status: "ativo", diasRestantes: 364 },
+            { uid: "u4", name: "Admin", email: ADMIN_EMAIL, danteId: "admin88", plan: "vitalicio", planSource: "existente", planExpiresAt: null, origem: "cadastro_existente", status: "vitalicio", diasRestantes: null }
+          ],
+          pendentes: [ { email: "espera@b88.com", days: 30, plan: "mensal", createdAt: Date.now(), redeemExpiresAt: FUT, locked: false } ],
+          aguardandoConta: [ { email: "novo@b88.com", days: 7, plan: "experimente", redeemedAt: Date.now() } ],
+          totais: {}
+        };
+        function installStub(){
+          workerPost = function(path, body){
+            var p = {};
+            try { p = JSON.parse(JSON.stringify(body || {})); } catch(e){}
+            calls.push({ path: path, payload: p });
+            if(path === "/admin/access/list") return syncP({ status: 200, body: listData });
+            if(path === "/admin/access/generate") return syncP({ status: 200, body: { ok: true, email: p.email, code: "483920", days: p.days, plan: "mensal", redeemExpiresAt: FUT } });
+            if(path === "/admin/access/revoke") return syncP({ status: 200, body: { ok: true, revoked: true } });
+            if(path === "/access/redeem"){
+              if(redeemMode === "ok") return syncP({ status: 200, body: { ok: true, email: p.email, days: 30, plan: "mensal" } });
+              if(redeemMode === "bloqueado") return syncP({ status: 200, body: { ok: false, error: "codigo_bloqueado", attemptsLeft: 0 } });
+              return syncP({ status: 200, body: { ok: false, error: "codigo_invalido", attemptsLeft: 2 } });
+            }
+            if(path === "/access/claim") return syncP({ status: 200, body: { ok: true, claimed: true } });
+            if(path === "/access/legacy") return syncP({ status: 200, body: { ok: true, granted: true, kind: "legado" } });
+            if(path === "/access/status") return syncP({ status: 200, body: { ok: true, access: true, kind: "pagamento", plan: "mensal", planSource: "stripe", planExpiresAt: FUT } });
+            return syncP({ status: 200, body: { ok: true } });
+          };
+        }
+        function countPath(path){ return calls.filter(function(c){ return c.path === path; }).length; }
+        function setSessionUser(email, name, extra){
+          var u = { email: email, name: name || "Bench", createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 };
+          if(extra) Object.keys(extra).forEach(function(k){ u[k] = extra[k]; });
+          saveUsers([u]);
+          try { localStorage.setItem(LS_SESSION, email); } catch(e){}
+          return u;
+        }
+        try {
+          installStub();
+          cloud.ready = true;
+          cloud.auth = { currentUser: { uid: "bench88uid", email: ADMIN_EMAIL, getIdToken: function(){ return syncP("tok88"); } } };
+          /* ---------- ÁREA ACESSO ---------- */
+          grp("acesso");
+          t("acesso", "(a) item ACESSO existe na navegação e a vista abre como as outras áreas", function(){
+            var nav = $("admNavAcesso"), view = $("admAcessoView");
+            if(!nav || !view) return "sem nav ou sem vista";
+            admShowView("acesso");
+            var okView = !view.classList.contains("hidden") && $("admPainelView").classList.contains("hidden") && nav.classList.contains("on");
+            admShowView("home");
+            return okView || "vista não alternou";
+          });
+          t("acesso", "(b) conta comum não lê o ACESSO: erro mostrado e nenhuma chamada ao servidor", function(){
+            setSessionUser("pessoa@b88.com", "Pessoa");
+            calls = [];
+            loadAdmAcesso();
+            var err = $("admAcessoError");
+            var ok = countPath("/admin/access/list") === 0 && err && !err.classList.contains("hidden") && err.textContent.length > 0;
+            return ok || ("calls=" + countPath("/admin/access/list"));
+          });
+          t("acesso", "(c) admin lê a lista: pagamento, liberação, cadastro existente e vitalício sem data, mais pendentes e aguardando conta", function(){
+            setSessionUser(ADMIN_EMAIL, "Admin");
+            calls = [];
+            loadAdmAcesso();
+            if(countPath("/admin/access/list") !== 1) return "list calls=" + countPath("/admin/access/list");
+            var items = document.querySelectorAll("#admAcessoPeople .painel-item");
+            if(items.length !== 4) return "pessoas=" + items.length;
+            var html = $("admAcessoPeople").innerHTML;
+            if(html.indexOf("Pagamento") < 0 || html.indexOf("Liberação") < 0 || html.indexOf("Cadastro existente") < 0) return "origens faltando";
+            if(html.indexOf("1 ano") < 0) return "legado sem 1 ano";
+            if(html.indexOf("@paga88") < 0) return "sem @ID";
+            var vit = null;
+            items.forEach(function(it){ if(it.innerHTML.indexOf(ADMIN_EMAIL) >= 0) vit = it; });
+            if(!vit) return "vitalício não renderizado";
+            if(vit.innerHTML.indexOf("Vitalício") < 0) return "vitalício sem o nome";
+            if(vit.innerHTML.indexOf("até") >= 0) return "vitalício COM data de validade";
+            var pend = document.querySelectorAll("#admAcessoPending .painel-item");
+            if(pend.length !== 1 || !document.querySelector("#admAcessoPending button[data-revoke]")) return "pendentes=" + pend.length;
+            var waitWrap = $("admAcessoWaitingWrap");
+            if(waitWrap.classList.contains("hidden") || $("admAcessoWaiting").innerHTML.indexOf("aguardando a criação da conta") < 0) return "aguardando conta não mostrado";
+            return true;
+          });
+          t("acesso", "(d) gerar chama /admin/access/generate com 30 dias e exibe o código grande", function(){
+            setSessionUser(ADMIN_EMAIL, "Admin");
+            calls = [];
+            $("admAccessEmail").value = "novo@b88.com";
+            admAccessGenerate();
+            var gen = calls.filter(function(c){ return c.path === "/admin/access/generate"; });
+            if(gen.length !== 1) return "generate calls=" + gen.length;
+            if(gen[0].payload.days !== 30 || gen[0].payload.email !== "novo@b88.com") return "payload=" + JSON.stringify(gen[0].payload);
+            if($("admAccessCode").textContent !== "483920") return "código=" + $("admAccessCode").textContent;
+            if($("admAccessCodeBox").classList.contains("hidden")) return "caixa do código oculta";
+            if(countPath("/admin/access/list") < 1) return "pendentes não atualizaram";
+            return true;
+          });
+          t("acesso", "(e) revogar chama /admin/access/revoke com o e-mail do pendente", function(){
+            calls = [];
+            admAccessRevoke("espera@b88.com");
+            var rv = calls.filter(function(c){ return c.path === "/admin/access/revoke"; });
+            return (rv.length === 1 && rv[0].payload.email === "espera@b88.com") || ("revoke=" + rv.length);
+          });
+          /* ---------- RESGATE DO CÓDIGO ---------- */
+          grp("resgate");
+          t("resgate", "(a) resgate aprovado leva à criação de senha com o e-mail preenchido e travado, e destrava só ele", function(){
+            clearPendingRelease(); clearPendingPlan();
+            redeemMode = "ok";
+            openCodeBox();
+            $("codeEmail").value = "livre@b88.com";
+            $("codeInput").value = "123456";
+            accessRedeemSubmit();
+            var okRel = getPendingRelease() === "livre@b88.com";
+            var okUnlock = creationUnlocked("livre@b88.com") === true && creationUnlocked("outro@b88.com") === false;
+            var okTela = visibleScreenId() === "screen-login" && authMode === "register";
+            var okMail = $("authEmail").value === "livre@b88.com" && $("authEmail").readOnly === true;
+            var okBox = $("codeBox").classList.contains("hidden");
+            return (okRel && okUnlock && okTela && okMail && okBox) || ("rel=" + okRel + " unlock=" + okUnlock + " tela=" + okTela + " mail=" + okMail + " box=" + okBox);
+          });
+          t("resgate", "(b) código inválido fica na tela do código e mostra o aviso", function(){
+            clearPendingRelease();
+            redeemMode = "invalido";
+            openCodeBox();
+            $("codeEmail").value = "livre@b88.com";
+            $("codeInput").value = "000000";
+            accessRedeemSubmit();
+            var err = $("codeError");
+            var ok = !$("codeBox").classList.contains("hidden") && err && !err.classList.contains("hidden") && err.textContent === "Código inválido. Confira e tente de novo." && !getPendingRelease();
+            return ok || ("err=" + (err && err.textContent));
+          });
+          t("resgate", "(c) código bloqueado mostra o aviso de bloqueado", function(){
+            redeemMode = "bloqueado";
+            openCodeBox();
+            $("codeEmail").value = "livre@b88.com";
+            $("codeInput").value = "111111";
+            accessRedeemSubmit();
+            var err = $("codeError");
+            return (err && err.textContent === "Código bloqueado. Peça um código novo.") || ("err=" + (err && err.textContent));
+          });
+          /* ---------- AUTOCURA E CONFERÊNCIA ---------- */
+          grp("autocura");
+          t("autocura", "(a) claim dispara para /access/claim e legacy para /access/legacy", function(){
+            calls = [];
+            accessClaimFire();
+            accessLegacyFire();
+            return (countPath("/access/claim") === 1 && countPath("/access/legacy") === 1) || ("claim=" + countPath("/access/claim") + " legacy=" + countPath("/access/legacy"));
+          });
+          t("autocura", "(b) claim e legacy rodam no login e na sessão restaurada, e a conferência fecha o ciclo", function(){
+            var sIn = cloudSignIn.toString();
+            var sProc = cloudOnAuthProceed.toString();
+            var ok = sIn.indexOf("accessSelfHeal") >= 0 && sProc.indexOf("accessSelfHeal") >= 0
+              && accessSelfHeal.toString().indexOf("accessConference") >= 0
+              && accessConference.toString().indexOf("/access/status") >= 0;
+            return ok || "fiação incompleta";
+          });
+          t("autocura", "(c) claim é chamado logo depois do cadastro novo", function(){
+            var src = cloudSignUp.toString();
+            var nClaim = src.split("accessClaimFire").length - 1;
+            var nConf = src.split("accessConference").length - 1;
+            var nAlert = src.split("adminSignupAlertFire").length - 1;
+            return (nClaim === 1 && nConf === 1 && nAlert === 1) || ("claim=" + nClaim + " conf=" + nConf + " alert=" + nAlert);
+          });
+          /* ---------- PLANOS NOVOS ---------- */
+          grp("planos");
+          t("planos", "(a) legado vale enquanto a validade está no futuro e vence depois dela", function(){
+            var okA = planStateOf({ plan: "legado", planExpiresAt: FUT }) === "active";
+            var okE = planStateOf({ plan: "legado", planExpiresAt: PAST }) === "expired";
+            return (okA && okE) || ("ativo=" + okA + " vencido=" + okE);
+          });
+          t("planos", "(b) vitalício é ativo para sempre e o Perfil mostra Vitalício sem data e sem aviso", function(){
+            var okS = planStateOf({ plan: "vitalicio", planExpiresAt: null }) === "active";
+            var okL = planLineHTML({ plan: "vitalicio", planExpiresAt: null }) === "Vitalício";
+            renderPlanWarn({ email: "a@b88", plan: "vitalicio", planExpiresAt: null });
+            var w = $("planWarn");
+            var okW = !w || w.classList.contains("hidden") || w.textContent === "";
+            var okG = planGateEnter({ email: "a@b88", plan: "vitalicio", planExpiresAt: null }) === true;
+            return (okS && okL && okW && okG) || ("state=" + okS + " line=" + okL + " warn=" + okW + " gate=" + okG);
+          });
+          t("planos", "(c) legado aparece no Perfil com a validade", function(){
+            var line = planLineHTML({ plan: "legado", planExpiresAt: FUT });
+            return (line.indexOf("1 ano") === 0 && line.indexOf("restam") > 0) || ("line=" + line);
+          });
+          /* ---------- PORTAS (expansão adversarial) ---------- */
+          grp("portas");
+          t("portas", "(a) a tela de entrada não tem mais a opção de criar conta", function(){
+            return (document.getElementById("switchMode") === null && document.getElementById("switchText") === null) || "toggle de criar conta ainda existe";
+          });
+          t("portas", "(b) sem pagamento e sem código, nenhuma porta cria conta", function(){
+            clearPendingPlan(); clearPendingRelease();
+            createAccountNow("Nome", "porta@b88.com", "senha123", "email");
+            var a = !findUser("porta@b88.com");
+            cloudSignUp("Nome", "porta2@b88.com", "senha123");
+            var b = !findUser("porta2@b88.com");
+            return (a && b) || ("local=" + a + " nuvem=" + b);
+          });
+          t("portas", "(c) conta sem origem não é apagada no login: a conferência é quem decide", function(){
+            var src = cloudOnAuth.toString();
+            var ok = src.indexOf("blockAccountCreation") < 0 && src.indexOf("cloudOnAuthProceed") >= 0;
+            return ok || "cloudOnAuth ainda apaga conta";
+          });
+          t("portas", "(d) veredito de sem acesso segura na página de planos, mesmo com plano otimista no aparelho", function(){
+            var u = setSessionUser("brecha@b88.com", "Brecha", { plan: "mensal", planExpiresAt: FUT });
+            applyAccessVerdict("brecha@b88.com", { ok: true, access: false, kind: null, plan: "mensal", planSource: "stripe", planExpiresAt: FUT });
+            var gate = planGateEnter(u, true);
+            var tela = visibleScreenId() === "screen-paywall";
+            accessVerdictFor = null;
+            return (gate === false && tela) || ("gate=" + gate + " tela=" + tela);
+          });
+          t("portas", "(e) sessão restaurada sem acesso é devolvida à página de planos ao voltar ao app", function(){
+            var u = setSessionUser("brecha@b88.com", "Brecha", { plan: "mensal", planExpiresAt: FUT });
+            accessVerdictFor = { email: "brecha@b88.com", access: false };
+            show("screen-app");
+            planRecheck();
+            var tela = visibleScreenId() === "screen-paywall";
+            accessVerdictFor = null;
+            return tela || "não voltou aos planos";
+          });
+          t("portas", "(f) redefinir senha não existe como porta: nenhum fluxo de redefinição no app", function(){
+            var el = document.querySelector("[id*=forgot],[id*=resetPass],[id*=esqueci]");
+            var link = null;
+            document.querySelectorAll("a,button").forEach(function(x){
+              if(!link && /esqueci|redefinir senha/i.test(x.textContent || "")) link = x;
+            });
+            return (!el && !link) || "existe fluxo de redefinição";
+          });
+          t("portas", "(g) entram normal: paga, liberada por código, antigo com 365 dias e admin vitalício", function(){
+            var casos = [
+              { email: "paga@b88.com", plan: "mensal", planExpiresAt: FUT },
+              { email: "livre@b88.com", plan: "experimente", planExpiresAt: FUT },
+              { email: "antigo@b88.com", plan: "legado", planExpiresAt: FUT },
+              { email: ADMIN_EMAIL, plan: "vitalicio", planExpiresAt: null }
+            ];
+            for(var i = 0; i < casos.length; i++){
+              accessVerdictFor = { email: casos[i].email, access: true };
+              if(planGateEnter(casos[i], true) !== true){ accessVerdictFor = null; return "bloqueou " + casos[i].plan; }
+            }
+            accessVerdictFor = null;
+            return true;
+          });
+          t("portas", "(h) o login de quem já tem conta não ganhou tela nova nenhuma no caminho", function(){
+            var src = cloudSignIn.toString();
+            var ok = src.indexOf("redeem") < 0 && src.indexOf("codeBox") < 0 && src.indexOf("accessRedeem") < 0
+              && SCREENS.length === 6 && SCREENS.indexOf("screen-code") < 0;
+            return ok || "login mudou de caminho";
+          });
+          /* ---------- VERSÃO ---------- */
+          grp("versao");
+          t("versao", "(a) fonte única: meta, constante e marca rodando são a .88", function(){
+            var U = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.88" && U.mark === "20261222.88" && U.running === "20261222.88") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+          });
+        } finally {
+          workerPost = realPost;
+          cloud.auth = realAuth; cloud.ready = realReady; cloud.uid = realUid;
+          accessVerdictFor = null;
+          accessHealUid = null;
+          try { $("authEmail").readOnly = false; } catch(e){}
+          try { setAuthMode("login"); } catch(e){}
+          try { closeCodeBox(); } catch(e){}
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench88 = runBench88; } catch(e){}
 
       /* ---------- explorar ---------- */
       /* ordena pessoas por relevância da busca: arroba exato,
@@ -26328,7 +26745,13 @@
         experimente: { name: "Experimente por 7 dias", days: 7 },
         mensal: { name: "Plano mensal", days: 30 },
         trimestral: { name: "Plano trimestral", days: 90 },
-        existente: { name: "Conta existente", days: 0 }
+        existente: { name: "Conta existente", days: 0 },
+        /* BUILD .88: os dois planos da concessão e da liberação.
+           O legado vale 365 dias contados da concessão que o
+           servidor grava; o vitalício é só da conta administradora
+           e nunca vence (sem planExpiresAt). */
+        legado: { name: "1 ano", days: 365 },
+        vitalicio: { name: "Vitalício", days: 0 }
       };
       /* retorno da Stripe: ?retorno=<plano> guarda o plano e manda a
          pessoa direto para criar conta ou entrar */
@@ -26362,6 +26785,20 @@
          para a página de pagamento com a frase discreta. Login de
          conta EXISTENTE não passa por aqui e não muda em nada. */
       function hasPendingPlan(){ return !!getPendingPlan(); }
+      /* LIBERAÇÃO POR CÓDIGO (build .88): segunda via da trava de
+         criação de conta. Quando o resgate do código é aprovado
+         pelo servidor, o e-mail resgatado fica guardado neste
+         aparelho como liberação pendente: criar conta com ESTE
+         e-mail nasce destravado; com qualquer outro, continua
+         travado como hoje. O estado some quando a conta é criada. */
+      function getPendingRelease(){ try { var v = normEmail(localStorage.getItem("pendingRelease") || ""); return v || null; } catch(e){ return null; } }
+      function setPendingRelease(email){ try { var em = normEmail(email); if(em) localStorage.setItem("pendingRelease", em); } catch(e){} }
+      function clearPendingRelease(){ try { localStorage.removeItem("pendingRelease"); } catch(e){} }
+      function hasPendingReleaseFor(email){
+        var r = getPendingRelease();
+        return !!r && !!email && r === normEmail(email);
+      }
+      function creationUnlocked(email){ return hasPendingPlan() || hasPendingReleaseFor(email); }
       function removeLocalAccount(email){
         var em = normEmail(email);
         if(!em) return;
@@ -26411,6 +26848,8 @@
         now = now || Date.now();
         if(!user) return "none";
         if(user.plan === "existente") return "existente";
+        /* BUILD .88: o vitalício nunca vence, com ou sem data */
+        if(user.plan === "vitalicio") return "active";
         var exp = planTs(user.planExpiresAt);
         if(user.plan && exp) return exp > now ? "active" : "expired";
         if(user.plan) return "active";
@@ -26447,6 +26886,107 @@
         }).then(function(r){
           return r.json().catch(function(){ return {}; }).then(function(j){ return { status: r.status, body: j }; });
         });
+      }
+      /* ================= ACESSO: CLAIM, LEGADO E AUTOCURA (build .88) =================
+         O servidor é quem grava o plano: o app só chama. O claim
+         confirma a liberação resgatada por código no documento da
+         conta; o legacy concede o plano dos cadastros antigos (365
+         dias, ou vitalício na conta administradora). Tudo em
+         segundo plano e com falha silenciosa: nada aqui trava o
+         login, muda tela de ninguém nem pede código a quem já tem
+         conta e senha. */
+      function accessTokenPost(path){
+        return new Promise(function(resolve){
+          try {
+            var fbu = (cloud && cloud.auth && cloud.auth.currentUser) || null;
+            if(!fbu || typeof fbu.getIdToken !== "function"){ resolve(null); return; }
+            fbu.getIdToken().then(function(tok){
+              if(!tok){ resolve(null); return; }
+              workerPost(path, { idToken: tok }).then(function(res){ resolve(res); }).catch(function(){ resolve(null); });
+            }).catch(function(){ resolve(null); });
+          } catch(e){ resolve(null); }
+        });
+      }
+      function accessClaimFire(){ return accessTokenPost("/access/claim"); }
+      function accessLegacyFire(){ return accessTokenPost("/access/legacy"); }
+      /* ---------- CONFERÊNCIA DO SERVIDOR (build .88, expansão) ----------
+         Quem decide o acesso é o SERVIDOR, no /access/status: ele
+         resolve o que estiver pendente da conta (liberação por
+         código resgatada, concessão dos antigos, vitalício do
+         admin) e devolve o veredito final. O veredito fica guardado
+         nesta sessão e manda no portão: access falso segura a
+         pessoa na página de planos; access verdadeiro aplica os
+         campos do plano no registro local. Se a chamada falhar por
+         rede, nenhum veredito é gravado e vale o comportamento
+         seguro de hoje: o estado que o app já tem da conta. */
+      var accessVerdictFor = null;
+      function applyAccessVerdict(email, b){
+        var em = normEmail(email);
+        if(!em || !b) return;
+        accessVerdictFor = { email: em, access: !!b.access };
+        var users = loadUsers(), changed = false;
+        for(var i = 0; i < users.length; i++){
+          if(normEmail(users[i].email) === em){
+            if(typeof b.plan !== "undefined") users[i].plan = b.plan;
+            if(typeof b.planSource !== "undefined") users[i].planSource = b.planSource;
+            if(typeof b.planExpiresAt !== "undefined") users[i].planExpiresAt = b.planExpiresAt;
+            changed = true;
+          }
+        }
+        if(changed) saveUsers(users);
+      }
+      function accessConference(user, cb){
+        var done = false;
+        function fin(){ if(done) return; done = true; if(cb){ try { cb(); } catch(e){} } }
+        accessTokenPost("/access/status").then(function(res){
+          var b = res && res.body;
+          if(b && b.ok && user) applyAccessVerdict(user.email, b);
+          fin();
+        }).catch(fin);
+      }
+      function accessForcePaywall(){
+        try { var sv = $("socialVeil"); if(sv) sv.classList.add("hidden"); } catch(e){}
+        try { var av = $("admVeil"); if(av) av.classList.add("hidden"); } catch(e){}
+        showPaywall(null);
+      }
+      function accessHealRun(cb){
+        accessClaimFire().then(function(){ return accessLegacyFire(); }).then(function(){
+          var fb2 = (cloud && cloud.auth && cloud.auth.currentUser) || null;
+          if(!fb2) return null;
+          /* relê o próprio documento pelo caminho de sincronização
+             de sempre: Perfil e travas refletem o plano gravado
+             sem precisar reabrir o app */
+          return cloudPullUser(fb2).catch(function(){});
+        }).then(function(){ if(cb){ try { cb(); } catch(e){} } }).catch(function(){ if(cb){ try { cb(); } catch(e){} } });
+      }
+      var accessHealUid = null;
+      function accessSelfHeal(){
+        try {
+          var fbu = (cloud && cloud.auth && cloud.auth.currentUser) || null;
+          if(!fbu || !fbu.uid) return;
+          if(accessHealUid === fbu.uid) return;
+          accessHealUid = fbu.uid;
+          var u0 = (typeof currentUser === "function") ? currentUser() : null;
+          accessHealRun(function(){
+            accessConference(u0, function(){
+              var u = (typeof currentUser === "function") ? currentUser() : null;
+              if(!u) return;
+              try { renderPlanWarn(u); } catch(e){}
+              if(accessVerdictFor && normEmail(u.email) === accessVerdictFor.email && !accessVerdictFor.access){
+                /* sem acesso pelo veredito do servidor: página de
+                   planos, e a pessoa fica lá até regularizar */
+                accessForcePaywall();
+                return;
+              }
+              /* quem estava parado na tela de planos e ganhou o
+                 acesso pela concessão entra agora, sem reabrir */
+              if(accessVerdictFor && accessVerdictFor.access && visibleScreenId() === "screen-paywall" && !getPendingPlan()){
+                var st = planStateOf(u);
+                if(st === "active" || st === "existente") afterLogin(u, true);
+              }
+            });
+          });
+        } catch(e){}
       }
       /* ---------- tela de pagamento ---------- */
       var experimenteHidden = false, deviceCheckBusy = false;
@@ -26498,6 +27038,9 @@
           var b = (res && res.body) || {};
           if(b.ok){
             clearPendingPlan();
+            /* BUILD .88 (expansão): pagamento confirmado limpa o
+               veredito antigo; a próxima conferência renova */
+            accessVerdictFor = null;
             var fbu = cloud.auth.currentUser;
             cloudPullUser(fbu).then(function(){
               var u = findUser(user.email);
@@ -26519,6 +27062,11 @@
       /* ---------- o portão ---------- */
       function planGateEnter(user, restoring){
         if(!user) return true;
+        /* BUILD .88 (expansão): o veredito do servidor manda. Sem
+           acesso na conferência, a pessoa fica na página de planos.
+           Com pagamento aguardando conferência na Stripe, quem
+           decide é a verificação do pagamento, como hoje. */
+        if(accessVerdictFor && normEmail(user.email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()){ showPaywall(null); return false; }
         var st = planStateOf(user);
         if(st === "active" || st === "existente") return true;
         if(st === "expired"){ showPaywall("expired"); return false; }
@@ -26535,6 +27083,9 @@
         var u = currentUser();
         if(!u) return;
         if(visibleScreenId() !== "screen-app") return;
+        /* BUILD .88 (expansão): veredito de sem acesso nesta sessão
+           devolve a pessoa à página de planos ao voltar ao app */
+        if(accessVerdictFor && normEmail(u.email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()){ showPaywall(null); return; }
         if(planStateOf(u) === "expired"){ showPaywall("expired"); return; }
         renderPlanWarn(u);
       }
@@ -26548,6 +27099,8 @@
       function planLineHTML(user){
         if(!user || !user.plan) return "";
         if(user.plan === "existente") return "Conta existente, acesso permanente";
+        /* BUILD .88: vitalício aparece sozinho, sem data nenhuma */
+        if(user.plan === "vitalicio") return "Vitalício";
         var info = PLAN_INFO[user.plan];
         var parts = [info ? info.name : "Plano ativo"];
         var paid = planTs(user.planPaidAt);
@@ -26559,7 +27112,7 @@
       function renderPlanWarn(user){
         var el = $("planWarn");
         if(!el) return;
-        var left = (user && user.plan && user.plan !== "existente") ? planDaysLeft(user) : null;
+        var left = (user && user.plan && user.plan !== "existente" && user.plan !== "vitalicio") ? planDaysLeft(user) : null;
         if(left == null || left > 3){ el.textContent = ""; el.classList.add("hidden"); return; }
         el.textContent = left <= 0 ? "Seu plano termina hoje"
           : left === 1 ? "Seu plano termina amanhã"
@@ -26602,12 +27155,75 @@
       });
       $("payHaveAccess").addEventListener("click", function(){
         show("screen-login");
+        /* BUILD .88 (expansão): com pagamento aguardando, o caminho
+           oficial é criar a conta; sem pagamento, a tela é só de
+           entrar, sem opção de criar conta */
+        setAuthMode(hasPendingPlan() ? "register" : "login");
         if(window.__danteRetorno) authNote("Use o mesmo e-mail do pagamento");
       });
       $("payLogout").addEventListener("click", function(){
         var lb = $("logoutBtn");
         if(lb) lb.click();
       });
+      /* ---------- ENTRADA COM CÓDIGO DE ACESSO (build .88) ----------
+         A pessoa liberada pelo administrador coloca o e-mail e o
+         código de 6 dígitos que recebeu. O resgate é público (sem
+         sessão): o servidor confere e aprova. Aprovado, o e-mail
+         vira a liberação pendente deste aparelho e a pessoa cai
+         DIRETO na criação da conta, com o e-mail preenchido e
+         travado, para criar a senha dela. Erro fica na tela. */
+      function codeErrorShow(msg){
+        var e = $("codeError");
+        if(e){ e.textContent = msg; e.classList.remove("hidden"); }
+      }
+      function openCodeBox(){
+        show("screen-login");
+        setAuthMode("login");
+        var box = $("codeBox");
+        if(box) box.classList.remove("hidden");
+        var err = $("codeError"); if(err) err.classList.add("hidden");
+        var em = normEmail($("authEmail").value);
+        if(em && !$("codeEmail").value) $("codeEmail").value = em;
+        var ce = $("codeEmail"); if(ce) ce.focus();
+      }
+      function closeCodeBox(){
+        var box = $("codeBox");
+        if(box) box.classList.add("hidden");
+      }
+      function accessRedeemSubmit(){
+        var email = normEmail($("codeEmail").value);
+        var code = ($("codeInput").value || "").replace(/\D/g, "");
+        var err = $("codeError"); if(err) err.classList.add("hidden");
+        if(!email || email.indexOf("@") < 0){ codeErrorShow("Digite um e-mail válido."); return; }
+        if(!code){ codeErrorShow("Digite o código de acesso."); return; }
+        var btn = $("codeSubmit"); if(btn) btn.disabled = true;
+        workerPost("/access/redeem", { email: email, code: code }).then(function(res){
+          if(btn) btn.disabled = false;
+          var b = (res && res.body) || {};
+          if(b.ok){
+            var emOk = normEmail(b.email || email);
+            setPendingRelease(emOk);
+            closeCodeBox();
+            show("screen-login");
+            setAuthMode("register");
+            var ae = $("authEmail");
+            ae.value = emOk;
+            ae.readOnly = true;
+            authNote("Código aceito. Crie a sua senha para entrar.");
+          } else if(b.error === "codigo_bloqueado"){
+            codeErrorShow("Código bloqueado. Peça um código novo.");
+          } else {
+            codeErrorShow("Código inválido. Confira e tente de novo.");
+          }
+        }).catch(function(){
+          if(btn) btn.disabled = false;
+          codeErrorShow("Sem conexão com a internet agora. Confira a conexão e tente de novo.");
+        });
+      }
+      $("payHaveCode").addEventListener("click", openCodeBox);
+      $("haveCodeLink").addEventListener("click", openCodeBox);
+      $("codeBack").addEventListener("click", closeCodeBox);
+      $("codeSubmit").addEventListener("click", accessRedeemSubmit);
       /* carrossel: pausa ao tocar e retoma ao soltar */
       (function(){
         var car = $("payCarousel"), track = $("payCarTrack");
@@ -26698,6 +27314,162 @@
       }
       $("admNavPainel").addEventListener("click", function(){ admShowView("painel"); loadAdmPainel(); });
       $("admPainelRefresh").addEventListener("click", loadAdmPainel);
+      /* ---------- ACESSO do administrador (build .88) ----------
+         Quem tem acesso, gerar liberação por código e revogar
+         código pendente. Tudo passa pelo servidor: o app só pede
+         com o token da conta administradora e mostra a resposta. */
+      var ACESSO_ORIGEM = { pagamento: "Pagamento", liberacao: "Liberação", cadastro_existente: "Cadastro existente", sem_acesso: "Sem acesso" };
+      var acessoDays = 30, acessoLastCode = "";
+      function acessoError(msg){
+        var err = $("admAcessoError");
+        if(err){ err.textContent = msg; err.classList.remove("hidden"); }
+      }
+      function acessoPlanName(plan){
+        if(plan === "legado") return "1 ano";
+        if(plan === "vitalicio") return "Vitalício";
+        var info = PLAN_INFO[plan];
+        return info ? info.name : (plan || "Plano");
+      }
+      function acessoPersonMeta(p){
+        var parts = [];
+        parts.push("<b>" + socEsc(acessoPlanName(p.plan)) + "</b>");
+        parts.push(socEsc(ACESSO_ORIGEM[p.origem] || "Sem acesso"));
+        if(p.plan === "vitalicio" || p.status === "vitalicio"){
+          /* vitalício: nenhuma data, nunca */
+          parts.push("Vitalício");
+        } else if(p.status === "vencido"){
+          parts.push('<span class="pi-dead">vencido</span>');
+        } else {
+          var exp = planTs(p.planExpiresAt);
+          if(exp) parts.push("até " + fmtDateBR(exp));
+          else if(typeof p.diasRestantes === "number") parts.push("restam " + p.diasRestantes + (p.diasRestantes === 1 ? " dia" : " dias"));
+        }
+        return parts.join(" · ");
+      }
+      function renderAdmAcesso(b){
+        var pessoas = Array.isArray(b.pessoas) ? b.pessoas : [];
+        var pendentes = Array.isArray(b.pendentes) ? b.pendentes : [];
+        var aguardando = Array.isArray(b.aguardandoConta) ? b.aguardandoConta : [];
+        $("admAcessoPeople").innerHTML = pessoas.length ? pessoas.map(function(p){
+          var mail = p.email || "";
+          if(p.danteId) mail = (mail ? mail + " · " : "") + "@" + p.danteId;
+          return painelItemHTML(p.name || p.email || "Conta", mail, acessoPersonMeta(p));
+        }).join("") : '<p class="adm-empty">Ninguém com acesso ainda.</p>';
+        $("admAcessoPending").innerHTML = pendentes.length ? pendentes.map(function(p){
+          var meta = "<b>" + (p.days || 0) + (p.days === 1 ? " dia" : " dias") + "</b>";
+          var rexp = planTs(p.redeemExpiresAt);
+          if(rexp) meta += " · resgate até " + fmtDateBR(rexp);
+          if(p.locked) meta += ' · <span class="pi-dead">bloqueado</span>';
+          return '<div class="painel-item"><div class="pi-name">' + socEsc(p.email || "") + '</div>'
+            + '<div class="pi-meta">' + meta + '</div>'
+            + '<button type="button" class="pi-revoke" data-revoke="' + socEsc(p.email || "") + '">REVOGAR</button></div>';
+        }).join("") : '<p class="adm-empty">Nenhum código pendente.</p>';
+        var wrap = $("admAcessoWaitingWrap");
+        if(aguardando.length){
+          wrap.classList.remove("hidden");
+          $("admAcessoWaiting").innerHTML = aguardando.map(function(p){
+            var meta = "<b>" + socEsc(acessoPlanName(p.plan)) + "</b> · aguardando a criação da conta";
+            return painelItemHTML(p.email || "Liberação", "", meta);
+          }).join("");
+        } else {
+          wrap.classList.add("hidden");
+          $("admAcessoWaiting").innerHTML = "";
+        }
+      }
+      function loadAdmAcesso(){
+        var user = currentUser();
+        if(!user || normEmail(user.email) !== ADMIN_EMAIL){
+          acessoError("O ACESSO é só da conta administradora.");
+          return;
+        }
+        if(!cloud.ready || !cloud.auth || !cloud.auth.currentUser){
+          acessoError("A conta administradora não está conectada à nuvem neste aparelho. Confira a conexão e toque em atualizar.");
+          return;
+        }
+        $("admAcessoError").classList.add("hidden");
+        $("admAcessoPeople").innerHTML = '<p class="adm-empty">Lendo o acesso no servidor…</p>';
+        cloud.auth.currentUser.getIdToken().then(function(tok){
+          return workerPost("/admin/access/list", { idToken: tok });
+        }).then(function(res){
+          if(res.status === 403){ acessoError("O servidor não confirmou a conta administradora."); return; }
+          var b = (res && res.body) || {};
+          if(!b.ok){ acessoError("O servidor não respondeu agora. Toque em atualizar para tentar de novo."); return; }
+          renderAdmAcesso(b);
+        }).catch(function(){
+          acessoError("O servidor não respondeu agora. Toque em atualizar para tentar de novo.");
+        });
+      }
+      function admAccessGenerate(){
+        var email = normEmail($("admAccessEmail").value);
+        var err = $("admAcessoError"); if(err) err.classList.add("hidden");
+        if(!email || email.indexOf("@") < 0){ acessoError("Digite um e-mail válido."); return; }
+        if(!cloud.ready || !cloud.auth || !cloud.auth.currentUser){ acessoError("A conta administradora não está conectada à nuvem neste aparelho."); return; }
+        var days = acessoDays;
+        var btn = $("admAccessGen"); if(btn) btn.disabled = true;
+        cloud.auth.currentUser.getIdToken().then(function(tok){
+          return workerPost("/admin/access/generate", { idToken: tok, email: email, days: days });
+        }).then(function(res){
+          if(btn) btn.disabled = false;
+          var b = (res && res.body) || {};
+          if(res.status === 403){ acessoError("O servidor não confirmou a conta administradora."); return; }
+          if(b.error === "email_invalido"){ acessoError("Digite um e-mail válido."); return; }
+          if(!b.ok || !b.code){ acessoError("O servidor não respondeu agora. Tente de novo."); return; }
+          acessoLastCode = String(b.code);
+          $("admAccessCode").textContent = acessoLastCode;
+          $("admAccessCodeMeta").textContent = (b.email || email) + " · " + (b.days || days) + " dias de acesso";
+          $("admAccessCodeBox").classList.remove("hidden");
+          var cp = $("admAccessCopy"); if(cp) cp.textContent = "COPIAR O CÓDIGO";
+          loadAdmAcesso();
+        }).catch(function(){
+          if(btn) btn.disabled = false;
+          acessoError("O servidor não respondeu agora. Tente de novo.");
+        });
+      }
+      function admAccessRevoke(email){
+        var em = normEmail(email);
+        if(!em) return;
+        if(!cloud.ready || !cloud.auth || !cloud.auth.currentUser) return;
+        cloud.auth.currentUser.getIdToken().then(function(tok){
+          return workerPost("/admin/access/revoke", { idToken: tok, email: em });
+        }).then(function(){ loadAdmAcesso(); }).catch(function(){ loadAdmAcesso(); });
+      }
+      function acessoCopyFallback(done){
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = acessoLastCode;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch(e){}
+          document.body.removeChild(ta);
+          done();
+        } catch(e){}
+      }
+      $("admNavAcesso").addEventListener("click", function(){ admShowView("acesso"); loadAdmAcesso(); });
+      $("admAcessoRefresh").addEventListener("click", loadAdmAcesso);
+      $("admAccessGen").addEventListener("click", admAccessGenerate);
+      $("admAccessDays").addEventListener("click", function(ev){
+        var b = (ev.target && ev.target.closest) ? ev.target.closest("button[data-days]") : null;
+        if(!b) return;
+        acessoDays = parseInt(b.getAttribute("data-days"), 10) || 30;
+        Array.prototype.forEach.call($("admAccessDays").querySelectorAll("button"), function(x){
+          var on = x === b;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      });
+      $("admAcessoPending").addEventListener("click", function(ev){
+        var b = (ev.target && ev.target.closest) ? ev.target.closest("button[data-revoke]") : null;
+        if(b) admAccessRevoke(b.getAttribute("data-revoke"));
+      });
+      $("admAccessCopy").addEventListener("click", function(){
+        if(!acessoLastCode) return;
+        var btn = $("admAccessCopy");
+        var done = function(){ if(btn) btn.textContent = "CÓDIGO COPIADO"; };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(acessoLastCode).then(done).catch(function(){ acessoCopyFallback(done); });
+        } else acessoCopyFallback(done);
+      });
       /* gancho de bancada: o mesmo módulo que a tela usa, exposto
          para os testes de bancada conferirem cada cenário */
       window.DANTE_PLAN = {
@@ -26717,7 +27489,26 @@
         planLineHTML: planLineHTML,
         hasPendingPlan: hasPendingPlan,
         blockAccountCreation: blockAccountCreation,
-        removeLocalAccount: removeLocalAccount
+        removeLocalAccount: removeLocalAccount,
+        /* BUILD .88: acesso por código, conferência e área ACESSO */
+        getPendingRelease: getPendingRelease,
+        setPendingRelease: setPendingRelease,
+        clearPendingRelease: clearPendingRelease,
+        hasPendingReleaseFor: hasPendingReleaseFor,
+        creationUnlocked: creationUnlocked,
+        accessClaimFire: accessClaimFire,
+        accessLegacyFire: accessLegacyFire,
+        accessSelfHeal: accessSelfHeal,
+        accessConference: accessConference,
+        applyAccessVerdict: applyAccessVerdict,
+        getAccessVerdict: function(){ return accessVerdictFor; },
+        accessRedeemSubmit: accessRedeemSubmit,
+        openCodeBox: openCodeBox,
+        loadAdmAcesso: loadAdmAcesso,
+        renderAdmAcesso: renderAdmAcesso,
+        admAccessGenerate: admAccessGenerate,
+        admAccessRevoke: admAccessRevoke,
+        getAcessoDays: function(){ return acessoDays; }
       };
 
       /* ================= boot ================= */
@@ -26731,6 +27522,9 @@
       if(bootUser){ afterLogin(bootUser, true); }
       else if(window.__danteRetorno){
         show("screen-login");
+        /* BUILD .88 (expansão): o retorno do pagamento abre direto
+           o criar conta, a via oficial de quem acabou de pagar */
+        setAuthMode("register");
         authNote("Use o mesmo e-mail do pagamento");
       }
       else { showPaywall(null); }
