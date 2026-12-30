@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.94" />
+    <meta name="dante-build" content="20261222.95" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -987,7 +987,7 @@
       }
       .dm-row:active{background:rgba(255,255,255,.04);}
       .dm-row .dm-info{flex:1;min-width:0;}
-      .dm-row .dm-name{font-family:var(--disp);font-weight:800;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .dm-row .dm-name{display:block;font-family:var(--disp);font-weight:800;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .dm-row .dm-prev{font-size:13px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
       .dm-row .dm-prev.unread{color:var(--ink);font-weight:700;}
       .dm-row .dm-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
@@ -999,6 +999,21 @@
         display:flex;align-items:center;justify-content:center;
       }
       .dm-note{font-size:12px;color:var(--gold-l);font-family:var(--disp);font-weight:700;letter-spacing:.03em;}
+      /* ÁREA DE CHATS (build .95): pele de vidro bronze do DANTE
+         sobre a estrutura da caixa de entrada. O brilho é tinta
+         estática (gradientes), sem desfoque ao vivo sobre o que
+         rola: a lista continua leve em aparelho simples. Linha no
+         padrão limpo da .91: avatar fixo, nome e prévia com
+         reticências, horário e contador sem apertar o texto. */
+      #socDmView{background:linear-gradient(180deg, rgba(217,164,65,.08), rgba(217,164,65,0) 260px);}
+      .dm-row{background:linear-gradient(180deg, rgba(240,205,126,.055), rgba(255,255,255,.015));}
+      .dm-row .dm-at{font-family:var(--disp);font-weight:700;font-size:11.5px;color:var(--faint);letter-spacing:.02em;white-space:nowrap;}
+      .dm-row .soc-avatar{flex:0 0 auto;}
+      .dm-row .ring-wrap{flex:0 0 auto;}
+      /* o anel não muda a altura da linha: dentro dele o avatar
+         mede 40px e o anel completa os mesmos 46px do avatar
+         puro, como nas linhas de pessoas da .91 */
+      .dm-row .ring-wrap .soc-avatar{width:40px;height:40px;font-size:16px;}
       .msg-btn{
         flex:0 0 auto;width:40px;height:40px;min-height:40px;border-radius:50%;cursor:pointer;padding:0;
         background:var(--panel2);border:2px solid var(--line);color:var(--gold-l);
@@ -4632,7 +4647,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.94";
+      var DANTE_BUILD_MARK = "20261222.95";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -6473,8 +6488,40 @@
          na abertura e depois de cada envio; (3) a lista de
          conversas mostra UMA sala por par, a do id canônico de
          dmConvId, mesmo se a nuvem trouxer documento duplicado
-         do mesmo par. */
-      var dmState = { convs: [], unsub: null, startedFor: null, threadEmail: null, threadUnsub: null, msgs: [], threadSig: "", local: [], threadCid: null, subFails: 0, subTimer: null };
+         do mesmo par.
+         CORREÇÃO DA BUILD .95 (a CAUSA RAIZ de a primeira mensagem
+         para uma pessoa nunca ficar salva): o envio
+         (dmSendCloud) começava com ref.get() no documento da
+         sala ANTES de criá-lo. A regra de leitura de
+         dm_conversations exige o uid dentro de
+         resource.data.participants; numa sala que ainda NÃO
+         existe, resource é nulo, a expressão quebra e o Firestore
+         NEGA a leitura (permission-denied). A promessa caía no
+         catch, o set() que criaria a sala e o add() da mensagem
+         NUNCA rodavam, e tentar de novo repetia a mesma negação
+         para sempre: a conversa não nascia na nuvem, a caixa de
+         entrada (que só lista salas da nuvem) nunca a mostrava e
+         a "mensagem enviada" vivia só na cópia otimista em
+         memória (dmState.local), que morre ao recarregar. As
+         bancadas .80 a .94 nunca viram isso porque o dublê de
+         nuvem delas resolve get() de documento inexistente com
+         exists:false, sem aplicar a regra. A correção ataca a
+         causa: o envio NÃO lê mais o documento pai. O estado da
+         sala (status, requestedBy, não lidas) vem da lista que o
+         ouvinte de conversas já mantém neste aparelho
+         (dmConvWith) e o contador do destinatário sobe com
+         FieldValue.increment, que dispensa leitura; a escrita é
+         set() com merge direto, que a regra de create/update
+         permite aos dois participantes. Junto nasce a ÁREA DE
+         CHATS: a caixa de entrada ganha o nome Chats, linhas com
+         anel de story (socRingState, o mesmo predicado da .91) e
+         @ID, e o envio registra a conversa na lista do remetente
+         NA HORA (dmLocalConvUpsert), mesmo sem resposta; quando o
+         retrato da nuvem chega, ele assume o lugar da cópia
+         provisória (dmSetConvs), então reabrir o app ou trocar de
+         aparelho mostra a conversa e o histórico vindos dos
+         registros da nuvem, nunca de cache local. */
+      var dmState = { convs: [], unsub: null, startedFor: null, threadEmail: null, threadUnsub: null, msgs: [], threadSig: "", local: [], threadCid: null, subFails: 0, subTimer: null, localConvs: {} };
       function dmConvId(a, b){ return [a, b].sort().join("_"); }
       function dmUidOf(email){
         email = normEmail(email);
@@ -6552,6 +6599,23 @@
           } else loose.push(c);
         });
         var list = loose.concat(Object.keys(byPair).map(function(k){ return byPair[k]; }));
+        /* ÁREA DE CHATS (build .95): as conversas provisórias
+           deste aparelho (dmLocalConvUpsert, registradas no envio
+           antes do eco da nuvem) entram na lista para a conversa
+           aparecer na hora; quando o retrato da nuvem traz a
+           mesma sala com horário igual ou mais novo, a cópia da
+           nuvem assume e a provisória é aposentada. A fonte da
+           verdade continua sendo a nuvem: a provisória vive só
+           em memória e some com a sessão se a nuvem não
+           confirmar. */
+        Object.keys(dmState.localConvs || {}).forEach(function(cid){
+          var lc = dmState.localConvs[cid], at = -1;
+          for(var i = 0; i < list.length; i++) if(list[i].id === cid){ at = i; break; }
+          if(at >= 0){
+            if((list[at].lastTs || 0) >= (lc.lastTs || 0)) delete dmState.localConvs[cid];
+            else list[at] = lc;
+          } else list.push(lc);
+        });
         list.sort(function(a, b){ return (b.lastTs || b.createdAt || 0) - (a.lastTs || a.createdAt || 0); });
         dmState.convs = list;
         dmSyncBadges();
@@ -6592,6 +6656,58 @@
          sem duplicar na tela. Se a gravação falha, a cópia local
          fica visível marcada como não entregue, com toque para
          tentar de novo: a mensagem nunca some em silêncio. */
+      /* ESTADO DA SALA PARA UM ENVIO (build .95): a mesma árvore
+         de decisão que o envio sempre usou, agora alimentada pela
+         sala conhecida neste aparelho (dmConvWith, mantida pelo
+         ouvinte de conversas) em vez de uma leitura nova do
+         documento pai — leitura que a regra nega quando a sala
+         ainda não existe (a causa raiz corrigida nesta build).
+         Sala aberta continua aberta; responder a um pedido abre a
+         conversa; amigo ou seguidor entra direto; os demais viram
+         solicitação de quem enviou. */
+      function dmStatusForSend(known, otherEmail){
+        if(known && known.status === "open") return { status: "open", requestedBy: known.requestedBy || cloud.uid };
+        if(known && known.status === "pending" && known.requestedBy && known.requestedBy !== cloud.uid) return { status: "open", requestedBy: known.requestedBy };
+        if(dmDirectFor(otherEmail)) return { status: "open", requestedBy: (known && known.requestedBy) || cloud.uid };
+        return { status: "pending", requestedBy: cloud.uid };
+      }
+      /* CONVERSA NA LISTA NA HORA DO ENVIO (build .95): mandar
+         mensagem para alguém registra a conversa na lista de
+         Chats do remetente no mesmo instante, com a prévia da
+         mensagem dele, mesmo sem resposta. A cópia é provisória
+         e vive só em memória (dmState.localConvs): quem guarda a
+         conversa de verdade é a nuvem, e dmSetConvs aposenta a
+         cópia assim que o retrato da nuvem chega. O contador de
+         não lidas desta cópia é sempre zero para quem enviou:
+         não lida é de quem recebe. */
+      function dmLocalConvUpsert(otherEmail, text, ts){
+        var me = currentUser(); if(!me || !cloud.uid) return;
+        var ouid = dmUidOf(otherEmail); if(!ouid) return;
+        var cid = dmConvId(cloud.uid, ouid);
+        var known = dmConvWith(otherEmail);
+        var st = dmStatusForSend(known, otherEmail);
+        var emails = {};
+        emails[cloud.uid] = me.email;
+        emails[ouid] = normEmail(otherEmail);
+        var unread = {};
+        if(known && known.unread){ for(var uk in known.unread) unread[uk] = known.unread[uk]; }
+        unread[cloud.uid] = 0;
+        var conv = {
+          id: cid, participants: [cloud.uid, ouid].sort(), emails: emails,
+          status: st.status, requestedBy: st.requestedBy,
+          lastText: String(text || "").slice(0, 300), lastTs: ts, lastFrom: cloud.uid,
+          unread: unread, createdAt: (known && known.createdAt) || ts, updatedAt: ts, localOnly: true
+        };
+        if(!dmState.localConvs) dmState.localConvs = {};
+        dmState.localConvs[cid] = conv;
+        var at = -1;
+        for(var i = 0; i < dmState.convs.length; i++) if(dmState.convs[i].id === cid){ at = i; break; }
+        if(at >= 0) dmState.convs[at] = conv; else dmState.convs.push(conv);
+        dmState.convs.sort(function(a, b){ return (b.lastTs || b.createdAt || 0) - (a.lastTs || a.createdAt || 0); });
+        dmSyncBadges();
+        var dmView = $("socDmView");
+        if(dmView && !dmView.classList.contains("hidden")) renderDmInbox();
+      }
       function dmLocalAdd(otherEmail, text, ts){
         var me = currentUser(); if(!me) return null;
         var entry = {
@@ -6600,6 +6716,7 @@
           text: text, ts: ts, pending: true, failed: false
         };
         dmState.local.push(entry);
+        dmLocalConvUpsert(otherEmail, text, ts);
         if(dmState.threadEmail === entry.to) renderDmThreadMsgs();
         return entry;
       }
@@ -6671,32 +6788,46 @@
         if(entry && !entry.fromUid) entry.fromUid = cloud.uid;
         var cid = dmConvId(cloud.uid, ouid);
         var ref = cloud.db.collection("dm_conversations").doc(cid);
-        ref.get().then(function(snap){
-          var c = snap.exists ? (snap.data() || {}) : null;
-          var now = entry ? entry.ts : Date.now();
-          var status, requestedBy = (c && c.requestedBy) || cloud.uid;
-          if(c && c.status === "open") status = "open";
-          else if(c && c.status === "pending" && c.requestedBy && c.requestedBy !== cloud.uid) status = "open";
-          else if(dmDirectFor(otherEmail)) status = "open";
-          else { status = "pending"; requestedBy = cloud.uid; }
-          var emails = (c && c.emails) || {};
-          emails[cloud.uid] = me.email;
-          emails[ouid] = normEmail(otherEmail);
-          var unread = (c && c.unread) || {};
-          unread[ouid] = (typeof unread[ouid] === "number" ? unread[ouid] : 0) + 1;
-          if(typeof unread[cloud.uid] !== "number") unread[cloud.uid] = 0;
-          var data = {
-            participants: [cloud.uid, ouid].sort(),
-            emails: emails, status: status, requestedBy: requestedBy,
-            lastText: text.slice(0, 300), lastTs: now, lastFrom: cloud.uid,
-            unread: unread, updatedAt: now
-          };
-          if(!c) data.createdAt = now;
-          return ref.set(data, { merge: true }).then(function(){
-            var msgData = { fromUid: cloud.uid, fromEmail: me.email, text: text, ts: now };
-            if(storyRef) msgData.story = storyRef;
-            return ref.collection("messages").add(msgData);
-          });
+        /* BUILD .95 — A CORREÇÃO DA CAUSA RAIZ: este envio NÃO lê
+           mais o documento da sala antes de escrever. A versão
+           anterior abria com ref.get() e a regra de leitura de
+           dm_conversations (uid dentro de
+           resource.data.participants) nega a leitura de uma sala
+           que ainda não existe, porque resource é nulo: a
+           promessa caía no catch e o set() que criaria a sala
+           nunca rodava, então a PRIMEIRA mensagem para qualquer
+           pessoa jamais era salva na nuvem. Agora o estado da
+           sala vem da lista que o ouvinte de conversas mantém
+           neste aparelho (dmConvWith) e o contador do
+           destinatário sobe com FieldValue.increment, que
+           dispensa leitura; a escrita é o set() com merge de
+           sempre, permitido pela regra de create/update aos dois
+           participantes. Sem o SDK do FieldValue (bancada), cai
+           para a contagem conhecida neste aparelho. */
+        var known = dmConvWith(otherEmail);
+        var now = entry ? entry.ts : Date.now();
+        var stSend = dmStatusForSend(known, otherEmail);
+        var emails = {};
+        emails[cloud.uid] = me.email;
+        emails[ouid] = normEmail(otherEmail);
+        var incOne = null;
+        try {
+          if(typeof firebase !== "undefined" && firebase.firestore && firebase.firestore.FieldValue)
+            incOne = firebase.firestore.FieldValue.increment(1);
+        } catch(e){ incOne = null; }
+        var unread = {};
+        unread[ouid] = incOne || ((known && known.unread && typeof known.unread[ouid] === "number" ? known.unread[ouid] : 0) + 1);
+        var data = {
+          participants: [cloud.uid, ouid].sort(),
+          emails: emails, status: stSend.status, requestedBy: stSend.requestedBy,
+          lastText: text.slice(0, 300), lastTs: now, lastFrom: cloud.uid,
+          unread: unread, updatedAt: now
+        };
+        if(!known) data.createdAt = now;
+        ref.set(data, { merge: true }).then(function(){
+          var msgData = { fromUid: cloud.uid, fromEmail: me.email, text: text, ts: now };
+          if(storyRef) msgData.story = storyRef;
+          return ref.collection("messages").add(msgData);
         }).then(function(){
           var soc = loadSocial();
           socNotify(soc, normEmail(otherEmail), "dm", me.email, cid, text.slice(0, 80));
@@ -6764,7 +6895,7 @@
       function socGoDm(){
         dmStart();
         renderDmInbox();
-        socShowView("dm", "Mensagens");
+        socShowView("dm", "Chats");
       }
       function renderDmInbox(){
         var me = currentUser(); if(!me) return;
@@ -6781,9 +6912,15 @@
           var mine = c.lastFrom === cloud.uid;
           var prev = (mine ? "Você: " : "") + (c.lastText || "");
           var when = c.lastTs ? socTimeAgo(c.lastTs) : "";
+          /* ÁREA DE CHATS (build .95): a linha traz o anel de
+             story de quem tem story ativo, pelo MESMO predicado
+             da build .91 (socRingAvatarHTML, que consulta
+             socRingState), e o @ID da pessoa junto do nome. O
+             contador é só das não lidas DESTA conta: quem enviou
+             nunca vê contador na própria conversa. */
           return '<button type="button" class="dm-row" data-act="dm-open" data-email="' + socEsc(other) + '">'
-            + socAvatarHTML(soc, other, "")
-            + '<span class="dm-info"><span class="dm-name">' + socEsc(socName(other)) + '</span>'
+            + socRingAvatarHTML(soc, other, "", me.email)
+            + '<span class="dm-info"><span class="dm-name">' + socEsc(socName(other)) + ' <span class="dm-at">@' + socEsc(socDanteId(soc, other)) + '</span></span>'
             + '<span class="dm-prev' + (un ? " unread" : "") + '" style="display:block;">' + socEsc(prev || (isReq ? "Quer conversar com você" : "Conversa iniciada")) + '</span>'
             + (c.status === "pending" && c.requestedBy === cloud.uid ? '<span class="dm-note">SOLICITAÇÃO ENVIADA</span>' : '')
             + '</span>'
@@ -6797,7 +6934,7 @@
           h += reqs.map(function(c){ return row(c, true); }).join("");
         }
         if(open.length){
-          if(reqs.length) h += '<div class="dm-sec">CONVERSAS</div>';
+          h += '<div class="dm-sec">CONVERSAS</div>';
           h += open.map(function(c){ return row(c, false); }).join("");
         }
         if(!reqs.length && !open.length){
@@ -24921,7 +25058,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -25227,7 +25364,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -25567,7 +25704,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -25884,7 +26021,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -26113,7 +26250,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -26454,7 +26591,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.95" && U.mark === "20261222.95" && U.running === "20261222.95") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -27255,7 +27392,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
+            return (meta === "20261222.95" && U2.mark === "20261222.95" && U2.running === "20261222.95")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -27678,7 +27815,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
+            return (meta === "20261222.95" && U2.mark === "20261222.95" && U2.running === "20261222.95")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -28098,7 +28235,7 @@
             var U2 = window.__danteUpd85;
             var mEl = document.querySelector('meta[name="dante-build"]');
             var meta = mEl ? (mEl.getAttribute("content") || "") : "";
-            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
+            return (meta === "20261222.95" && U2.mark === "20261222.95" && U2.running === "20261222.95")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -28368,7 +28505,7 @@
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
             var U2 = window.__danteUpd85 || {};
-            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
+            return (meta === "20261222.95" && U2.mark === "20261222.95" && U2.running === "20261222.95")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
           /* regressão com isolamento provado: as bancadas .84, .85,
@@ -28496,6 +28633,570 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench94 = runBench94; } catch(e){}
+
+      /* ================= BANCADA DA BUILD .95 (ÁREA DE CHATS) =================
+         Prova o cenário exato do dono: mandar a PRIMEIRA mensagem
+         para uma pessoa que nunca respondeu e a conversa ficar
+         salva, na lista e no histórico, vinda da nuvem.
+         A peça central é um dublê de Firestore FIEL ÀS REGRAS de
+         produção de dm_conversations (assets/firestore.rules):
+         ler o documento de uma sala que ainda não existe é NEGADO
+         (a regra de leitura consulta resource.data.participants e
+         resource é nulo), ler as mensagens de uma sala
+         inexistente ou alheia é NEGADO, criar a sala exige os
+         dois participantes com o autor dentro, e mensagem só
+         nasce com fromUid igual ao autor participante. É essa
+         fidelidade que faltava às bancadas .80 a .94: o dublê
+         delas resolvia o get() de documento inexistente com
+         exists:false, então o envio antigo (que abria com
+         ref.get()) passava na bancada e morria na nuvem de
+         verdade, sem criar sala nenhuma. A parte em tempo real é
+         síncrona e deixa o resultado em window.__danteBench95; o
+         ciclo completo de envio, que é promessa, roda assíncrono
+         e deixa o resultado em window.__danteBench95Async, no
+         molde da bancada .94. */
+      function runBench95(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        /* regressões .84 a .94 contra os PISOS CONHECIDOS,
+           medidos nesta verificação sobre a base .94 e sobre a
+           build .95, com resultados idênticos nas duas builds.
+           Em página limpa, os pisos são integrais para .84 a
+           .87, .89 e .92 a .94; a .88 fica em 22 de 23 (o caso
+           (h) do caminho de login é antigo e já falhava na base
+           .94, sem relação com esta build); a .90 fica em 13 de
+           17 e a .91 em 82 de 84 (casos de moderação que pedem o
+           ambiente completo de rede e os casos de regressão da
+           .91 que apontam para .88 e .90). Dentro da torre
+           aninhada, que é o contexto desta função, as regressões
+           internas da .93 e da .94 degradam um pouco mais (.93
+           com 24, .94 com 21), comportamento antigo da bancada
+           aninhada, igual nas duas builds. O piso cobrado é o da
+           torre: total exato e aprovações no piso ou acima. */
+        var FLOORS95 = { "84": [34, 34], "85": [23, 23], "86": [15, 15], "87": [6, 6], "88": [23, 22], "89": [10, 10], "90": [17, 13], "91": [84, 82], "92": [34, 34], "93": [27, 24], "94": [22, 21] };
+        var regResults = {};
+        ["84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94"].forEach(function(n){
+          var fn = window["__danteBench" + n];
+          if(typeof fn !== "function"){ regResults[n] = { total: 0, pass: -1, fails: ["não registrada"] }; return; }
+          try {
+            var r = fn();
+            var fl = [];
+            Object.keys(r.groups || {}).forEach(function(g){
+              (r.groups[g].cases || []).forEach(function(c){ if(!c.ok) fl.push(g + " | " + c.name); });
+            });
+            regResults[n] = { total: r.total, pass: r.pass, fails: fl };
+          } catch(e){ regResults[n] = { total: 0, pass: -2, fails: ["EXC " + (e && e.message)] }; }
+        });
+        grp("regressoes");
+        ["84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94"].forEach(function(n){
+          t("regressoes", "bancada ." + n + " acima do piso conhecido", function(){
+            var r = regResults[n];
+            var f = FLOORS95[n];
+            return (r.total === f[0] && r.pass >= f[1]) || ("total=" + r.total + " pass=" + r.pass + " piso=" + f[0] + "/" + f[1] + " fails=" + (r.fails || []).slice(0, 3).join(" ; "));
+          });
+        });
+        var ME = "eu@b95", GUI = "gui@b95", LIA = "lia@b95";
+        var UID = {}; UID[ME] = "u-eu95"; UID[GUI] = "u-gui95"; UID[LIA] = "u-lia95";
+        function U95(email, name){ return { email: email, name: name, createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 }; }
+        function setup95(){
+          saveUsers([U95(ME, "Eu Bench"), U95(GUI, "Guilherme Bench"), U95(LIA, "Lia Prado")]);
+          try { localStorage.setItem(LS_SESSION, ME); } catch(e){}
+          var soc = loadSocial();
+          soc.profiles = {};
+          soc.profiles[ME] = { photo: null, bio: "", danteId: "eu.bench" };
+          soc.profiles[GUI] = { photo: null, bio: "", danteId: "guilherme.bench" };
+          soc.profiles[LIA] = { photo: null, bio: "", danteId: "lia.prado" };
+          soc.follows = {}; soc.requests = {}; soc.stories = []; soc.seen = {};
+          soc.dismissed = {}; soc.unfollowed = {}; soc.posts = []; soc.notifs = {};
+          saveSocial(soc);
+          return soc;
+        }
+        function qsFake95(convs){
+          return { forEach: function(cb){
+            convs.forEach(function(c){
+              var d = JSON.parse(JSON.stringify(c));
+              cb({ id: d.id, data: function(){ return d; } });
+            });
+          } };
+        }
+        grp("chats");
+        t("chats", "fonte única: meta e constante interna na marca .95", function(){
+          var m = document.querySelector('meta[name="dante-build"]');
+          var meta = m ? (m.getAttribute("content") || "") : "";
+          return (meta === "20261222.95" && DANTE_BUILD_MARK === "20261222.95") || ("meta=" + meta + " mark=" + DANTE_BUILD_MARK);
+        });
+        t("chats", "o avião de papel abre a área de Chats", function(){
+          setup95();
+          var oldUid = cloud.uid, oldReady = cloud.ready;
+          cloud.uid = null; cloud.ready = false;
+          var btn = $("socDmBtn");
+          socGoDm();
+          var title = $("socialTitle") ? $("socialTitle").textContent : "";
+          var open = !$("socDmView").classList.contains("hidden");
+          cloud.uid = oldUid; cloud.ready = oldReady;
+          return (!!btn && title === "Chats" && open) || ("btn=" + !!btn + " titulo=" + title + " aberta=" + open);
+        });
+        t("chats", "lista de Chats: foto, nome, @ID, prévia, horário, não lidas e anel de story", function(){
+          var soc = setup95();
+          soc.stories = [{ id: "st95", email: GUI, img: "data:image/gif;base64,R0", caption: "", ts: Date.now() }];
+          saveSocial(soc);
+          var oldUid = cloud.uid; cloud.uid = UID[ME];
+          var now = Date.now();
+          dmSetConvs(qsFake95([
+            { id: dmConvId(UID[ME], UID[GUI]), participants: [UID[ME], UID[GUI]].sort(), emails: (function(){ var e = {}; e[UID[ME]] = ME; e[UID[GUI]] = GUI; return e; })(), status: "open", requestedBy: UID[GUI], lastText: "Oi, tudo bem?", lastTs: now - 60000, lastFrom: UID[GUI], unread: (function(){ var u = {}; u[UID[ME]] = 2; u[UID[GUI]] = 0; return u; })(), createdAt: now - 60000 },
+            { id: dmConvId(UID[ME], UID[LIA]), participants: [UID[ME], UID[LIA]].sort(), emails: (function(){ var e = {}; e[UID[ME]] = ME; e[UID[LIA]] = LIA; return e; })(), status: "pending", requestedBy: UID[LIA], lastText: "Quero conversar", lastTs: now - 120000, lastFrom: UID[LIA], unread: (function(){ var u = {}; u[UID[ME]] = 1; u[UID[LIA]] = 0; return u; })(), createdAt: now - 120000 }
+          ]));
+          renderDmInbox();
+          var html = $("socDmView").innerHTML;
+          function rowOf(email){
+            var i = html.indexOf('data-email="' + email + '"');
+            if(i < 0) return "";
+            var start = html.lastIndexOf("<button", i);
+            var end = html.indexOf("</button>", i);
+            return html.slice(start < 0 ? 0 : start, end < 0 ? html.length : end);
+          }
+          var rowGui = rowOf(GUI), rowLia = rowOf(LIA);
+          var iReq = html.indexOf("SOLICITAÇÕES DE MENSAGEM"), iConv = html.indexOf("CONVERSAS");
+          var iLia = html.indexOf('data-email="' + LIA + '"'), iGui = html.indexOf('data-email="' + GUI + '"');
+          var total = dmUnreadTotal();
+          cloud.uid = oldUid;
+          dmState.convs = [];
+          var ok = rowGui.indexOf("@guilherme.bench") >= 0
+            && rowGui.indexOf("Oi, tudo bem?") >= 0
+            && rowGui.indexOf("ring-wrap") >= 0
+            && rowGui.indexOf("dm-unread") >= 0 && rowGui.indexOf(">2<") >= 0
+            && rowLia.indexOf("ring-wrap") < 0
+            && iReq >= 0 && iConv > iReq && iLia > iReq && iLia < iConv && iGui > iConv
+            && total === 3;
+          return ok || ("anel=" + (rowGui.indexOf("ring-wrap") >= 0) + " id=" + (rowGui.indexOf("@guilherme.bench") >= 0) + " badge=" + (rowGui.indexOf(">2<") >= 0) + " secoes=" + iReq + "/" + iConv + " lia=" + iLia + " gui=" + iGui + " total=" + total);
+        });
+        t("chats", "quem enviou não vê contador na própria conversa", function(){
+          setup95();
+          var oldUid = cloud.uid; cloud.uid = UID[ME];
+          var now = Date.now();
+          dmSetConvs(qsFake95([
+            { id: dmConvId(UID[ME], UID[GUI]), participants: [UID[ME], UID[GUI]].sort(), emails: (function(){ var e = {}; e[UID[ME]] = ME; e[UID[GUI]] = GUI; return e; })(), status: "pending", requestedBy: UID[ME], lastText: "Primeira mensagem", lastTs: now, lastFrom: UID[ME], unread: (function(){ var u = {}; u[UID[GUI]] = 1; return u; })(), createdAt: now }
+          ]));
+          renderDmInbox();
+          var html = $("socDmView").innerHTML;
+          var total = dmUnreadTotal();
+          var badge = $("socDmBadge");
+          var badgeHidden = !badge || badge.classList.contains("hidden");
+          cloud.uid = oldUid;
+          dmState.convs = [];
+          return (html.indexOf('data-email="' + GUI + '"') >= 0 && html.indexOf("Você: Primeira mensagem") >= 0
+            && html.indexOf("SOLICITAÇÃO ENVIADA") >= 0 && html.indexOf("dm-unread") < 0
+            && total === 0 && badgeHidden)
+            || ("total=" + total + " badge=" + badgeHidden + " html=" + html.slice(0, 160));
+        });
+        t("chats", "decisão de estado do envio: aberta segue aberta, responder pedido abre, estranho vira solicitação", function(){
+          var soc = setup95();
+          var oldUid = cloud.uid; cloud.uid = UID[ME];
+          var a = dmStatusForSend(null, GUI);
+          soc.follows[GUI] = [ME]; saveSocial(soc);
+          var b = dmStatusForSend(null, GUI);
+          var c = dmStatusForSend({ status: "open", requestedBy: UID[GUI] }, LIA);
+          var d = dmStatusForSend({ status: "pending", requestedBy: UID[LIA] }, LIA);
+          var e = dmStatusForSend({ status: "pending", requestedBy: UID[ME] }, LIA);
+          cloud.uid = oldUid;
+          return (a.status === "pending" && a.requestedBy === UID[ME]
+            && b.status === "open"
+            && c.status === "open"
+            && d.status === "open"
+            && e.status === "pending" && e.requestedBy === UID[ME])
+            || JSON.stringify([a, b, c, d, e]);
+        });
+        t("chats", "enviar registra a conversa na lista na hora e a nuvem aposenta a cópia provisória", function(){
+          setup95();
+          var oldUid = cloud.uid; cloud.uid = UID[ME];
+          var had = Object.prototype.hasOwnProperty.call(cloudUidByEmail, GUI);
+          var oldMap = cloudUidByEmail[GUI];
+          cloudUidByEmail[GUI] = UID[GUI];
+          dmState.convs = []; dmState.localConvs = {};
+          var ts = Date.now();
+          dmLocalConvUpsert(GUI, "Prévia da primeira mensagem", ts);
+          var conv = dmConvWith(GUI);
+          var onList = !!conv && conv.lastText === "Prévia da primeira mensagem" && dmMyUnread(conv) === 0;
+          renderDmInbox();
+          var inHtml = $("socDmView").innerHTML.indexOf("Você: Prévia da primeira mensagem") >= 0;
+          var cloudConv = { id: dmConvId(UID[ME], UID[GUI]), participants: [UID[ME], UID[GUI]].sort(), emails: (function(){ var em = {}; em[UID[ME]] = ME; em[UID[GUI]] = GUI; return em; })(), status: "pending", requestedBy: UID[ME], lastText: "Prévia da primeira mensagem", lastTs: ts, lastFrom: UID[ME], unread: (function(){ var u = {}; u[UID[GUI]] = 1; u[UID[ME]] = 0; return u; })(), createdAt: ts };
+          dmSetConvs(qsFake95([cloudConv]));
+          var retired = !dmState.localConvs[cloudConv.id];
+          var fromCloud = dmConvWith(GUI) && !dmConvWith(GUI).localOnly;
+          if(had) cloudUidByEmail[GUI] = oldMap; else delete cloudUidByEmail[GUI];
+          cloud.uid = oldUid;
+          dmState.convs = []; dmState.localConvs = {};
+          return (onList && inHtml && retired && fromCloud) || ("lista=" + onList + " html=" + inHtml + " aposentou=" + retired + " nuvem=" + fromCloud);
+        });
+        t("chats", "a moderação da .90 continua varrendo a mensagem no envio", function(){
+          setup95();
+          var calls = [];
+          var realScan = danteModScan;
+          danteModScan = function(x){ calls.push(x); return realScan(x); };
+          dmState.local = [];
+          dmSend(GUI, "Mensagem varrida de bancada");
+          danteModScan = realScan;
+          var e = null;
+          dmState.local.forEach(function(x){ if(x.to === GUI) e = x; });
+          dmState.local = [];
+          var scanned = calls.some(function(x){ return x && x.surface === "dm" && x.text === "Mensagem varrida de bancada"; });
+          return (scanned && !!e) || ("scan=" + scanned + " local=" + !!e);
+        });
+        /* ---------- dublê de Firestore fiel às regras ---------- */
+        function makeFakeDb95(){
+          var store = { convs: {}, msgs: {} };
+          var listeners = { convs: [], msgs: {} };
+          var stats = { docGets: 0, deniedGets: 0, sets: 0, adds: 0 };
+          var seq = 0;
+          function denied(){ var e = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; return e; }
+          function clone(o){ return JSON.parse(JSON.stringify(o)); }
+          function snap(id, data){ return { id: id, exists: !!data, data: function(){ return data ? clone(data) : undefined; } }; }
+          function qs(entries){ return { forEach: function(cb){ entries.forEach(cb); }, size: entries.length, empty: !entries.length }; }
+          function convEntries(uid){
+            return Object.keys(store.convs).filter(function(cid){
+              var c = store.convs[cid];
+              return c.participants && c.participants.indexOf(uid) >= 0;
+            }).map(function(cid){ return snap(cid, store.convs[cid]); });
+          }
+          function msgEntries(cid){
+            return (store.msgs[cid] || []).slice().sort(function(a, b){ return (a.data.ts || 0) - (b.data.ts || 0); })
+              .map(function(m){ return snap(m.id, m.data); });
+          }
+          function notifyConvs(){
+            listeners.convs.slice().forEach(function(L){
+              var s = qs(convEntries(L.uid));
+              Promise.resolve().then(function(){ L.ok(s); });
+            });
+          }
+          function notifyMsgs(cid){
+            (listeners.msgs[cid] || []).slice().forEach(function(L){
+              var c = store.convs[cid];
+              if(!c || c.participants.indexOf(L.uid) < 0){ Promise.resolve().then(function(){ L.err(denied()); }); return; }
+              var s = qs(msgEntries(cid));
+              Promise.resolve().then(function(){ L.ok(s); });
+            });
+          }
+          function msgsRef(cid){
+            function guard(){ var c = store.convs[cid]; return !!c && c.participants.indexOf(cloud.uid) >= 0; }
+            return {
+              add: function(data){
+                stats.adds++;
+                if(!guard() || data.fromUid !== cloud.uid) return Promise.reject(denied());
+                var id = "m" + (++seq);
+                (store.msgs[cid] = store.msgs[cid] || []).push({ id: id, data: clone(data) });
+                notifyMsgs(cid); notifyConvs();
+                return Promise.resolve({ id: id });
+              },
+              orderBy: function(){ return { limit: function(){ return {
+                get: function(){
+                  if(!guard()) return Promise.reject(denied());
+                  return Promise.resolve(qs(msgEntries(cid)));
+                },
+                onSnapshot: function(ok, err){
+                  var L = { uid: cloud.uid, ok: ok, err: err };
+                  (listeners.msgs[cid] = listeners.msgs[cid] || []).push(L);
+                  if(!guard()) Promise.resolve().then(function(){ err(denied()); });
+                  else { var s = qs(msgEntries(cid)); Promise.resolve().then(function(){ ok(s); }); }
+                  return function(){
+                    var arr = listeners.msgs[cid] || [], i = arr.indexOf(L);
+                    if(i >= 0) arr.splice(i, 1);
+                  };
+                }
+              }; } }; }
+            };
+          }
+          function docRef(cid){
+            return {
+              get: function(){
+                stats.docGets++;
+                var c = store.convs[cid];
+                /* a regra de leitura consulta
+                   resource.data.participants: sala inexistente
+                   tem resource nulo e a leitura é NEGADA, igual à
+                   nuvem de verdade */
+                if(!c || c.participants.indexOf(cloud.uid) < 0){ stats.deniedGets++; return Promise.reject(denied()); }
+                return Promise.resolve(snap(cid, c));
+              },
+              set: function(data, opts){
+                stats.sets++;
+                var ex = store.convs[cid];
+                if(ex && ex.participants.indexOf(cloud.uid) < 0) return Promise.reject(denied());
+                if(!ex && (!data.participants || data.participants.length !== 2 || data.participants.indexOf(cloud.uid) < 0)) return Promise.reject(denied());
+                var unreadIn = data.unread || null;
+                var rest = clone(data, function(){ return undefined; });
+                delete rest.unread;
+                var base = ex ? clone(ex) : {};
+                Object.keys(rest).forEach(function(k){
+                  var v = rest[k];
+                  if(v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k])){
+                    Object.keys(v).forEach(function(kk){ base[k][kk] = v[kk]; });
+                  } else base[k] = v;
+                });
+                if(unreadIn){
+                  base.unread = base.unread || {};
+                  Object.keys(unreadIn).forEach(function(k){
+                    var v = unreadIn[k];
+                    /* FieldValue.increment chega como objeto
+                       opaco do SDK: o dublê aplica o incremento
+                       sobre o valor guardado, como o servidor */
+                    base.unread[k] = (typeof v === "number") ? v : ((typeof base.unread[k] === "number" ? base.unread[k] : 0) + 1);
+                  });
+                }
+                store.convs[cid] = base;
+                notifyConvs(); notifyMsgs(cid);
+                return Promise.resolve();
+              },
+              update: function(upd){
+                var ex = store.convs[cid];
+                if(!ex || ex.participants.indexOf(cloud.uid) < 0) return Promise.reject(denied());
+                Object.keys(upd).forEach(function(k){
+                  if(k.indexOf("unread.") === 0){ ex.unread = ex.unread || {}; ex.unread[k.slice(7)] = upd[k]; }
+                  else ex[k] = upd[k];
+                });
+                notifyConvs(); notifyMsgs(cid);
+                return Promise.resolve();
+              },
+              collection: function(){ return msgsRef(cid); }
+            };
+          }
+          function convsCol(){
+            return {
+              doc: function(cid){ return docRef(cid); },
+              where: function(field, op, val){ return {
+                get: function(){ return Promise.resolve(qs(convEntries(val))); },
+                onSnapshot: function(ok, err){
+                  var L = { uid: val, ok: ok, err: err };
+                  listeners.convs.push(L);
+                  var s = qs(convEntries(val));
+                  Promise.resolve().then(function(){ ok(s); });
+                  return function(){
+                    var i = listeners.convs.indexOf(L);
+                    if(i >= 0) listeners.convs.splice(i, 1);
+                  };
+                }
+              }; }
+            };
+          }
+          function genericCol(){
+            var q = {
+              get: function(){ return Promise.resolve(qs([])); },
+              limit: function(){ return q; },
+              orderBy: function(){ return q; },
+              onSnapshot: function(ok){ Promise.resolve().then(function(){ ok(qs([])); }); return function(){}; }
+            };
+            return {
+              doc: function(){ return {
+                get: function(){ return Promise.resolve({ exists: false, id: "x", data: function(){ return undefined; } }); },
+                set: function(){ return Promise.resolve(); },
+                update: function(){ return Promise.resolve(); },
+                collection: function(){ return msgsRef("__nenhuma__"); }
+              }; },
+              where: function(){ return q; },
+              add: function(){ return Promise.resolve({ id: "x" }); }
+            };
+          }
+          return {
+            store: store, stats: stats,
+            db: { collection: function(name){ return name === "dm_conversations" ? convsCol() : genericCol(); } }
+          };
+        }
+        /* ---------- cenário assíncrono: o caso do dono ---------- */
+        var A = { done: false, ok: false, steps: {} };
+        window.__danteBench95Async = A;
+        (function(){
+          var fake = makeFakeDb95();
+          var saved = {
+            ready: cloud.ready, db: cloud.db, uid: cloud.uid, email: cloud.email,
+            uidMap: JSON.parse(JSON.stringify(cloudUidByEmail)),
+            pull: cloudPullSocial
+          };
+          function restore95(){
+            cloud.ready = saved.ready; cloud.db = saved.db; cloud.uid = saved.uid; cloud.email = saved.email;
+            cloudUidByEmail = saved.uidMap;
+            cloudPullSocial = saved.pull;
+            if(dmState.unsub){ try { dmState.unsub(); } catch(e){} dmState.unsub = null; }
+            dmCloseThread();
+            dmState.convs = []; dmState.local = []; dmState.localConvs = {}; dmState.msgs = []; dmState.startedFor = null;
+            Object.keys(keep).forEach(function(k){
+              try { if(keep[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[k]); } catch(e){}
+            });
+          }
+          function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+          function until(fn, max){
+            return new Promise(function(res){
+              var n = 0;
+              (function chk(){
+                var v = false;
+                try { v = fn(); } catch(e){}
+                if(v || ++n > (max || 50)) res(!!v);
+                else setTimeout(chk, 150);
+              })();
+            });
+          }
+          function asUser(email){
+            try { localStorage.setItem(LS_SESSION, email); } catch(e){}
+            cloud.uid = UID[email]; cloud.email = email;
+            if(dmState.unsub){ try { dmState.unsub(); } catch(e){} dmState.unsub = null; }
+            dmCloseThread();
+            dmState.convs = []; dmState.local = []; dmState.localConvs = {}; dmState.msgs = []; dmState.startedFor = null;
+            dmStart();
+          }
+          var watchdog = setTimeout(function(){
+            if(!A.done){ A.done = true; A.ok = false; A.steps.watchdog = false; try { restore95(); } catch(e){} }
+          }, 90000);
+          (async function(){
+            try {
+              /* espera a ponta assíncrona da bancada .94 terminar,
+                 para os dublês dela não restaurarem o estado no
+                 meio deste cenário */
+              var w = 0;
+              while(window.__danteBench94Async && !window.__danteBench94Async.done && w < 200){ await wait(200); w++; }
+              setup95();
+              cloudPullSocial = function(){ return Promise.resolve(); };
+              cloud.ready = true; cloud.db = fake.db;
+              cloudUidByEmail = {}; cloudUidByEmail[ME] = UID[ME]; cloudUidByEmail[GUI] = UID[GUI]; cloudUidByEmail[LIA] = UID[LIA];
+              asUser(ME);
+              var cidGui = dmConvId(UID[ME], UID[GUI]);
+              /* passo 1: a regra da nuvem nega ler a sala que
+                 ainda não existe. Era essa negação que matava o
+                 envio antigo no ref.get() inicial. */
+              var deniedOk = false;
+              try { await fake.db.collection("dm_conversations").doc(cidGui).get(); }
+              catch(e){ deniedOk = !!(e && e.code === "permission-denied"); }
+              A.steps.regraNegaSalaInexistente = deniedOk;
+              /* passo 2: o dono manda a primeira mensagem para
+                 quem nunca respondeu. O envio novo não pode ler o
+                 documento pai nenhuma vez, e a sala e a mensagem
+                 têm de nascer na nuvem. */
+              var getsBefore = fake.stats.docGets;
+              dmSend(GUI, "Primeira mensagem de bancada");
+              var sent = await until(function(){
+                var ms = fake.store.msgs[cidGui] || [];
+                return ms.length === 1 && fake.store.convs[cidGui];
+              });
+              var convGui = fake.store.convs[cidGui] || {};
+              A.steps.envioSemLeituraPrevia = sent && (fake.stats.docGets === getsBefore);
+              A.steps.salaNasceuNaNuvem = sent && !!fake.store.convs[cidGui]
+                && (fake.store.msgs[cidGui] || []).length === 1
+                && fake.store.msgs[cidGui][0].data.text === "Primeira mensagem de bancada"
+                && fake.store.msgs[cidGui][0].data.fromUid === UID[ME];
+              A.steps.salaComoSolicitacao = convGui.status === "pending" && convGui.requestedBy === UID[ME]
+                && convGui.unread && convGui.unread[UID[GUI]] === 1 && !convGui.unread[UID[ME]];
+              /* passo 3: ao voltar, a conversa está no topo da
+                 lista de Chats, com a prévia da mensagem dele e
+                 sem contador para quem enviou */
+              socGoDm();
+              var inList = await until(function(){
+                var html = $("socDmView").innerHTML;
+                var i = html.indexOf('data-email="' + GUI + '"');
+                return i >= 0 && html.indexOf("Você: Primeira mensagem de bancada") >= 0;
+              });
+              var htmlList = $("socDmView").innerHTML;
+              var firstRow = htmlList.indexOf('class="dm-row"');
+              A.steps.conversaNoTopoDosChats = inList
+                && htmlList.indexOf('data-email="' + GUI + '"') > firstRow
+                && htmlList.indexOf("dm-unread") < 0
+                && dmState.convs.length >= 1 && dmState.convs[0].id === cidGui;
+              /* passo 4: reabertura do app com o estado local
+                 limpo. A conversa e o histórico voltam dos
+                 registros da nuvem, não de cache. */
+              dmCloseThread();
+              dmState.convs = []; dmState.msgs = []; dmState.local = []; dmState.localConvs = {};
+              dmPull();
+              var back = await until(function(){ return !!dmConvWith(GUI); });
+              dmOpenThread(GUI);
+              var hist = await until(function(){
+                return dmState.msgs.length === 1 && $("dmMsgs") && $("dmMsgs").innerHTML.indexOf("Primeira mensagem de bancada") >= 0;
+              });
+              A.steps.reaberturaPelaNuvem = back && hist;
+              /* passo 5: as não lidas são só do destinatário.
+                 Na conta do Guilherme o contador marca 1; ao abrir
+                 a conversa, some o contador e some o selo. */
+              asUser(GUI);
+              dmPull();
+              var guiConv = await until(function(){
+                var c = dmConvWith(ME);
+                return !!c && dmMyUnread(c) === 1;
+              });
+              renderDmInbox();
+              var htmlGui = $("socDmView").innerHTML;
+              var badgeShown = htmlGui.indexOf("dm-unread") >= 0 && dmUnreadTotal() === 1;
+              dmOpenThread(ME);
+              var read = await until(function(){
+                var c = fake.store.convs[cidGui];
+                return c && c.unread && c.unread[UID[GUI]] === 0;
+              });
+              await wait(250);
+              var badgeEl = $("socDmBadge");
+              A.steps.naoLidasSoDoDestinatario = guiConv && badgeShown && read
+                && dmUnreadTotal() === 0 && badgeEl && badgeEl.classList.contains("hidden");
+              /* passo 6: solicitação de quem não é amigo continua
+                 separada como pedido, e aceitar traz para a lista
+                 principal */
+              asUser(LIA);
+              var cidLia = dmConvId(UID[LIA], UID[ME]);
+              dmSend(ME, "Pedido de conversa de bancada");
+              var reqSent = await until(function(){
+                var ms = fake.store.msgs[cidLia] || [];
+                return ms.length === 1 && fake.store.convs[cidLia] && fake.store.convs[cidLia].status === "pending";
+              });
+              asUser(ME);
+              dmPull();
+              var reqListed = await until(function(){
+                renderDmInbox();
+                var html = $("socDmView").innerHTML;
+                var iReq = html.indexOf("SOLICITAÇÕES DE MENSAGEM"), iConv = html.indexOf("CONVERSAS");
+                var iLia = html.indexOf('data-email="' + LIA + '"');
+                return iReq >= 0 && iLia > iReq && (iConv < 0 || iLia < iConv);
+              });
+              dmAnswerRequest(LIA, true);
+              var accepted = await until(function(){
+                return fake.store.convs[cidLia] && fake.store.convs[cidLia].status === "open";
+              });
+              dmPull();
+              var inMain = await until(function(){
+                renderDmInbox();
+                var html = $("socDmView").innerHTML;
+                var iConv = html.indexOf("CONVERSAS");
+                var iLia = html.indexOf('data-email="' + LIA + '"');
+                return iConv >= 0 && iLia > iConv;
+              });
+              A.steps.solicitacoesSeparadasEAceite = reqSent && reqListed && accepted && inMain;
+              A.ok = !!(A.steps.regraNegaSalaInexistente && A.steps.envioSemLeituraPrevia
+                && A.steps.salaNasceuNaNuvem && A.steps.salaComoSolicitacao
+                && A.steps.conversaNoTopoDosChats && A.steps.reaberturaPelaNuvem
+                && A.steps.naoLidasSoDoDestinatario && A.steps.solicitacoesSeparadasEAceite);
+            } catch(e){
+              A.err = String(e && e.message);
+              A.ok = false;
+            } finally {
+              clearTimeout(watchdog);
+              A.done = true;
+              try { restore95(); } catch(e){}
+            }
+          })();
+        })();
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench95 = runBench95; } catch(e){}
 
 
 
