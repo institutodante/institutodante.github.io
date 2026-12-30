@@ -1,0 +1,392 @@
+rules_version = '2';
+// =====================================================================
+// DANTE — Regras de segurança do Firestore (projeto dante-f24f9)
+// ONDE COLOCAR: console do Firebase > Firestore Database > Regras >
+// colar tudo e Publicar. Sem isto publicado, a privacidade vale só
+// dentro do app; com isto, vale no servidor, contra qualquer leitura.
+//
+// MODELAGEM POR COLEÇÕES SEPARADAS (build 20261218.42):
+// fato provado três vezes no Firestore real (regras das 08:05, das
+// 08:15 e das 08:21, inclusive com a condição de lista escrita
+// direto na regra): a consulta de LISTA que fixa authorUid devolve
+// TODAS as publicações daquele autor, inclusive as privadas com
+// conteúdo, para qualquer conta logada. O mecanismo de prova de
+// consultas autoriza a consulta quando a regra é satisfatível e
+// serve tudo que casa com o filtro, sem refiltrar documento a
+// documento. Já a leitura de DOCUMENTO ÚNICO (get) é avaliada com
+// honestidade em todos os testes: seguidor aceito entra, estranho
+// recebe negado. Conclusão: conteúdo privado não pode morar em
+// coleção que aceita listagem. Por isso:
+//   - publicações, stories e comentários de autor com perfil
+//     PRIVADO vivem em social_posts_private, social_stories_private
+//     e social_comments_private;
+//   - nessas três coleções a listagem é PROIBIDA (allow list:
+//     if false) e o get usa a mesma decisão honesta das coleções
+//     públicas: dono, ou seguidor aceito pelo par em
+//     social_follows (comentários: pela marca do autor da
+//     publicação dona);
+//   - create, update e delete das _private espelham as coleções
+//     públicas;
+//   - o conteúdo de perfil aberto continua nas coleções atuais,
+//     com a forma estrita da build .41: get e list separados, list
+//     só pelo provável da marca do próprio documento, sem nenhum
+//     ramo de exists() em regra de list.
+// O app casa com isto: escolhe a coleção pela privacidade ATUAL do
+// autor (carimbada em cada documento), migra o documento para a
+// coleção certa a cada sincronização quando a privacidade muda
+// (grava na certa e apaga da errada, inclusive o que foi publicado
+// em versões anteriores), e lê assim: varredura pública nas
+// coleções abertas, os próprios posts nas próprias coleções, e o
+// conteúdo de autor privado seguido somente pelo índice do autor
+// (que guarda só os IDs) com get individual na coleção _private
+// dele; comentários de publicação privada pelo índice de
+// comentários com get individual na coleção _private.
+//
+// O que estas regras garantem:
+// - Nenhuma listagem, em nenhuma coleção, entrega conteúdo de
+//   perfil privado a quem não é o autor: nas coleções públicas a
+//   listagem só prova público ou próprio, e nas _private ela é
+//   proibida por completo.
+// - Publicações, stories (e os destaques, montados a partir deles)
+//   e comentários de um perfil PRIVADO só são lidos, documento a
+//   documento, pelo dono e por seguidores aceitos (o par precisa
+//   existir em social_follows).
+// - Os índices por autor só são lidos pelo autor ou por seguidor
+//   aceito dele (get único); o índice de comentários de uma
+//   publicação privada, idem, pela marca do autor da publicação.
+// - Perfil aberto continua lido por qualquer conta logada, como hoje.
+// - Conta e registros diários (users e users/logs) só do dono; a
+//   conta administradora lê as contas para o painel de administração.
+// - O cartão público (social_profiles: foto, nome, bio e a flag de
+//   privacidade) é visível para contas logadas — é dele que saem a
+//   aba Amigos, os contadores e o selo de cada pessoa.
+// - Avisos e campanhas (admin_broadcasts) são lidos por qualquer
+//   conta logada e escritos somente pela conta administradora.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == "olourenco1m@gmail.com";
+    }
+
+    function followsPair(authorUid) {
+      return exists(/databases/$(database)/documents/social_follows/$(request.auth.uid + "_" + authorUid));
+    }
+
+    // GET de documento único: dono, documento sem a marca de
+    // privado, ou seguidor aceito do autor. Em documento único o
+    // exists é avaliado de verdade, sem o vazamento das listas.
+    function canSeeDoc(authorUid, isPriv) {
+      return signedIn() && (
+        request.auth.uid == authorUid
+        || isPriv != true
+        || followsPair(authorUid)
+      );
+    }
+
+    // LIST (consulta) nas coleções PÚBLICAS: SÓ o que a consulta
+    // consegue provar pela marca do próprio documento — público,
+    // ou do próprio leitor. Sem ramo de seguidor: é ele que vazava
+    // na prova de consultas. Nas coleções _private não há list:
+    // ela é proibida por completo (allow list: if false).
+    function canListDoc(authorUid, isPriv) {
+      return signedIn() && (
+        request.auth.uid == authorUid
+        || isPriv != true
+      );
+    }
+
+    // comentário, GET de documento único: a decisão usa as marcas
+    // do próprio comentário (a privacidade e o autor da publicação
+    // dona), o autor do comentário, ou o par de seguidor aceito
+    // com o autor da publicação
+    function canSeeCommentData(d) {
+      return signedIn() && (
+        d.get("postIsPrivate", false) != true
+        || request.auth.uid == d.get("authorUid", "")
+        || request.auth.uid == d.get("postAuthorUid", "")
+        || (d.get("postAuthorUid", "") != ""
+            && followsPair(d.get("postAuthorUid", "")))
+      );
+    }
+
+    // comentário, LIST (consulta) na coleção PÚBLICA: só o provável
+    // pela marca — publicação aberta, comentário meu, ou
+    // publicação minha
+    function canListCommentData(d) {
+      return signedIn() && (
+        d.get("postIsPrivate", false) != true
+        || request.auth.uid == d.get("authorUid", "")
+        || request.auth.uid == d.get("postAuthorUid", "")
+      );
+    }
+
+    // conta completa e registros diários: só o dono (admin lê tudo)
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // CAMPOS DO PLANO SÃO SÓ DO SERVIDOR (build .80): o documento
+      // nasce sem nenhum campo de plano com valor, e nenhuma
+      // atualização de cliente pode criar nem mudar plan,
+      // planPaidAt, planExpiresAt, planSource ou stripeSession.
+      // Quem grava esses campos é o servidor (Stripe/Worker, que
+      // não passa pelas regras). Repetir o mesmo valor que o
+      // servidor gravou não conta como mudança no diff e segue
+      // permitido, então a sincronização comum não quebra.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get("plan", null) == null
+        && request.resource.data.get("planPaidAt", null) == null
+        && request.resource.data.get("planExpiresAt", null) == null
+        && request.resource.data.get("planSource", null) == null
+        && request.resource.data.get("stripeSession", null) == null;
+      allow update: if signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(["plan", "planPaidAt", "planExpiresAt", "planSource", "stripeSession"]);
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE os campos
+      // de bloqueio da conta; prepara o espelho que o servidor de
+      // moderação grava ao bloquear. Não muda nenhum outro acesso.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["blocked", "blockedAt", "blockedReason"]);
+      allow delete: if signedIn() && request.auth.uid == uid;
+      match /logs/{day} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // cartão público da rede: leitura de conta logada, escrita do dono
+    match /social_profiles/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // publicações de perfil ABERTO: list só público ou do próprio
+    // leitor; get também para o seguidor aceito; reações podem ser
+    // atualizadas por quem pode ver a publicação, nada além disso
+    match /social_posts/{postId} {
+      allow get: if canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow list: if canListDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if signedIn() && (
+        request.auth.uid == resource.data.authorUid
+        || (canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reactions"]))
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // publicações de perfil PRIVADO: listagem PROIBIDA; get com a
+    // decisão honesta de documento único (dono ou seguidor aceito);
+    // create, update e delete espelham a coleção pública, e o
+    // documento nasce obrigatoriamente com a marca de privado
+    match /social_posts_private/{postId} {
+      allow get: if canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.get("isPrivate", false) == true;
+      allow update: if signedIn() && (
+        request.auth.uid == resource.data.authorUid
+        || (canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reactions"]))
+      );
+      allow delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // comentários de publicação ABERTA: list só pelo provável da
+    // marca da publicação dona; get também para o seguidor aceito
+    // do autor da publicação
+    match /social_comments/{commentId} {
+      allow get: if canSeeCommentData(resource.data);
+      allow list: if canListCommentData(resource.data);
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && canSeeCommentData(request.resource.data);
+      allow update, delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // comentários de publicação PRIVADA: listagem PROIBIDA; get
+    // pela marca do autor da publicação (dono da publicação, autor
+    // do comentário ou seguidor aceito dele); create, update e
+    // delete espelham a coleção pública, e o documento nasce
+    // obrigatoriamente com a marca da publicação privada
+    match /social_comments_private/{commentId} {
+      allow get: if canSeeCommentData(resource.data);
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.get("postIsPrivate", false) == true
+        && canSeeCommentData(request.resource.data);
+      allow update, delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // stories de perfil ABERTO: mesma divisão get/list das
+    // publicações públicas
+    match /social_stories/{storyId} {
+      allow get: if canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow list: if canListDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update, delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // stories de perfil PRIVADO (e os destaques, montados a partir
+    // deles): listagem PROIBIDA; get honesto de documento único;
+    // escrita espelha a coleção pública, com a marca de privado
+    // obrigatória no nascimento
+    match /social_stories_private/{storyId} {
+      allow get: if canSeeDoc(resource.data.authorUid, resource.data.get("isPrivate", false));
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.get("isPrivate", false) == true;
+      allow update, delete: if signedIn() && request.auth.uid == resource.data.authorUid;
+      // MODERAÇÃO (build .90, PREPARADO, aguardando publicação):
+      // ramo só do administrador cujo diff toca SOMENTE o campo
+      // moderatedHidden; prepara o espelho do conteúdo ocultado.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["moderatedHidden"]);
+    }
+
+    // índice de publicações por autor: get único, só do autor ou de
+    // seguidor aceito dele (aqui o exists é avaliado de verdade);
+    // listagem do índice é proibida; quem escreve é só o autor.
+    // O índice guarda só os IDs: serve tanto para a coleção pública
+    // quanto para a _private do mesmo autor.
+    match /social_post_index/{authorUid} {
+      allow get: if signedIn() && (
+        request.auth.uid == authorUid
+        || followsPair(authorUid)
+      );
+      allow list: if false;
+      allow write: if signedIn() && request.auth.uid == authorUid;
+    }
+
+    // índice de stories por autor: mesma regra do índice de posts
+    match /social_story_index/{authorUid} {
+      allow get: if signedIn() && (
+        request.auth.uid == authorUid
+        || followsPair(authorUid)
+      );
+      allow list: if false;
+      allow write: if signedIn() && request.auth.uid == authorUid;
+    }
+
+    // índice de comentários por publicação: get único, liberado
+    // quando a publicação é aberta, quando o leitor é o autor dela
+    // ou quando é seguidor aceito dele; quem comenta e o autor da
+    // publicação mantêm o índice; apagar é só do autor da publicação
+    match /social_comment_index/{postId} {
+      allow get: if signedIn() && (
+        resource.data.get("postIsPrivate", false) != true
+        || request.auth.uid == resource.data.get("postAuthorUid", "")
+        || (resource.data.get("postAuthorUid", "") != ""
+            && followsPair(resource.data.get("postAuthorUid", "")))
+      );
+      allow list: if false;
+      allow create, update: if signedIn();
+      allow delete: if signedIn() && request.auth.uid == resource.data.get("postAuthorUid", "");
+    }
+
+    // seguidores: listas e contadores são públicos dentro da rede; o
+    // par só nasce ou some pelas mãos de um dos dois lados do par
+    match /social_follows/{pairId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && (request.resource.data.fromUid == request.auth.uid
+            || request.resource.data.toUid == request.auth.uid);
+      allow delete: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+            || resource.data.toUid == request.auth.uid);
+      allow update: if false;
+    }
+
+    // solicitações de seguir: só remetente e destinatário veem e mexem
+    match /social_requests/{reqId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+            || resource.data.toUid == request.auth.uid
+            || resource.data.fromEmail == request.auth.token.email
+            || resource.data.toEmail == request.auth.token.email);
+      allow create, update: if signedIn()
+        && (request.resource.data.fromUid == request.auth.uid
+            || request.resource.data.toUid == request.auth.uid
+            || request.resource.data.fromEmail == request.auth.token.email
+            || request.resource.data.toEmail == request.auth.token.email);
+      allow delete: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+            || resource.data.toUid == request.auth.uid);
+    }
+
+    // notificações: o destinatário lê e apaga; quem cria é o ator
+    match /social_notifications/{notifId} {
+      allow read, update, delete: if signedIn() && resource.data.toUid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.actorUid == request.auth.uid;
+    }
+
+    // avisos e campanhas da administração: toda conta logada lê;
+    // escrever, corrigir e apagar é só da conta administradora
+    match /admin_broadcasts/{avisoId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // mensagens diretas da rede (build .58): a conversa é UM
+    // documento por par de pessoas, com o ID formado pelos dois
+    // uids ordenados e ligados por "_". Só os DOIS participantes
+    // leem e escrevem. A conversa só nasce com exatamente dois
+    // participantes e um deles sendo o próprio usuário logado, e
+    // o par de participantes NUNCA muda depois de criado (ninguém
+    // entra nem sai da conversa). Apagar conversa é proibido.
+    match /dm_conversations/{convId} {
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participants;
+      allow create: if signedIn()
+        && request.resource.data.participants.size() == 2
+        && request.auth.uid in request.resource.data.participants;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+      allow delete: if false;
+
+      // mensagens da conversa: a leitura é só dos dois
+      // participantes (decidida pelo documento pai, com get
+      // honesto de documento único); a mensagem só nasce com o
+      // remetente (fromUid) sendo o próprio usuário logado, que
+      // também precisa ser participante da conversa; mensagem
+      // não se edita nem se apaga.
+      match /messages/{msgId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/dm_conversations/$(convId)).data.participants;
+        allow create: if signedIn()
+          && request.resource.data.fromUid == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/dm_conversations/$(convId)).data.participants;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
