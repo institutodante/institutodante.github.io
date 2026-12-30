@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.92" />
+    <meta name="dante-build" content="20261222.93" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -2238,6 +2238,22 @@
         font-family:var(--disp);font-weight:800;font-size:12.5px;padding:0 12px;cursor:pointer;min-height:44px;
       }
       .mus-hint{color:var(--muted);font-size:14px;line-height:1.55;text-align:center;padding:26px 18px;}
+      /* seletor .93: seções Pra você e Em alta, ação discreta de
+         rejeitar e aviso curto na linha cuja prévia falhou. Tudo
+         tinta e borda, sem desfoque ao vivo sobre a rolagem. */
+      .mus-sec{font-family:var(--disp);font-weight:900;font-size:13px;letter-spacing:.06em;color:var(--gold-l);margin:16px 0 2px;}
+      .mus-sec:first-child{margin-top:4px;}
+      .mus-row .mr-hide{
+        flex:0 0 auto;width:52px;background:none;border:none;color:var(--muted);cursor:pointer;
+        font-family:var(--disp);font-weight:700;font-size:10.5px;line-height:1.2;padding:6px 2px;min-height:40px;
+      }
+      .mus-row .mr-hide:active{color:var(--gold-l);}
+      /* a linha segue em faixa única como na .92; o aviso de
+         falha é bloco próprio abaixo dela, dentro da caixa que
+         carrega a borda inferior */
+      .mus-rowbox{border-bottom:1px solid rgba(255,255,255,.06);}
+      .mus-rowbox .mus-row{border-bottom:none;}
+      .mus-rowbox .mr-note{display:block;font-size:12px;line-height:1.4;color:var(--gold-l);padding:0 2px 8px;}
       /* adesivo da música do story (build .84): sobre a foto, no
          topo, logo abaixo das barrinhas de progresso, encostado à
          esquerda e sem cobrir o cabeçalho do autor. Mesmo chip do
@@ -4547,7 +4563,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.92";
+      var DANTE_BUILD_MARK = "20261222.93";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -5402,6 +5418,26 @@
               });
             }
             if(ra.learnW && !(socR.learnW && socR.learnW[emR])){ if(!socR.learnW) socR.learnW = {}; socR.learnW[emR] = ra.learnW; changedR = true; }
+            /* GOSTO MUSICAL (build .93): a fusão é por conta e por
+               chave; vale o sinal de maior força de cada lado e as
+               rejeições se unem, sem uma conta tocar na outra */
+            if(ra.musTaste && typeof ra.musTaste === "object"){
+              if(!socR.musTaste) socR.musTaste = {};
+              var mtL = socR.musTaste[emR] || { artists: {}, genres: {}, hidden: [] };
+              var mtR = ra.musTaste;
+              ["artists", "genres"].forEach(function(f){
+                if(!mtL[f]) mtL[f] = {};
+                if(mtR[f]) Object.keys(mtR[f]).forEach(function(k){
+                  var rv = Number(mtR[f][k]) || 0, lv = Number(mtL[f][k]) || 0;
+                  if(Math.abs(rv) > Math.abs(lv)){ mtL[f][k] = rv; changedR = true; }
+                });
+              });
+              var hidSet = {};
+              (mtL.hidden || []).forEach(function(k){ hidSet[k] = 1; });
+              (Array.isArray(mtR.hidden) ? mtR.hidden : []).forEach(function(k){ if(!hidSet[k]){ hidSet[k] = 1; changedR = true; } });
+              mtL.hidden = Object.keys(hidSet).slice(0, 300);
+              socR.musTaste[emR] = mtL;
+            }
             if(ra.unfollowed){
               if(!socR.unfollowed[emR]) socR.unfollowed[emR] = {};
               Object.keys(ra.unfollowed).forEach(function(k){
@@ -5516,6 +5552,9 @@
             /* curtidas de story (build .85): ids que EU curti, para o
                coração nascer marcado em qualquer aparelho meu */
             socStoryLikes: ((socSnap.storyLikes && socSnap.storyLikes[u.email]) || []).slice(0, 300),
+            /* gosto musical aprendido (build .93): o perfil desta
+               conta viaja no mesmo retrato e volta na fusão */
+            musTaste: (socSnap.musTaste && socSnap.musTaste[u.email]) || null,
             socGone: (socSnap.gone && socSnap.gone[u.email]) || { postIds: [], storyIds: [], commentIds: [] }
           };
         } catch(e){ algoSnap = null; }
@@ -20897,6 +20936,10 @@
         if(!s.activityTs) s.activityTs = {};
         if(!s.dismissed) s.dismissed = {};
         if(!s.learnW) s.learnW = {};
+        /* perfil de gosto musical por conta (build .93): sinais
+           reais de escuta e de escolha, guardados por e-mail e
+           levados à nuvem no retrato algo da conta */
+        if(!s.musTaste) s.musTaste = {};
         if(!s.unfollowed) s.unfollowed = {};
         /* lápide da conta (build .84): ids de posts, stories e
            comentários que EU apaguei; viaja no documento da conta
@@ -21996,7 +22039,14 @@
         /* rede fraca (build .92): quando a fonte atual começou a
            carregar e se a posição já andou nela um dia; o cão de
            guarda usa os dois pra não matar a prévia no berçário */
-        srcT0:0, everAdv:false
+        srcT0:0, everAdv:false,
+        /* SOM VERIFICADO (build .93, Frente D): verified nasce
+           null (sem sessão de toque), vira false a cada toque que
+           pede som e só vira true quando a posição do áudio anda
+           de verdade. Botão nenhum mostra pausa com verified
+           false: sobre silêncio, quem aparece é o carregando, e o
+           verificador troca de fonte ou declara a falha. */
+        verified:null, playT0:0, playPos0:0, errorKey:""
       };
       /* ---------- som da música: ligado ou cortado (build .85) ----------
          UM estado só da música social, compartilhado por feed,
@@ -22189,13 +22239,7 @@
         a.addEventListener("error", function(){
           if(!musPlayer.music) return;
           if(musFailover()) return;
-          musPlayer.loading = false;
-          musPlayer.playing = false;
-          musPlayer.wantPlay = false;
-          musPlayer.error = true;
-          musStopWatch();
-          musSyncButtons();
-          if(typeof socToast === "function") socToast("A prévia não carregou. Confira a conexão e toque de novo.");
+          musFailHard();
         });
         return a;
       }
@@ -22243,6 +22287,7 @@
         var a = musPlayer.audio, c = musPlayer.clip;
         if(!a || !c || !musPlayer.music) return;
         musPaintProgress();
+        musVerifyTick();
         if(!musPlayer.playing) return;
       /* travamento longo: sem a posição andar, com o som pedido,
            troca uma vez para a fonte alternativa; se a alternativa
@@ -22261,14 +22306,8 @@
           musPlayer.stallCount = (musPlayer.stallCount || 0) + 1;
           musPlayer.lastAdvAt = Date.now();
           if(musPlayer.stallCount >= 1){
-            musPlayer.error = true;
-            musPlayer.loading = false;
-            musPlayer.playing = false;
-            musPlayer.wantPlay = false;
             try { a.pause(); } catch(e){}
-            musStopWatch();
-            musSyncButtons();
-            if(typeof socToast === "function") socToast("A prévia não carregou. Confira a conexão e toque de novo.");
+            musFailHard();
             return;
           }
         }
@@ -22291,6 +22330,8 @@
         }
       }
       function musFinish(){
+        /* escuta completa é sinal positivo de gosto (build .93) */
+        if(musPlayer.music) musTasteSignal(musPlayer.music, "full", musPlayer.genreOf);
         var a = musPlayer.audio;
         if(a){ try { a.pause(); } catch(e){} }
         musDiscStop();
@@ -22322,10 +22363,64 @@
         a.preload = "auto";
         try { a.load(); } catch(e){}
         if(a.readyState >= 1) restore();
+        /* a fonte nova ganha janela própria de verificação */
+        musPlayer.playT0 = Date.now();
+        musPlayer.playPos0 = pos;
         musSyncButtons();
         return true;
       }
-      function musPlay(m){
+      /* FALHA HONESTA (build .93, Frente D): as duas fontes
+         morreram de verdade. O estado vira erro, o botão volta a
+         tocar, a linha da faixa mostra o aviso curto e nada finge
+         som onde não há som. */
+      function musFailHard(){
+        musPlayer.error = true;
+        musPlayer.errorKey = musPlayer.key || "";
+        musPlayer.loading = false;
+        musPlayer.playing = false;
+        musPlayer.wantPlay = false;
+        musPlayer.verified = null;
+        musStopWatch();
+        musDiscStop();
+        musSyncButtons();
+        if(typeof socToast === "function") socToast("A prévia não carregou. Confira a conexão e toque de novo.");
+      }
+      /* VERIFICADOR DE SOM (build .93, Frente D): enquanto há
+         pedido de som sem confirmação, ele confere se a posição
+         anda de verdade. Andou, confirma e o botão pode mostrar
+         pausa. Não andou na janela, troca de fonte sozinho e
+         tenta de novo; sem fonte reserva, falha honesta. A
+         janela acompanha a paciência da rede fraca da .92. */
+      var MUS_VERIFY_MS = 6000;
+      function musVerifyTick(){
+        if(!musPlayer.wantPlay || musPlayer.verified !== false) return;
+        var a = musPlayer.audio;
+        if(!a || !musPlayer.music) return;
+        var t = a.currentTime || 0;
+        if(t > (musPlayer.playPos0 || 0) + 0.05){
+          musPlayer.verified = true;
+          musSyncButtons();
+          return;
+        }
+        if(Date.now() - (musPlayer.playT0 || 0) < MUS_VERIFY_MS) return;
+        if(musFailover()) return;
+        musFailHard();
+      }
+      /* TOQUE NO PLAY É PEDIDO DE SOM (build .93, Frente D): se o
+         fone deixou a música muda neste aparelho, tocar numa
+         música restaura o som na hora. O silêncio deliberado
+         segue existindo só pelo fone, durante a escuta. Os
+         caminhos automáticos (abrir publicação ou story) passam
+         auto e respeitam o fone como ele está. */
+      function musUnmuteForTap(opts){
+        if(opts && opts.auto) return;
+        if(musMuted()){
+          musSetMuted(false);
+          musApplyMute();
+          musSyncMuteBtns();
+        }
+      }
+      function musPlay(m, opts){
         var d = musData(m);
         if(!d) return;
         var key = musKeyOf(d);
@@ -22355,6 +22450,10 @@
             /* retomar do mesmo ponto onde pausou */
             musPlayer.wantPlay = true;
             musPlayer.loading = true;
+            musPlayer.verified = false;
+            musPlayer.playT0 = Date.now();
+            musPlayer.playPos0 = a.currentTime || 0;
+            musUnmuteForTap(opts);
             musPlayer.segT0 = a.currentTime || 0;
             var pr2 = a.play();
             if(pr2 && pr2.catch) pr2.catch(function(){ musPlayer.loading = false; musSyncButtons(); });
@@ -22367,6 +22466,10 @@
           musPlayer.clip = clip;
           musPlayer.wantPlay = true;
           musPlayer.loading = true;
+          musPlayer.verified = false;
+          musPlayer.playT0 = Date.now();
+          musPlayer.playPos0 = a.currentTime || 0;
+          musUnmuteForTap(opts);
           musPlayer.needSeek = true;
           if(a.readyState >= 1) musSeekToClipStart();
           var pr3 = a.play();
@@ -22376,10 +22479,14 @@
           musSyncButtons();
           return;
         }
-        /* faixa nova: pausa a anterior e assume o elemento único */
+        /* faixa nova: a escuta da anterior é avaliada antes da
+           troca (sinal de gosto da build .93) e o elemento único
+           assume a nova */
+        musListenEval();
         try { a.pause(); } catch(e){}
         musStopWatch();
         musPlayer.music = d;
+        musPlayer.genreOf = (m && m.genre) || "";
         musPlayer.key = key;
         /* faixa nova, volta nova: o disco recomeça do zero */
         musDiscReset();
@@ -22388,6 +22495,10 @@
         musPlayer.usedAlt = false;
         musPlayer.wantPlay = true;
         musPlayer.loading = true;
+        musPlayer.verified = false;
+        musPlayer.playT0 = Date.now();
+        musPlayer.playPos0 = 0;
+        musUnmuteForTap(opts);
         musPlayer.needSeek = true;
         musPlayer.segT0 = clip.start;
         if(a.getAttribute("src") !== d.preview){ a.src = d.preview; }
@@ -22420,6 +22531,8 @@
         }
       }
       function musStop(){
+        /* a escuta em curso é avaliada antes de apagar (build .93) */
+        musListenEval();
         var a = musPlayer.audio;
         if(a){ try { a.pause(); } catch(e){} }
         musStopWatch();
@@ -22431,6 +22544,8 @@
         musPlayer.playing = false;
         musPlayer.loading = false;
         musPlayer.wantPlay = false;
+        musPlayer.verified = null;
+        musPlayer.errorKey = "";
         musPlayer.acc = 0;
         musPlayer.usedAlt = false;
         musPlayer.playedKey = null;
@@ -22448,6 +22563,7 @@
         var a = musAudioEl();
         if(musPlayer.key === musKeyOf(d)) return;
         musPlayer.music = d;
+        musPlayer.genreOf = (m && m.genre) || "";
         musPlayer.key = musKeyOf(d);
         musPlayer.clip = musClipOf(d);
         musPlayer.acc = 0;
@@ -22510,16 +22626,24 @@
       function musSyncButtons(){
         document.querySelectorAll("[data-mus-btn]").forEach(function(b){
           var on = !!musPlayer.music && b.getAttribute("data-mus-btn") === musPlayer.key;
+          /* pausa só com som confirmado (build .93, Frente D):
+             tocando sem confirmação mostra o carregando, nunca o
+             ícone de pausa sobre o silêncio */
+          var unconf = on && musPlayer.playing && musPlayer.verified === false;
+          var busy = on && (musPlayer.loading || unconf);
+          var confirmed = on && musPlayer.playing && musPlayer.verified !== false;
           b.classList.toggle("playing", on && musPlayer.playing);
-          b.classList.toggle("loading", on && musPlayer.loading);
-          b.innerHTML = (on && musPlayer.playing) ? IG.pause : IG.play;
-          b.setAttribute("aria-label", (on && musPlayer.loading) ? "Carregando a prévia" : (on && musPlayer.playing) ? "Pausar a prévia" : "Ouvir a prévia");
+          b.classList.toggle("loading", busy);
+          b.innerHTML = confirmed ? IG.pause : IG.play;
+          b.setAttribute("aria-label", busy ? "Carregando a prévia" : confirmed ? "Pausar a prévia" : "Ouvir a prévia");
         });
         document.querySelectorAll("[data-mus-chip]").forEach(function(ch){
           var on = !!musPlayer.music && ch.getAttribute("data-mus-chip") === musPlayer.key;
+          var unconfC = on && musPlayer.playing && musPlayer.verified === false;
           ch.classList.toggle("playing", on && musPlayer.playing);
-          ch.classList.toggle("loading", on && musPlayer.loading);
+          ch.classList.toggle("loading", on && (musPlayer.loading || unconfC));
         });
+        musPaintRowNotes();
         musPaintProgress();
         /* discos recém montados nascem no ângulo atual da volta */
         musDiscPaint();
@@ -22586,65 +22710,119 @@
       function musEditClipBtnHTML(target){
         return '<button type="button" class="mus-edit-clip" data-act="music-edit-clip" data-target="' + target + '">EDITAR TRECHO</button>';
       }
+      /* linha do seletor (build .93): capa, textos, ouvir, escolher
+         e a ação discreta de não mostrar, cada um no seu encaixe
+         fixo da .92. A contagem de uso só aparece quando veio da
+         rede de verdade (netUses), nunca inventada. O aviso de
+         falha mora na linha e acende só para a faixa que falhou. */
+      function musRowHTML(m, i){
+        var key = musKeyOf(m);
+        var art = socEsc(m.artist) + (m.netUses ? " · " + m.netUses + (m.netUses === 1 ? " uso na rede" : " usos na rede") : "");
+        return '<div class="mus-rowbox"><div class="mus-row">'
+          + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" decoding="async" />' : "")
+          + '<span class="mr-info" data-mus-pick="' + i + '"><span class="mr-name">' + socEsc(m.name) + '</span><span class="mr-art">' + art + '</span></span>'
+          + '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(key) + '" data-mus-preview="' + i + '" aria-label="Ouvir a prévia">' + IG.play + '</button>'
+          + '<button type="button" class="mr-pick" data-mus-pick="' + i + '">ESCOLHER</button>'
+          + '<button type="button" class="mr-hide" data-mus-hide="' + i + '" aria-label="Não mostrar esta música nas suas sugestões">Não mostrar</button>'
+          + '</div>'
+          + '<span class="mr-note hidden" data-mus-note="' + socEsc(key) + '">A prévia não carregou aqui. Tente de novo ou escolha outra.</span>'
+          + '</div>';
+      }
+      /* o aviso de falha acende só na linha da faixa que falhou
+         nas duas fontes (build .93, Frente D) */
+      function musPaintRowNotes(){
+        document.querySelectorAll("[data-mus-note]").forEach(function(n){
+          var show = !!musPlayer.error && !!musPlayer.errorKey && n.getAttribute("data-mus-note") === musPlayer.errorKey;
+          n.classList.toggle("hidden", !show);
+        });
+      }
+      /* pintura progressiva (build .92, generalizada na .93): as
+         primeiras linhas entram na hora e o resto completa no
+         próximo quadro, com carimbo de pintura pra lista velha
+         nunca sobrescrever a nova */
+      var musRenderSeq = 0;
+      function musRenderFrags(frags){
+        var box = $("socMusicResults");
+        if(!box) return;
+        var seq = ++musRenderSeq;
+        if(frags.length > 12){
+          box.innerHTML = frags.slice(0, 12).join("");
+          musSyncButtons();
+          requestAnimationFrame(function(){
+            if(seq !== musRenderSeq) return;
+            var b2 = $("socMusicResults");
+            if(!b2) return;
+            b2.innerHTML = frags.join("");
+            musSyncButtons();
+          });
+        } else {
+          box.innerHTML = frags.join("");
+          musSyncButtons();
+        }
+      }
       function musRenderResults(){
         var box = $("socMusicResults");
         if(!box) return;
         if(!socMusicResults.length){
+          musRenderSeq++;
           box.innerHTML = '<div class="mus-hint">Nada por aqui ainda. Busque por outra música ou por outro artista.</div>';
           return;
         }
-        /* pintura progressiva (build .92): as 10 primeiras linhas
-           entram na hora e o resto completa no próximo quadro, pra
-           lista aparecer sem esperar a pintura inteira */
-        var mine = socMusicResults;
-        function rowHTML(m, i){
-          return '<div class="mus-row">'
-            + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" decoding="async" />' : "")
-            + '<span class="mr-info" data-mus-pick="' + i + '"><span class="mr-name">' + socEsc(m.name) + '</span><br/><span class="mr-art">' + socEsc(m.artist) + '</span></span>'
-            + '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(m)) + '" data-mus-preview="' + i + '" aria-label="Ouvir a prévia">' + IG.play + '</button>'
-            + '<button type="button" class="mr-pick" data-mus-pick="' + i + '">ESCOLHER</button>'
-            + '</div>';
+        musRenderFrags(socMusicResults.map(function(m, i){ return musRowHTML(m, i); }));
+      }
+      /* a tela inicial do seletor (build .93): as seções Pra você
+         e Em alta viram uma lista só por baixo, na ordem em que
+         aparecem, pra os índices das linhas valerem pros cliques */
+      var socMusicSections = [];
+      function musRenderHome(){
+        var frags = [], idx = 0;
+        socMusicSections.forEach(function(sec){
+          if(!sec.list.length) return;
+          frags.push('<div class="mus-sec">' + socEsc(sec.title) + '</div>');
+          sec.list.forEach(function(m){ frags.push(musRowHTML(m, idx)); idx++; });
+        });
+        var box = $("socMusicResults");
+        if(!frags.length){
+          if(box){ musRenderSeq++; box.innerHTML = '<div class="mus-hint">As mais tocadas não carregaram agora. Busque por uma música ou por um artista.</div>'; }
+          return;
         }
-        if(mine.length > 10){
-          box.innerHTML = mine.slice(0, 10).map(rowHTML).join("");
-          musSyncButtons();
-          requestAnimationFrame(function(){
-            if(socMusicResults !== mine) return;
-            var b2 = $("socMusicResults");
-            if(!b2) return;
-            b2.innerHTML = mine.map(rowHTML).join("");
-            musSyncButtons();
-          });
-        } else {
-          box.innerHTML = mine.map(rowHTML).join("");
-          musSyncButtons();
-        }
+        musRenderFrags(frags);
       }
       function musMapApple(r){
         return (r.results || []).filter(function(t){ return t && t.previewUrl && t.trackName; }).map(function(t){
           /* capa na variante pequena de 100px (build .92): a lista
              não baixa a de 200 pra mostrar 48 */
-          return { id: String(t.trackId || ""), name: t.trackName || "", artist: t.artistName || "", album: t.collectionName || "", trackDur: t.trackTimeMillis ? Math.round(t.trackTimeMillis / 1000) : 0, cover: (t.artworkUrl100 || ""), preview: t.previewUrl || "", source: "apple" };
+          return { id: String(t.trackId || ""), name: t.trackName || "", artist: t.artistName || "", album: t.collectionName || "", genre: t.primaryGenreName || "", trackDur: t.trackTimeMillis ? Math.round(t.trackTimeMillis / 1000) : 0, cover: (t.artworkUrl100 || ""), preview: t.previewUrl || "", source: "apple" };
         });
       }
       function musMapDeezer(r){
         return (r.data || []).filter(function(t){ return t && t.preview && t.title; }).map(function(t){
-          return { id: String(t.id || ""), name: t.title || "", artist: (t.artist && t.artist.name) || "", album: (t.album && t.album.title) || "", trackDur: t.duration ? Math.round(t.duration) : 0, cover: (t.album && (t.album.cover_small || t.album.cover_medium || t.album.cover)) || "", preview: t.preview || "", source: "deezer" };
+          return { id: String(t.id || ""), name: t.title || "", artist: (t.artist && t.artist.name) || "", album: (t.album && t.album.title) || "", genre: "", trackDur: t.duration ? Math.round(t.duration) : 0, cover: (t.album && (t.album.cover_small || t.album.cover_medium || t.album.cover)) || "", preview: t.preview || "", source: "deezer" };
         });
+      }
+      var socMusicMode = "home";
+      var socMusicQuery = "";
+      /* depois que a lista pinta (build .93): a fonte reserva das
+         primeiras linhas é procurada e as prévias delas começam a
+         carregar na hora, em fila progressiva (Frente A) */
+      function musAfterListPaint(){
+        socMusicResults.slice(0, 10).forEach(function(m){ musFetchAlt(m); });
+        musWarmStart(socMusicResults);
       }
       function musSearch(q){
         q = (q || "").trim();
         var box = $("socMusicResults");
         if(q.length < 2){
-          socMusicResults = [];
-          if(box) box.innerHTML = '<div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>';
+          musShowHome();
           return;
         }
+        socMusicMode = "search";
+        socMusicQuery = q;
         var ck = q.toLowerCase();
         if(socMusicCache[ck]){
-          socMusicResults = socMusicCache[ck];
+          socMusicResults = musApplyTaste(socMusicCache[ck], q);
           musRenderResults();
-          socMusicResults.forEach(function(m){ musFetchAlt(m); });
+          musAfterListPaint();
           return;
         }
         if(box) box.innerHTML = '<div class="mus-hint">Buscando no catálogo…</div>';
@@ -22652,13 +22830,13 @@
         fetch(appleUrl).then(function(r){ if(!r.ok) throw new Error("apple"); return r.json(); })
           .then(function(r){
             var list = musMapApple(r);
-            if(list.length){ socMusicCache[ck] = list; socMusicResults = list; musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); return; }
+            if(list.length){ socMusicCache[ck] = list; socMusicResults = musApplyTaste(list, q); musRenderResults(); musAfterListPaint(); return; }
             throw new Error("vazio");
           })
           .catch(function(){
             fetch("https://api.deezer.com/search?q=" + encodeURIComponent(q) + "&limit=25")
               .then(function(r){ if(!r.ok) throw new Error("deezer"); return r.json(); })
-              .then(function(r){ var list2 = musMapDeezer(r); socMusicCache[ck] = list2; socMusicResults = list2; musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); })
+              .then(function(r){ var list2 = musMapDeezer(r); socMusicCache[ck] = list2; socMusicResults = musApplyTaste(list2, q); musRenderResults(); musAfterListPaint(); })
               .catch(function(){
                 socMusicResults = [];
                 var b2 = $("socMusicResults");
@@ -22673,10 +22851,10 @@
         $("socMusicSheet").classList.remove("clipping");
         var inp = $("socMusicInput");
         if(inp) inp.value = "";
-        var box = $("socMusicResults");
-        if(box) box.innerHTML = '<div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>';
         $("socMusicSheet").classList.remove("hidden");
         ensureSocNav();
+        /* abrir o seletor já mostra as mais tocadas (build .93) */
+        musShowHome();
         if(inp) inp.focus({ preventScroll:true });
       }
       function closeMusicPicker(){
@@ -22734,6 +22912,307 @@
         }
       }
 
+      /* =========================================================
+         BUILD .93: MÚSICA INSTANTÂNEA, TOP 50 E GOSTO APRENDIDO
+         Frente A: as prévias das linhas visíveis carregam os dados
+         de áudio assim que a lista pinta, em fila progressiva com
+         no máximo duas por vez e teto de quinze por lista. O toque
+         não busca nada: toca do tocador único, com o que a fila já
+         deixou pronto no aparelho.
+         Frente B: a tela inicial do seletor é a Em alta. Primeiro
+         o uso real da rede nos últimos 30 dias, contado dos
+         registros que já existem; depois os charts do Brasil dos
+         catálogos, até fechar 50, sem repetir faixa.
+         Frente C: o perfil de gosto é por conta, mora no retrato
+         algo que já viaja à nuvem, e nasce só de ações reais:
+         escolher pra postar pesa mais, ouvir quase tudo soma,
+         pular em segundos subtrai, e Não mostrar apaga a faixa
+         das sugestões daquela conta, só dela.
+         ========================================================= */
+      /* ---------- Frente A: fila de aquecimento das prévias ---------- */
+      var musWarmMap = {};
+      var musWarmQueue = [];
+      var MUS_WARM_MAX = 15, MUS_WARM_PAR = 2;
+      function musWarmAudio(url){
+        var a = new Audio();
+        a.preload = "auto";
+        a.src = url;
+        try { a.load(); } catch(e){}
+        return a;
+      }
+      function musWarmStart(list){
+        var keep = {}, order = [];
+        (list || []).slice(0, MUS_WARM_MAX).forEach(function(m){
+          var d = musData(m);
+          if(!d) return;
+          var k = musKeyOf(d);
+          if(!keep[k]){ keep[k] = d; order.push(k); }
+        });
+        Object.keys(musWarmMap).forEach(function(k){ if(!keep[k]) delete musWarmMap[k]; });
+        musWarmQueue = order.filter(function(k){ return !musWarmMap[k]; }).map(function(k){ return keep[k]; });
+        musWarmPump();
+      }
+      /* quantas prévias estão carregando agora, lido do mapa:
+         entrada podada da lista não trava a fila das próximas */
+      function musWarmLoading(){
+        var n = 0;
+        Object.keys(musWarmMap).forEach(function(k){ if(musWarmMap[k].st === "load") n++; });
+        return n;
+      }
+      function musWarmPump(){
+        while(musWarmLoading() < MUS_WARM_PAR && musWarmQueue.length){
+          musWarmLoad(musWarmQueue.shift());
+        }
+      }
+      /* um carregador da fila: a entrada é só desta faixa, pra o
+         aviso de pronto ou de erro cair sempre na linha certa */
+      function musWarmLoad(d){
+        var key = musKeyOf(d);
+        var entry = { st: "load", a: null };
+        musWarmMap[key] = entry;
+        var a = null;
+        try { a = musWarmAudio(d.preview); } catch(e){ a = null; }
+        entry.a = a;
+        var done = function(st){
+          if(entry.st !== "load") return;
+          entry.st = st;
+          musWarmPump();
+        };
+        if(a && a.addEventListener){
+          a.addEventListener("canplaythrough", function(){ done("ready"); });
+          a.addEventListener("loadeddata", function(){ done("ready"); });
+          a.addEventListener("error", function(){ done("err"); });
+          if(a.readyState >= 3) done("ready");
+        } else {
+          done("err");
+        }
+      }
+      function musWarmState(m){
+        var d = musData(m);
+        if(!d) return "";
+        var e = musWarmMap[musKeyOf(d)];
+        return e ? e.st : "";
+      }
+      /* ---------- Frente C: perfil de gosto por conta ---------- */
+      function musTasteProfile(){
+        var empty = { artists: {}, genres: {}, hidden: [] };
+        var me = currentUser();
+        if(!me) return empty;
+        var soc = loadSocial();
+        var p = (soc.musTaste && soc.musTaste[me.email]) || null;
+        if(!p) return empty;
+        return { artists: p.artists || {}, genres: p.genres || {}, hidden: p.hidden || [] };
+      }
+      var musTastePushTimer = null;
+      function musTastePushSoon(){
+        if(musTastePushTimer) return;
+        musTastePushTimer = setTimeout(function(){
+          musTastePushTimer = null;
+          try { if(typeof cloudPushMineNow === "function") cloudPushMineNow(); } catch(e){}
+        }, 1500);
+      }
+      function musTasteSave(p){
+        var me = currentUser();
+        if(!me) return;
+        var soc = loadSocial();
+        if(!soc.musTaste) soc.musTaste = {};
+        soc.musTaste[me.email] = p;
+        saveSocial(soc);
+        musTastePushSoon();
+      }
+      function musTasteSignal(m, kind, genre){
+        var d = musData(m);
+        if(!d) return;
+        var me = currentUser();
+        if(!me) return;
+        var wA = 0, wG = 0;
+        if(kind === "pick"){ wA = 3; wG = 2; }
+        else if(kind === "full"){ wA = 1; wG = 0.5; }
+        else if(kind === "skip"){ wA = -1; wG = -0.5; }
+        else return;
+        var p = musTasteProfile();
+        var ak = musNormTxt(d.artist || "");
+        var gk = musNormTxt(genre || (m && m.genre) || "");
+        if(ak) p.artists[ak] = Math.max(-10, Math.min(30, (Number(p.artists[ak]) || 0) + wA));
+        if(gk) p.genres[gk] = Math.max(-10, Math.min(30, (Number(p.genres[gk]) || 0) + wG));
+        musTasteSave(p);
+      }
+      /* a escuta que termina é julgada aqui: quase tudo ouvido
+         soma, pulada em poucos segundos subtrai; o meio do
+         caminho não diz nada e não mexe no perfil */
+      function musListenEval(){
+        try {
+          if(!musPlayer.music) return;
+          var played = musPlayed();
+          if(!(played >= 0.5)) return;
+          var a = musPlayer.audio;
+          var pd = (a && isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+          if(pd > 0 && played >= pd * 0.8){ musTasteSignal(musPlayer.music, "full", musPlayer.genreOf); return; }
+          if(played < 4) musTasteSignal(musPlayer.music, "skip", musPlayer.genreOf);
+        } catch(e){}
+      }
+      function musAffinity(m, prof){
+        if(!m || !prof) return 0;
+        var a = Number((prof.artists || {})[musNormTxt(m.artist || "")]) || 0;
+        var g = Number((prof.genres || {})[musNormTxt(m.genre || "")]) || 0;
+        return a * 2 + g;
+      }
+      /* o agente de curadoria: a cada pintura, as rejeitadas
+         somem das sugestões e a afinidade reordena com suavidade
+         (empate mantém a ordem original). Na busca, a faixa
+         rejeitada só some quando a pessoa não a procurou de
+         propósito pelo nome ou pelo artista. */
+      function musApplyTaste(list, query){
+        var prof = musTasteProfile();
+        var hidden = {};
+        (prof.hidden || []).forEach(function(k){ hidden[k] = 1; });
+        var q = musNormTxt(query || "");
+        var kept = (list || []).filter(function(m){
+          if(!m) return false;
+          if(!hidden[musKeyOf(m)]) return true;
+          if(!q) return false;
+          return musNormTxt(m.name || "").indexOf(q) >= 0 || musNormTxt(m.artist || "").indexOf(q) >= 0;
+        });
+        return kept.map(function(m, i){ return { m: m, i: i, s: musAffinity(m, prof) }; })
+          .sort(function(x, y){ return (y.s - x.s) || (x.i - y.i); })
+          .map(function(x){ return x.m; });
+      }
+      function musTasteHide(m){
+        var d = musData(m);
+        if(!d) return;
+        var p = musTasteProfile();
+        var k = musKeyOf(d);
+        if(p.hidden.indexOf(k) < 0){
+          p.hidden.push(k);
+          if(p.hidden.length > 300) p.hidden = p.hidden.slice(p.hidden.length - 300);
+        }
+        musTasteSave(p);
+        delete musWarmMap[k];
+        socMusicResults = socMusicResults.filter(function(x){ return musKeyOf(x) !== k; });
+        if(socMusicMode === "home"){
+          socMusicSections.forEach(function(sec){
+            sec.list = sec.list.filter(function(x){ return musKeyOf(x) !== k; });
+          });
+          musRenderHome();
+        } else {
+          musRenderResults();
+        }
+        musWarmStart(socMusicResults);
+        if(typeof socToast === "function") socToast("Música fora das suas sugestões.");
+      }
+      /* ---------- Frente B: uso real da rede e charts ---------- */
+      function musDedupeKey(m){
+        return musNormTxt((m && m.name) || "") + "|" + musNormTxt((m && m.artist) || "");
+      }
+      /* o uso real: publicações e stories com música dos últimos
+         30 dias, contados dos registros que o app já tem. Sem
+         registro, sem número: a lista nasce dos charts. */
+      function musNetworkTop(){
+        var soc = loadSocial();
+        var since = Date.now() - 30 * 86400000;
+        var byKey = {};
+        function eat(item){
+          if(!item || !item.music || !(Number(item.ts) >= since)) return;
+          var d = musData(item.music);
+          if(!d) return;
+          var k = musDedupeKey(d);
+          if(!byKey[k]) byKey[k] = { m: d, uses: 0, lastTs: 0 };
+          byKey[k].uses++;
+          if(Number(item.ts) >= byKey[k].lastTs){ byKey[k].lastTs = Number(item.ts); byKey[k].m = d; }
+        }
+        (soc.posts || []).forEach(eat);
+        (soc.stories || []).forEach(eat);
+        return Object.keys(byKey).map(function(k){ return byKey[k]; })
+          .sort(function(a, b){ return (b.uses - a.uses) || (b.lastTs - a.lastTs); });
+      }
+      function musFetchCharts(){
+        var dz = fetch("https://api.deezer.com/chart/0/tracks?limit=50")
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(r){ return r ? musMapDeezer(r) : []; })
+          .catch(function(){ return []; });
+        var it = fetch("https://rss.applemarketingtools.com/api/v2/br/music/most-played/50/songs.json")
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(j){
+            var res = (j && j.feed && j.feed.results) || [];
+            var ids = [];
+            res.forEach(function(x){ if(x && x.id) ids.push(x.id); });
+            ids = ids.slice(0, 50);
+            if(!ids.length) return [];
+            return fetch("https://itunes.apple.com/lookup?id=" + ids.join(",") + "&country=BR&entity=song")
+              .then(function(r){ return r.ok ? r.json() : null; })
+              .then(function(r){ return r ? musMapApple(r) : []; })
+              .catch(function(){ return []; });
+          })
+          .catch(function(){ return []; });
+        return Promise.all([dz, it]).then(function(a){ return { deezer: a[0], apple: a[1] }; });
+      }
+      function musBuildPool(net, charts){
+        var seen = {}, out = [];
+        (net || []).forEach(function(e){
+          var k = musDedupeKey(e.m);
+          if(seen[k]) return;
+          seen[k] = 1;
+          var c = {};
+          Object.keys(e.m).forEach(function(kk){ c[kk] = e.m[kk]; });
+          c.netUses = e.uses;
+          out.push(c);
+        });
+        function add(list){
+          (list || []).forEach(function(m){
+            if(out.length >= 50) return;
+            var d = musData(m);
+            if(!d) return;
+            var k = musDedupeKey(d);
+            if(seen[k]) return;
+            seen[k] = 1;
+            var c = {};
+            Object.keys(m).forEach(function(kk){ c[kk] = m[kk]; });
+            c.id = d.id; c.name = d.name; c.artist = d.artist; c.album = d.album;
+            c.cover = d.cover; c.preview = d.preview; c.source = d.source; c.trackDur = d.trackDur;
+            out.push(c);
+          });
+        }
+        add(charts && charts.apple);
+        add(charts && charts.deezer);
+        return out.slice(0, 50);
+      }
+      var socTopCache = null;
+      function musShowHome(){
+        socMusicMode = "home";
+        socMusicQuery = "";
+        var box = $("socMusicResults");
+        if(box) box.innerHTML = '<div class="mus-hint">Carregando as mais tocadas…</div>';
+        musLoadHome();
+      }
+      /* o agente recalcula a cada abertura: o uso da rede é
+         recontado na hora e a ordenação renasce do perfil atual;
+         os charts, que mudam devagar, valem por cinco minutos */
+      function musLoadHome(){
+        var finish = function(charts){
+          var pool = musBuildPool(musNetworkTop(), charts);
+          var prof = musTasteProfile();
+          var ordered = musApplyTaste(pool, "");
+          var forYou = ordered.filter(function(m){ return musAffinity(m, prof) > 0; }).slice(0, 8);
+          var fyKeys = {};
+          forYou.forEach(function(m){ fyKeys[musKeyOf(m)] = 1; });
+          var alta = ordered.filter(function(m){ return !fyKeys[musKeyOf(m)]; });
+          socMusicSections = [];
+          if(forYou.length) socMusicSections.push({ title: "PRA VOCÊ", list: forYou });
+          socMusicSections.push({ title: "EM ALTA", list: alta });
+          socMusicResults = forYou.concat(alta);
+          musRenderHome();
+          musAfterListPaint();
+        };
+        if(socTopCache && Date.now() - socTopCache.ts < 5 * 60 * 1000){
+          finish(socTopCache.charts);
+          return;
+        }
+        musFetchCharts().then(function(ch){
+          socTopCache = { ts: Date.now(), charts: ch };
+          finish(ch);
+        });
+      }
+
       /* ---------- seletor de trecho (build .84) ----------
          Tocar em ESCOLHER abre, dentro da própria folha, a etapa do
          trecho: a prévia carrega no tocador único, a duração real
@@ -22756,6 +23235,7 @@
         /* reabrir para editar mantém o trecho já escolhido */
         musClipCtx = {
           m: d,
+          genre: (m && m.genre) || "",
           start: d.start || 0,
           dur: d.dur > 0 ? d.dur : 45,
           previewDur: 0, ready: false,
@@ -22774,6 +23254,7 @@
         musStop();
         var a = musAudioEl();
         musPlayer.music = d;
+        musPlayer.genreOf = musClipCtx.genre || "";
         musPlayer.key = musKeyOf(d);
         musPlayer.clip = { start:0, dur:0, whole:true };
         a.src = d.preview;
@@ -23000,7 +23481,8 @@
         musStop();
         musClipCtx = null;
         $("socMusicSheet").classList.remove("clipping");
-        musRenderResults();
+        if(socMusicMode === "home") musRenderHome();
+        else musRenderResults();
       }
       function musConfirmClip(){
         if(!musClipCtx) return;
@@ -23027,6 +23509,8 @@
         }
         var finalM = musData(merged);
         var target = socMusicTarget;
+        /* escolher pra postar é o sinal forte de gosto (build .93) */
+        musTasteSignal(finalM, "pick", musClipCtx.genre);
         musStop();
         musClipCtx = null;
         var sheet = $("socMusicSheet");
@@ -24337,7 +24821,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -24643,7 +25127,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -24983,7 +25467,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -25300,7 +25784,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -25529,7 +26013,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -25870,7 +26354,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -26671,7 +27155,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U2.mark === "20261222.92" && U2.running === "20261222.92")
+            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -27094,7 +27578,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.92" && U2.mark === "20261222.92" && U2.running === "20261222.92")
+            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -27121,6 +27605,429 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench92 = runBench92; } catch(e){}
+
+      /* ---------- BANCADA .93: música instantânea, Top 50, gosto e som verificado ----------
+         Frente A: a fila de aquecimento carrega as prévias das
+         primeiras linhas em ordem, duas por vez, e o toque não
+         dispara busca nenhuma (os tempos de toque ficam em
+         window.__danteBench93Timings). Frente B: a Em alta nasce
+         do uso real da rede (30 dias) e se completa com os charts
+         até 50, sem repetir e sem número inventado. Frente C: os
+         sinais mudam a ordem, a rejeitada some, e o perfil é por
+         conta. Frente D: som verificado, com troca de fonte,
+         desmutar no toque e falha honesta. Regressões .84 a .92
+         com os pisos medidos nesta base. */
+      function runBench93(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        function syncP93(val){
+          var self = {
+            then: function(fn){
+              var out;
+              try { out = fn ? fn(val) : val; } catch(e){ return syncP93(undefined); }
+              if(out && typeof out.then === "function"){
+                var got = false, gv;
+                try { out.then(function(v){ got = true; gv = v; }); } catch(e){}
+                if(got) return syncP93(gv);
+                return out;
+              }
+              return syncP93(out);
+            },
+            catch: function(){ return self; }
+          };
+          return self;
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_access_ok_v1", "dante_mus_muted_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realFetch = window.fetch;
+        var realWarmAudio = musWarmAudio;
+        var realFetchCharts = musFetchCharts;
+        var timings = { tapMs: [], warmStarted: [] };
+        window.__danteBench93Timings = timings;
+        var regResults = {};
+        ["84", "85", "86", "87", "88", "89", "90", "91", "92"].forEach(function(n){
+          var fn = window["__danteBench" + n];
+          if(typeof fn !== "function"){ regResults[n] = { total: 0, pass: -1 }; return; }
+          try { var r = fn(); regResults[n] = { total: r.total, pass: r.pass }; }
+          catch(e){ regResults[n] = { total: 0, pass: -2 }; }
+        });
+        function U93(email){
+          return { email: email, name: "Bench 93", createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 };
+        }
+        function sess93(email){ try { localStorage.setItem(LS_SESSION, email); } catch(e){} }
+        function fakeAudio93(){
+          return {
+            currentTime: 0, duration: 30, paused: false, readyState: 1, src: "", preload: "", muted: false, ended: false,
+            h: {},
+            addEventListener: function(ev, fn){ (this.h[ev] = this.h[ev] || []).push(fn); },
+            removeEventListener: function(){},
+            getAttribute: function(k){ return k === "src" ? (this.src || null) : null; },
+            load: function(){},
+            play: function(){ return { catch: function(){} }; },
+            pause: function(){}
+          };
+        }
+        try {
+          /* ---------- FRENTE A: TOQUE QUE TOCA NA HORA ---------- */
+          grp("quente");
+          saveUsers([U93("eu@b93")]);
+          sess93("eu@b93");
+          $("socialVeil").classList.remove("hidden");
+          var sheet93 = $("socMusicSheet");
+          sheet93.classList.remove("hidden");
+          sheet93.classList.remove("clipping");
+          var fetchCalls93 = { search: 0, deezerSearch: 0, other: 0 };
+          var warmMade = [];
+          function installStubs93(){
+            window.fetch = function(url){
+              var u = String(url);
+              if(u.indexOf("itunes.apple.com/search") >= 0){
+                fetchCalls93.search++;
+                return syncP93({ ok: true, json: function(){ return syncP93({ results: [0, 1, 2, 3, 4].map(function(i){
+                  return { trackId: 501 + i, trackName: "Faixa Quente " + i, artistName: "Artista Quente", collectionName: "Q", primaryGenreName: "Rock", trackTimeMillis: 200000, artworkUrl100: "", previewUrl: "https://invalid.example/q" + i + ".m4a" };
+                }) }); } });
+              }
+              if(u.indexOf("api.deezer.com/search") >= 0){ fetchCalls93.deezerSearch++; return syncP93({ ok: true, json: function(){ return syncP93({ data: [] }); } }); }
+              fetchCalls93.other++;
+              return syncP93({ ok: true, json: function(){ return syncP93({ data: [] }); } });
+            };
+            musWarmAudio = function(url){
+              var fake = {
+                src: url, preload: "auto", readyState: 0, h: {},
+                addEventListener: function(ev, fn){ (this.h[ev] = this.h[ev] || []).push(fn); },
+                load: function(){},
+                fire: function(ev){ (this.h[ev] || []).forEach(function(fn){ fn(); }); }
+              };
+              warmMade.push(fake);
+              timings.warmStarted.push(url);
+              return fake;
+            };
+          }
+          t("quente", "a fila aquece as primeiras linhas em ordem, duas por vez, sem baixar a lista inteira", function(){
+            installStubs93();
+            warmMade = []; timings.warmStarted = [];
+            musSearch("quente");
+            var rows = document.querySelectorAll("#socMusicResults .mus-row").length;
+            var started = timings.warmStarted.slice();
+            var twoOnly = warmMade.length === 2;
+            if(warmMade[0]) warmMade[0].fire("loadeddata");
+            var third = timings.warmStarted.length === 3 && timings.warmStarted[2].indexOf("q2") >= 0;
+            var st0 = musWarmState(socMusicResults[0]), st1 = musWarmState(socMusicResults[1]);
+            var ok = rows === 5 && twoOnly
+              && started[0].indexOf("q0") >= 0 && started[1].indexOf("q1") >= 0
+              && third && st0 === "ready" && st1 === "load";
+            return ok || ("linhas=" + rows + " dois=" + twoOnly + " terceiro=" + third + " st0=" + st0 + " st1=" + st1 + " ordem=" + JSON.stringify(started));
+          });
+          t("quente", "o toque toca do que já carregou: nenhuma busca nova e resposta em milissegundos", function(){
+            /* a fila termina de aquecer as cinco (rede estrangulada simulada: cada prévia só fica pronta quando o carregador avisa) */
+            var guard = 0;
+            while(guard++ < 30){
+              var pending = warmMade.filter(function(f){ return f.readyState === 0 && musWarmMap && true; });
+              var fired = false;
+              warmMade.forEach(function(f){ if(f.h && f.h.loadeddata && f.readyState === 0){ f.readyState = 3; f.fire("loadeddata"); fired = true; } });
+              if(!fired) break;
+            }
+            var before = { s: fetchCalls93.search, d: fetchCalls93.deezerSearch, o: fetchCalls93.other };
+            var btn = document.querySelector('#socMusicResults .mus-row .mus-play-btn');
+            if(!btn) return "sem botão de ouvir";
+            var t0 = performance.now();
+            btn.click();
+            var dt = performance.now() - t0;
+            timings.tapMs.push(Math.round(dt * 10) / 10);
+            var noFetch = fetchCalls93.search === before.s && fetchCalls93.deezerSearch === before.d && fetchCalls93.other === before.o;
+            var ok = noFetch && musPlayer.wantPlay === true && musPlayer.key === musKeyOf(socMusicResults[0]) && dt < 100;
+            var det = "buscas=" + JSON.stringify(fetchCalls93) + " want=" + musPlayer.wantPlay + " key=" + musPlayer.key + " dt=" + dt;
+            musStop();
+            return ok || det;
+          });
+          /* ---------- FRENTE B: TOP 50 AO ABRIR ---------- */
+          grp("alta");
+          t("alta", "uso real da rede primeiro: contagem de posts e stories dos últimos 30 dias, sem número inventado", function(){
+            var soc = loadSocial();
+            var now = Date.now();
+            var mx = { id: "nx1", name: "Canção da Rede", artist: "Rede Um", cover: "", preview: "https://invalid.example/x.m4a", source: "deezer" };
+            var my = { id: "ny1", name: "Canção do Story", artist: "Rede Dois", cover: "", preview: "https://invalid.example/y.m4a", source: "deezer" };
+            var mz = { id: "nz1", name: "Canção Velha", artist: "Rede Três", cover: "", preview: "https://invalid.example/z.m4a", source: "deezer" };
+            soc.posts = [
+              { id: "np1", email: "a@b93", type: "img", img: "", caption: "", music: mx, ts: now - 1000, reactions: {}, comments: [] },
+              { id: "np2", email: "b@b93", type: "text", text: "x", caption: "", music: mx, ts: now - 2000, reactions: {}, comments: [] },
+              { id: "np3", email: "a@b93", type: "img", img: "", caption: "", music: mz, ts: now - 40 * 86400000, reactions: {}, comments: [] }
+            ];
+            soc.stories = [{ id: "ns1", email: "b@b93", img: "", caption: "", music: my, ts: now - 3000 }];
+            saveSocial(soc);
+            var top = musNetworkTop();
+            return (top.length === 2 && top[0].uses === 2 && top[0].m.name === "Canção da Rede" && top[1].uses === 1 && top[1].m.name === "Canção do Story")
+              || JSON.stringify(top.map(function(e){ return [e.m.name, e.uses]; }));
+          });
+          t("alta", "a Em alta completa com os charts até fechar a lista, sem repetir faixa", function(){
+            musFetchCharts = function(){
+              return syncP93({
+                apple: [
+                  { id: "c1", name: "Canção do Chart", artist: "Chart Um", album: "", genre: "Pop", trackDur: 200, cover: "", preview: "https://invalid.example/c1.m4a", source: "apple" },
+                  { id: "c2", name: "Canção da Rede", artist: "Rede Um", album: "", genre: "Pop", trackDur: 200, cover: "", preview: "https://invalid.example/dup.m4a", source: "apple" }
+                ],
+                deezer: [
+                  { id: "d1", name: "Canção Deezer", artist: "Chart Dois", album: "", genre: "", trackDur: 190, cover: "", preview: "https://invalid.example/d1.mp3", source: "deezer" }
+                ]
+              });
+            };
+            socTopCache = null;
+            musShowHome();
+            var names = socMusicResults.map(function(m){ return m.name; });
+            var box = $("socMusicResults");
+            var ok = socMusicResults.length === 4
+              && names[0] === "Canção da Rede" && names[1] === "Canção do Story"
+              && names.indexOf("Canção do Chart") >= 0 && names.indexOf("Canção Deezer") >= 0
+              && socMusicResults[0].netUses === 2
+              && box.textContent.indexOf("EM ALTA") >= 0
+              && box.textContent.indexOf("2 usos na rede") >= 0
+              && box.textContent.indexOf("Canção Velha") < 0;
+            var det = JSON.stringify(names) + " len=" + socMusicResults.length;
+            musFetchCharts = realFetchCharts;
+            return ok || det;
+          });
+          t("alta", "o pool fecha em 50 mesmo com chart de sobra, e faixa repetida entre charts entra uma vez só", function(){
+            var bigA = [], bigD = [];
+            for(var i = 0; i < 40; i++){
+              bigA.push({ id: "b" + i, name: "Faixa " + i, artist: "Artista " + i, cover: "", preview: "https://invalid.example/b" + i + ".m4a", source: "apple" });
+              bigD.push({ id: "e" + i, name: "Outra " + i, artist: "Artista " + i, cover: "", preview: "https://invalid.example/e" + i + ".mp3", source: "deezer" });
+            }
+            var pool = musBuildPool([], { apple: bigA, deezer: bigD });
+            var poolDup = musBuildPool([], { apple: bigA, deezer: bigA });
+            return (pool.length === 50 && poolDup.length === 40) || ("pool=" + pool.length + " dup=" + poolDup.length);
+          });
+          t("alta", "os charts consultam o Brasil no iTunes e o chart da Deezer, com lookup de prévias", function(){
+            var src = musFetchCharts.toString();
+            return (src.indexOf("rss.applemarketingtools.com/api/v2/br/music/most-played/50/songs.json") >= 0
+              && src.indexOf("api.deezer.com/chart/0/tracks") >= 0
+              && src.indexOf("itunes.apple.com/lookup") >= 0) || "endpoints fora do esperado";
+          });
+          /* ---------- FRENTE C: O GOSTO APRENDIDO ---------- */
+          grp("gosto");
+          saveUsers([U93("eu@b93a"), U93("outro@b93b")]);
+          sess93("eu@b93a");
+          var gS1 = { id: "g1", name: "Faixa Um do Querido", artist: "Querido", genre: "Rock", cover: "", preview: "https://invalid.example/g1.m4a", source: "apple" };
+          var gS2 = { id: "g2", name: "Faixa Dois do Querido", artist: "Querido", genre: "Rock", cover: "", preview: "https://invalid.example/g2.m4a", source: "apple" };
+          var gO1 = { id: "g3", name: "Faixa do Pulavel", artist: "Pulavel", genre: "Pop", cover: "", preview: "https://invalid.example/g3.m4a", source: "apple" };
+          var gH1 = { id: "g4", name: "Faixa que Some", artist: "Some", genre: "Pop", cover: "", preview: "https://invalid.example/g4.m4a", source: "apple" };
+          var gN1 = { id: "g5", name: "Faixa Neutra", artist: "Neutro", genre: "Jazz", cover: "", preview: "https://invalid.example/g5.m4a", source: "apple" };
+          t("gosto", "escolher pra postar é o sinal forte e sobe o artista na ordenação", function(){
+            musTasteSignal(gS1, "pick", "Rock");
+            musTasteSignal(gS2, "pick", "Rock");
+            var prof = musTasteProfile();
+            var ordered = musApplyTaste([gO1, gN1, gS2], "");
+            return (prof.artists.querido === 6 && ordered[0] === gS2) || ("artista=" + prof.artists.querido + " primeiro=" + (ordered[0] && ordered[0].name));
+          });
+          t("gosto", "pular em segundos subtrai e afunda o artista pulado", function(){
+            musTasteSignal(gO1, "skip", "Pop");
+            musTasteSignal(gO1, "skip", "Pop");
+            var prof = musTasteProfile();
+            var ordered = musApplyTaste([gO1, gN1], "");
+            return (prof.artists.pulavel === -2 && ordered[0] === gN1 && ordered[1] === gO1) || ("artista=" + prof.artists.pulavel);
+          });
+          t("gosto", "a avaliação da escuta lê o tempo de verdade: quase tudo ouvido soma, sem duração não julga", function(){
+            var qBefore = musTasteProfile().artists.querido || 0;
+            musPlayer.music = musData(gS1);
+            musPlayer.acc = 29; musPlayer.segT0 = 0;
+            musListenEval();
+            var qAfter = musTasteProfile().artists.querido || 0;
+            var semDur = qAfter === qBefore;
+            var pBefore = musTasteProfile().artists.pulavel || 0;
+            var fake = fakeAudio93();
+            musPlayer.audio = fake;
+            musPlayer.music = musData(gO1);
+            musPlayer.genreOf = "Pop";
+            musPlayer.acc = 29; musPlayer.segT0 = 0;
+            musListenEval();
+            var pAfter = musTasteProfile().artists.pulavel || 0;
+            musPlayer.acc = 0; musPlayer.music = null; musPlayer.genreOf = "";
+            return (semDur && pAfter === pBefore + 1) || ("semDur=" + semDur + " pulavel " + pBefore + "→" + pAfter);
+          });
+          t("gosto", "Não mostrar apaga a faixa das sugestões, mas a busca deliberada por ela ainda acha", function(){
+            socMusicMode = "search";
+            socMusicResults = [gH1, gN1];
+            musRenderResults();
+            musTasteHide(gH1);
+            var gone = socMusicResults.indexOf(gH1) < 0;
+            var prof = musTasteProfile();
+            var inHidden = prof.hidden.indexOf(musKeyOf(gH1)) >= 0;
+            var sug = musApplyTaste([gH1, gN1], "");
+            var deliberate = musApplyTaste([gH1], "some");
+            return (gone && inHidden && sug.length === 1 && sug[0] === gN1 && deliberate.length === 1)
+              || ("gone=" + gone + " hidden=" + inHidden + " sug=" + sug.length + " delib=" + deliberate.length);
+          });
+          t("gosto", "a seção Pra você abre ordenada pelo gosto e a Em alta não repete a faixa", function(){
+            musFetchCharts = function(){
+              return syncP93({
+                apple: [
+                  { id: "q1", name: "Faixa do Querido no Chart", artist: "Querido", album: "", genre: "Rock", trackDur: 200, cover: "", preview: "https://invalid.example/q1.m4a", source: "apple" },
+                  { id: "q2", name: "Faixa Neutra no Chart", artist: "Neutro", album: "", genre: "Jazz", trackDur: 200, cover: "", preview: "https://invalid.example/q2.m4a", source: "apple" }
+                ],
+                deezer: []
+              });
+            };
+            socTopCache = null;
+            musShowHome();
+            var ok = socMusicSections.length === 2
+              && socMusicSections[0].title === "PRA VOCÊ"
+              && socMusicSections[0].list.length >= 1
+              && socMusicSections[0].list[0].artist === "Querido"
+              && socMusicSections[1].list.every(function(m){ return musKeyOf(m) !== musKeyOf(socMusicSections[0].list[0]); });
+            var det = JSON.stringify(socMusicSections.map(function(s){ return [s.title, s.list.length]; }));
+            musFetchCharts = realFetchCharts;
+            return ok || det;
+          });
+          t("gosto", "o perfil é por conta: persiste na conta dela e não vaza pra outra", function(){
+            var socNow = loadSocial();
+            var savedA = !!(socNow.musTaste && socNow.musTaste["eu@b93a"] && socNow.musTaste["eu@b93a"].artists.querido === 6);
+            sess93("outro@b93b");
+            var profB = musTasteProfile();
+            var cleanB = !profB.artists.querido && profB.hidden.length === 0;
+            var orderedB = musApplyTaste([gO1, gS2], "");
+            var orderB = orderedB[0] === gO1 && orderedB[1] === gS2;
+            sess93("eu@b93a");
+            var backA = musTasteProfile().artists.querido === 6;
+            return (savedA && cleanB && orderB && backA) || ("salvo=" + savedA + " limpo=" + cleanB + " ordemB=" + orderB + " volta=" + backA);
+          });
+          t("gosto", "o perfil viaja no retrato algo da conta, nos dois sentidos da nuvem", function(){
+            var push = cloudPushUser.toString();
+            var merge = cloudMergeUser.toString();
+            return (push.indexOf("musTaste") >= 0 && merge.indexOf("musTaste") >= 0) || "canal da nuvem sem o gosto";
+          });
+          /* ---------- FRENTE D: SOM VERIFICADO ---------- */
+          grp("verificacao");
+          t("verificacao", "o botão não mostra pausa antes do som confirmado: mostra o carregando", function(){
+            var fake = fakeAudio93();
+            musPlayer.audio = fake;
+            var m = { id: "vd1", name: "N", artist: "A", preview: "https://invalid.example/v1.mp3", source: "apple" };
+            musPlay(m);
+            var wrap = document.createElement("div");
+            wrap.innerHTML = '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(m)) + '">' + IG.play + '</button>';
+            document.body.appendChild(wrap);
+            var refPlay = document.createElement("span");
+            refPlay.innerHTML = IG.play;
+            var refPause = document.createElement("span");
+            refPause.innerHTML = IG.pause;
+            musSyncButtons();
+            var btn = wrap.querySelector("[data-mus-btn]");
+            var before = btn.classList.contains("loading") && btn.innerHTML === refPlay.innerHTML;
+            /* o som chega: a posição anda (verificado) e o evento
+               de tocando apaga o carregando, como no aparelho */
+            musPlayer.verified = true;
+            musPlayer.loading = false;
+            musSyncButtons();
+            var after = btn.innerHTML === refPause.innerHTML && !btn.classList.contains("loading");
+            var det = "antes=" + before + " depois=" + after + " cls=" + btn.className + " playing=" + musPlayer.playing + " verified=" + musPlayer.verified + " key=" + musPlayer.key;
+            document.body.removeChild(wrap);
+            musStop();
+            return (before && after) || det;
+          });
+          t("verificacao", "fonte primária muda: a reserva assume sozinha e o som confirmado libera a pausa", function(){
+            var fake = fakeAudio93();
+            musPlayer.audio = fake;
+            var m = { id: "vd2", name: "N", artist: "A", preview: "https://invalid.example/main.mp3", previewAlt: "https://invalid.example/alt.mp3", source: "apple", sourceAlt: "deezer" };
+            musPlay(m);
+            var wasUnconf = musPlayer.verified === false && musPlayer.wantPlay === true;
+            musPlayer.playT0 = Date.now() - (MUS_VERIFY_MS + 1000);
+            musVerifyTick();
+            var swapped = musPlayer.usedAlt === true && (fake.src || "").indexOf("alt.mp3") >= 0 && musPlayer.verified === false;
+            fake.currentTime = 3;
+            musVerifyTick();
+            var confirmed = musPlayer.verified === true;
+            musStop();
+            return (wasUnconf && swapped && confirmed) || ("unconf=" + wasUnconf + " trocou=" + swapped + " conf=" + confirmed + " src=" + fake.src);
+          });
+          t("verificacao", "mudo lembrado no aparelho: tocar numa música restaura o som", function(){
+            var fake = fakeAudio93();
+            musPlayer.audio = fake;
+            musSetMuted(true);
+            musApplyMute();
+            var wasMuted = musMuted() === true && fake.muted === true;
+            var m = { id: "vd3", name: "N", artist: "A", preview: "https://invalid.example/v3.mp3", source: "apple" };
+            musPlay(m);
+            var restored = musMuted() === false && fake.muted === false;
+            musStop();
+            return (wasMuted && restored) || ("mudo=" + wasMuted + " restaurou=" + restored);
+          });
+          t("verificacao", "as duas fontes mortas: erro honesto, aviso curto na linha e botão de volta a tocar", function(){
+            var fake = fakeAudio93();
+            musPlayer.audio = fake;
+            var m = { id: "vd4", name: "Faixa Morta", artist: "A", preview: "https://invalid.example/dead.mp3", source: "apple" };
+            musPlay(m);
+            musPlayer.playT0 = Date.now() - (MUS_VERIFY_MS + 1000);
+            musVerifyTick();
+            var honest = musPlayer.error === true && musPlayer.playing === false && musPlayer.wantPlay === false;
+            socMusicMode = "search";
+            socMusicResults = [musData(m)];
+            musRenderResults();
+            var note = document.querySelector('[data-mus-note="apple:vd4"]');
+            var noteShown = !!note && !note.classList.contains("hidden");
+            var btn = document.querySelector('#socMusicResults [data-mus-btn]');
+            var refP = document.createElement("span");
+            refP.innerHTML = IG.play;
+            var btnPlay = !!btn && btn.innerHTML === refP.innerHTML && !btn.classList.contains("loading");
+            musStop();
+            musPlayer.error = false;
+            return (honest && noteShown && btnPlay) || ("erro=" + honest + " aviso=" + noteShown + " botao=" + btnPlay);
+          });
+          /* ---------- REGRESSÃO E VERSÃO ---------- */
+          grp("regressao");
+          var FLOORS93 = { "84": 34, "85": 23, "86": 15, "87": 6, "88": 22, "89": 10, "90": 13, "91": 82, "92": 30 };
+          Object.keys(FLOORS93).forEach(function(n){
+            t("regressao", "bancada ." + n + " registrada, sem regressão sob o piso medido", function(){
+              var r = regResults[n];
+              return (r && r.pass >= FLOORS93[n]) || ("__danteBench" + n + ": pass=" + (r && r.pass) + "/" + (r && r.total) + " piso=" + FLOORS93[n]);
+            });
+          });
+          grp("versao");
+          t("versao", "fonte única: meta, constante interna e marca rodando são a .93", function(){
+            var U2 = window.__danteUpd85;
+            var mEl = document.querySelector('meta[name="dante-build"]');
+            var meta = mEl ? (mEl.getAttribute("content") || "") : "";
+            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
+              || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
+          });
+        } finally {
+          window.fetch = realFetch;
+          musWarmAudio = realWarmAudio;
+          musFetchCharts = realFetchCharts;
+          try { musStop(); } catch(e){}
+          musPlayer.audio = null;
+          musPlayer.error = false;
+          if(musTastePushTimer){ clearTimeout(musTastePushTimer); musTastePushTimer = null; }
+          socTopCache = null;
+          socMusicSections = [];
+          socMusicResults = [];
+          musWarmMap = {};
+          musWarmQueue = [];
+          var sheet93b = $("socMusicSheet");
+          if(sheet93b){ sheet93b.classList.add("hidden"); sheet93b.classList.remove("clipping"); }
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_access_ok_v1", "dante_mus_muted_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench93 = runBench93; } catch(e){}
 
 
 
@@ -28061,7 +28968,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
           var md = musData(post.music);
           if(md){
             var busy = musPlayer.key === musKeyOf(md) && (musPlayer.playing || (musPlayer.loading && musPlayer.wantPlay));
-            if(!busy) musPlay(md);
+            if(!busy) musPlay(md, { auto: true });
           }
         }
       }
@@ -28598,7 +29505,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
             + musEqHTML()
             + '<span class="mus-play-btn" data-mus-btn="' + socEsc(smKey) + '" aria-hidden="true">' + IG.play + '</span>';
           smEl.classList.remove("hidden");
-          musPlay(smData);
+          musPlay(smData, { auto: true });
         } else {
           smEl.classList.add("hidden");
           smEl.removeAttribute("data-mus-chip");
@@ -29966,6 +30873,12 @@ function socPeopleSyncResults(res, h, people, soc, me){
         socMusicTimer = setTimeout(function(){ musSearch(q); }, 350);
       });
       $("socMusicResults").addEventListener("click", function(ev){
+        var hd = ev.target && ev.target.closest ? ev.target.closest("[data-mus-hide]") : null;
+        if(hd){
+          var mHide = socMusicResults[Number(hd.getAttribute("data-mus-hide"))];
+          if(mHide) musTasteHide(mHide);
+          return;
+        }
         var pv = ev.target && ev.target.closest ? ev.target.closest("[data-mus-preview]") : null;
         if(pv){
           var mPrev = socMusicResults[Number(pv.getAttribute("data-mus-preview"))];
