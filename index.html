@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.91" />
+    <meta name="dante-build" content="20261222.92" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -127,12 +127,13 @@
       html.app-hidden *, html.app-hidden *::before, html.app-hidden *::after{animation-play-state:paused !important;}
 
       /* ---------- pixel frame helpers ---------- */
-      /* Cartões em vidro fosco: translúcidos sobre o fundo, com desfoque,
-         borda fina e sombra difusa. Conforto para os olhos, sem brilho duro. */
+      /* Cartões em vidro fosco: translúcidos sobre o fundo, com
+         borda fina e sombra difusa. LEVEZA (build .92): a tinta é
+         estática, sem desfoque ao vivo, porque estes cartões vivem
+         em telas que rolam; o desfoque fica nas superfícies fixas. */
       .pxbox{
         background:var(--panel);border:2px solid var(--line);border-radius:14px;
         box-shadow:0 14px 34px rgba(0,0,0,.42);
-        backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);
       }
       .pxbox-gold{border-color:var(--gold);}
       .pxtitle{font-family:var(--disp);font-weight:800;letter-spacing:.03em;line-height:1.35;text-transform:uppercase;}
@@ -2090,7 +2091,6 @@
         background:rgba(8,8,15,.82);border:1.5px solid rgba(240,205,126,.55);border-radius:999px;
         padding:4px 12px 4px 4px;cursor:pointer;color:#fff;text-align:left;
         box-shadow:0 10px 24px rgba(0,0,0,.5);
-        backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
       }
       .mus-chip-photo .mc-disc{position:relative;flex:0 0 auto;width:38px;height:38px;}
       .mus-chip-photo .mc-cover{
@@ -2174,10 +2174,33 @@
       .mus-clip .mcl-lab{font-family:var(--disp);font-weight:800;font-size:12.5px;letter-spacing:.05em;color:var(--gold-l);margin:18px 0 8px;}
       .mus-clip .mcl-test{display:flex;align-items:center;gap:12px;margin-top:14px;}
       .mus-clip .mcl-pos{font-family:var(--disp);font-weight:800;font-size:13.5px;color:var(--ink);min-width:86px;}
-      .mus-clip input[type="range"]{
-        width:100%;accent-color:var(--gold);height:44px;cursor:pointer;background:transparent;
+      /* barra do trecho (build .92): UMA janela dourada que desliza
+         sobre o trilho fino, padrão Instagram. Arrastar move a
+         janela inteira; as alças são só o desenho das bordas.
+         Nenhum filtro nem sombra animada aqui dentro: só tinta,
+         borda e transform, pra arrastar em celular sem travar. */
+      .mus-clip .mcl-bar{
+        position:relative;height:46px;margin:2px 0 4px;cursor:grab;touch-action:none;
+        -webkit-tap-highlight-color:transparent;outline:none;
       }
-      .mus-clip input[type="range"]:disabled{opacity:.35;cursor:default;}
+      .mus-clip .mcl-bar:active{cursor:grabbing;}
+      .mus-clip .mcl-bar:focus-visible{box-shadow:0 0 0 2px var(--glass-line-strong);border-radius:10px;}
+      .mus-clip .mcl-rail{
+        position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:99px;
+        background:rgba(255,255,255,.14);border:1px solid rgba(240,205,126,.18);
+      }
+      .mus-clip .mcl-win{
+        position:absolute;top:50%;height:26px;margin-top:-13px;border-radius:8px;
+        background:linear-gradient(180deg, rgba(240,205,126,.34), rgba(217,164,65,.22));
+        border:1.5px solid var(--gold);box-shadow:inset 0 1px 0 rgba(255,236,190,.35);
+        min-width:26px;
+      }
+      .mus-clip .mcl-handle{
+        position:absolute;top:3px;bottom:3px;width:4px;border-radius:99px;background:var(--gold-l);opacity:.9;
+      }
+      .mus-clip .mcl-handle.l{left:5px;}
+      .mus-clip .mcl-handle.r{right:5px;}
+      .mus-clip .mcl-bar.off{opacity:.35;pointer-events:none;}
       .mus-clip .mcl-note{font-size:13.5px;color:var(--gold-l);line-height:1.5;margin-top:2px;}
       .mus-clip .mcl-durs{display:flex;gap:8px;flex-wrap:wrap;}
       .mus-clip .mcl-dur{
@@ -2200,14 +2223,19 @@
       }
       .music-search input:focus{border-color:var(--gold);}
       .music-results{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 14px 16px;-webkit-overflow-scrolling:touch;}
-      .mus-row{display:flex;align-items:center;gap:11px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);}
+      /* linha de resultado (build .92): capa, textos e botões em
+         encaixes fixos. Nome e artista são BLOCOS com reticências:
+         como spans em linha, o overflow e as reticências não se
+         aplicavam e o texto vazava por baixo dos botões, com o
+         ESCOLHER cortado na borda. Nada sobrepõe nada. */
+      .mus-row{display:flex;align-items:center;gap:11px;padding:9px 2px;min-height:64px;border-bottom:1px solid rgba(255,255,255,.06);}
       .mus-row img{width:48px;height:48px;border-radius:9px;object-fit:cover;flex:0 0 auto;display:block;background:#000;}
-      .mus-row .mr-info{flex:1;min-width:0;cursor:pointer;}
-      .mus-row .mr-name{font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-      .mus-row .mr-art{font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-row .mr-info{flex:1 1 auto;min-width:0;overflow:hidden;cursor:pointer;}
+      .mus-row .mr-name{display:block;font-family:var(--disp);font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .mus-row .mr-art{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
       .mus-row .mr-pick{
         flex:0 0 auto;background:var(--gold);color:#14100c;border:2px solid rgba(0,0,0,.4);border-radius:10px;
-        font-family:var(--disp);font-weight:800;font-size:12.5px;padding:0 12px;cursor:pointer;min-height:40px;
+        font-family:var(--disp);font-weight:800;font-size:12.5px;padding:0 12px;cursor:pointer;min-height:44px;
       }
       .mus-hint{color:var(--muted);font-size:14px;line-height:1.55;text-align:center;padding:26px 18px;}
       /* adesivo da música do story (build .84): sobre a foto, no
@@ -2355,22 +2383,25 @@
          Três formatos escolhidos no compositor. Todos moram sobre a
          foto, dentro da área segura, e a linha do momento ganha o
          destaque. Sem letra, nada disto aparece. */
+      /* letra LEVE (build .92): um único nó de texto com a linha do
+         momento, trocado por textContent quando a linha muda. Sem
+         transição, sem escala, sem sombra grande e sem desfoque de
+         fundo nesta camada: tinta e sombra curta só. */
       .story-lyrics{position:absolute;left:0;right:0;z-index:5;pointer-events:none;padding:0 18px;}
       .story-lyrics .lyr-line{
         font-family:var(--disp);font-weight:800;color:rgba(255,255,255,.55);
-        text-shadow:0 2px 14px rgba(0,0,0,.75);line-height:1.35;transition:color .25s ease,transform .25s ease,opacity .25s ease;
+        text-shadow:0 1px 4px rgba(0,0,0,.7);line-height:1.35;
       }
       .story-lyrics .lyr-line.on{color:#fff;}
       .story-lyrics.fmt-1{top:34%;text-align:center;}
       .story-lyrics.fmt-1 .lyr-line{font-size:23px;font-weight:900;margin:5px 0;opacity:.55;}
-      .story-lyrics.fmt-1 .lyr-line.on{opacity:1;transform:scale(1.06);}
+      .story-lyrics.fmt-1 .lyr-line.on{opacity:1;}
       .story-lyrics.fmt-2{top:30%;text-align:left;}
       .story-lyrics.fmt-2 .lyr-line{font-size:17px;margin:4px 0;opacity:.6;}
       .story-lyrics.fmt-2 .lyr-line.on{opacity:1;}
       .story-lyrics.fmt-3{
         top:calc(env(safe-area-inset-top,0px) + 140px);left:14px;right:auto;width:min(84%,340px);
-        background:rgba(8,8,15,.85);border:1.5px solid rgba(240,205,126,.5);border-radius:16px;padding:10px 12px;
-        backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+        background:rgba(8,8,15,.93);border:1.5px solid rgba(240,205,126,.5);border-radius:16px;padding:10px 12px;
       }
       .story-lyrics.fmt-3 .lyr-b-head{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
       .story-lyrics.fmt-3 .lyr-b-head img{width:34px;height:34px;border-radius:8px;object-fit:cover;display:block;background:#000;}
@@ -2472,7 +2503,6 @@
         background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.42);cursor:pointer;
         padding:16px 10px 13px;text-align:center;color:var(--ink);min-height:132px;
         display:flex;flex-direction:column;align-items:center;gap:9px;justify-content:center;
-        backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);
       }
       .sub-card:active{transform:translate(1px,1px);box-shadow:0 5px 14px rgba(0,0,0,.4);}
       .sub-card canvas{width:64px;height:48px;}
@@ -2589,7 +2619,7 @@
       }
       .mile.done .mile-dot{border-color:var(--mint-d);background:#0a1f1a;color:var(--mint);}
       .mile.now .mile-dot{border-color:var(--gold);background:#1d1807;color:var(--gold-l);animation:micpulse 1s steps(2) infinite;}
-      .mile-body{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.4);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);}
+      .mile-body{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.4);}
       .mile.now .mile-body{border-color:var(--gold);}
       .mile.done .mile-body{border-color:#1e463a;}
       .mile-t{font-family:var(--disp);font-weight:800;font-size:16.5px;line-height:1.35;}
@@ -2976,8 +3006,8 @@
         --glass-hi:inset 0 1px 0 rgba(255,236,190,.14);
         --glass-shadow:0 10px 28px rgba(0,0,0,.34);
         --glass-shadow-lg:0 22px 48px rgba(0,0,0,.48);
-        --glass-blur:blur(16px) saturate(1.25);
-        --glass-blur-lg:blur(22px) saturate(1.35);
+        --glass-blur:blur(12px) saturate(1.2);
+        --glass-blur-lg:blur(16px) saturate(1.3);
       }
       @supports not ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){
         :root{ --glass-1:rgba(38,26,17,.88); --glass-2:rgba(52,36,22,.88); }
@@ -3004,16 +3034,19 @@
         backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
       }
       /* post do feed: cartão de vidro, foto de borda a borda
-         DENTRO dele, sem backdrop-filter na rolagem */
+         DENTRO dele, sem backdrop-filter na rolagem. LEVEZA
+         (build .92): post fora da tela não pinta nem monta layout
+         (content-visibility), com a altura estimada reservada pra
+         rolagem não pular */
       .ig-post{
         background:var(--glass-1);border:1px solid var(--glass-line);border-radius:20px;
         box-shadow:var(--glass-shadow), var(--glass-hi);
         margin:10px 12px;padding-bottom:12px;overflow:hidden;
+        content-visibility:auto;contain-intrinsic-size:auto 560px;
       }
       @media (min-width:390px){ .ig-post{margin-left:14px;margin-right:14px;} }
       .ig-stories{
         background:var(--glass-3);border-bottom:1px solid var(--glass-line);
-        backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
       }
       /* anel visto: dourado fosco translúcido, apagado ao lado do
          verde sólido de quem ainda não foi visto */
@@ -3022,13 +3055,12 @@
       .soc-away{
         background:linear-gradient(150deg, var(--glass-gold), rgba(217,164,65,0) 70%), var(--glass-1);
         border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--glass-shadow), var(--glass-hi);
-        backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
       }
-      /* compositor e edição de perfil */
+      /* compositor e edição de perfil: tinta estática, sem desfoque
+         ao vivo (build .92); o vidro segue na cor e na borda */
       .soc-composer,.soc-edit{
         background:var(--glass-1);border:1px solid var(--glass-line-strong);border-radius:20px;
         box-shadow:var(--glass-shadow), var(--glass-hi);
-        backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
       }
       .soc-composer textarea,.soc-edit textarea,.soc-edit input[type="text"],.cmp-text-wrap textarea{
         background:var(--glass-3);border:1px solid var(--glass-line);
@@ -3051,7 +3083,6 @@
         background:var(--glass-1);border:1px solid var(--glass-line);border-radius:20px;
         box-shadow:var(--glass-shadow), var(--glass-hi);
         margin:10px 12px 4px;padding:14px 14px 12px;
-        backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
       }
       @media (min-width:390px){ .ig-prof{margin-left:14px;margin-right:14px;} }
       .ig-prof-btns button{
@@ -3159,18 +3190,21 @@
         background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow), var(--glass-hi);
         backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
       }
-      /* chip de música sobre a foto, alinhado ao vidro */
+      /* chip de música sobre a foto: tinta estática (build .92).
+         Era blur ao vivo sobre foto rolando, o custo mais caro do
+         feed: cada post com música redesfocava o fundo a cada
+         quadro da rolagem. O vidro segue na cor, na borda e na
+         sombra; o desfoque fica só nas superfícies fixas. */
       .mus-chip-photo{
         background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow), var(--glass-hi);
-        backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);
         min-height:44px;max-width:78%;
       }
-      /* adesivo do story: vidro forte, ancorado à esquerda com
-         margem direita mínima, fora da faixa de ações */
+      /* adesivo do story: superfície fixa do visualizador, desfoque
+         contido (build .92) */
       .story-music{
         left:14px;top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100% - 70px);
         background:var(--glass-2);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow), var(--glass-hi);
-        backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+        backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
       }
       .story-cap{left:14px;padding-right:70px;}
       /* DMs só no visual: cabeçalho e formulário em vidro forte,
@@ -3186,7 +3220,6 @@
       }
       .dm-b.them{
         background:var(--glass-1);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);
-        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
       }
       /* linha do diretório: fileira única de 72px, sem teto de
          altura e sem corte; a regra antiga de escala mirava
@@ -4514,7 +4547,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.91";
+      var DANTE_BUILD_MARK = "20261222.92";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -4536,8 +4569,8 @@
           .then(function(j){ return (j && j.build) ? String(j.build) : ""; })
           .catch(function(){
             /* 2º: a mesma marca dentro de assets/ (onde o publicador a deixa) */
-            return fetch("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjkwIn0=" + bust, opts)
-              .then(function(r){ if(!r.ok) throw new Error("data:application/json;base64,eyJidWlsZCI6IjIwMjYxMjIyLjkwIn0="); return r.json(); })
+            return fetch("assets/version.json?" + bust, opts)
+              .then(function(r){ if(!r.ok) throw new Error("assets/version.json"); return r.json(); })
               .then(function(j){ return (j && j.build) ? String(j.build) : ""; });
           })
           .catch(function(){ return ""; });
@@ -6288,7 +6321,7 @@
          recusou, encerra em silêncio). Responder a um pedido também
          aceita o pedido.
          COLEÇÕES NO FIRESTORE (as regras novas estão em
-         data:application/octet-stream;base64,cnVsZXNfdmVyc2lvbiA9ICcyJzsKLy8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci8vIERBTlRFIOKAlCBSZWdyYXMgZGUgc2VndXJhbsOnYSBkbyBGaXJlc3RvcmUgKHByb2pldG8gZGFudGUtZjI0ZjkpCi8vIE9OREUgQ09MT0NBUjogY29uc29sZSBkbyBGaXJlYmFzZSA+IEZpcmVzdG9yZSBEYXRhYmFzZSA+IFJlZ3JhcyA+Ci8vIGNvbGFyIHR1ZG8gZSBQdWJsaWNhci4gU2VtIGlzdG8gcHVibGljYWRvLCBhIHByaXZhY2lkYWRlIHZhbGUgc8OzCi8vIGRlbnRybyBkbyBhcHA7IGNvbSBpc3RvLCB2YWxlIG5vIHNlcnZpZG9yLCBjb250cmEgcXVhbHF1ZXIgbGVpdHVyYS4KLy8KLy8gTU9ERUxBR0VNIFBPUiBDT0xFw4fDlUVTIFNFUEFSQURBUyAoYnVpbGQgMjAyNjEyMTguNDIpOgovLyBmYXRvIHByb3ZhZG8gdHLDqnMgdmV6ZXMgbm8gRmlyZXN0b3JlIHJlYWwgKHJlZ3JhcyBkYXMgMDg6MDUsIGRhcwovLyAwODoxNSBlIGRhcyAwODoyMSwgaW5jbHVzaXZlIGNvbSBhIGNvbmRpw6fDo28gZGUgbGlzdGEgZXNjcml0YQovLyBkaXJldG8gbmEgcmVncmEpOiBhIGNvbnN1bHRhIGRlIExJU1RBIHF1ZSBmaXhhIGF1dGhvclVpZCBkZXZvbHZlCi8vIFRPREFTIGFzIHB1YmxpY2HDp8O1ZXMgZGFxdWVsZSBhdXRvciwgaW5jbHVzaXZlIGFzIHByaXZhZGFzIGNvbQovLyBjb250ZcO6ZG8sIHBhcmEgcXVhbHF1ZXIgY29udGEgbG9nYWRhLiBPIG1lY2FuaXNtbyBkZSBwcm92YSBkZQovLyBjb25zdWx0YXMgYXV0b3JpemEgYSBjb25zdWx0YSBxdWFuZG8gYSByZWdyYSDDqSBzYXRpc2ZhdMOtdmVsIGUKLy8gc2VydmUgdHVkbyBxdWUgY2FzYSBjb20gbyBmaWx0cm8sIHNlbSByZWZpbHRyYXIgZG9jdW1lbnRvIGEKLy8gZG9jdW1lbnRvLiBKw6EgYSBsZWl0dXJhIGRlIERPQ1VNRU5UTyDDmk5JQ08gKGdldCkgw6kgYXZhbGlhZGEgY29tCi8vIGhvbmVzdGlkYWRlIGVtIHRvZG9zIG9zIHRlc3Rlczogc2VndWlkb3IgYWNlaXRvIGVudHJhLCBlc3RyYW5obwovLyByZWNlYmUgbmVnYWRvLiBDb25jbHVzw6NvOiBjb250ZcO6ZG8gcHJpdmFkbyBuw6NvIHBvZGUgbW9yYXIgZW0KLy8gY29sZcOnw6NvIHF1ZSBhY2VpdGEgbGlzdGFnZW0uIFBvciBpc3NvOgovLyAgIC0gcHVibGljYcOnw7Vlcywgc3RvcmllcyBlIGNvbWVudMOhcmlvcyBkZSBhdXRvciBjb20gcGVyZmlsCi8vICAgICBQUklWQURPIHZpdmVtIGVtIHNvY2lhbF9wb3N0c19wcml2YXRlLCBzb2NpYWxfc3Rvcmllc19wcml2YXRlCi8vICAgICBlIHNvY2lhbF9jb21tZW50c19wcml2YXRlOwovLyAgIC0gbmVzc2FzIHRyw6pzIGNvbGXDp8O1ZXMgYSBsaXN0YWdlbSDDqSBQUk9JQklEQSAoYWxsb3cgbGlzdDoKLy8gICAgIGlmIGZhbHNlKSBlIG8gZ2V0IHVzYSBhIG1lc21hIGRlY2lzw6NvIGhvbmVzdGEgZGFzIGNvbGXDp8O1ZXMKLy8gICAgIHDDumJsaWNhczogZG9ubywgb3Ugc2VndWlkb3IgYWNlaXRvIHBlbG8gcGFyIGVtCi8vICAgICBzb2NpYWxfZm9sbG93cyAoY29tZW50w6FyaW9zOiBwZWxhIG1hcmNhIGRvIGF1dG9yIGRhCi8vICAgICBwdWJsaWNhw6fDo28gZG9uYSk7Ci8vICAgLSBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBkYXMgX3ByaXZhdGUgZXNwZWxoYW0gYXMgY29sZcOnw7VlcwovLyAgICAgcMO6YmxpY2FzOwovLyAgIC0gbyBjb250ZcO6ZG8gZGUgcGVyZmlsIGFiZXJ0byBjb250aW51YSBuYXMgY29sZcOnw7VlcyBhdHVhaXMsCi8vICAgICBjb20gYSBmb3JtYSBlc3RyaXRhIGRhIGJ1aWxkIC40MTogZ2V0IGUgbGlzdCBzZXBhcmFkb3MsIGxpc3QKLy8gICAgIHPDsyBwZWxvIHByb3bDoXZlbCBkYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8sIHNlbSBuZW5odW0KLy8gICAgIHJhbW8gZGUgZXhpc3RzKCkgZW0gcmVncmEgZGUgbGlzdC4KLy8gTyBhcHAgY2FzYSBjb20gaXN0bzogZXNjb2xoZSBhIGNvbGXDp8OjbyBwZWxhIHByaXZhY2lkYWRlIEFUVUFMIGRvCi8vIGF1dG9yIChjYXJpbWJhZGEgZW0gY2FkYSBkb2N1bWVudG8pLCBtaWdyYSBvIGRvY3VtZW50byBwYXJhIGEKLy8gY29sZcOnw6NvIGNlcnRhIGEgY2FkYSBzaW5jcm9uaXphw6fDo28gcXVhbmRvIGEgcHJpdmFjaWRhZGUgbXVkYQovLyAoZ3JhdmEgbmEgY2VydGEgZSBhcGFnYSBkYSBlcnJhZGEsIGluY2x1c2l2ZSBvIHF1ZSBmb2kgcHVibGljYWRvCi8vIGVtIHZlcnPDtWVzIGFudGVyaW9yZXMpLCBlIGzDqiBhc3NpbTogdmFycmVkdXJhIHDDumJsaWNhIG5hcwovLyBjb2xlw6fDtWVzIGFiZXJ0YXMsIG9zIHByw7NwcmlvcyBwb3N0cyBuYXMgcHLDs3ByaWFzIGNvbGXDp8O1ZXMsIGUgbwovLyBjb250ZcO6ZG8gZGUgYXV0b3IgcHJpdmFkbyBzZWd1aWRvIHNvbWVudGUgcGVsbyDDrW5kaWNlIGRvIGF1dG9yCi8vIChxdWUgZ3VhcmRhIHPDsyBvcyBJRHMpIGNvbSBnZXQgaW5kaXZpZHVhbCBuYSBjb2xlw6fDo28gX3ByaXZhdGUKLy8gZGVsZTsgY29tZW50w6FyaW9zIGRlIHB1YmxpY2HDp8OjbyBwcml2YWRhIHBlbG8gw61uZGljZSBkZQovLyBjb21lbnTDoXJpb3MgY29tIGdldCBpbmRpdmlkdWFsIG5hIGNvbGXDp8OjbyBfcHJpdmF0ZS4KLy8KLy8gTyBxdWUgZXN0YXMgcmVncmFzIGdhcmFudGVtOgovLyAtIE5lbmh1bWEgbGlzdGFnZW0sIGVtIG5lbmh1bWEgY29sZcOnw6NvLCBlbnRyZWdhIGNvbnRlw7pkbyBkZQovLyAgIHBlcmZpbCBwcml2YWRvIGEgcXVlbSBuw6NvIMOpIG8gYXV0b3I6IG5hcyBjb2xlw6fDtWVzIHDDumJsaWNhcyBhCi8vICAgbGlzdGFnZW0gc8OzIHByb3ZhIHDDumJsaWNvIG91IHByw7NwcmlvLCBlIG5hcyBfcHJpdmF0ZSBlbGEgw6kKLy8gICBwcm9pYmlkYSBwb3IgY29tcGxldG8uCi8vIC0gUHVibGljYcOnw7Vlcywgc3RvcmllcyAoZSBvcyBkZXN0YXF1ZXMsIG1vbnRhZG9zIGEgcGFydGlyIGRlbGVzKQovLyAgIGUgY29tZW50w6FyaW9zIGRlIHVtIHBlcmZpbCBQUklWQURPIHPDsyBzw6NvIGxpZG9zLCBkb2N1bWVudG8gYQovLyAgIGRvY3VtZW50bywgcGVsbyBkb25vIGUgcG9yIHNlZ3VpZG9yZXMgYWNlaXRvcyAobyBwYXIgcHJlY2lzYQovLyAgIGV4aXN0aXIgZW0gc29jaWFsX2ZvbGxvd3MpLgovLyAtIE9zIMOtbmRpY2VzIHBvciBhdXRvciBzw7Mgc8OjbyBsaWRvcyBwZWxvIGF1dG9yIG91IHBvciBzZWd1aWRvcgovLyAgIGFjZWl0byBkZWxlIChnZXQgw7puaWNvKTsgbyDDrW5kaWNlIGRlIGNvbWVudMOhcmlvcyBkZSB1bWEKLy8gICBwdWJsaWNhw6fDo28gcHJpdmFkYSwgaWRlbSwgcGVsYSBtYXJjYSBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28uCi8vIC0gUGVyZmlsIGFiZXJ0byBjb250aW51YSBsaWRvIHBvciBxdWFscXVlciBjb250YSBsb2dhZGEsIGNvbW8gaG9qZS4KLy8gLSBDb250YSBlIHJlZ2lzdHJvcyBkacOhcmlvcyAodXNlcnMgZSB1c2Vycy9sb2dzKSBzw7MgZG8gZG9ubzsgYQovLyAgIGNvbnRhIGFkbWluaXN0cmFkb3JhIGzDqiBhcyBjb250YXMgcGFyYSBvIHBhaW5lbCBkZSBhZG1pbmlzdHJhw6fDo28uCi8vIC0gTyBjYXJ0w6NvIHDDumJsaWNvIChzb2NpYWxfcHJvZmlsZXM6IGZvdG8sIG5vbWUsIGJpbyBlIGEgZmxhZyBkZQovLyAgIHByaXZhY2lkYWRlKSDDqSB2aXPDrXZlbCBwYXJhIGNvbnRhcyBsb2dhZGFzIOKAlCDDqSBkZWxlIHF1ZSBzYWVtIGEKLy8gICBhYmEgQW1pZ29zLCBvcyBjb250YWRvcmVzIGUgbyBzZWxvIGRlIGNhZGEgcGVzc29hLgovLyAtIEF2aXNvcyBlIGNhbXBhbmhhcyAoYWRtaW5fYnJvYWRjYXN0cykgc8OjbyBsaWRvcyBwb3IgcXVhbHF1ZXIKLy8gICBjb250YSBsb2dhZGEgZSBlc2NyaXRvcyBzb21lbnRlIHBlbGEgY29udGEgYWRtaW5pc3RyYWRvcmEuCi8vID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQpzZXJ2aWNlIGNsb3VkLmZpcmVzdG9yZSB7CiAgbWF0Y2ggL2RhdGFiYXNlcy97ZGF0YWJhc2V9L2RvY3VtZW50cyB7CgogICAgZnVuY3Rpb24gc2lnbmVkSW4oKSB7IHJldHVybiByZXF1ZXN0LmF1dGggIT0gbnVsbDsgfQoKICAgIGZ1bmN0aW9uIGlzQWRtaW4oKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbCA9PSAib2xvdXJlbmNvMW1AZ21haWwuY29tIjsKICAgIH0KCiAgICBmdW5jdGlvbiBmb2xsb3dzUGFpcihhdXRob3JVaWQpIHsKICAgICAgcmV0dXJuIGV4aXN0cygvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9zb2NpYWxfZm9sbG93cy8kKHJlcXVlc3QuYXV0aC51aWQgKyAiXyIgKyBhdXRob3JVaWQpKTsKICAgIH0KCiAgICAvLyBHRVQgZGUgZG9jdW1lbnRvIMO6bmljbzogZG9ubywgZG9jdW1lbnRvIHNlbSBhIG1hcmNhIGRlCiAgICAvLyBwcml2YWRvLCBvdSBzZWd1aWRvciBhY2VpdG8gZG8gYXV0b3IuIEVtIGRvY3VtZW50byDDum5pY28gbwogICAgLy8gZXhpc3RzIMOpIGF2YWxpYWRvIGRlIHZlcmRhZGUsIHNlbSBvIHZhemFtZW50byBkYXMgbGlzdGFzLgogICAgZnVuY3Rpb24gY2FuU2VlRG9jKGF1dGhvclVpZCwgaXNQcml2KSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZAogICAgICAgIHx8IGlzUHJpdiAhPSB0cnVlCiAgICAgICAgfHwgZm9sbG93c1BhaXIoYXV0aG9yVWlkKQogICAgICApOwogICAgfQoKICAgIC8vIExJU1QgKGNvbnN1bHRhKSBuYXMgY29sZcOnw7VlcyBQw5pCTElDQVM6IFPDkyBvIHF1ZSBhIGNvbnN1bHRhCiAgICAvLyBjb25zZWd1ZSBwcm92YXIgcGVsYSBtYXJjYSBkbyBwcsOzcHJpbyBkb2N1bWVudG8g4oCUIHDDumJsaWNvLAogICAgLy8gb3UgZG8gcHLDs3ByaW8gbGVpdG9yLiBTZW0gcmFtbyBkZSBzZWd1aWRvcjogw6kgZWxlIHF1ZSB2YXphdmEKICAgIC8vIG5hIHByb3ZhIGRlIGNvbnN1bHRhcy4gTmFzIGNvbGXDp8O1ZXMgX3ByaXZhdGUgbsOjbyBow6EgbGlzdDoKICAgIC8vIGVsYSDDqSBwcm9pYmlkYSBwb3IgY29tcGxldG8gKGFsbG93IGxpc3Q6IGlmIGZhbHNlKS4KICAgIGZ1bmN0aW9uIGNhbkxpc3REb2MoYXV0aG9yVWlkLCBpc1ByaXYpIHsKICAgICAgcmV0dXJuIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkCiAgICAgICAgfHwgaXNQcml2ICE9IHRydWUKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpbywgR0VUIGRlIGRvY3VtZW50byDDum5pY286IGEgZGVjaXPDo28gdXNhIGFzIG1hcmNhcwogICAgLy8gZG8gcHLDs3ByaW8gY29tZW50w6FyaW8gKGEgcHJpdmFjaWRhZGUgZSBvIGF1dG9yIGRhIHB1YmxpY2HDp8OjbwogICAgLy8gZG9uYSksIG8gYXV0b3IgZG8gY29tZW50w6FyaW8sIG91IG8gcGFyIGRlIHNlZ3VpZG9yIGFjZWl0bwogICAgLy8gY29tIG8gYXV0b3IgZGEgcHVibGljYcOnw6NvCiAgICBmdW5jdGlvbiBjYW5TZWVDb21tZW50RGF0YShkKSB7CiAgICAgIHJldHVybiBzaWduZWRJbigpICYmICgKICAgICAgICBkLmdldCgicG9zdElzUHJpdmF0ZSIsIGZhbHNlKSAhPSB0cnVlCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgiYXV0aG9yVWlkIiwgIiIpCiAgICAgICAgfHwgcmVxdWVzdC5hdXRoLnVpZCA9PSBkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IChkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSAhPSAiIgogICAgICAgICAgICAmJiBmb2xsb3dzUGFpcihkLmdldCgicG9zdEF1dGhvclVpZCIsICIiKSkpCiAgICAgICk7CiAgICB9CgogICAgLy8gY29tZW50w6FyaW8sIExJU1QgKGNvbnN1bHRhKSBuYSBjb2xlw6fDo28gUMOaQkxJQ0E6IHPDsyBvIHByb3bDoXZlbAogICAgLy8gcGVsYSBtYXJjYSDigJQgcHVibGljYcOnw6NvIGFiZXJ0YSwgY29tZW50w6FyaW8gbWV1LCBvdQogICAgLy8gcHVibGljYcOnw6NvIG1pbmhhCiAgICBmdW5jdGlvbiBjYW5MaXN0Q29tbWVudERhdGEoZCkgewogICAgICByZXR1cm4gc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgZC5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgIT0gdHJ1ZQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoImF1dGhvclVpZCIsICIiKQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gZC5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikKICAgICAgKTsKICAgIH0KCiAgICAvLyBjb250YSBjb21wbGV0YSBlIHJlZ2lzdHJvcyBkacOhcmlvczogc8OzIG8gZG9ubyAoYWRtaW4gbMOqIHR1ZG8pCiAgICBtYXRjaCAvdXNlcnMve3VpZH0gewogICAgICBhbGxvdyByZWFkOiBpZiBzaWduZWRJbigpICYmIChyZXF1ZXN0LmF1dGgudWlkID09IHVpZCB8fCBpc0FkbWluKCkpOwogICAgICAvLyBDQU1QT1MgRE8gUExBTk8gU8ODTyBTw5MgRE8gU0VSVklET1IgKGJ1aWxkIC44MCk6IG8gZG9jdW1lbnRvCiAgICAgIC8vIG5hc2NlIHNlbSBuZW5odW0gY2FtcG8gZGUgcGxhbm8gY29tIHZhbG9yLCBlIG5lbmh1bWEKICAgICAgLy8gYXR1YWxpemHDp8OjbyBkZSBjbGllbnRlIHBvZGUgY3JpYXIgbmVtIG11ZGFyIHBsYW4sCiAgICAgIC8vIHBsYW5QYWlkQXQsIHBsYW5FeHBpcmVzQXQsIHBsYW5Tb3VyY2Ugb3Ugc3RyaXBlU2Vzc2lvbi4KICAgICAgLy8gUXVlbSBncmF2YSBlc3NlcyBjYW1wb3Mgw6kgbyBzZXJ2aWRvciAoU3RyaXBlL1dvcmtlciwgcXVlCiAgICAgIC8vIG7Do28gcGFzc2EgcGVsYXMgcmVncmFzKS4gUmVwZXRpciBvIG1lc21vIHZhbG9yIHF1ZSBvCiAgICAgIC8vIHNlcnZpZG9yIGdyYXZvdSBuw6NvIGNvbnRhIGNvbW8gbXVkYW7Dp2Egbm8gZGlmZiBlIHNlZ3VlCiAgICAgIC8vIHBlcm1pdGlkbywgZW50w6NvIGEgc2luY3Jvbml6YcOnw6NvIGNvbXVtIG7Do28gcXVlYnJhLgogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInBsYW5QYWlkQXQiLCBudWxsKSA9PSBudWxsCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgicGxhbkV4cGlyZXNBdCIsIG51bGwpID09IG51bGwKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJwbGFuU291cmNlIiwgbnVsbCkgPT0gbnVsbAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInN0cmlwZVNlc3Npb24iLCBudWxsKSA9PSBudWxsOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQKICAgICAgICAmJiAhcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkKICAgICAgICAgICAgIC5oYXNBbnkoWyJwbGFuIiwgInBsYW5QYWlkQXQiLCAicGxhbkV4cGlyZXNBdCIsICJwbGFuU291cmNlIiwgInN0cmlwZVNlc3Npb24iXSk7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgb3MgY2FtcG9zCiAgICAgIC8vIGRlIGJsb3F1ZWlvIGRhIGNvbnRhOyBwcmVwYXJhIG8gZXNwZWxobyBxdWUgbyBzZXJ2aWRvciBkZQogICAgICAvLyBtb2RlcmHDp8OjbyBncmF2YSBhbyBibG9xdWVhci4gTsOjbyBtdWRhIG5lbmh1bSBvdXRybyBhY2Vzc28uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkKICAgICAgICAgICAgIC5oYXNPbmx5KFsiYmxvY2tlZCIsICJibG9ja2VkQXQiLCAiYmxvY2tlZFJlYXNvbiJdKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gdWlkOwogICAgICBtYXRjaCAvbG9ncy97ZGF5fSB7CiAgICAgICAgYWxsb3cgcmVhZDogaWYgc2lnbmVkSW4oKSAmJiAocmVxdWVzdC5hdXRoLnVpZCA9PSB1aWQgfHwgaXNBZG1pbigpKTsKICAgICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHVpZDsKICAgICAgfQogICAgfQoKICAgIC8vIGNhcnTDo28gcMO6YmxpY28gZGEgcmVkZTogbGVpdHVyYSBkZSBjb250YSBsb2dhZGEsIGVzY3JpdGEgZG8gZG9ubwogICAgbWF0Y2ggL3NvY2lhbF9wcm9maWxlcy97dWlkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IHdyaXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gdWlkOwogICAgfQoKICAgIC8vIHB1YmxpY2HDp8O1ZXMgZGUgcGVyZmlsIEFCRVJUTzogbGlzdCBzw7MgcMO6YmxpY28gb3UgZG8gcHLDs3ByaW8KICAgIC8vIGxlaXRvcjsgZ2V0IHRhbWLDqW0gcGFyYSBvIHNlZ3VpZG9yIGFjZWl0bzsgcmVhw6fDtWVzIHBvZGVtIHNlcgogICAgLy8gYXR1YWxpemFkYXMgcG9yIHF1ZW0gcG9kZSB2ZXIgYSBwdWJsaWNhw6fDo28sIG5hZGEgYWzDqW0gZGlzc28KICAgIG1hdGNoIC9zb2NpYWxfcG9zdHMve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGNhbkxpc3REb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmF1dGhvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkgJiYgKAogICAgICAgIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQKICAgICAgICB8fCAoY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKQogICAgICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsicmVhY3Rpb25zIl0pKQogICAgICApOwogICAgICBhbGxvdyBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZDsKICAgICAgLy8gTU9ERVJBw4fDg08gKGJ1aWxkIC45MCwgUFJFUEFSQURPLCBhZ3VhcmRhbmRvIHB1YmxpY2HDp8Ojbyk6CiAgICAgIC8vIHJhbW8gc8OzIGRvIGFkbWluaXN0cmFkb3IgY3VqbyBkaWZmIHRvY2EgU09NRU5URSBvIGNhbXBvCiAgICAgIC8vIG1vZGVyYXRlZEhpZGRlbjsgcHJlcGFyYSBvIGVzcGVsaG8gZG8gY29udGXDumRvIG9jdWx0YWRvLgogICAgICBhbGxvdyB1cGRhdGU6IGlmIGlzQWRtaW4oKQogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJtb2RlcmF0ZWRIaWRkZW4iXSk7CiAgICB9CgogICAgLy8gcHVibGljYcOnw7VlcyBkZSBwZXJmaWwgUFJJVkFETzogbGlzdGFnZW0gUFJPSUJJREE7IGdldCBjb20gYQogICAgLy8gZGVjaXPDo28gaG9uZXN0YSBkZSBkb2N1bWVudG8gw7puaWNvIChkb25vIG91IHNlZ3VpZG9yIGFjZWl0byk7CiAgICAvLyBjcmVhdGUsIHVwZGF0ZSBlIGRlbGV0ZSBlc3BlbGhhbSBhIGNvbGXDp8OjbyBww7pibGljYSwgZSBvCiAgICAvLyBkb2N1bWVudG8gbmFzY2Ugb2JyaWdhdG9yaWFtZW50ZSBjb20gYSBtYXJjYSBkZSBwcml2YWRvCiAgICBtYXRjaCAvc29jaWFsX3Bvc3RzX3ByaXZhdGUve3Bvc3RJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZURvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmF1dGhvclVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpID09IHRydWU7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZAogICAgICAgIHx8IChjYW5TZWVEb2MocmVzb3VyY2UuZGF0YS5hdXRob3JVaWQsIHJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkpCiAgICAgICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJyZWFjdGlvbnMiXSkpCiAgICAgICk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgICAvLyBNT0RFUkHDh8ODTyAoYnVpbGQgLjkwLCBQUkVQQVJBRE8sIGFndWFyZGFuZG8gcHVibGljYcOnw6NvKToKICAgICAgLy8gcmFtbyBzw7MgZG8gYWRtaW5pc3RyYWRvciBjdWpvIGRpZmYgdG9jYSBTT01FTlRFIG8gY2FtcG8KICAgICAgLy8gbW9kZXJhdGVkSGlkZGVuOyBwcmVwYXJhIG8gZXNwZWxobyBkbyBjb250ZcO6ZG8gb2N1bHRhZG8uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbIm1vZGVyYXRlZEhpZGRlbiJdKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpb3MgZGUgcHVibGljYcOnw6NvIEFCRVJUQTogbGlzdCBzw7MgcGVsbyBwcm92w6F2ZWwgZGEKICAgIC8vIG1hcmNhIGRhIHB1YmxpY2HDp8OjbyBkb25hOyBnZXQgdGFtYsOpbSBwYXJhIG8gc2VndWlkb3IgYWNlaXRvCiAgICAvLyBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28KICAgIG1hdGNoIC9zb2NpYWxfY29tbWVudHMve2NvbW1lbnRJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZUNvbW1lbnREYXRhKHJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyBsaXN0OiBpZiBjYW5MaXN0Q29tbWVudERhdGEocmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAmJiBjYW5TZWVDb21tZW50RGF0YShyZXF1ZXN0LnJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuYXV0aG9yVWlkOwogICAgICAvLyBNT0RFUkHDh8ODTyAoYnVpbGQgLjkwLCBQUkVQQVJBRE8sIGFndWFyZGFuZG8gcHVibGljYcOnw6NvKToKICAgICAgLy8gcmFtbyBzw7MgZG8gYWRtaW5pc3RyYWRvciBjdWpvIGRpZmYgdG9jYSBTT01FTlRFIG8gY2FtcG8KICAgICAgLy8gbW9kZXJhdGVkSGlkZGVuOyBwcmVwYXJhIG8gZXNwZWxobyBkbyBjb250ZcO6ZG8gb2N1bHRhZG8uCiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNBZG1pbigpCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmRpZmYocmVzb3VyY2UuZGF0YSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbIm1vZGVyYXRlZEhpZGRlbiJdKTsKICAgIH0KCiAgICAvLyBjb21lbnTDoXJpb3MgZGUgcHVibGljYcOnw6NvIFBSSVZBREE6IGxpc3RhZ2VtIFBST0lCSURBOyBnZXQKICAgIC8vIHBlbGEgbWFyY2EgZG8gYXV0b3IgZGEgcHVibGljYcOnw6NvIChkb25vIGRhIHB1YmxpY2HDp8OjbywgYXV0b3IKICAgIC8vIGRvIGNvbWVudMOhcmlvIG91IHNlZ3VpZG9yIGFjZWl0byBkZWxlKTsgY3JlYXRlLCB1cGRhdGUgZQogICAgLy8gZGVsZXRlIGVzcGVsaGFtIGEgY29sZcOnw6NvIHDDumJsaWNhLCBlIG8gZG9jdW1lbnRvIG5hc2NlCiAgICAvLyBvYnJpZ2F0b3JpYW1lbnRlIGNvbSBhIG1hcmNhIGRhIHB1YmxpY2HDp8OjbyBwcml2YWRhCiAgICBtYXRjaCAvc29jaWFsX2NvbW1lbnRzX3ByaXZhdGUve2NvbW1lbnRJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGNhblNlZUNvbW1lbnREYXRhKHJlc291cmNlLmRhdGEpOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5hdXRob3JVaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgPT0gdHJ1ZQogICAgICAgICYmIGNhblNlZUNvbW1lbnREYXRhKHJlcXVlc3QucmVzb3VyY2UuZGF0YSk7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgbyBjYW1wbwogICAgICAvLyBtb2RlcmF0ZWRIaWRkZW47IHByZXBhcmEgbyBlc3BlbGhvIGRvIGNvbnRlw7pkbyBvY3VsdGFkby4KICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc0FkbWluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsibW9kZXJhdGVkSGlkZGVuIl0pOwogICAgfQoKICAgIC8vIHN0b3JpZXMgZGUgcGVyZmlsIEFCRVJUTzogbWVzbWEgZGl2aXPDo28gZ2V0L2xpc3QgZGFzCiAgICAvLyBwdWJsaWNhw6fDtWVzIHDDumJsaWNhcwogICAgbWF0Y2ggL3NvY2lhbF9zdG9yaWVzL3tzdG9yeUlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgbGlzdDogaWYgY2FuTGlzdERvYyhyZXNvdXJjZS5kYXRhLmF1dGhvclVpZCwgcmVzb3VyY2UuZGF0YS5nZXQoImlzUHJpdmF0ZSIsIGZhbHNlKSk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQ7CiAgICAgIGFsbG93IHVwZGF0ZSwgZGVsZXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5hdXRob3JVaWQ7CiAgICAgIC8vIE1PREVSQcOHw4NPIChidWlsZCAuOTAsIFBSRVBBUkFETywgYWd1YXJkYW5kbyBwdWJsaWNhw6fDo28pOgogICAgICAvLyByYW1vIHPDsyBkbyBhZG1pbmlzdHJhZG9yIGN1am8gZGlmZiB0b2NhIFNPTUVOVEUgbyBjYW1wbwogICAgICAvLyBtb2RlcmF0ZWRIaWRkZW47IHByZXBhcmEgbyBlc3BlbGhvIGRvIGNvbnRlw7pkbyBvY3VsdGFkby4KICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc0FkbWluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZGlmZihyZXNvdXJjZS5kYXRhKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsibW9kZXJhdGVkSGlkZGVuIl0pOwogICAgfQoKICAgIC8vIHN0b3JpZXMgZGUgcGVyZmlsIFBSSVZBRE8gKGUgb3MgZGVzdGFxdWVzLCBtb250YWRvcyBhIHBhcnRpcgogICAgLy8gZGVsZXMpOiBsaXN0YWdlbSBQUk9JQklEQTsgZ2V0IGhvbmVzdG8gZGUgZG9jdW1lbnRvIMO6bmljbzsKICAgIC8vIGVzY3JpdGEgZXNwZWxoYSBhIGNvbGXDp8OjbyBww7pibGljYSwgY29tIGEgbWFyY2EgZGUgcHJpdmFkbwogICAgLy8gb2JyaWdhdMOzcmlhIG5vIG5hc2NpbWVudG8KICAgIG1hdGNoIC9zb2NpYWxfc3Rvcmllc19wcml2YXRlL3tzdG9yeUlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgY2FuU2VlRG9jKHJlc291cmNlLmRhdGEuYXV0aG9yVWlkLCByZXNvdXJjZS5kYXRhLmdldCgiaXNQcml2YXRlIiwgZmFsc2UpKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuYXV0aG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEuZ2V0KCJpc1ByaXZhdGUiLCBmYWxzZSkgPT0gdHJ1ZTsKICAgICAgYWxsb3cgdXBkYXRlLCBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnVpZCA9PSByZXNvdXJjZS5kYXRhLmF1dGhvclVpZDsKICAgICAgLy8gTU9ERVJBw4fDg08gKGJ1aWxkIC45MCwgUFJFUEFSQURPLCBhZ3VhcmRhbmRvIHB1YmxpY2HDp8Ojbyk6CiAgICAgIC8vIHJhbW8gc8OzIGRvIGFkbWluaXN0cmFkb3IgY3VqbyBkaWZmIHRvY2EgU09NRU5URSBvIGNhbXBvCiAgICAgIC8vIG1vZGVyYXRlZEhpZGRlbjsgcHJlcGFyYSBvIGVzcGVsaG8gZG8gY29udGXDumRvIG9jdWx0YWRvLgogICAgICBhbGxvdyB1cGRhdGU6IGlmIGlzQWRtaW4oKQogICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5kaWZmKHJlc291cmNlLmRhdGEpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWyJtb2RlcmF0ZWRIaWRkZW4iXSk7CiAgICB9CgogICAgLy8gw61uZGljZSBkZSBwdWJsaWNhw6fDtWVzIHBvciBhdXRvcjogZ2V0IMO6bmljbywgc8OzIGRvIGF1dG9yIG91IGRlCiAgICAvLyBzZWd1aWRvciBhY2VpdG8gZGVsZSAoYXF1aSBvIGV4aXN0cyDDqSBhdmFsaWFkbyBkZSB2ZXJkYWRlKTsKICAgIC8vIGxpc3RhZ2VtIGRvIMOtbmRpY2Ugw6kgcHJvaWJpZGE7IHF1ZW0gZXNjcmV2ZSDDqSBzw7MgbyBhdXRvci4KICAgIC8vIE8gw61uZGljZSBndWFyZGEgc8OzIG9zIElEczogc2VydmUgdGFudG8gcGFyYSBhIGNvbGXDp8OjbyBww7pibGljYQogICAgLy8gcXVhbnRvIHBhcmEgYSBfcHJpdmF0ZSBkbyBtZXNtbyBhdXRvci4KICAgIG1hdGNoIC9zb2NpYWxfcG9zdF9pbmRleC97YXV0aG9yVWlkfSB7CiAgICAgIGFsbG93IGdldDogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVxdWVzdC5hdXRoLnVpZCA9PSBhdXRob3JVaWQKICAgICAgICB8fCBmb2xsb3dzUGFpcihhdXRob3JVaWQpCiAgICAgICk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyB3cml0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZDsKICAgIH0KCiAgICAvLyDDrW5kaWNlIGRlIHN0b3JpZXMgcG9yIGF1dG9yOiBtZXNtYSByZWdyYSBkbyDDrW5kaWNlIGRlIHBvc3RzCiAgICBtYXRjaCAvc29jaWFsX3N0b3J5X2luZGV4L3thdXRob3JVaWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBzaWduZWRJbigpICYmICgKICAgICAgICByZXF1ZXN0LmF1dGgudWlkID09IGF1dGhvclVpZAogICAgICAgIHx8IGZvbGxvd3NQYWlyKGF1dGhvclVpZCkKICAgICAgKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IHdyaXRlOiBpZiBzaWduZWRJbigpICYmIHJlcXVlc3QuYXV0aC51aWQgPT0gYXV0aG9yVWlkOwogICAgfQoKICAgIC8vIMOtbmRpY2UgZGUgY29tZW50w6FyaW9zIHBvciBwdWJsaWNhw6fDo286IGdldCDDum5pY28sIGxpYmVyYWRvCiAgICAvLyBxdWFuZG8gYSBwdWJsaWNhw6fDo28gw6kgYWJlcnRhLCBxdWFuZG8gbyBsZWl0b3Igw6kgbyBhdXRvciBkZWxhCiAgICAvLyBvdSBxdWFuZG8gw6kgc2VndWlkb3IgYWNlaXRvIGRlbGU7IHF1ZW0gY29tZW50YSBlIG8gYXV0b3IgZGEKICAgIC8vIHB1YmxpY2HDp8OjbyBtYW50w6ptIG8gw61uZGljZTsgYXBhZ2FyIMOpIHPDsyBkbyBhdXRvciBkYSBwdWJsaWNhw6fDo28KICAgIG1hdGNoIC9zb2NpYWxfY29tbWVudF9pbmRleC97cG9zdElkfSB7CiAgICAgIGFsbG93IGdldDogaWYgc2lnbmVkSW4oKSAmJiAoCiAgICAgICAgcmVzb3VyY2UuZGF0YS5nZXQoInBvc3RJc1ByaXZhdGUiLCBmYWxzZSkgIT0gdHJ1ZQogICAgICAgIHx8IHJlcXVlc3QuYXV0aC51aWQgPT0gcmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikKICAgICAgICB8fCAocmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikgIT0gIiIKICAgICAgICAgICAgJiYgZm9sbG93c1BhaXIocmVzb3VyY2UuZGF0YS5nZXQoInBvc3RBdXRob3JVaWQiLCAiIikpKQogICAgICApOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGU6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IGRlbGV0ZTogaWYgc2lnbmVkSW4oKSAmJiByZXF1ZXN0LmF1dGgudWlkID09IHJlc291cmNlLmRhdGEuZ2V0KCJwb3N0QXV0aG9yVWlkIiwgIiIpOwogICAgfQoKICAgIC8vIHNlZ3VpZG9yZXM6IGxpc3RhcyBlIGNvbnRhZG9yZXMgc8OjbyBww7pibGljb3MgZGVudHJvIGRhIHJlZGU7IG8KICAgIC8vIHBhciBzw7MgbmFzY2Ugb3Ugc29tZSBwZWxhcyBtw6NvcyBkZSB1bSBkb3MgZG9pcyBsYWRvcyBkbyBwYXIKICAgIG1hdGNoIC9zb2NpYWxfZm9sbG93cy97cGFpcklkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCk7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgc2lnbmVkSW4oKQogICAgICAgICYmIChyZXF1ZXN0LnJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlcXVlc3QucmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkKTsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBzaWduZWRJbigpCiAgICAgICAgJiYgKHJlc291cmNlLmRhdGEuZnJvbVVpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZCk7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgZmFsc2U7CiAgICB9CgogICAgLy8gc29saWNpdGHDp8O1ZXMgZGUgc2VndWlyOiBzw7MgcmVtZXRlbnRlIGUgZGVzdGluYXTDoXJpbyB2ZWVtIGUgbWV4ZW0KICAgIG1hdGNoIC9zb2NpYWxfcmVxdWVzdHMve3JlcUlkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkCiAgICAgICAgICAgIHx8IHJlc291cmNlLmRhdGEuZnJvbUVtYWlsID09IHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbAogICAgICAgICAgICB8fCByZXNvdXJjZS5kYXRhLnRvRW1haWwgPT0gcmVxdWVzdC5hdXRoLnRva2VuLmVtYWlsKTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVxdWVzdC5yZXNvdXJjZS5kYXRhLmZyb21VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEudG9VaWQgPT0gcmVxdWVzdC5hdXRoLnVpZAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEuZnJvbUVtYWlsID09IHJlcXVlc3QuYXV0aC50b2tlbi5lbWFpbAogICAgICAgICAgICB8fCByZXF1ZXN0LnJlc291cmNlLmRhdGEudG9FbWFpbCA9PSByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwpOwogICAgICBhbGxvdyBkZWxldGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiAocmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICAgfHwgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkKTsKICAgIH0KCiAgICAvLyBub3RpZmljYcOnw7VlczogbyBkZXN0aW5hdMOhcmlvIGzDqiBlIGFwYWdhOyBxdWVtIGNyaWEgw6kgbyBhdG9yCiAgICBtYXRjaCAvc29jaWFsX25vdGlmaWNhdGlvbnMve25vdGlmSWR9IHsKICAgICAgYWxsb3cgcmVhZCwgdXBkYXRlLCBkZWxldGU6IGlmIHNpZ25lZEluKCkgJiYgcmVzb3VyY2UuZGF0YS50b1VpZCA9PSByZXF1ZXN0LmF1dGgudWlkOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLmFjdG9yVWlkID09IHJlcXVlc3QuYXV0aC51aWQ7CiAgICB9CgogICAgLy8gYXZpc29zIGUgY2FtcGFuaGFzIGRhIGFkbWluaXN0cmHDp8OjbzogdG9kYSBjb250YSBsb2dhZGEgbMOqOwogICAgLy8gZXNjcmV2ZXIsIGNvcnJpZ2lyIGUgYXBhZ2FyIMOpIHPDsyBkYSBjb250YSBhZG1pbmlzdHJhZG9yYQogICAgbWF0Y2ggL2FkbWluX2Jyb2FkY2FzdHMve2F2aXNvSWR9IHsKICAgICAgYWxsb3cgcmVhZDogaWYgc2lnbmVkSW4oKTsKICAgICAgYWxsb3cgY3JlYXRlLCB1cGRhdGUsIGRlbGV0ZTogaWYgaXNBZG1pbigpOwogICAgfQoKICAgIC8vIG1lbnNhZ2VucyBkaXJldGFzIGRhIHJlZGUgKGJ1aWxkIC41OCk6IGEgY29udmVyc2Egw6kgVU0KICAgIC8vIGRvY3VtZW50byBwb3IgcGFyIGRlIHBlc3NvYXMsIGNvbSBvIElEIGZvcm1hZG8gcGVsb3MgZG9pcwogICAgLy8gdWlkcyBvcmRlbmFkb3MgZSBsaWdhZG9zIHBvciAiXyIuIFPDsyBvcyBET0lTIHBhcnRpY2lwYW50ZXMKICAgIC8vIGxlZW0gZSBlc2NyZXZlbS4gQSBjb252ZXJzYSBzw7MgbmFzY2UgY29tIGV4YXRhbWVudGUgZG9pcwogICAgLy8gcGFydGljaXBhbnRlcyBlIHVtIGRlbGVzIHNlbmRvIG8gcHLDs3ByaW8gdXN1w6FyaW8gbG9nYWRvLCBlCiAgICAvLyBvIHBhciBkZSBwYXJ0aWNpcGFudGVzIE5VTkNBIG11ZGEgZGVwb2lzIGRlIGNyaWFkbyAobmluZ3XDqW0KICAgIC8vIGVudHJhIG5lbSBzYWkgZGEgY29udmVyc2EpLiBBcGFnYXIgY29udmVyc2Egw6kgcHJvaWJpZG8uCiAgICBtYXRjaCAvZG1fY29udmVyc2F0aW9ucy97Y29udklkfSB7CiAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIHJlc291cmNlLmRhdGEucGFydGljaXBhbnRzOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LnJlc291cmNlLmRhdGEucGFydGljaXBhbnRzLnNpemUoKSA9PSAyCiAgICAgICAgJiYgcmVxdWVzdC5hdXRoLnVpZCBpbiByZXF1ZXN0LnJlc291cmNlLmRhdGEucGFydGljaXBhbnRzOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAmJiByZXF1ZXN0LmF1dGgudWlkIGluIHJlc291cmNlLmRhdGEucGFydGljaXBhbnRzCiAgICAgICAgJiYgcmVxdWVzdC5yZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50cyA9PSByZXNvdXJjZS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgYWxsb3cgZGVsZXRlOiBpZiBmYWxzZTsKCiAgICAgIC8vIG1lbnNhZ2VucyBkYSBjb252ZXJzYTogYSBsZWl0dXJhIMOpIHPDsyBkb3MgZG9pcwogICAgICAvLyBwYXJ0aWNpcGFudGVzIChkZWNpZGlkYSBwZWxvIGRvY3VtZW50byBwYWksIGNvbSBnZXQKICAgICAgLy8gaG9uZXN0byBkZSBkb2N1bWVudG8gw7puaWNvKTsgYSBtZW5zYWdlbSBzw7MgbmFzY2UgY29tIG8KICAgICAgLy8gcmVtZXRlbnRlIChmcm9tVWlkKSBzZW5kbyBvIHByw7NwcmlvIHVzdcOhcmlvIGxvZ2FkbywgcXVlCiAgICAgIC8vIHRhbWLDqW0gcHJlY2lzYSBzZXIgcGFydGljaXBhbnRlIGRhIGNvbnZlcnNhOyBtZW5zYWdlbQogICAgICAvLyBuw6NvIHNlIGVkaXRhIG5lbSBzZSBhcGFnYS4KICAgICAgbWF0Y2ggL21lc3NhZ2VzL3ttc2dJZH0gewogICAgICAgIGFsbG93IHJlYWQ6IGlmIHNpZ25lZEluKCkKICAgICAgICAgICYmIHJlcXVlc3QuYXV0aC51aWQgaW4gZ2V0KC9kYXRhYmFzZXMvJChkYXRhYmFzZSkvZG9jdW1lbnRzL2RtX2NvbnZlcnNhdGlvbnMvJChjb252SWQpKS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgICBhbGxvdyBjcmVhdGU6IGlmIHNpZ25lZEluKCkKICAgICAgICAgICYmIHJlcXVlc3QucmVzb3VyY2UuZGF0YS5mcm9tVWlkID09IHJlcXVlc3QuYXV0aC51aWQKICAgICAgICAgICYmIHJlcXVlc3QuYXV0aC51aWQgaW4gZ2V0KC9kYXRhYmFzZXMvJChkYXRhYmFzZSkvZG9jdW1lbnRzL2RtX2NvbnZlcnNhdGlvbnMvJChjb252SWQpKS5kYXRhLnBhcnRpY2lwYW50czsKICAgICAgICBhbGxvdyB1cGRhdGUsIGRlbGV0ZTogaWYgZmFsc2U7CiAgICAgIH0KICAgIH0KICB9Cn0K e na cópia da raiz):
+         assets/firestore.rules e na cópia da raiz):
          - dm_conversations/{convId}: um documento por par de pessoas;
            o ID é os dois uids ordenados, ligados por "_". Campos:
            participants [uidA, uidB], emails {uid: email},
@@ -7630,7 +7663,7 @@
             try {
               var nu88 = findUser(email);
               if(nu88) accessConference(nu88, function(){
-                if(accessVerdictFor && normEmail(email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()) accessForcePaywall();
+                if(accessMustExpel(email) && !getPendingPlan()) accessForcePaywall();
               });
             } catch(e){}
           };
@@ -20814,6 +20847,9 @@
       var socMusicTarget = "post";
       var socMusicResults = [];
       var socMusicTimer = null;
+      /* cache da busca por termo, só na sessão (build .92):
+         repetir a busca não paga a rede de novo */
+      var socMusicCache = {};
       var socAudioOpen = false;
       var socEditOpen = false;
       var socOpenComments = {};
@@ -21956,7 +21992,11 @@
         audio:null, key:null, music:null, playing:false, loading:false,
         clip:null, acc:0, segT0:0, usedAlt:false, wantPlay:false,
         needSeek:false, watch:null, lastT:-1, lastAdvAt:0, playedKey:null, error:false, stallCount:0,
-        discAngle:0, discLast:0, discRaf:0
+        discAngle:0, discLast:0, discRaf:0,
+        /* rede fraca (build .92): quando a fonte atual começou a
+           carregar e se a posição já andou nela um dia; o cão de
+           guarda usa os dois pra não matar a prévia no berçário */
+        srcT0:0, everAdv:false
       };
       /* ---------- som da música: ligado ou cortado (build .85) ----------
          UM estado só da música social, compartilhado por feed,
@@ -22107,6 +22147,13 @@
         /* o estado do fone nasce aplicado no elemento único */
         a.muted = musMuted();
         musPlayer.audio = a;
+        a.addEventListener("loadstart", function(){
+          /* fonte nova no elemento: zera o relógio de paciência do
+             cão de guarda (build .92) */
+          musPlayer.srcT0 = Date.now();
+          musPlayer.everAdv = false;
+          musPlayer.lastAdvAt = Date.now();
+        });
         a.addEventListener("loadedmetadata", function(){
           if(musPlayer.needSeek) musSeekToClipStart();
           musReclampClip();
@@ -22197,13 +22244,19 @@
         if(!a || !c || !musPlayer.music) return;
         musPaintProgress();
         if(!musPlayer.playing) return;
-        /* travamento longo: 4 segundos sem a posição andar, com o
-           som pedido, troca uma vez para a fonte alternativa; se a
-           alternativa também travar, ou se não houver alternativa,
-           o estado vira erro de vez, sem terceira tentativa */
+      /* travamento longo: sem a posição andar, com o som pedido,
+           troca uma vez para a fonte alternativa; se a alternativa
+           também travar, ou se não houver alternativa, o estado
+           vira erro de vez, sem terceira tentativa. PACIÊNCIA NA
+           REDE FRACA (build .92): enquanto a fonte atual nunca
+           andou (buffer inicial), a tolerância é de 12 segundos;
+           os 4 segundos antigos matavam a prévia no carregamento
+           em internet lenta, trocavam de fonte e matavam de novo,
+           e o toque virava silêncio. Depois que andou uma vez,
+           travamento de verdade segue com 4 segundos. */
         var t = a.currentTime || 0;
-        if(t !== musPlayer.lastT){ musPlayer.lastT = t; musPlayer.lastAdvAt = Date.now(); musPlayer.stallCount = 0; }
-        else if(musPlayer.wantPlay && !a.paused && Date.now() - musPlayer.lastAdvAt > 4000){
+        if(t !== musPlayer.lastT){ musPlayer.lastT = t; musPlayer.lastAdvAt = Date.now(); musPlayer.stallCount = 0; musPlayer.everAdv = true; }
+        else if(musPlayer.wantPlay && !a.paused && Date.now() - musPlayer.lastAdvAt > (musPlayer.everAdv ? 4000 : 12000)){
           if(musFailover()){ musPlayer.lastAdvAt = Date.now(); return; }
           musPlayer.stallCount = (musPlayer.stallCount || 0) + 1;
           musPlayer.lastAdvAt = Date.now();
@@ -22540,24 +22593,43 @@
           box.innerHTML = '<div class="mus-hint">Nada por aqui ainda. Busque por outra música ou por outro artista.</div>';
           return;
         }
-        box.innerHTML = socMusicResults.map(function(m, i){
+        /* pintura progressiva (build .92): as 10 primeiras linhas
+           entram na hora e o resto completa no próximo quadro, pra
+           lista aparecer sem esperar a pintura inteira */
+        var mine = socMusicResults;
+        function rowHTML(m, i){
           return '<div class="mus-row">'
-            + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" />' : "")
+            + (m.cover ? '<img src="' + socEsc(m.cover) + '" alt="" loading="lazy" decoding="async" />' : "")
             + '<span class="mr-info" data-mus-pick="' + i + '"><span class="mr-name">' + socEsc(m.name) + '</span><br/><span class="mr-art">' + socEsc(m.artist) + '</span></span>'
             + '<button type="button" class="mus-play-btn" data-mus-btn="' + socEsc(musKeyOf(m)) + '" data-mus-preview="' + i + '" aria-label="Ouvir a prévia">' + IG.play + '</button>'
             + '<button type="button" class="mr-pick" data-mus-pick="' + i + '">ESCOLHER</button>'
             + '</div>';
-        }).join("");
-        musSyncButtons();
+        }
+        if(mine.length > 10){
+          box.innerHTML = mine.slice(0, 10).map(rowHTML).join("");
+          musSyncButtons();
+          requestAnimationFrame(function(){
+            if(socMusicResults !== mine) return;
+            var b2 = $("socMusicResults");
+            if(!b2) return;
+            b2.innerHTML = mine.map(rowHTML).join("");
+            musSyncButtons();
+          });
+        } else {
+          box.innerHTML = mine.map(rowHTML).join("");
+          musSyncButtons();
+        }
       }
       function musMapApple(r){
         return (r.results || []).filter(function(t){ return t && t.previewUrl && t.trackName; }).map(function(t){
-          return { id: String(t.trackId || ""), name: t.trackName || "", artist: t.artistName || "", album: t.collectionName || "", trackDur: t.trackTimeMillis ? Math.round(t.trackTimeMillis / 1000) : 0, cover: (t.artworkUrl100 || "").replace("100x100bb.jpg", "200x200bb.jpg"), preview: t.previewUrl || "", source: "apple" };
+          /* capa na variante pequena de 100px (build .92): a lista
+             não baixa a de 200 pra mostrar 48 */
+          return { id: String(t.trackId || ""), name: t.trackName || "", artist: t.artistName || "", album: t.collectionName || "", trackDur: t.trackTimeMillis ? Math.round(t.trackTimeMillis / 1000) : 0, cover: (t.artworkUrl100 || ""), preview: t.previewUrl || "", source: "apple" };
         });
       }
       function musMapDeezer(r){
         return (r.data || []).filter(function(t){ return t && t.preview && t.title; }).map(function(t){
-          return { id: String(t.id || ""), name: t.title || "", artist: (t.artist && t.artist.name) || "", album: (t.album && t.album.title) || "", trackDur: t.duration ? Math.round(t.duration) : 0, cover: (t.album && (t.album.cover_medium || t.album.cover)) || "", preview: t.preview || "", source: "deezer" };
+          return { id: String(t.id || ""), name: t.title || "", artist: (t.artist && t.artist.name) || "", album: (t.album && t.album.title) || "", trackDur: t.duration ? Math.round(t.duration) : 0, cover: (t.album && (t.album.cover_small || t.album.cover_medium || t.album.cover)) || "", preview: t.preview || "", source: "deezer" };
         });
       }
       function musSearch(q){
@@ -22568,18 +22640,25 @@
           if(box) box.innerHTML = '<div class="mus-hint">Digite o nome de uma música ou de um artista. Toque no botão de ouvir para escutar a prévia e em escolher para anexar.</div>';
           return;
         }
+        var ck = q.toLowerCase();
+        if(socMusicCache[ck]){
+          socMusicResults = socMusicCache[ck];
+          musRenderResults();
+          socMusicResults.forEach(function(m){ musFetchAlt(m); });
+          return;
+        }
         if(box) box.innerHTML = '<div class="mus-hint">Buscando no catálogo…</div>';
         var appleUrl = "https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&country=BR&media=music&entity=song&limit=25";
         fetch(appleUrl).then(function(r){ if(!r.ok) throw new Error("apple"); return r.json(); })
           .then(function(r){
             var list = musMapApple(r);
-            if(list.length){ socMusicResults = list; musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); return; }
+            if(list.length){ socMusicCache[ck] = list; socMusicResults = list; musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); return; }
             throw new Error("vazio");
           })
           .catch(function(){
             fetch("https://api.deezer.com/search?q=" + encodeURIComponent(q) + "&limit=25")
               .then(function(r){ if(!r.ok) throw new Error("deezer"); return r.json(); })
-              .then(function(r){ socMusicResults = musMapDeezer(r); musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); })
+              .then(function(r){ var list2 = musMapDeezer(r); socMusicCache[ck] = list2; socMusicResults = list2; musRenderResults(); socMusicResults.forEach(function(m){ musFetchAlt(m); }); })
               .catch(function(){
                 socMusicResults = [];
                 var b2 = $("socMusicResults");
@@ -22755,7 +22834,9 @@
           h += '<div class="mcl-note">Faixa curta demais para o trecho de 45 segundos. Escolha outra música.</div>';
         }
         h += '<div class="mcl-lab">PONTO DE INÍCIO</div>';
-        h += '<input type="range" id="musClipStart" min="0" max="' + (cm ? cm.maxStart : 0) + '" step="0.5" value="' + musClipCtx.start + '"' + ((musClipCtx.ready && !tooShort) ? "" : " disabled") + ' aria-label="Ponto de início do trecho" />';
+        h += '<div class="mcl-bar' + ((musClipCtx.ready && !tooShort) ? "" : " off") + '" id="musClipBar" role="slider" tabindex="0" aria-label="Ponto de início do trecho" aria-valuemin="0" aria-valuemax="' + (cm ? Math.round(cm.maxStart) : 0) + '" aria-valuenow="' + Math.round(musClipCtx.start) + '" aria-valuetext="Início em ' + musFmtSecs(musClipCtx.start) + '">'
+          + '<div class="mcl-rail"></div>'
+          + '<div class="mcl-win" id="musClipWin"><span class="mcl-handle l"></span><span class="mcl-handle r"></span></div></div>';
         if(cm && cm.axis === "preview" && !tooShort){
           h += '<div class="mcl-note">Sem a duração da faixa, o início fica no eixo da prévia.</div>';
         }
@@ -22788,7 +22869,132 @@
         h += '<div class="mcl-actions"><button type="button" class="btn btn-ghost" id="musClipCancel">CANCELAR</button>'
           + '<button type="button" class="btn" id="musClipUse"' + (tooShort ? " disabled" : "") + '>USAR ESTE TRECHO</button></div>';
         box.innerHTML = h;
+        musClipBarBind();
         musSyncButtons();
+      }
+      /* ---------- barra do trecho (build .92) ----------
+         UMA barra só, padrão Instagram: a janela do trecho (com a
+         duração escolhida) desliza sobre o trilho e o arrasto move
+         o início, com a trava da matemática do trecho (início mais
+         duração nunca passa do fim do eixo). O rótulo atualiza AO
+         VIVO a cada movimento. A prévia acompanha com seek de
+         verdade no MESMO elemento de áudio do tocador único, com
+         throttle de 120ms durante o arrasto e o seek final ao
+         soltar: nada de reiniciar a reprodução a cada passo (o
+         controle antigo chamava a reprodução inteira de novo em
+         cada evento de entrada: 40 eventos, 40 reinícios). */
+      var musClipDrag = null;
+      function musClipBarGeom(){
+        if(!musClipCtx || !musClipCtx.ready) return null;
+        var cm = musClipMath(musClipCtx.previewDur, musClipCtx.m.trackDur, musClipCtx.start, musClipCtx.dur);
+        var total = cm.axis === "track" ? cm.trackDur : cm.previewDur;
+        if(!(total > 0)) return null;
+        return { cm: cm, total: total, maxStart: cm.maxStart };
+      }
+      function musClipBarPaint(){
+        if(!musClipCtx) return;
+        var pos = $("musClipPos");
+        if(pos) pos.textContent = "Início em " + musFmtSecs(musClipCtx.start);
+        var bar = $("musClipBar"), win = $("musClipWin");
+        if(!bar || !win) return;
+        var g = musClipBarGeom();
+        if(!g) return;
+        var left = (musClipCtx.start / g.total) * 100;
+        var wdt = Math.min(100 - left, (musClipCtx.dur / g.total) * 100);
+        win.style.left = left + "%";
+        win.style.width = Math.max(4, wdt) + "%";
+        bar.setAttribute("aria-valuemax", String(Math.round(g.maxStart)));
+        bar.setAttribute("aria-valuenow", String(Math.round(musClipCtx.start)));
+        bar.setAttribute("aria-valuetext", "Início em " + musFmtSecs(musClipCtx.start));
+      }
+      function musClipDragSet(want){
+        if(!musClipCtx || !musClipCtx.ready) return;
+        var cm = musClipMath(musClipCtx.previewDur, musClipCtx.m.trackDur, want, musClipCtx.dur);
+        musClipCtx.start = cm.start;
+        musClipBarPaint();
+      }
+      /* seek com throttle no elemento único: mexe na posição e no
+         relógio do trecho, sem recarregar a música nem recriar
+         elemento; ao soltar (final), o seek crava o ponto e a
+         janela escolhida toca em laço a partir dele */
+      function musClipDragSeek(final){
+        if(!musClipCtx) return;
+        if(!musPlayer.music || musPlayer.key !== musKeyOf(musClipCtx.m)) return;
+        var now = Date.now();
+        if(!final && musClipDrag && now - musClipDrag.lastSeek < 120) return;
+        if(musClipDrag) musClipDrag.lastSeek = now;
+        var a = musPlayer.audio;
+        if(!a) return;
+        var pd = (isFinite(a.duration) && a.duration > 0) ? a.duration : musClipCtx.previewDur;
+        if(!(pd > 0)) return;
+        var pos = musClipCtx.start % pd;
+        musPlayer.clip = { start: musClipCtx.start, dur: musClipCtx.dur, whole: false };
+        try { a.currentTime = pos; } catch(e){}
+        musPlayer.segT0 = pos;
+        musPlayer.acc = 0;
+        if(musPlayer.wantPlay && a.paused){
+          var pr = a.play();
+          if(pr && pr.catch) pr.catch(function(){});
+        }
+      }
+      function musClipDragMove(ev){
+        var d = musClipDrag;
+        if(!d || !musClipCtx) return;
+        var g = musClipBarGeom();
+        if(!g) return;
+        var frac = (ev.clientX - d.rect.left) / d.rect.width;
+        var winW = Math.min(1, musClipCtx.dur / g.total);
+        musClipDragSet((frac - d.grab * winW) * g.total);
+        musClipDragSeek(false);
+      }
+      function musClipLyrNotePaint(){
+        var note = $("musClipLyrPrev");
+        if(!note || !musClipCtx) return;
+        var probeLines = musClipCtx.lyrFull ? lyrWindow(musClipCtx.lyrFull, musClipCtx.start, musClipCtx.dur) : (musClipCtx.lyr && musClipCtx.lyr.lines);
+        var firstLine = probeLines && probeLines.length ? probeLines[Math.min(1, probeLines.length - 1)][1] : "";
+        if(firstLine) note.textContent = "“" + firstLine + "”";
+      }
+      function musClipBarBind(){
+        var bar = $("musClipBar");
+        if(!bar) return;
+        musClipBarPaint();
+        bar.addEventListener("pointerdown", function(ev){
+          if(!musClipCtx || !musClipCtx.ready) return;
+          var g = musClipBarGeom();
+          if(!g) return;
+          var rect = bar.getBoundingClientRect();
+          if(rect.width <= 0) return;
+          ev.preventDefault();
+          var frac = (ev.clientX - rect.left) / rect.width;
+          var winLeft = musClipCtx.start / g.total;
+          var winW = Math.min(1 - winLeft, musClipCtx.dur / g.total);
+          var grab = 0.5;
+          if(frac >= winLeft && frac <= winLeft + winW && winW > 0.01) grab = (frac - winLeft) / winW;
+          musClipDrag = { id: ev.pointerId, rect: rect, grab: grab, lastSeek: 0 };
+          try { bar.setPointerCapture(ev.pointerId); } catch(e){}
+          musClipDragMove(ev);
+        });
+        bar.addEventListener("pointermove", function(ev){
+          if(!musClipDrag || ev.pointerId !== musClipDrag.id) return;
+          musClipDragMove(ev);
+        });
+        function endDrag(ev){
+          if(!musClipDrag || (ev && ev.pointerId !== musClipDrag.id)) return;
+          musClipDrag = null;
+          musClipDragSeek(true);
+          musClipLyrNotePaint();
+        }
+        bar.addEventListener("pointerup", endDrag);
+        bar.addEventListener("pointercancel", endDrag);
+        bar.addEventListener("keydown", function(ev){
+          if(!musClipCtx || !musClipCtx.ready) return;
+          var g = musClipBarGeom();
+          if(!g) return;
+          if(ev.key === "ArrowRight" || ev.key === "ArrowUp"){ ev.preventDefault(); musClipDragSet(musClipCtx.start + 0.5); musClipDragSeek(true); }
+          else if(ev.key === "ArrowLeft" || ev.key === "ArrowDown"){ ev.preventDefault(); musClipDragSet(musClipCtx.start - 0.5); musClipDragSeek(true); }
+          else if(ev.key === "Home"){ ev.preventDefault(); musClipDragSet(0); musClipDragSeek(true); }
+          else if(ev.key === "End"){ ev.preventDefault(); musClipDragSet(g.maxStart); musClipDragSeek(true); }
+        });
       }
       function musCloseClip(){
         musStop();
@@ -22913,13 +23119,28 @@
         return out;
       }
       /* a linha certa no segundo certo: o índice da última linha
-         cujo tempo absoluto já chegou */
+         cujo tempo absoluto já chegou. BUSCA BINÁRIA (build .92)
+         sobre os tempos já ordenados da letra normalizada: nada de
+         varredura linear a cada tique do relógio. */
       function lyrLineAt(lines, absTime){
         if(!lines || !lines.length) return -1;
-        var idx = -1;
-        for(var i = 0; i < lines.length; i++){
-          if(lines[i][0] <= absTime + 0.05) idx = i;
-          else break;
+        var lim = absTime + 0.05, lo = 0, hi = lines.length - 1, idx = -1;
+        while(lo <= hi){
+          var mid = (lo + hi) >> 1;
+          if(lines[mid][0] <= lim){ idx = mid; lo = mid + 1; }
+          else hi = mid - 1;
+        }
+        return idx;
+      }
+      /* o mesmo corte sobre o array de tempos pré-computado uma
+         única vez por letra (o relógio do story usa este) */
+      function lyrLineAtTimes(times, absTime){
+        if(!times || !times.length) return -1;
+        var lim = absTime + 0.05, lo = 0, hi = times.length - 1, idx = -1;
+        while(lo <= hi){
+          var mid = (lo + hi) >> 1;
+          if(times[mid] <= lim){ idx = mid; lo = mid + 1; }
+          else hi = mid - 1;
         }
         return idx;
       }
@@ -23002,10 +23223,17 @@
             .catch(function(){ cb(null); });
         }).catch(function(){ cb(null); });
       }
+      /* RENDERIZADOR LEVE DA LETRA (build .92): os três formatos
+         mostram SOMENTE a linha do momento, num único nó marcado
+         com data-lyr-cur. Quem sincroniza troca só o textContent
+         desse nó quando a linha muda: nada de reconstruir o HTML
+         inteiro, nada de nós vizinhos pintando junto. A letra
+         simples (sem sincronia) segue estática: no cartão, até 4
+         linhas pintadas uma única vez. Este mesmo HTML serve ao
+         story ao vivo e à prévia do compositor. */
       function lyrOverlayHTML(lyr, activeIdx, m){
         if(!lyr || !lyr.lines || !lyr.lines.length) return "";
         var lines = lyr.lines;
-        var idx = lyr.synced ? activeIdx : -1;
         var h = "";
         if(lyr.style === 3){
           var md = musData(m);
@@ -23015,16 +23243,15 @@
             for(var j = 0; j < Math.min(lines.length, 4); j++) h += '<div class="lyr-line">' + socEsc(lines[j][1]) + '</div>';
             return h;
           }
-          var cur = idx >= 0 ? idx : 0;
-          return h + '<div class="lyr-line on">' + socEsc(lines[cur][1]) + '</div>';
+          var cur = activeIdx >= 0 ? activeIdx : 0;
+          return h + '<div class="lyr-line on" data-lyr-cur>' + socEsc(lines[cur][1]) + '</div>';
         }
-        var span = lyr.style === 2 ? 4 : 3;
-        var from = 0, to = Math.min(lines.length, span);
-        if(idx >= 0){ from = Math.max(0, idx - 1); to = Math.min(lines.length, from + span); }
-        for(var i = from; i < to; i++){
-          h += '<div class="lyr-line' + (lyr.synced && i === idx ? " on" : "") + '">' + socEsc(lines[i][1]) + '</div>';
+        if(!lyr.synced){
+          for(var k = 0; k < Math.min(lines.length, 4); k++) h += '<div class="lyr-line">' + socEsc(lines[k][1]) + '</div>';
+          return h;
         }
-        return h;
+        var idx = activeIdx >= 0 ? activeIdx : 0;
+        return '<div class="lyr-line on" data-lyr-cur>' + socEsc(lines[idx][1]) + '</div>';
       }
       function lyrPreviewHTML(){
         var lyr = socStoryMusic ? (musData(socStoryMusic) || {}).lyr : null;
@@ -23377,7 +23604,7 @@
              toque alterna tocar e pausar. O selo e o fone são
              botões próprios por cima da foto e o toque neles
              nunca cai neste gesto. */
-          h += '<div class="ig-post-media"><img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" data-act="open-post" data-post="' + post.id + '"' + arStyle + ' />'
+          h += '<div class="ig-post-media"><img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" decoding="async" data-act="open-post" data-post="' + post.id + '"' + arStyle + ' />'
             + (post.music ? musChipPhotoHTML(post) + musPhoneBtnHTML("") : "")
             + '</div>';
         }
@@ -24110,7 +24337,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -24416,7 +24643,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -24756,7 +24983,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -25073,7 +25300,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -25302,7 +25529,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -25643,7 +25870,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U.mark === "20261222.91" && U.running === "20261222.91") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.92" && U.mark === "20261222.92" && U.running === "20261222.92") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -26444,7 +26671,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.91" && U2.mark === "20261222.91" && U2.running === "20261222.91")
+            return (meta === "20261222.92" && U2.mark === "20261222.92" && U2.running === "20261222.92")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -26466,6 +26693,435 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench91 = runBench91; } catch(e){}
+
+      /* ---------- BANCADA .92: leveza da música, do feed e do portão ----------
+         Frentes: (1) barra única do trecho com arrasto e seek com
+         throttle; (2) letra de linha única com busca binária e
+         relógio folgado; (3) passe de leveza do app (blur fora da
+         rolagem, content-visibility, raios contidos); (4) lista de
+         músicas com layout fechado, capas pequenas, cache e toque
+         que toca; (5) portão de acesso resiliente a falha de
+         conferência. Regressões .84 a .91 com os pisos medidos na
+         base .91 neste mesmo Chromium (os casos que faltam nas
+         suítes antigas são os dependentes de rede e Firebase,
+         ausentes na bancada, e faltam igual na base intocada). */
+      function runBench92(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        function syncP92(val){
+          var self = {
+            then: function(fn){
+              var out;
+              try { out = fn ? fn(val) : val; } catch(e){ return syncP92(undefined); }
+              if(out && typeof out.then === "function"){
+                var got = false, gv;
+                try { out.then(function(v){ got = true; gv = v; }); } catch(e){}
+                if(got) return syncP92(gv);
+                return out;
+              }
+              return syncP92(out);
+            },
+            catch: function(){ return self; }
+          };
+          return self;
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_access_ok_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realFetch = window.fetch;
+        /* ---------- regressões primeiro ---------- */
+        var regResults = {};
+        ["84", "85", "86", "87", "88", "89", "90", "91"].forEach(function(n){
+          var fn = window["__danteBench" + n];
+          if(typeof fn !== "function"){ regResults[n] = { total: 0, pass: -1 }; return; }
+          try { var r = fn(); regResults[n] = { total: r.total, pass: r.pass }; }
+          catch(e){ regResults[n] = { total: 0, pass: -2 }; }
+        });
+        var FUT92 = new Date(Date.now() + 30 * 86400000).toISOString();
+        function U92(email, extra){
+          var u = { email: email, name: "Bench 92", createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 };
+          if(extra) Object.keys(extra).forEach(function(k){ u[k] = extra[k]; });
+          return u;
+        }
+        try {
+          /* ---------- FRENTE 1: BARRA DO TRECHO ---------- */
+          grp("barra");
+          var veilWasHidden = $("socialVeil").classList.contains("hidden");
+          function clipSetup(){
+            saveUsers([U92("eu@b92")]);
+            try { localStorage.setItem(LS_SESSION, "eu@b92"); } catch(e){}
+            $("socialVeil").classList.remove("hidden");
+            var sheet = $("socMusicSheet");
+            sheet.classList.remove("hidden");
+            sheet.classList.add("clipping");
+            musClipCtx = {
+              m: musData({ id: "d92", name: "Vou Deixar", artist: "Skank", album: "", trackDur: 243, cover: "", preview: "https://invalid.example/p.m4a", source: "deezer" }),
+              start: 0, dur: 45, previewDur: 30, ready: true, lyr: null, lyrStyle: 1, lyrBusy: false
+            };
+            musRenderClip();
+            return $("musClipBar");
+          }
+          function pev(bar, type, x){
+            bar.dispatchEvent(new PointerEvent(type, { pointerId: 7, clientX: x, bubbles: true, cancelable: true }));
+          }
+          t("barra", "a barra existe, sem o controle deslizante antigo", function(){
+            var bar = clipSetup();
+            return (!!bar && !!$("musClipWin") && !$("musClipStart")) || "barra ausente";
+          });
+          t("barra", "arrastar muda o início AO VIVO e o rótulo acompanha, sem reiniciar a reprodução", function(){
+            var bar = clipSetup();
+            var pc = 0, origPlay = musPlay;
+            musPlay = function(m){ pc++; return origPlay(m); };
+            musPlayer.audio = musAudioEl();
+            musPlayer.music = musClipMusic();
+            musPlayer.key = musKeyOf(musPlayer.music);
+            musPlayer.clip = { start: 0, dur: 0, whole: true };
+            var rect = bar.getBoundingClientRect();
+            if(rect.width <= 0){ musPlay = origPlay; return "barra sem largura"; }
+            pev(bar, "pointerdown", rect.left + rect.width * 0.02);
+            for(var k = 1; k <= 10; k++) pev(bar, "pointermove", rect.left + rect.width * (0.02 + k * 0.05));
+            var midStart = musClipCtx.start;
+            var midLabel = $("musClipPos") ? $("musClipPos").textContent : "";
+            pev(bar, "pointerup", rect.left + rect.width * 0.52);
+            musPlay = origPlay;
+            var ok = midStart > 30 && midLabel === "Início em " + musFmtSecs(midStart) && pc === 0
+              && musPlayer.clip && musPlayer.clip.start === musClipCtx.start && musPlayer.clip.dur === 45 && !musPlayer.clip.whole;
+            return ok || ("start=" + midStart + " rotulo=" + midLabel + " reinicios=" + pc + " clip=" + JSON.stringify(musPlayer.clip));
+          });
+          t("barra", "arrastar além do fim trava: início mais duração nunca passa do fim da faixa", function(){
+            var bar = clipSetup();
+            var rect = bar.getBoundingClientRect();
+            pev(bar, "pointerdown", rect.right - 2);
+            pev(bar, "pointermove", rect.right + 600);
+            pev(bar, "pointerup", rect.right + 600);
+            return (musClipCtx.start === 198 && musClipCtx.start + musClipCtx.dur <= 243) || ("start=" + musClipCtx.start);
+          });
+          t("barra", "trocar a duração reclampa a janela na hora", function(){
+            clipSetup();
+            musClipCtx.start = 198;
+            musClipBarPaint();
+            var btn = document.querySelector('#socMusicClip [data-mus-dur="60"]');
+            if(!btn) return "sem botão de duração";
+            btn.click();
+            return (musClipCtx.dur === 60 && musClipCtx.start <= 183) || ("dur=" + musClipCtx.dur + " start=" + musClipCtx.start);
+          });
+          t("barra", "teclado: End vai ao limite e Home volta ao zero", function(){
+            var bar = clipSetup();
+            bar.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+            var fim = musClipCtx.start;
+            bar.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+            return (fim === 198 && musClipCtx.start === 0) || ("fim=" + fim + " inicio=" + musClipCtx.start);
+          });
+          t("barra", "o elemento de áudio é o mesmo antes e depois do arrasto", function(){
+            var bar = clipSetup();
+            var a1 = musAudioEl();
+            var rect = bar.getBoundingClientRect();
+            pev(bar, "pointerdown", rect.left + 4);
+            pev(bar, "pointermove", rect.left + rect.width * 0.4);
+            pev(bar, "pointerup", rect.left + rect.width * 0.4);
+            return musAudioEl() === a1 && musPlayer.audio === a1;
+          });
+          /* ---------- FRENTE 2: LETRAS LEVES ---------- */
+          grp("letras");
+          var LRC92 = "[ti:Teste]\n[ar:Alguem]\n[offset:+100]\n[00:05.00]fora antes\n[00:10.00]contexto\n[00:12.00]linha um\n[00:14.50]linha dois\n[00:20.00][00:30.00]linha dupla\n[00:50.00]linha seis\n[00:57.00]fora do fim";
+          t("letras", "busca binária confere com a varredura em toda a janela", function(){
+            var w = lyrWindow(lyrParseLRC(LRC92), 12, 45);
+            var times = w.map(function(l){ return l[0]; });
+            function linear(abs){
+              var idx = -1;
+              for(var i = 0; i < w.length; i++){ if(w[i][0] <= abs + 0.05) idx = i; else break; }
+              return idx;
+            }
+            for(var a = 9; a <= 58; a += 0.37){
+              if(lyrLineAt(w, a) !== linear(a)) return "lyrLineAt difere em " + a;
+              if(lyrLineAtTimes(times, a) !== linear(a)) return "lyrLineAtTimes difere em " + a;
+            }
+            return true;
+          });
+          t("letras", "os três formatos renderizam UM nó de linha só", function(){
+            var w = lyrWindow(lyrParseLRC(LRC92), 12, 45);
+            var mFake = { id: "l92", name: "Vou Deixar", artist: "Skank", cover: "", preview: "https://invalid.example/p.m4a", source: "deezer" };
+            for(var st = 1; st <= 3; st++){
+              var div = document.createElement("div");
+              div.innerHTML = lyrOverlayHTML({ v: 1, src: "lrclib", synced: true, style: st, lines: w }, 2, mFake);
+              if(div.querySelectorAll("[data-lyr-cur]").length !== 1) return "formato " + st + " sem nó único";
+              if(div.querySelectorAll(".lyr-line").length !== 1) return "formato " + st + " com " + div.querySelectorAll(".lyr-line").length + " linhas";
+            }
+            return true;
+          });
+          t("letras", "a troca de linha é só textContent no mesmo nó, sem reconstruir o HTML", function(){
+            var w = lyrWindow(lyrParseLRC(LRC92), 12, 45);
+            var lyr = { v: 1, src: "lrclib", synced: true, style: 1, lines: w };
+            var mFake = { id: "l92", name: "Vou Deixar", artist: "Skank", cover: "", preview: "https://invalid.example/p.m4a", source: "deezer", start: 12, dur: 45, lyr: lyr };
+            storyQueue = [{ id: "s92", email: "eu@b92", img: "", music: mFake, ts: Date.now() }];
+            storyIdx = 0;
+            storyLyricsNow = lyr;
+            storyLyricsTimes = w.map(function(l){ return l[0]; });
+            var el = $("storyLyrics");
+            el.className = "story-lyrics fmt-1";
+            el.innerHTML = lyrOverlayHTML(lyr, 0, mFake);
+            storyLyricsIdx = 0;
+            el.classList.remove("hidden");
+            var node = el.querySelector("[data-lyr-cur]");
+            var mo = new MutationObserver(function(){});
+            mo.observe(el, { childList: true, subtree: true, characterData: true });
+            storyStartedAt = Date.now() - 2500;
+            storySyncLyrics();
+            var idx1 = storyLyricsIdx, txt1 = node.textContent;
+            storyStartedAt = Date.now() - 9000;
+            storySyncLyrics();
+            var recs = mo.takeRecords();
+            mo.disconnect();
+            var ok = el.querySelector("[data-lyr-cur]") === node && idx1 === 1 && txt1 === "linha um"
+              && storyLyricsIdx === 3 && node.textContent === "linha dupla"
+              && el.querySelectorAll(".lyr-line").length === 1 && recs.length <= 2;
+            storyLyricsNow = null; storyLyricsTimes = null; storyQueue = []; storyLyricsIdx = -2;
+            el.classList.add("hidden"); el.innerHTML = "";
+            return ok || ("idx1=" + idx1 + " txt1=" + txt1 + " idx=" + storyLyricsIdx + " recs=" + recs.length);
+          });
+          t("letras", "letra simples fica estática e letra vazia não quebra a sincronia", function(){
+            storyLyricsNow = { v: 1, src: "lrclib", synced: false, style: 3, lines: [[0, "uma"], [0, "duas"]] };
+            storyLyricsIdx = -1;
+            storySyncLyrics();
+            var a = storyLyricsIdx === -1;
+            storyLyricsNow = { v: 1, src: "lrclib", synced: true, style: 1, lines: [] };
+            storySyncLyrics();
+            storyLyricsNow = null;
+            return a || "letra simples mexeu";
+          });
+          t("letras", "a camada da letra não tem desfoque de fundo nem transição", function(){
+            var d = document.createElement("div");
+            d.className = "story-lyrics fmt-3";
+            d.innerHTML = '<div class="lyr-line on">x</div>';
+            document.body.appendChild(d);
+            var cs = getComputedStyle(d);
+            var ln = getComputedStyle(d.querySelector(".lyr-line"));
+            var ok = (cs.backdropFilter === "none" || cs.backdropFilter === "") && ln.transitionDuration === "0s";
+            document.body.removeChild(d);
+            return ok || ("fundo=" + cs.backdropFilter + " transicao=" + ln.transitionDuration);
+          });
+          /* ---------- FRENTE 3: LEVEZA DO APP ---------- */
+          grp("leveza");
+          t("leveza", "chip da música e faixa de stories sem desfoque ao vivo na rolagem", function(){
+            var chip = document.createElement("button");
+            chip.className = "mus-chip-photo";
+            document.body.appendChild(chip);
+            var igs = document.createElement("div");
+            igs.className = "ig-stories";
+            document.body.appendChild(igs);
+            var a = getComputedStyle(chip).backdropFilter;
+            var b = getComputedStyle(igs).backdropFilter;
+            document.body.removeChild(chip);
+            document.body.removeChild(igs);
+            return ((a === "none" || a === "") && (b === "none" || b === "")) || ("chip=" + a + " stories=" + b);
+          });
+          t("leveza", "post fora da tela não pinta: content-visibility no cartão do feed", function(){
+            var p = document.createElement("article");
+            p.className = "ig-post";
+            document.body.appendChild(p);
+            var cv = getComputedStyle(p).contentVisibility;
+            document.body.removeChild(p);
+            return cv === "auto" || ("cv=" + cv);
+          });
+          t("leveza", "desfoque das superfícies fixas com raio contido", function(){
+            var v = getComputedStyle(document.documentElement).getPropertyValue("--glass-blur");
+            var lg = getComputedStyle(document.documentElement).getPropertyValue("--glass-blur-lg");
+            return (v.indexOf("12px") >= 0 && lg.indexOf("16px") >= 0) || ("blur=" + v + " lg=" + lg);
+          });
+          /* ---------- FRENTE 4: LISTA DE MÚSICAS ---------- */
+          grp("lista");
+          t("lista", "capas pequenas: Apple fica em 100px e Deezer usa a menor variante", function(){
+            var a = musMapApple({ results: [{ trackId: 1, trackName: "Vou Deixar", artistName: "Skank", collectionName: "X", trackTimeMillis: 243000, artworkUrl100: "https://img.example/100x100bb.jpg", previewUrl: "https://invalid.example/a.m4a" }] });
+            var d = musMapDeezer({ data: [{ id: 2, title: "T", artist: { name: "A" }, album: { title: "AL", cover_small: "https://img.example/s.jpg", cover_medium: "https://img.example/m.jpg" }, duration: 200, preview: "https://invalid.example/b.mp3" }] });
+            return (a.length === 1 && a[0].cover === "https://img.example/100x100bb.jpg" && d.length === 1 && d[0].cover === "https://img.example/s.jpg")
+              || ("apple=" + (a[0] && a[0].cover) + " deezer=" + (d[0] && d[0].cover));
+          });
+          var fetchCalls = { apple: 0 };
+          function installFetchStub(){
+            window.fetch = function(url){
+              var u = String(url);
+              if(u.indexOf("itunes.apple.com") >= 0){
+                fetchCalls.apple++;
+                return syncP92({ ok: true, json: function(){ return syncP92({ results: [
+                  { trackId: 11, trackName: "Vou Deixar com um título bem comprido demais pra caber na linha do celular", artistName: "Skank e um artista convidado de nome igualmente comprido", collectionName: "X", trackTimeMillis: 243000, artworkUrl100: "", previewUrl: "https://invalid.example/a.m4a" },
+                  { trackId: 12, trackName: "Outra Faixa de Teste Número Dois", artistName: "Artista Dois", collectionName: "Y", trackTimeMillis: 200000, artworkUrl100: "", previewUrl: "https://invalid.example/b.m4a" },
+                  { trackId: 13, trackName: "Terceira Faixa de Teste", artistName: "Artista Três", collectionName: "Z", trackTimeMillis: 180000, artworkUrl100: "", previewUrl: "https://invalid.example/c.m4a" }
+                ] }); } });
+              }
+              return syncP92({ ok: true, json: function(){ return syncP92({ data: [] }); } });
+            };
+          }
+          t("lista", "buscar pinta as linhas e repetir a busca usa o cache da sessão", function(){
+            installFetchStub();
+            fetchCalls.apple = 0;
+            $("socialVeil").classList.remove("hidden");
+            var sheet = $("socMusicSheet");
+            sheet.classList.remove("hidden");
+            sheet.classList.remove("clipping");
+            musSearch("skank");
+            var n1 = document.querySelectorAll("#socMusicResults .mus-row").length;
+            musSearch("skank");
+            var n2 = document.querySelectorAll("#socMusicResults .mus-row").length;
+            return (n1 === 3 && n2 === 3 && fetchCalls.apple === 1) || ("linhas=" + n1 + "/" + n2 + " buscas=" + fetchCalls.apple);
+          });
+          t("lista", "nenhuma linha estoura a largura nem cobre os botões em 390px", function(){
+            var rows = document.querySelectorAll("#socMusicResults .mus-row");
+            if(rows.length !== 3) return "linhas=" + rows.length;
+            for(var i = 0; i < rows.length; i++){
+              var row = rows[i], rr = row.getBoundingClientRect();
+              if(row.scrollWidth > row.clientWidth + 1) return "linha " + i + " estourou: " + row.scrollWidth + ">" + row.clientWidth;
+              var nm = row.querySelector(".mr-name");
+              if(!nm || getComputedStyle(nm).display !== "block") return "nome sem bloco na linha " + i;
+              var play = row.querySelector(".mus-play-btn").getBoundingClientRect();
+              var pick = row.querySelector(".mr-pick").getBoundingClientRect();
+              var info = row.querySelector(".mr-info").getBoundingClientRect();
+              if(play.right > rr.right + 1 || pick.right > rr.right + 1) return "botão cortado na linha " + i;
+              if(info.right > play.left + 1) return "texto sob o play na linha " + i;
+              if(play.height < 44 || pick.height < 44) return "toque pequeno na linha " + i;
+            }
+            return true;
+          });
+          t("lista", "tocar numa linha toca, noutra troca limpo e de novo pausa", function(){
+            var rows = document.querySelectorAll("#socMusicResults .mus-row");
+            if(rows.length !== 3) return "linhas=" + rows.length;
+            rows[1].querySelector(".mus-play-btn").click();
+            var k1 = musPlayer.key, w1 = musPlayer.wantPlay;
+            rows[2].querySelector(".mus-play-btn").click();
+            var k2 = musPlayer.key, w2 = musPlayer.wantPlay;
+            rows[2].querySelector(".mus-play-btn").click();
+            var w3 = musPlayer.wantPlay;
+            var ok = k1 === musKeyOf(socMusicResults[1]) && w1 === true
+              && k2 === musKeyOf(socMusicResults[2]) && w2 === true && w3 === false;
+            return ok || ("k1=" + k1 + " w1=" + w1 + " k2=" + k2 + " w2=" + w2 + " w3=" + w3);
+          });
+          /* ---------- FRENTE 5: PORTÃO RESILIENTE ---------- */
+          grp("acesso");
+          t("acesso", "expulsão só com veredito definitivo, e nunca para o administrador", function(){
+            accessVerdictFor = { email: "user@b92", access: false };
+            var a = accessMustExpel("user@b92") === true;
+            accessVerdictFor = { email: ADMIN_EMAIL, access: false };
+            var b = accessMustExpel(ADMIN_EMAIL) === false;
+            accessVerdictFor = { email: "user@b92", access: true };
+            var c = accessMustExpel("user@b92") === false;
+            accessVerdictFor = null;
+            var d = accessMustExpel("user@b92") === false;
+            return (a && b && c && d) || ("a=" + a + " b=" + b + " c=" + c + " d=" + d);
+          });
+          t("acesso", "access falso pro administrador não vira veredito: vira falha e nova tentativa", function(){
+            accessVerdictFor = null;
+            accessLastCheck = null;
+            applyAccessVerdict(ADMIN_EMAIL, { ok: true, access: false });
+            var ok = accessVerdictFor === null && accessCheckFailedFor(ADMIN_EMAIL) === true;
+            accessLastCheck = null;
+            return ok || ("veredito=" + JSON.stringify(accessVerdictFor));
+          });
+          t("acesso", "veredito verdadeiro marca o aparelho e nunca apaga o plano com vazio", function(){
+            saveUsers([U92("user@b92", { plan: "mensal", planSource: "stripe", planExpiresAt: FUT92 })]);
+            applyAccessVerdict("user@b92", { ok: true, access: true, plan: "mensal", planSource: "stripe", planExpiresAt: FUT92 });
+            var marked = accessHadValid("user@b92") === true;
+            applyAccessVerdict("user@b92", { ok: true, access: true, plan: null, planSource: null, planExpiresAt: null });
+            var u = findUser("user@b92");
+            var kept = !!u && u.plan === "mensal" && !!u.planExpiresAt;
+            accessVerdictFor = null;
+            return (marked && kept) || ("marcou=" + marked + " manteve=" + kept);
+          });
+          t("acesso", "falha de conferência marca falha e agenda a nova tentativa sozinha", function(){
+            accessLastCheck = null;
+            if(accessRetryTimer){ clearTimeout(accessRetryTimer); accessRetryTimer = null; }
+            accessRetryCount = 0;
+            accessCheckFail({ email: "user@b92" });
+            var ok = accessCheckFailedFor("user@b92") === true && accessRetryTimer !== null;
+            if(accessRetryTimer){ clearTimeout(accessRetryTimer); accessRetryTimer = null; }
+            accessRetryCount = 0;
+            accessLastCheck = null;
+            return ok || "sem falha registrada ou sem tentativa agendada";
+          });
+          t("acesso", "quem já teve acesso válido neste aparelho fica dentro sem plano local e sem veredito", function(){
+            var u = U92("fiel@b92");
+            saveUsers([u]);
+            try { localStorage.removeItem("pendingPlan"); } catch(e){}
+            try { localStorage.setItem(LS_SESSION, "fiel@b92"); } catch(e){}
+            accessVerdictFor = null;
+            var semMarca = planGateEnter(u, true) === false && visibleScreenId() === "screen-paywall";
+            accessMarkValid("fiel@b92");
+            var comMarca = planGateEnter(u, true) === true;
+            accessVerdictFor = null;
+            return (semMarca && comMarca) || ("semMarca=" + semMarca + " comMarca=" + comMarca);
+          });
+          t("acesso", "access falso definitivo segue expulsando pro portão de planos", function(){
+            var u = U92("sem@b92", { plan: "mensal", planSource: "stripe", planExpiresAt: FUT92 });
+            saveUsers([u]);
+            try { localStorage.removeItem("pendingPlan"); } catch(e){}
+            try { localStorage.setItem(LS_SESSION, "sem@b92"); } catch(e){}
+            accessVerdictFor = { email: "sem@b92", access: false };
+            var gate = planGateEnter(u, true);
+            var tela = visibleScreenId() === "screen-paywall";
+            accessVerdictFor = null;
+            return (gate === false && tela) || ("gate=" + gate + " tela=" + tela);
+          });
+          t("acesso", "conferência apresenta o deviceId do aparelho, o mesmo da trava do Experimente (frente 6)", function(){
+            var id1 = getDeviceId(), id2 = getDeviceId();
+            var stored = ""; try { stored = localStorage.getItem("dante_device_id") || ""; } catch(e){}
+            var src = accessTokenPost.toString();
+            var okId = !!id1 && id1 === id2 && id1 === stored;
+            var okSrc = src.indexOf("deviceId") >= 0 && src.indexOf("getDeviceId") >= 0 && src.indexOf("/access/status") >= 0;
+            return (okId && okSrc) || ("id1=" + id1 + " id2=" + id2 + " stored=" + stored + " src=" + okSrc);
+          });
+          /* ---------- REGRESSÃO E VERSÃO ---------- */
+          grp("regressao");
+          var FLOORS92 = { "84": 34, "85": 23, "86": 15, "87": 6, "88": 22, "89": 10, "90": 13, "91": 82 };
+          Object.keys(FLOORS92).forEach(function(n){
+            t("regressao", "bancada ." + n + " registrada, sem regressão sob o piso da base .91", function(){
+              var r = regResults[n];
+              return (r && r.pass >= FLOORS92[n]) || ("__danteBench" + n + ": pass=" + (r && r.pass) + "/" + (r && r.total) + " piso=" + FLOORS92[n]);
+            });
+          });
+          grp("versao");
+          t("versao", "fonte única: meta, constante interna e marca rodando são a .92", function(){
+            var U2 = window.__danteUpd85;
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            return (meta === "20261222.92" && U2.mark === "20261222.92" && U2.running === "20261222.92")
+              || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
+          });
+        } finally {
+          window.fetch = realFetch;
+          try { musStop(); } catch(e){}
+          try { musClipCtx = null; } catch(e){}
+          accessVerdictFor = null;
+          accessLastCheck = null;
+          if(accessRetryTimer){ clearTimeout(accessRetryTimer); accessRetryTimer = null; }
+          accessRetryCount = 0;
+          try { storyLyricsNow = null; storyLyricsTimes = null; storyQueue = []; } catch(e){}
+          var sheet92 = $("socMusicSheet");
+          if(sheet92){ sheet92.classList.add("hidden"); sheet92.classList.remove("clipping"); }
+          if(veilWasHidden) $("socialVeil").classList.add("hidden");
+          ["dante_users_v1", "dante_session_v1", "dante_social_v1", "dante_access_ok_v1", "pendingPlan", "pendingRelease"].forEach(function(k){
+            try {
+              if(keep[k] == null) localStorage.removeItem(k);
+              else localStorage.setItem(k, keep[k]);
+            } catch(e){}
+          });
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench92 = runBench92; } catch(e){}
+
 
 
       /* ---------- explorar ---------- */
@@ -27954,11 +28610,24 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var lyrEl = $("storyLyrics");
         storyLyricsNow = smData ? smData.lyr : null;
         storyLyricsIdx = -2;
+        /* tempos pré-computados UMA vez por story (build .92):
+           o relógio da letra busca neles, sem varrer a letra */
+        storyLyricsTimes = null;
         if(storyLyricsNow){
-          lyrEl.className = "story-lyrics fmt-" + (storyLyricsNow.style || 1);
-          lyrEl.innerHTML = lyrOverlayHTML(storyLyricsNow, storyLyricsNow.synced ? 0 : -1, st.music);
-          storyLyricsIdx = storyLyricsNow.synced ? 0 : -1;
-          lyrEl.classList.remove("hidden");
+          try {
+            storyLyricsTimes = storyLyricsNow.lines.map(function(l){ return l[0]; });
+            lyrEl.className = "story-lyrics fmt-" + (storyLyricsNow.style || 1);
+            lyrEl.innerHTML = lyrOverlayHTML(storyLyricsNow, storyLyricsNow.synced ? 0 : -1, st.music);
+            storyLyricsIdx = storyLyricsNow.synced ? 0 : -1;
+            lyrEl.classList.remove("hidden");
+          } catch(e){
+            /* letra problemática degrada em silêncio: o story
+               segue só com o selo da música, sem erro e sem custo */
+            storyLyricsNow = null;
+            storyLyricsTimes = null;
+            lyrEl.classList.add("hidden");
+            lyrEl.innerHTML = "";
+          }
         } else {
           lyrEl.classList.add("hidden");
           lyrEl.innerHTML = "";
@@ -28001,7 +28670,11 @@ function socPeopleSyncResults(res, h, people, soc, me){
         }
         var pct = Math.min(100, elapsed / storyTotalMs * 100);
         storySegFill(pct);
-        storySyncLyrics();
+        /* a letra tem relógio próprio e folgado (build .92): no
+           máximo uma conferência a cada 250ms, e ela só escreve
+           no DOM quando a linha muda */
+        var lyrNow = Date.now();
+        if(lyrNow - storyLyrLastAt >= 250){ storyLyrLastAt = lyrNow; storySyncLyrics(); }
         if(pct >= 100){
           storyIdx++;
           if(storyIdx >= storyQueue.length) storyFinishQueue();
@@ -28103,9 +28776,14 @@ function socPeopleSyncResults(res, h, people, soc, me){
           if(typeof storyOutboxFlush === "function") storyOutboxFlush();
         }
       });
-      var storyLyricsNow = null, storyLyricsIdx = -2;
+      var storyLyricsNow = null, storyLyricsIdx = -2, storyLyricsTimes = null, storyLyrLastAt = 0;
+      /* sincronia da letra (build .92): chamada por um relógio
+         folgado, procura a linha por busca binária nos tempos
+         pré-computados e, quando a linha muda, troca SOMENTE o
+         textContent do nó da linha atual. Nenhum HTML é
+         reconstruído, nenhum outro nó é tocado. */
       function storySyncLyrics(){
-        if(!storyLyricsNow || !storyLyricsNow.synced) return;
+        if(!storyLyricsNow || !storyLyricsNow.synced || !storyLyricsNow.lines || !storyLyricsNow.lines.length) return;
         var st = storyQueue[storyIdx];
         var md = st ? musData(st.music) : null;
         if(!md) return;
@@ -28115,17 +28793,25 @@ function socPeopleSyncResults(res, h, people, soc, me){
         } else {
           abs = (md.start || 0) + (Date.now() - storyStartedAt) / 1000;
         }
-        var idx = lyrLineAt(storyLyricsNow.lines, abs);
+        var idx = storyLyricsTimes ? lyrLineAtTimes(storyLyricsTimes, abs) : lyrLineAt(storyLyricsNow.lines, abs);
         if(idx === storyLyricsIdx) return;
         storyLyricsIdx = idx;
         var lyrEl = $("storyLyrics");
-        if(lyrEl) lyrEl.innerHTML = lyrOverlayHTML(storyLyricsNow, idx, st.music);
+        if(!lyrEl) return;
+        var node = lyrEl.querySelector("[data-lyr-cur]");
+        if(node){
+          var txt = storyLyricsNow.lines[Math.max(0, idx)][1];
+          if(node.textContent !== txt) node.textContent = txt;
+        } else {
+          lyrEl.innerHTML = lyrOverlayHTML(storyLyricsNow, idx, st.music);
+        }
       }
       function stopStoryViewer(){
         musStop();
         if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
         storyLyricsNow = null;
         storyLyricsIdx = -2;
+        storyLyricsTimes = null;
         storyQueue = [];
         storyIdx = 0;
         storyMusicMode = false;
@@ -29328,23 +30014,9 @@ function socPeopleSyncResults(res, h, people, soc, me){
         if(t.closest && t.closest("#musClipCancel")){ musCloseClip(); return; }
         if(t.closest && t.closest("#musClipUse")){ musConfirmClip(); return; }
       });
-      $("socMusicClip").addEventListener("input", function(ev){
-        if(!musClipCtx || !ev.target || ev.target.id !== "musClipStart") return;
-        var v = Number(ev.target.value) || 0;
-        if(musClipCtx.ready){
-          var cm = musClipMath(musClipCtx.previewDur, musClipCtx.m.trackDur, v, musClipCtx.dur);
-          musClipCtx.start = cm.start;
-        } else {
-          musClipCtx.start = Math.max(0, v);
-        }
-        var pos = $("musClipPos");
-        if(pos) pos.textContent = "Início em " + musFmtSecs(musClipCtx.start);
-        /* arrastar com o teste tocando recomeça o trecho no ponto */
-        if(musPlayer.playing && musPlayer.music && musPlayer.key === musKeyOf(musClipCtx.m)){
-          var tm2 = musClipMusic();
-          if(tm2) musPlay(tm2);
-        }
-      });
+      /* a barra do trecho (build .92) liga os próprios gestos a
+         cada pintura do palco, em musClipBarBind: o ouvinte antigo
+         do controle deslizante saiu junto com ele */
       /* a guarda da barra também roda a cada rolagem do corpo da rede:
          se algo cobriu ou desmontou a barra, ela volta na mesma hora */
       $("socialBody").addEventListener("scroll", function(){ ensureSocNav(); }, { passive:true });
@@ -29805,7 +30477,14 @@ function socPeopleSyncResults(res, h, people, soc, me){
             if(!fbu || typeof fbu.getIdToken !== "function"){ resolve(null); return; }
             fbu.getIdToken().then(function(tok){
               if(!tok){ resolve(null); return; }
-              workerPost(path, { idToken: tok }).then(function(res){ resolve(res); }).catch(function(){ resolve(null); });
+              var body92 = { idToken: tok };
+              /* BUILD .92 (frente 6): a conferência de acesso
+                 apresenta o aparelho com o MESMO deviceId estável
+                 da trava do Experimente, pro servidor reconhecer o
+                 aparelho do administrador. Só apresentação: nenhum
+                 comportamento muda por causa disso. */
+              if(path === "/access/status"){ try { body92.deviceId = getDeviceId(); } catch(e){} }
+              workerPost(path, body92).then(function(res){ resolve(res); }).catch(function(){ resolve(null); });
             }).catch(function(){ resolve(null); });
           } catch(e){ resolve(null); }
         });
@@ -29819,33 +30498,133 @@ function socPeopleSyncResults(res, h, people, soc, me){
          admin) e devolve o veredito final. O veredito fica guardado
          nesta sessão e manda no portão: access falso segura a
          pessoa na página de planos; access verdadeiro aplica os
-         campos do plano no registro local. Se a chamada falhar por
-         rede, nenhum veredito é gravado e vale o comportamento
-         seguro de hoje: o estado que o app já tem da conta. */
+         campos do plano no registro local.
+         RESILIÊNCIA (build .92): se a conferência FALHAR (sem rede,
+         tempo esgotado, erro 5xx, resposta quebrada), nenhum
+         veredito nasce dela. Quem já teve acesso válido neste
+         aparelho continua dentro e a conferência tenta de novo
+         sozinha, com espera crescente. A página de planos só
+         aparece com o veredito definitivo access:false íntegro do
+         servidor, ou com o plano vencido gravado localmente. */
       var accessVerdictFor = null;
+      var LS_ACCESS_OK = "dante_access_ok_v1";
+      var accessLastCheck = null;
+      var accessRetryTimer = null, accessRetryCount = 0;
+      /* acesso válido já confirmado NESTE aparelho, por e-mail:
+         é a âncora que segura a pessoa dentro quando a rede falha */
+      function accessHadValid(email){
+        try {
+          var em = normEmail(email || "");
+          if(!em) return false;
+          var map = JSON.parse(localStorage.getItem(LS_ACCESS_OK) || "{}");
+          return !!map[em];
+        } catch(e){ return false; }
+      }
+      function accessMarkValid(email){
+        try {
+          var em = normEmail(email || "");
+          if(!em) return;
+          var map = JSON.parse(localStorage.getItem(LS_ACCESS_OK) || "{}");
+          map[em] = Date.now();
+          localStorage.setItem(LS_ACCESS_OK, JSON.stringify(map));
+        } catch(e){}
+      }
+      /* expulsão só com veredito definitivo de sem acesso, e o
+         administrador nunca é expulso por conferência: no servidor
+         o acesso dele nasce da identidade (vitalício), então um
+         access falso com o e-mail dele é resposta quebrada, nunca
+         veredito */
+      function accessMustExpel(email){
+        var em = normEmail(email || "");
+        if(!em) return false;
+        if(em === ADMIN_EMAIL) return false;
+        if(!accessVerdictFor || accessVerdictFor.email !== em) return false;
+        return !accessVerdictFor.access;
+      }
+      function accessCheckFailedFor(email){
+        var em = normEmail(email || "");
+        return !!(accessLastCheck && accessLastCheck.email === em && accessLastCheck.result === "fail");
+      }
       function applyAccessVerdict(email, b){
         var em = normEmail(email);
         if(!em || !b) return;
+        if(em === ADMIN_EMAIL && !b.access && !b.blocked){
+          accessLastCheck = { email: em, result: "fail", at: Date.now() };
+          return;
+        }
         accessVerdictFor = { email: em, access: !!b.access, blocked: !!b.blocked };
+        if(b.access) accessMarkValid(em);
         var users = loadUsers(), changed = false;
         for(var i = 0; i < users.length; i++){
           if(normEmail(users[i].email) === em){
-            if(typeof b.plan !== "undefined") users[i].plan = b.plan;
-            if(typeof b.planSource !== "undefined") users[i].planSource = b.planSource;
-            if(typeof b.planExpiresAt !== "undefined") users[i].planExpiresAt = b.planExpiresAt;
-            changed = true;
+            /* campo de plano só é sobrescrito por valor concreto:
+               um veredito nunca apaga o plano gravado com vazio */
+            if(b.plan){ users[i].plan = b.plan; changed = true; }
+            if(b.planSource){ users[i].planSource = b.planSource; changed = true; }
+            if(typeof b.planExpiresAt !== "undefined" && b.planExpiresAt !== null){ users[i].planExpiresAt = b.planExpiresAt; changed = true; }
           }
         }
         if(changed) saveUsers(users);
       }
+      function accessCheckFail(user){
+        if(!user || !user.email) return;
+        accessLastCheck = { email: normEmail(user.email), result: "fail", at: Date.now() };
+        accessRetrySchedule(user);
+      }
+      function accessRetrySchedule(user){
+        if(accessRetryTimer || !user || !user.email) return;
+        var em = normEmail(user.email);
+        var delay = Math.min(60000, 15000 * Math.pow(2, Math.min(accessRetryCount, 3)));
+        accessRetryCount++;
+        accessRetryTimer = setTimeout(function(){
+          accessRetryTimer = null;
+          var u = (typeof currentUser === "function") ? currentUser() : null;
+          if(!u || normEmail(u.email) !== em) return;
+          accessConference(u, function(){
+            if(accessMustExpel(u.email) && !getPendingPlan()){ accessForcePaywall(); return; }
+            if(accessVerdictFor && accessVerdictFor.access && visibleScreenId() === "screen-paywall" && !getPendingPlan()){
+              var st = planStateOf(u);
+              if(st === "active" || st === "existente") afterLogin(u, true);
+            }
+          });
+        }, delay);
+      }
       function accessConference(user, cb){
         var done = false;
         function fin(){ if(done) return; done = true; if(cb){ try { cb(); } catch(e){} } }
-        accessTokenPost("/access/status").then(function(res){
-          var b = res && res.body;
-          if(b && b.ok && user) applyAccessVerdict(user.email, b);
+        if(!user || !user.email){ fin(); return; }
+        var em = normEmail(user.email);
+        var settled = false;
+        /* tempo esgotado também é falha: 12 segundos sem resposta
+           encerram a conferência como falha, nunca como veredito */
+        var timer = setTimeout(function(){
+          if(settled) return;
+          settled = true;
+          accessCheckFail(user);
           fin();
-        }).catch(fin);
+        }, 12000);
+        accessTokenPost("/access/status").then(function(res){
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          var b = res && res.body;
+          var status = (res && typeof res.status === "number") ? res.status : 0;
+          if(b && b.ok && status < 500){
+            accessLastCheck = { email: em, result: "ok", at: Date.now() };
+            accessRetryCount = 0;
+            applyAccessVerdict(user.email, b);
+            if(accessCheckFailedFor(em)) accessRetrySchedule(user);
+          } else {
+            accessCheckFail(user);
+          }
+          fin();
+        }).catch(function(){
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          accessCheckFail(user);
+          fin();
+        });
       }
       function accessForcePaywall(){
         try { var sv = $("socialVeil"); if(sv) sv.classList.add("hidden"); } catch(e){}
@@ -29889,9 +30668,11 @@ function socPeopleSyncResults(res, h, people, soc, me){
               var u = (typeof currentUser === "function") ? currentUser() : null;
               if(!u) return;
               try { renderPlanWarn(u); } catch(e){}
-              if(accessVerdictFor && normEmail(u.email) === accessVerdictFor.email && !accessVerdictFor.access){
-                /* sem acesso pelo veredito do servidor: página de
-                   planos, e a pessoa fica lá até regularizar */
+              if(accessMustExpel(u.email)){
+                /* sem acesso pelo veredito DEFINITIVO do servidor:
+                   página de planos, e a pessoa fica lá até
+                   regularizar. Falha de conferência nunca chega
+                   aqui: ela não grava veredito (build .92) */
                 accessForcePaywall();
                 return;
               }
@@ -29986,7 +30767,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
            acesso na conferência, a pessoa fica na página de planos.
            Com pagamento aguardando conferência na Stripe, quem
            decide é a verificação do pagamento, como hoje. */
-        if(accessVerdictFor && normEmail(user.email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()){ showPaywall(null); return false; }
+        if(accessMustExpel(user.email) && !getPendingPlan()){ showPaywall(null); return false; }
         var st = planStateOf(user);
         if(st === "active" || st === "existente") return true;
         if(st === "expired"){ showPaywall("expired"); return false; }
@@ -29994,6 +30775,12 @@ function socPeopleSyncResults(res, h, people, soc, me){
            conferir, é a tela de pagamento: nenhuma decisão local
            concede acesso (build .80) */
         if(getPendingPlan()){ attemptVerify(user, restoring); return false; }
+        /* BUILD .92: quem já teve acesso válido neste aparelho e
+           não tem veredito definitivo contrário continua dentro;
+           a conferência que falhou tenta de novo sozinha e, se um
+           dia trouxer o access:false definitivo, o portão expulsa
+           na hora pela autocura e pela nova conferência */
+        if(accessHadValid(user.email)) return true;
         showPaywall(null);
         return false;
       }
@@ -30006,9 +30793,10 @@ function socPeopleSyncResults(res, h, people, soc, me){
            do app mesmo fora da tela principal */
         if(accessVerdictBlockedFor(u.email)){ showBlockedScreen(); return; }
         if(visibleScreenId() !== "screen-app") return;
-        /* BUILD .88 (expansão): veredito de sem acesso nesta sessão
-           devolve a pessoa à página de planos ao voltar ao app */
-        if(accessVerdictFor && normEmail(u.email) === accessVerdictFor.email && !accessVerdictFor.access && !getPendingPlan()){ showPaywall(null); return; }
+        /* BUILD .88 (expansão): veredito definitivo de sem acesso
+           nesta sessão devolve a pessoa à página de planos ao
+           voltar ao app; falha de conferência, nunca (build .92) */
+        if(accessMustExpel(u.email) && !getPendingPlan()){ showPaywall(null); return; }
         if(planStateOf(u) === "expired"){ showPaywall("expired"); return; }
         renderPlanWarn(u);
       }
