@@ -8,7 +8,7 @@
     <!-- Marca de versão/build: o app aberto compara esta marca com a servida
          no endereço publicado; se forem diferentes, avisa e recarrega sozinho
          para a versão nova (ver "atualização automática" no script). -->
-    <meta name="dante-build" content="20261222.93" />
+    <meta name="dante-build" content="20261222.94" />
     <meta name="description" content="Comece a parar hoje. Pare hoje com o DANTE, o app que mostra o seu pulmão vivo e te acompanha até parar de fumar." />
     <!-- Capa ao compartilhar o link (WhatsApp, Instagram, Telegram…) -->
     <meta property="og:type" content="website" />
@@ -3110,6 +3110,66 @@
       /* grade: respiro de 3px e tiles arredondados */
       .ig-grid{gap:3px;padding:3px;}
       .ig-grid > button{border-radius:8px;overflow:hidden;position:relative;}
+      /* GRADE DO PERFIL (build .94): formato do feed do Instagram,
+         três colunas encostadas de ponta a ponta, tiles quadrados
+         sem arredondamento e no máximo o fio de um pixel entre eles.
+         O brilho espelhado mora no fundo da tela do perfil: tinta
+         translúcida e gradientes estáticos, nunca desfoque ao vivo
+         sobre a grade que rola (regra de leveza da build .92) */
+      #socProfileView{
+        background:
+          linear-gradient(112deg, rgba(255,238,196,0) 26%, rgba(255,238,196,.09) 44%, rgba(255,255,255,.13) 50%, rgba(255,238,196,.09) 56%, rgba(255,238,196,0) 74%),
+          radial-gradient(130% 55% at 50% 0%, rgba(216,178,106,.15), rgba(216,178,106,0) 62%),
+          linear-gradient(180deg, rgba(74,50,28,.16), rgba(20,12,10,0) 42%, rgba(96,30,40,.10));
+        box-shadow:inset 0 1px 0 rgba(255,240,200,.16);
+      }
+      .ig-grid.flush{gap:1px;padding:0;background:transparent;}
+      .ig-grid.flush > button{border-radius:0;}
+      .ig-grid .tile-vid{
+        position:absolute;top:6px;right:6px;width:18px;height:18px;color:#fff;
+        filter:drop-shadow(0 2px 6px rgba(0,0,0,.65));pointer-events:none;
+      }
+      .ig-grid .tile-vid svg{width:100%;height:100%;display:block;}
+      /* VÍDEO (build .94): pele de vidro bronze e leve, sem desfoque
+         ao vivo sobre o que rola */
+      .ig-post-vid{width:100%;display:block;background:#0a0705;max-height:560px;}
+      .vid-badge{
+        position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;
+        background:rgba(24,16,10,.55);border:1px solid rgba(255,240,200,.35);
+      }
+      .vid-badge svg{width:16px;height:16px;display:block;}
+      .vid-badge.off{display:none;}
+      .soc-composer video.preview{width:100%;border-radius:12px;display:block;margin-bottom:10px;max-height:340px;object-fit:cover;background:#0a0705;}
+      .vid-prog{height:8px;border-radius:99px;background:rgba(255,240,200,.14);overflow:hidden;margin-top:10px;}
+      .vid-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg, var(--gold), var(--gold-l));transition:width .18s ease;}
+      .vid-usage{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px;line-height:1.45;}
+      .vid-cap-note{
+        font-size:13px;line-height:1.5;color:var(--gold-l);font-weight:700;
+        background:var(--glass-1);border:1px solid var(--glass-line);border-radius:12px;
+        padding:10px 12px;margin:12px 14px 0;
+      }
+      /* câmera em modo vídeo: seletor de modo, cronômetro e botão
+         de gravar na mesma pele da câmera de foto */
+      .cam-modes{
+        position:absolute;top:calc(64px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);
+        display:flex;gap:4px;padding:4px;border-radius:99px;z-index:5;
+        background:rgba(20,13,8,.55);border:1px solid rgba(255,240,200,.25);
+      }
+      .cam-modes button{
+        border:none;background:transparent;color:var(--muted);cursor:pointer;min-height:36px;padding:0 16px;
+        font-family:var(--disp);font-weight:800;font-size:12px;letter-spacing:.06em;border-radius:99px;
+      }
+      .cam-modes button.on{background:rgba(216,178,106,.85);color:#241708;}
+      .cam-rec-time{
+        position:absolute;top:calc(116px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);
+        z-index:5;color:#fff;font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.08em;
+        background:rgba(20,13,8,.55);border:1px solid rgba(255,240,200,.25);border-radius:99px;padding:5px 12px;
+        display:flex;align-items:center;gap:7px;
+      }
+      .cam-rec-time i{width:9px;height:9px;border-radius:50%;background:#e5484d;display:block;}
+      .cam-shutter.rec{background:#e5484d;border-color:#fff;}
+      .cam-shot-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;}
       .tile-mus{
         position:absolute;top:6px;right:6px;width:20px;height:20px;color:#fff;
         filter:drop-shadow(0 2px 6px rgba(0,0,0,.65));pointer-events:none;
@@ -4341,6 +4401,7 @@
             <div class="cs-grip"></div>
             <h4>CRIAR</h4>
             <button type="button" class="create-opt" data-create="photo"><span class="co-txt">Foto no feed<small>Publica uma foto com legenda curta</small></span></button>
+            <button type="button" class="create-opt" data-create="video"><span class="co-txt">Vídeo no feed<small>Grava ou escolhe um vídeo de até 2 minutos</small></span></button>
             <button type="button" class="create-opt" data-create="story"><span class="co-txt">Story<small>Some em 24 horas e pode virar destaque</small></span></button>
             <button type="button" class="create-opt" data-create="audio"><span class="co-txt">Áudio<small>Grava até 60 segundos com um textinho</small></span></button>
             <button type="button" class="create-opt" data-create="text"><span class="co-txt">Texto<small>Publica um texto curto no feed</small></span></button>
@@ -4364,6 +4425,7 @@
       </div>
     </div>
     <input type="file" id="socFileInput" accept="image/*" class="hidden" aria-hidden="true" />
+    <input type="file" id="socVideoInput" accept="video/*" class="hidden" aria-hidden="true" />
 
     <!-- Câmera de foto da rede (build .89): fotografa sem sair do
          app para publicação e para story; a foto confirmada entra
@@ -4371,6 +4433,12 @@
     <div class="cam-veil hidden" id="socCamVeil" role="dialog" aria-label="Câmera">
       <video id="socCamVideo" autoplay playsinline muted></video>
       <img class="cam-shot hidden" id="socCamPreview" alt="Prévia da foto tirada" />
+      <video class="cam-shot-vid hidden" id="socCamPreviewVid" playsinline loop muted></video>
+      <div class="cam-modes" id="socCamModes" role="tablist" aria-label="Modo da câmera">
+        <button type="button" id="socCamModePhoto" class="on">FOTO</button>
+        <button type="button" id="socCamModeVideo">VÍDEO</button>
+      </div>
+      <span class="cam-rec-time hidden" id="socCamRecTime"><i></i><span id="socCamRecClock">0:00</span></span>
       <div class="cam-top">
         <button type="button" class="cam-icon-btn" id="socCamCloseBtn" aria-label="Fechar a câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <span class="cam-title" id="socCamTitle">FOTO</span>
@@ -4397,6 +4465,7 @@
       </div>
       <div class="story-progress" id="storyProgress"></div>
       <img class="story-view-img" id="storyImg" alt="Story publicado" />
+      <video class="story-view-img hidden" id="storyVideo" playsinline></video>
       <div class="story-stickers" id="storyStickers" aria-hidden="false"></div>
       <button type="button" class="story-music hidden" id="storyMusic" aria-label="Tocar ou pausar a música do story"></button>
       <button type="button" class="mus-phone story hidden" id="storyPhoneBtn" data-mus-phone aria-label="Cortar o som da música"></button>
@@ -4563,7 +4632,7 @@
          nova tentativa só depois que ele expirar. Atualização de
          verdade é quando version.json e página servida concordam
          numa marca maior que a que está rodando. */
-      var DANTE_BUILD_MARK = "20261222.93";
+      var DANTE_BUILD_MARK = "20261222.94";
       var RUNNING_BUILD = (function(){
         var m = document.querySelector('meta[name="dante-build"]');
         var meta = m ? (m.getAttribute("content") || "") : "";
@@ -6049,6 +6118,10 @@
           };
           if(p.type === "img" && cloudMediaOK(p.img)){ d.img = p.img; d.w = p.w || 0; d.h = p.h || 0; }
           if(p.type === "audio" && cloudMediaOK(p.audio)) d.audio = p.audio;
+          /* VÍDEO (build .94): sobe só a chave do objeto no bucket
+             privado, a duração e a miniatura. O endereço assinado
+             de leitura nunca entra em documento nenhum */
+          if(p.type === "video" && p.videoKey){ d.videoKey = String(p.videoKey); d.videoDur = p.videoDur || 0; d.w = p.w || 0; d.h = p.h || 0; if(cloudMediaOK(p.thumb)) d.thumb = p.thumb; }
           if(p.type === "text") d.text = p.text || "";
           /* MÚSICA DA PUBLICAÇÃO: sobem só os dados da faixa (nome,
              artista, capa, endereço da prévia e fonte), nunca arquivo
@@ -6100,12 +6173,15 @@
           }
         });
         soc.stories.forEach(function(st){
-          if(st.email !== me || !cloudMediaOK(st.img)) return;
+          if(st.email !== me || (!cloudMediaOK(st.img) && !st.videoKey)) return;
           var stPrivNow = myProfPush.private ? true : false;
           var stDoc = {
             authorUid: cloud.uid, authorEmail: me, img: st.img, caption: st.caption || "", ts: st.ts || Date.now(),
             isPrivate: stPrivNow
           };
+          /* VÍDEO DO STORY (build .94): chave do objeto e a janela
+             do segmento; o endereço assinado nunca é gravado */
+          if(st.videoKey){ stDoc.videoKey = String(st.videoKey); stDoc.videoDur = st.videoDur || 0; stDoc.segStart = st.segStart || 0; stDoc.segDur = st.segDur || 0; if(cloudMediaOK(st.thumb)) stDoc.thumb = st.thumb; }
           /* MÚSICA DO STORY: os mesmos dados da faixa da publicação,
              no documento do story, na coleção certa da privacidade */
           if(st.music && st.music.preview) stDoc.music = (typeof musData === "function") ? musData(st.music) : { id: String(st.music.id || ""), name: st.music.name || "", artist: st.music.artist || "", cover: st.music.cover || "", preview: st.music.preview || "", source: st.music.source || "" };
@@ -6147,7 +6223,7 @@
         var storyLimite = Date.now() - 24 * 3600 * 1000;
         soc.stories.forEach(function(st){
           if(st.email !== me) return;
-          if(st.ts > storyLimite && cloudMediaOK(st.img)) myStoryIds.push(st.id);
+          if(st.ts > storyLimite && (cloudMediaOK(st.img) || st.videoKey)) myStoryIds.push(st.id);
           else if(st.ts <= storyLimite){
             cloud.db.collection("social_stories").doc(st.id).delete().catch(function(){});
             cloud.db.collection("social_stories_private").doc(st.id).delete().catch(function(){});
@@ -7447,10 +7523,13 @@
               if(d.w) ex.w = d.w;
               if(d.h) ex.h = d.h;
               if(d.music && d.music.preview) ex.music = musData(d.music);
+              if(d.videoKey){ ex.videoKey = String(d.videoKey); ex.videoDur = d.videoDur || 0; }
+              if(d.thumb) ex.thumb = d.thumb;
             } else {
               var newPost = socMigrateReactions({
                 id: doc.id, email: email, type: d.type || "img",
                 img: d.img || null, audio: d.audio || null, text: d.text || "",
+                videoKey: d.videoKey ? String(d.videoKey) : null, videoDur: d.videoDur || 0, thumb: d.thumb || null,
                 caption: d.caption || "", music: (d.music && d.music.preview) ? musData(d.music) : null, ts: d.ts || Date.now(),
                 reactions: d.reactions || {}, extra: d.extra || {}, comments: cloudComments, tagged: d.tagged || [],
                 w: d.w || 0, h: d.h || 0
@@ -7464,13 +7543,14 @@
           bundle.storyDocs.forEach(function(doc){
             if(byIdS[doc.id]) return;
             var d = doc.data() || {};
-            if(!d.authorEmail || !d.img) return;
+            if(!d.authorEmail || (!d.img && !d.videoKey)) return;
             var sAuthor = normEmail(d.authorEmail);
             /* filtro de entrada da privacidade (camada extra): story de
                perfil privado que a pessoa não segue nem entra na cópia
                local — pela consulta delimitada ele nem chega a ser pedido */
             if(sAuthor !== me && socIsPrivate(soc, sAuthor) && !socIsFollowing(soc, me, sAuthor)) return;
             var pulledSt = { id: doc.id, email: sAuthor, img: d.img, caption: d.caption || "", music: (d.music && d.music.preview) ? musData(d.music) : null, ts: d.ts || Date.now() };
+            if(d.videoKey){ pulledSt.videoKey = String(d.videoKey); pulledSt.videoDur = d.videoDur || 0; pulledSt.segStart = d.segStart || 0; pulledSt.segDur = d.segDur || 0; if(d.thumb) pulledSt.thumb = d.thumb; }
             if(Array.isArray(d.texts) && d.texts.length) pulledSt.texts = d.texts;
             if(Array.isArray(d.mentions) && d.mentions.length) pulledSt.mentions = d.mentions;
             if(d.repostOf) pulledSt.repostOf = String(d.repostOf);
@@ -23852,6 +23932,7 @@
       }
       function closeSocial(){
         musStop();
+        try { vidPauseAll(); } catch(e){}
         /* fechar a rede estando na central também é saída da
            vista: a marcação de lido adiada acontece aqui */
         if(socViewNow === "notif") socMarkNotifsOnExit();
@@ -23889,7 +23970,7 @@
            sozinha quando a puxada termina */
         if(typeof cloudPullSocial === "function") cloudPullSocial(true);
       }
-      function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios"); }
+      function socGoAudios(){ renderSocAudios(); socShowView("audios", "Áudios e vídeos"); }
       function socGoProfile(email){
         var me = currentUser(); if(!me) return;
         socProfileEmail = email || me.email;
@@ -24091,6 +24172,23 @@
           h += '<div class="ig-post-media"><img class="ig-post-img" src="' + post.img + '" alt="Foto publicada por ' + socEsc(socName(post.email)) + '" loading="lazy" decoding="async" data-act="open-post" data-post="' + post.id + '"' + arStyle + ' />'
             + (post.music ? musChipPhotoHTML(post) + musPhoneBtnHTML("") : "")
             + '</div>';
+        }
+        if(post.type === "video" && post.videoKey){
+          /* VÍDEO (build .94): o arquivo mora no bucket privado e o
+             endereço assinado é pedido na hora em que o vídeo entra
+             na tela (vidScan/vidAttach). No documento e no HTML só
+             vive a chave do objeto, nunca o endereço assinado. O
+             toque alterna o som; o play dele, pelo ouvinte da rede,
+             pausa a música como manda a regra da casa */
+          var vArStyle = "";
+          if(post.w && post.h){
+            var vAr = Math.min(1, Math.max(0.8, post.w / post.h));
+            vArStyle = ' style="aspect-ratio:' + vAr.toFixed(3) + ';"';
+          }
+          h += '<div class="ig-post-media"><video class="ig-post-vid" data-vid-key="' + socEsc(post.videoKey) + '" data-post="' + post.id + '" playsinline loop preload="none" muted'
+            + (post.thumb ? ' poster="' + post.thumb + '"' : '') + vArStyle
+            + ' aria-label="Vídeo publicado por ' + socEsc(socName(post.email)) + '"></video>'
+            + '<span class="vid-badge" data-vid-badge="' + post.id + '" aria-hidden="true">' + IG.play + '</span></div>';
         }
         if(post.type === "text"){
           h += '<div class="ig-post-text">' + socEsc(post.text || "") + '</div>';
@@ -24377,6 +24475,7 @@
         danteSrvFetchSuggestions();
         var h = '<div class="ig-stories">' + socStoriesRowHTML(soc, me.email) + '</div>';
         if(socPendingPostImg) h += socPostComposerHTML();
+        if(socPendingVideo) h += socVideoComposerHTML();
         if(socAudioOpen) h += socAudioComposerHTML();
         h += socFeedCardsHTML(soc, me);
         var posts = socFeedPosts(soc, me.email);
@@ -24401,6 +24500,7 @@
         /* a música que está tocando sobrevive ao redesenho: os
            chips novos nascem já sincronizados com o tocador */
         musSyncButtons();
+        try { vidScan(); } catch(e){}
         var sent = $("socFeedSentinel");
         if(sent && typeof IntersectionObserver !== "undefined"){
           if(socFeedObserver) socFeedObserver.disconnect();
@@ -24821,7 +24921,7 @@
           t("atualizador", "fonte única: meta, constante interna e marca rodando são a mesma", function(){
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- FONE DA MÚSICA ---------- */
           grp("fone");
@@ -25127,7 +25227,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
           /* ---------- TOQUE E ABERTURA ---------- */
           grp("toque");
@@ -25467,7 +25567,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -25784,7 +25884,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           workerPost = realPost;
@@ -26013,7 +26113,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           try { socCamClose(); } catch(e){}
@@ -26354,7 +26454,7 @@
             var U = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U.mark === "20261222.93" && U.running === "20261222.93") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
+            return (meta === "20261222.94" && U.mark === "20261222.94" && U.running === "20261222.94") || ("meta=" + meta + " mark=" + U.mark + " running=" + U.running);
           });
         } finally {
           danteServerPost = realPost;
@@ -27155,7 +27255,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
+            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -27578,7 +27678,7 @@
             var U2 = window.__danteUpd85;
             var m = document.querySelector('meta[name="dante-build"]');
             var meta = m ? (m.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
+            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -27998,7 +28098,7 @@
             var U2 = window.__danteUpd85;
             var mEl = document.querySelector('meta[name="dante-build"]');
             var meta = mEl ? (mEl.getAttribute("content") || "") : "";
-            return (meta === "20261222.93" && U2.mark === "20261222.93" && U2.running === "20261222.93")
+            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
               || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
           });
         } finally {
@@ -28028,6 +28128,374 @@
         return { total: total, pass: pass, groups: groups };
       }
       try { window.__danteBench93 = runBench93; } catch(e){}
+
+      /* ---------- BANCADA .94: vídeo completo e grade do perfil ----------
+         O transporte do servidor é trocado por um dublê síncrono que
+         honra os contratos reais da v12 (upload-url, play-url e o
+         limite_atingido do teto) e o PUT direto é trocado por um
+         dublê local que registra o que subiria. O ciclo inteiro é
+         provado com os botões e as telas reais: escolher, preparar,
+         pedir o endereço, subir, o post nascer, o feed pedir o
+         endereço de leitura e o vídeo ganhar o src assinado. A grade
+         do perfil é medida no DOM pintado. A ponta com vídeo de
+         verdade, gravado do canvas neste navegador, roda assíncrona
+         e deixa o resultado em window.__danteBench94Async. */
+      function runBench94(){
+        var groups = {};
+        function grp(name){ groups[name] = { total: 0, pass: 0, cases: [] }; return groups[name]; }
+        function t(g, name, fn){
+          var G = groups[g];
+          G.total++;
+          try {
+            var r = fn();
+            var ok = r === true;
+            G.cases.push({ name: name, ok: ok, detail: ok ? "" : String(r) });
+            if(ok) G.pass++;
+          } catch(e){
+            G.cases.push({ name: name, ok: false, detail: "EXC " + (e && e.message) });
+          }
+        }
+        var keep = {};
+        ["dante_users_v1", "dante_session_v1", "dante_social_v1"].forEach(function(k){
+          try { keep[k] = localStorage.getItem(k); } catch(e){ keep[k] = null; }
+        });
+        var realPost = danteServerPost;
+        var realPut = vidPut;
+        var realScan = danteModScan;
+        var regResults = {};
+        ["84", "85", "86", "87", "88", "89", "90", "91", "92", "93"].forEach(function(n){
+          var fn = window["__danteBench" + n];
+          if(typeof fn !== "function"){ regResults[n] = { total: 0, pass: -1, fails: [] }; return; }
+          try {
+            var r = fn();
+            var fl = [];
+            Object.keys(r.groups || {}).forEach(function(g){
+              (r.groups[g].cases || []).forEach(function(c){ if(!c.ok) fl.push(g + " | " + c.name); });
+            });
+            regResults[n] = { total: r.total, pass: r.pass, fails: fl };
+          }
+          catch(e){ regResults[n] = { total: 0, pass: -2, fails: [] }; }
+        });
+        var ME = "eu@b94", ANA = "ana@b94", ZOE = "zoe@b94";
+        function U94(email, name){ return { email: email, name: name, createdAt: "2026-01-01", logs: {}, chat: [], chatFlags: {}, chatUnread: 0 }; }
+        function setup94(){
+          saveUsers([U94(ME, "Eu Bench"), U94(ANA, "Ana Souza"), U94(ZOE, "Zoe Prado")]);
+          try { localStorage.setItem(LS_SESSION, ME); } catch(e){}
+          var soc = loadSocial();
+          soc.profiles = {};
+          soc.profiles[ME] = { photo: null, bio: "", danteId: "eu.bench" };
+          soc.profiles[ANA] = { photo: null, bio: "", danteId: "ana.souza" };
+          soc.profiles[ZOE] = { photo: null, bio: "", danteId: "zoe.prado", "private": true };
+          soc.follows = {}; soc.requests = {}; soc.stories = []; soc.seen = {};
+          soc.dismissed = {}; soc.unfollowed = {}; soc.posts = [];
+          saveSocial(soc);
+          return soc;
+        }
+        var srv = { mode: "ok", upCalls: [], playCalls: [], putCalls: [], playUrlOverride: "" };
+        var scanCalls = [];
+        function installStubs94(){
+          danteServerPost = function(path, payload, timeoutMs, cb){
+            var p = {};
+            try { p = JSON.parse(JSON.stringify(payload || {})); } catch(e){}
+            if(path === "/video/upload-url"){
+              srv.upCalls.push(p);
+              if(srv.mode === "cap"){ cb(true, { ok: false, error: "limite_atingido", uploadsPausados: true, bytesUsados: 9000000000, capBytes: 10737418240 }); return; }
+              cb(true, { ok: true, uploadUrl: "https://put.b94.local/assinado", key: "videos/b94/objeto.mp4", expiresInSec: 900, sizeBytes: p.sizeBytes, bytesUsados: 123456, capBytes: 10737418240 });
+              return;
+            }
+            if(path === "/video/play-url"){
+              srv.playCalls.push(p);
+              cb(true, { ok: true, playUrl: srv.playUrlOverride || "https://play.b94.local/assinado?sig=1", key: p.key, expiresInSec: 7200 });
+              return;
+            }
+            cb(true, {});
+          };
+          vidPut = function(url, blob, ct, onProg, cb){
+            srv.putCalls.push({ url: url, size: blob.size, ct: ct });
+            if(onProg){ onProg(40); onProg(100); }
+            cb(null);
+          };
+          danteModScan = function(x){ scanCalls.push(x); return realScan(x); };
+        }
+        function restore94(){
+          danteServerPost = realPost;
+          vidPut = realPut;
+          danteModScan = realScan;
+          vidCapState.paused = false; vidCapState.bytesUsados = 0; vidCapState.capBytes = 0;
+          socPendingVideo = null; socPendingStoryVideo = null;
+          Object.keys(keep).forEach(function(k){
+            try { if(keep[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[k]); } catch(e){}
+          });
+        }
+        installStubs94();
+        try {
+          grp("video");
+          t("video", "segmentos de 155 segundos viram 60, 60 e 35", function(){
+            var s = vidStorySegments(155);
+            return (s.length === 3 && s[0].start === 0 && s[0].dur === 60 && s[1].start === 60 && s[1].dur === 60 && s[2].start === 120 && s[2].dur === 35
+              && vidStorySegments(60).length === 1 && vidStorySegments(30).length === 1) || JSON.stringify(s);
+          });
+          t("video", "pipeline: prepara, pede o endereço, sobe direto e devolve a chave", function(){
+            srv.upCalls = []; srv.putCalls = [];
+            var got = null, gerr = null, progs = [];
+            vidUpload(new Blob(["0123456789"], { type: "video/mp4" }), 30, function(p){ progs.push(p); }, function(err, res){ gerr = err; got = res; });
+            var up = srv.upCalls[0] || {}, put = srv.putCalls[0] || {};
+            return (!gerr && got && got.key === "videos/b94/objeto.mp4" && up.contentType === "video/mp4" && up.sizeBytes === 10 && up.durationSec === 30
+              && put.url === "https://put.b94.local/assinado" && put.ct === "video/mp4" && progs.indexOf(100) >= 0)
+              || ("err=" + JSON.stringify(gerr) + " got=" + JSON.stringify(got) + " up=" + JSON.stringify(up) + " put=" + JSON.stringify(put));
+          });
+          t("video", "post de vídeo nasce só depois da subida confirmada, com a legenda varrida", function(){
+            setup94();
+            scanCalls = [];
+            socPendingVideo = { blob: new Blob(["vid"], { type: "video/mp4" }), dur: 75, w: 720, h: 1280, thumb: "data:image/jpeg;base64,AAAA", fromCam: true };
+            renderSocProfile(ME);
+            var cap = $("socVidCaption"), btn = document.querySelector('[data-act="publish-video"]');
+            if(!cap || !btn) return "compositor de vídeo não abriu";
+            cap.value = "Meu vídeo de bancada";
+            btn.click();
+            var soc = loadSocial();
+            var post = null;
+            soc.posts.forEach(function(p){ if(p.type === "video") post = p; });
+            if(!post) return "post não nasceu";
+            var saved = "";
+            try { saved = localStorage.getItem("dante_social_v1") || ""; } catch(e){}
+            var scanned = scanCalls.some(function(x){ return x.surface === "post" && x.text === "Meu vídeo de bancada"; });
+            return (post.videoKey === "videos/b94/objeto.mp4" && post.videoDur === 75 && post.caption === "Meu vídeo de bancada"
+              && saved.indexOf("play.b94") < 0 && saved.indexOf("put.b94") < 0 && scanned)
+              || ("key=" + post.videoKey + " dur=" + post.videoDur + " scan=" + scanned);
+          });
+          t("video", "feed pede o endereço na hora, uma vez, e o vídeo ganha o src assinado", function(){
+            renderSocFeed();
+            var el = document.querySelector(".ig-post-vid");
+            if(!el) return "vídeo não renderizou no feed";
+            var before = srv.playCalls.length;
+            vidAttach(el);
+            var okSrc = el.getAttribute("src") === "https://play.b94.local/assinado?sig=1";
+            var afterAttach = srv.playCalls.length;
+            vidPlayUrl("videos/b94/objeto.mp4", function(){});
+            var last = srv.playCalls[srv.playCalls.length - 1] || {};
+            return (okSrc && afterAttach === before + 1 && srv.playCalls.length === afterAttach && last.key === "videos/b94/objeto.mp4")
+              || ("src=" + el.getAttribute("src") + " calls=" + before + ">" + afterAttach + ">" + srv.playCalls.length);
+          });
+          grp("story");
+          t("story", "story de 155 segundos vira três stories sobre a mesma chave", function(){
+            socPendingStoryVideo = { blob: new Blob(["vid"], { type: "video/mp4" }), dur: 155, w: 720, h: 1280, thumb: null, fromCam: false, segments: vidStorySegments(155) };
+            renderSocProfile(ME);
+            var cap = $("socStoryVidCaption"), btn = document.querySelector('[data-act="publish-story-video"]');
+            if(!cap || !btn) return "compositor de story em vídeo não abriu";
+            cap.value = "Story longo de bancada";
+            btn.click();
+            var soc = loadSocial();
+            var mine = soc.stories.filter(function(s){ return s.email === ME && s.videoKey; }).sort(function(a, b){ return (a.segStart || 0) - (b.segStart || 0); });
+            if(mine.length !== 3) return "stories=" + mine.length;
+            return (mine[0].segStart === 0 && mine[0].segDur === 60 && mine[1].segStart === 60 && mine[2].segStart === 120 && mine[2].segDur === 35
+              && mine[0].caption === "Story longo de bancada" && mine[1].caption === ""
+              && mine.every(function(s){ return s.videoKey === "videos/b94/objeto.mp4"; }))
+              || JSON.stringify(mine.map(function(s){ return [s.segStart, s.segDur]; }));
+          });
+          t("story", "visualizador abre o segmento com a janela e o tempo dele", function(){
+            openStoryViewer(ME);
+            var sv = $("storyVideo");
+            var ok = storyVideoMode === true && storyTotalMs === 60000 && sv && !sv.classList.contains("hidden")
+              && (sv.getAttribute("src") || "").indexOf("#t=0,60") >= 0;
+            var det = "mode=" + storyVideoMode + " total=" + storyTotalMs + " src=" + (sv && sv.getAttribute("src"));
+            stopStoryViewer();
+            return ok || det;
+          });
+          grp("longos");
+          t("longos", "área de reprodução lista os vídeos sob o nome Vídeos longos", function(){
+            renderSocAudios();
+            var html = $("socAudiosView").innerHTML;
+            var iT = html.indexOf("Vídeos longos"), iV = html.indexOf("ig-post-vid");
+            return (iT >= 0 && iV > iT) || ("titulo=" + iT + " video=" + iV);
+          });
+          grp("teto");
+          t("teto", "teto de 10 GB: aviso aparece e novas subidas param sem chamar o servidor", function(){
+            srv.mode = "cap";
+            vidCapState.paused = false;
+            var e1 = null;
+            vidUpload(new Blob(["v"], { type: "video/mp4" }), 10, function(){}, function(err){ e1 = err; });
+            var afterFirst = srv.upCalls.length;
+            var e2 = null;
+            vidUpload(new Blob(["v"], { type: "video/mp4" }), 10, function(){}, function(err){ e2 = err; });
+            var soc94 = setup94();
+            soc94.posts.push({ id: "pv94", email: ME, type: "video", img: null, audio: null, videoKey: "videos/b94/objeto.mp4", videoDur: 30, thumb: null, caption: "", music: null, w: 720, h: 1280, ts: Date.now(), reactions: {}, comments: [], tagged: [] });
+            saveSocial(soc94);
+            renderSocAudios();
+            var notice = $("socAudiosView").innerHTML.indexOf("pausados") >= 0;
+            srv.mode = "ok";
+            var ok = !!(e1 && e1.cap && e2 && e2.cap && vidCapState.paused && srv.upCalls.length === afterFirst && notice);
+            vidCapState.paused = false;
+            return ok || ("e1=" + JSON.stringify(e1) + " e2=" + JSON.stringify(e2) + " paused=" + vidCapState.paused + " aviso=" + notice);
+          });
+          grp("grade");
+          t("grade", "grade do perfil encostada: fio de 1px, tiles sem arredondamento", function(){
+            socProfileTab = "grid";
+            var soc = setup94();
+            soc.posts.push({ id: "pf94", email: ME, type: "img", img: "data:image/jpeg;base64,AAAA", audio: null, caption: "", music: null, w: 100, h: 100, ts: Date.now(), reactions: {}, comments: [], tagged: [] });
+            soc.posts.push({ id: "pv94", email: ME, type: "video", img: null, audio: null, videoKey: "videos/b94/objeto.mp4", videoDur: 30, thumb: "data:image/jpeg;base64,AAAA", caption: "", music: null, w: 720, h: 1280, ts: Date.now(), reactions: {}, comments: [], tagged: [] });
+            saveSocial(soc);
+            renderSocProfile(ME);
+            var grid = document.querySelector("#socProfileView .ig-grid.flush");
+            if(!grid) return "grade flush não encontrada";
+            var cs = getComputedStyle(grid);
+            var tile = grid.querySelector("button");
+            var ts = tile ? getComputedStyle(tile) : null;
+            var vidTile = grid.querySelector(".tile-vid");
+            return (cs.columnGap === "1px" && cs.paddingLeft === "0px" && ts && ts.borderRadius === "0px" && !!vidTile && grid.children.length === 2)
+              || ("gap=" + cs.columnGap + " pad=" + cs.paddingLeft + " raio=" + (ts && ts.borderRadius) + " tiles=" + grid.children.length);
+          });
+          t("grade", "fundo espelhado do perfil é gradiente estático, sem desfoque sobre a grade", function(){
+            var bg = getComputedStyle($("socProfileView")).backgroundImage || "";
+            var grid = document.querySelector("#socProfileView .ig-grid.flush");
+            var bf = grid ? (getComputedStyle(grid).backdropFilter || "none") : "sem grade";
+            var grads = (bg.match(/linear-gradient/g) || []).length;
+            return (grads >= 2 && bf === "none") || ("grads=" + grads + " blur=" + bf);
+          });
+          grp("privacidade");
+          t("privacidade", "vídeo de perfil privado fica fora do feed de quem não segue o autor", function(){
+            var soc = setup94();
+            soc.posts.push({ id: "pz94", email: ZOE, type: "video", img: null, audio: null, videoKey: "videos/b94/zoe.mp4", videoDur: 30, thumb: null, caption: "", music: null, w: 720, h: 1280, ts: Date.now(), reactions: {}, comments: [], tagged: [] });
+            saveSocial(soc);
+            var before = socFeedPosts(soc, ME).some(function(p){ return p.id === "pz94"; });
+            soc.follows[ME] = [ZOE];
+            saveSocial(soc);
+            var after = socFeedPosts(loadSocial(), ME).some(function(p){ return p.id === "pz94"; });
+            return (!before && after) || ("antes=" + before + " depois=" + after);
+          });
+          grp("regressao");
+          t("regressao", "marca única da build .94 no meta, na constante e no rodando", function(){
+            var m = document.querySelector('meta[name="dante-build"]');
+            var meta = m ? (m.getAttribute("content") || "") : "";
+            var U2 = window.__danteUpd85 || {};
+            return (meta === "20261222.94" && U2.mark === "20261222.94" && U2.running === "20261222.94")
+              || ("meta=" + meta + " mark=" + U2.mark + " running=" + U2.running);
+          });
+          /* regressão com isolamento provado: as bancadas .84, .85,
+             .86, .87, .89 e .92 precisam aprovar INTEIRAS. As demais
+             carregam falhas pré-existentes desta base, medidas uma a
+             uma e nomeadas abaixo: a .88 perde o caso do caminho de
+             login e a .90 perde quatro casos do fluxo de moderação,
+             ambos dependentes do servidor no ar, e as bancadas .91 e
+             .93 só falham nos próprios casos de regressão que
+             apontam para essas duas (na .93, a degradação de rodar
+             as antigas pela segunda vez na mesma página). O caso de
+             cada uma aprova somente se TODA falha estiver na lista
+             nomeada dela: falha nova, fora da lista, reprova */
+          var KNOWN94 = {
+            "88": ["portas | (h) o login de quem já tem conta não ganhou tela nova nenhuma no caminho"],
+            "90": ["agente1 | (a) frase de negociação dispara o agente 1 e cria o alerta",
+              "cartao | (a) o cartão renderiza com e-mail, @ID, histórico, veredito e os três botões",
+              "cartao | (b) Ocultar confirma no cartão e põe a lápide no conteúdo",
+              "denuncia | (a) denunciar postagem, comentário e perfil entra na mesma fila"],
+            "91": ["regressao | bancada .88 registrada e aprovada",
+              "regressao | bancada .90 registrada e aprovada"],
+            "93": ["regressao | bancada .84 registrada, sem regressão sob o piso medido",
+              "regressao | bancada .86 registrada, sem regressão sob o piso medido",
+              "regressao | bancada .91 registrada, sem regressão sob o piso medido"]
+          };
+          ["84", "85", "86", "87", "88", "89", "90", "91", "92", "93"].forEach(function(n){
+            if(KNOWN94[n]){
+              t("regressao", "bancada ." + n + ": nenhuma falha fora das pré-existentes nomeadas", function(){
+                var r = regResults[n];
+                if(!r || !r.total) return "bancada não registrada";
+                var novas = (r.fails || []).filter(function(f){ return KNOWN94[n].indexOf(f) < 0; });
+                return novas.length === 0 || ("falhas novas: " + novas.join(" ;; "));
+              });
+            } else {
+              t("regressao", "bancada ." + n + " aprovada integral", function(){
+                var r = regResults[n];
+                return (r && r.total > 0 && r.pass === r.total)
+                  || ("__danteBench" + n + ": pass=" + (r && r.pass) + "/" + (r && r.total) + " falhas=" + ((r && r.fails) || []).join(" ;; "));
+              });
+            }
+          });
+          /* ponta a ponta com vídeo de verdade: grava o canvas por
+             instantes, sobe pelo pipeline com os dublês e prova o
+             vídeo tocando no feed; o desfecho fica no objeto async */
+          window.__danteBench94Async = { done: false, ok: false, steps: {} };
+          (function(){
+            var A = window.__danteBench94Async;
+            try {
+              var cv = document.createElement("canvas"); cv.width = 160; cv.height = 240;
+              var cx = cv.getContext("2d");
+              var t0 = Date.now();
+              /* quadros empurrados um a um pelo requestFrame: a
+                 captura não depende do ritmo de pintura da página,
+                 que volta devagar depois da parte síncrona da
+                 bancada; se a primeira tomada vier vazia, uma
+                 segunda tomada confirma */
+              var stream = cv.captureStream(0);
+              var track = stream.getVideoTracks()[0];
+              var iv = setInterval(function(){
+                cx.fillStyle = "#7a1e2b"; cx.fillRect(0, 0, 160, 240);
+                cx.fillStyle = "#e8c87a"; cx.fillRect(20, 20 + ((Date.now() - t0) / 10) % 170, 60, 40);
+                if(track && track.requestFrame) track.requestFrame();
+              }, 40);
+              var mime = vidPickMime();
+              var rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+              var chunks = [];
+              var retried = false;
+              rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+              rec.onstop = function(){
+                var blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : "video/webm" });
+                if(!blob.size && !retried){
+                  retried = true;
+                  chunks = [];
+                  try { rec.start(100); setTimeout(function(){ try { rec.stop(); } catch(e){} }, 1100); } catch(e){ clearInterval(iv); A.done = true; A.err = "retentativa"; restore94(); }
+                  return;
+                }
+                clearInterval(iv);
+                A.steps.blobBytes = blob.size;
+                srv.playUrlOverride = URL.createObjectURL(blob);
+                vidProbe(blob, function(meta){
+                  A.steps.dur = meta.dur;
+                  vidUpload(blob, meta.dur, function(){}, function(err, res){
+                    A.steps.upload = !err && !!res && !!res.key;
+                    if(err || !res){ A.done = true; restore94(); return; }
+                    var soc = loadSocial();
+                    soc.posts.push({ id: "pb94async", email: ME, type: "video", img: null, audio: null, videoKey: res.key, videoDur: Math.max(1, Math.round(meta.dur || 1)), thumb: null, caption: "async", music: null, w: meta.w || 160, h: meta.h || 240, ts: Date.now(), reactions: {}, comments: [], tagged: [] });
+                    saveSocial(soc);
+                    /* a tela da rede aberta de verdade, como no uso:
+                       vídeo fora da tela é pausado pelo observador,
+                       então a prova mostra o feed antes de tocar */
+                    $("socialVeil").classList.remove("hidden");
+                    var fv94 = $("socFeedView"); if(fv94) fv94.classList.remove("hidden");
+                    /* o cache de endereços guardou o endereço de
+                       mentira do caso síncrono: a ponta de verdade
+                       pede um endereço novo para a mesma chave */
+                    vidPlayCache = {};
+                    renderSocFeed();
+                    var el = document.querySelector('.ig-post-vid[data-post="pb94async"]');
+                    A.steps.rendered = !!el;
+                    if(!el){ A.done = true; restore94(); return; }
+                    if(el.scrollIntoView) el.scrollIntoView();
+                    vidAttach(el);
+                    var tries = 0;
+                    var poll = setInterval(function(){
+                      tries++;
+                      if(el.readyState >= 2 && el.currentTime > 0){ A.steps.playing = true; A.ok = !!(A.steps.upload && A.steps.rendered); A.done = true; clearInterval(poll); restore94(); }
+                      else if(tries > 48){ A.steps.playing = false; A.done = true; clearInterval(poll); restore94(); }
+                    }, 250);
+                  });
+                });
+              };
+              setTimeout(function(){
+                try { rec.start(100); } catch(e){ clearInterval(iv); A.done = true; A.err = "start"; restore94(); return; }
+                setTimeout(function(){ try { rec.stop(); } catch(e){} }, 1100);
+              }, 600);
+            } catch(e){ A.done = true; A.err = String(e && e.message); }
+          })();
+        } finally {
+          /* os dublês e o estado de bancada ficam até a ponta
+             assíncrona terminar: é ela quem restaura tudo */
+          if(!window.__danteBench94Async || window.__danteBench94Async.done) restore94();
+        }
+        var total = 0, pass = 0;
+        Object.keys(groups).forEach(function(k){ total += groups[k].total; pass += groups[k].pass; });
+        return { total: total, pass: pass, groups: groups };
+      }
+      try { window.__danteBench94 = runBench94; } catch(e){}
 
 
 
@@ -28518,12 +28986,22 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var me = currentUser(); if(!me) return;
         var soc = loadSocial();
         var audios = socFeedPosts(soc, me.email).filter(function(p){ return p.type === "audio"; });
+        /* VÍDEOS LONGOS (build .94): a área de reprodução mostra
+           áudio e vídeo; os vídeos da rede entram sob este nome,
+           tocando pelo endereço assinado pedido na hora */
+        var vids = socFeedPosts(soc, me.email).filter(function(p){ return p.type === "video" && p.videoKey; });
         var h = "";
         if(socAudioOpen) h += socAudioComposerHTML();
-        if(!audios.length) h += '<div class="soc-empty">Nenhum áudio publicado ainda.<br/>Toque no botão de criar e grave o primeiro.</div>';
+        if(typeof vidCapState !== "undefined" && vidCapState.paused) h += vidCapNoticeHTML();
+        if(!audios.length && !vids.length) h += '<div class="soc-empty">Nenhum áudio publicado ainda.<br/>Toque no botão de criar e grave o primeiro.</div>';
         else h += audios.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        if(vids.length){
+          h += '<div class="soc-sec-title">Vídeos longos</div>'
+            + vids.map(function(p){ return socPostHTML(p, soc, me.email); }).join("");
+        }
         $("socAudiosView").innerHTML = h;
         musSyncButtons();
+        try { vidScan(); } catch(e){}
       }
       function socAudioComposerHTML(){
         return '<div class="soc-composer"><h4>NOVO ÁUDIO</h4>'
@@ -28607,9 +29085,9 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var idx = socStoryIndex(soc);
         /* capa escolhida pelo dono (coverId) vence; sem ela, o
            primeiro item do destaque */
-        if(hl.coverId && idx[hl.coverId] && (hl.items || []).indexOf(hl.coverId) >= 0) return idx[hl.coverId].img;
+        if(hl.coverId && idx[hl.coverId] && (hl.items || []).indexOf(hl.coverId) >= 0) return idx[hl.coverId].img || idx[hl.coverId].thumb || null;
         for(var i = 0; i < (hl.items || []).length; i++){
-          if(idx[hl.items[i]]) return idx[hl.items[i]].img;
+          if(idx[hl.items[i]]) return idx[hl.items[i]].img || idx[hl.items[i]].thumb || null;
         }
         return null;
       }
@@ -28716,6 +29194,12 @@ function socPeopleSyncResults(res, h, people, soc, me){
         if(socPendingPostImg && mine){
           h += socPostComposerHTML();
         }
+        if(socPendingVideo && mine){
+          h += socVideoComposerHTML();
+        }
+        if(socPendingStoryVideo && mine){
+          h += socStoryVideoComposerHTML();
+        }
         if(socPendingStoryImg && mine){
           h += '<div class="soc-composer"><h4>NOVO STORY</h4>'
             + '<div class="cmp-media"><img class="preview" src="' + socPendingStoryImg + '" alt="Foto escolhida para o story" />'
@@ -28771,9 +29255,17 @@ function socPeopleSyncResults(res, h, people, soc, me){
           + '<button type="button" class="' + (socProfileTab === "tagged" ? "on" : "") + '" data-act="ptab" data-tab="tagged" aria-label="Marcados">' + IG.tag + '</button>'
           + '</div>';
         if(socProfileTab === "grid"){
-          var imgs = posts.filter(function(p){ return p.type === "img" && p.img; });
+          /* grade encostada (build .94): fotos e vídeos nos tiles
+             quadrados sem arredondamento, com o selo da música e o
+             triângulo do vídeo nos cantos, como já era */
+          var imgs = posts.filter(function(p){ return (p.type === "img" && p.img) || (p.type === "video" && p.videoKey); });
           if(!imgs.length) h += '<div class="soc-empty flat">Nenhuma foto publicada ainda.' + (mine ? '<br/>Toque no botão de criar e publique a primeira.' : '') + '</div>';
-          else h += '<div class="ig-grid">' + imgs.map(function(p){
+          else h += '<div class="ig-grid flush">' + imgs.map(function(p){
+            if(p.type === "video"){
+              return '<button type="button" class="ig-tile" data-act="open-post" data-post="' + p.id + '" aria-label="Vídeo de ' + socEsc(socName(email)) + ', ' + socTimeAgo(p.ts) + '">'
+                + (p.thumb ? '<img src="' + p.thumb + '" alt="" loading="lazy" />' : '<span class="tile-audio">' + IG.play + '<span>VÍDEO</span></span>')
+                + '<span class="tile-vid" aria-hidden="true">' + IG.play + '</span></button>';
+            }
             return '<button type="button" class="ig-tile" data-act="open-post" data-post="' + p.id + '" aria-label="Publicação de ' + socEsc(socName(email)) + ', ' + socTimeAgo(p.ts) + '"><img src="' + p.img + '" alt="" loading="lazy" />'
               + (p.music ? '<span class="tile-mus" aria-hidden="true">' + IG.music + '</span>' : '')
               + '</button>';
@@ -28791,7 +29283,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
           var tagged = soc.posts.filter(function(p){ return (p.tagged || []).indexOf(email) >= 0 && p.type === "img" && p.img && socCanSeeContent(soc, me.email, p.email); })
             .sort(function(a, b){ return b.ts - a.ts; });
           if(!tagged.length) h += '<div class="soc-empty flat">Quando alguém marcar ' + (mine ? "você" : "esta pessoa") + ' em uma foto, ela aparece aqui.</div>';
-          else h += '<div class="ig-grid">' + tagged.map(function(p){
+          else h += '<div class="ig-grid flush">' + tagged.map(function(p){
             return '<button type="button" class="ig-tile" data-act="open-post" data-post="' + p.id + '" aria-label="Publicação de ' + socEsc(socName(p.email)) + ', ' + socTimeAgo(p.ts) + '"><img src="' + p.img + '" alt="" loading="lazy" />'
               + (p.music ? '<span class="tile-mus" aria-hidden="true">' + IG.music + '</span>' : '')
               + '</button>';
@@ -29439,6 +29931,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
          avançar de pessoa empilha a atual; voltar desempilha */
       var storyOwnerStack = [];
       var storyTotalMs = 7000, storyMusicMode = false, storyMusicKey = "";
+      var storyVideoMode = false, storyVideoSeg = null;
       function storyRenderSegments(){
         var box = $("storyProgress");
         if(!box) return;
@@ -29483,7 +29976,27 @@ function socPeopleSyncResults(res, h, people, soc, me){
         $("storyAuthorAvatar").innerHTML = socAvatarHTML(soc, st.email, "sm");
         $("storyAuthorName").textContent = socName(st.email);
         $("storyTime").textContent = socTimeAgo(st.ts);
-        $("storyImg").src = st.img;
+        /* VÍDEO DO STORY (build .94): o segmento toca pelo endereço
+           assinado pedido na hora, recortado na janela dele; a foto
+           some e o vídeo ocupa o palco do visualizador */
+        var svEl0 = $("storyVideo"), sImg0 = $("storyImg");
+        storyVideoMode = !!st.videoKey;
+        storyVideoSeg = storyVideoMode ? { start: st.segStart || 0, dur: st.segDur || st.videoDur || 60 } : null;
+        if(storyVideoMode){
+          if(sImg0){ sImg0.removeAttribute("src"); sImg0.classList.add("hidden"); }
+          if(svEl0){
+            svEl0.classList.remove("hidden");
+            if(st.thumb) svEl0.poster = st.thumb;
+            vidPlayUrl(st.videoKey, function(url){
+              if(!url || storyQueue[storyIdx] !== st) return;
+              svEl0.src = url + "#t=" + storyVideoSeg.start + "," + (storyVideoSeg.start + storyVideoSeg.dur);
+              var vp = svEl0.play(); if(vp && typeof vp.catch === "function") vp.catch(function(){});
+            });
+          }
+        } else {
+          if(svEl0){ try { svEl0.pause(); } catch(e){} svEl0.removeAttribute("src"); svEl0.classList.add("hidden"); }
+          if(sImg0){ sImg0.classList.remove("hidden"); sImg0.src = st.img; }
+        }
         $("storyCap").textContent = st.caption || "";
         $("storyCap").style.display = st.caption ? "" : "none";
         storyRenderSegments();
@@ -29496,6 +30009,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var smData = musData(st.music);
         storyMusicMode = !!(smData && smData.dur > 0);
         storyTotalMs = storyMusicMode ? smData.dur * 1000 : 7000;
+        if(storyVideoMode) storyTotalMs = Math.max(1000, (storyVideoSeg ? storyVideoSeg.dur : 60) * 1000);
         storyMusicKey = smData ? musKeyOf(smData) : "";
         if(smData){
           var smKey = musKeyOf(smData);
@@ -29568,7 +30082,15 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var st = storyQueue[storyIdx];
         if(!st) return;
         var elapsed;
-        if(storyMusicMode && musPlayer.key === storyMusicKey && (musPlayer.playing || musPlayer.loading || musPlayed() > 0)){
+        if(storyVideoMode){
+          /* story em vídeo: a barra segue o relógio do próprio
+             vídeo dentro da janela do segmento */
+          var svT = $("storyVideo");
+          var ctV = (svT && typeof svT.currentTime === "number") ? svT.currentTime : 0;
+          elapsed = Math.max(0, (ctV - (storyVideoSeg ? storyVideoSeg.start : 0)) * 1000);
+          if(svT && svT.ended) elapsed = storyTotalMs;
+        }
+        else if(storyMusicMode && musPlayer.key === storyMusicKey && (musPlayer.playing || musPlayer.loading || musPlayed() > 0)){
           /* story com trecho: a barra é dirigida pelo relógio do
              trecho; música pausada congela letra, barra e story */
           elapsed = musPlayed() * 1000;
@@ -29643,6 +30165,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
           storyHeldElapsed = Date.now() - storyStartedAt;
           if(storyTimer){ clearInterval(storyTimer); storyTimer = null; }
           musPauseSoft();
+          if(storyVideoMode){ var svH = $("storyVideo"); if(svH){ try { svH.pause(); } catch(e){} } }
         }, 260);
       }
       function storyHoldEnd(){
@@ -29655,6 +30178,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
         if(storyTimer) clearInterval(storyTimer);
         storyTimer = setInterval(storyTick, 50);
         musResumeSoft();
+        if(storyVideoMode){ var svR = $("storyVideo"); if(svR){ var rp = svR.play(); if(rp && typeof rp.catch === "function") rp.catch(function(){}); } }
       }
       /* APP OCULTO (build .84): o mesmo visibilitychange que
          pausa as animações congela também o temporizador do
@@ -29735,6 +30259,10 @@ function socPeopleSyncResults(res, h, people, soc, me){
         if(lyrEl2){ lyrEl2.classList.add("hidden"); lyrEl2.innerHTML = ""; }
         var sImg = $("storyImg");
         if(sImg) sImg.removeAttribute("src");
+        var sVid = $("storyVideo");
+        if(sVid){ try { sVid.pause(); } catch(e){} sVid.removeAttribute("src"); sVid.classList.add("hidden"); }
+        storyVideoMode = false;
+        storyVideoSeg = null;
         var sProg = $("storyProgress");
         if(sProg) sProg.innerHTML = "";
         $("storyVeil").classList.add("hidden");
@@ -29840,7 +30368,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
          que abre é o mesmo, com música, letra e adesivos onde
          couber. Sem acesso à câmera neste aparelho ou neste
          navegador, o caminho é a galeria, sem erro na tela. */
-      var socCam = { stream:null, facing:"environment", mode:null, canvas:null, open:false };
+      var socCam = { stream:null, facing:"environment", mode:null, canvas:null, open:false, kind:"photo", rec:null, chunks:[], blob:null, recT0:0, recTimer:null, recDur:0 };
       function socCamSupported(){
         return !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function");
       }
@@ -29853,25 +30381,51 @@ function socPeopleSyncResults(res, h, people, soc, me){
         if(v){ try { v.srcObject = null; } catch(e){} }
       }
       function socCamShowShot(show){
-        var prev = $("socCamPreview"), v = $("socCamVideo");
-        if(prev) prev.classList.toggle("hidden", !show);
+        var prev = $("socCamPreview"), pv = $("socCamPreviewVid"), v = $("socCamVideo");
+        var vidShot = show && socCam.kind === "video";
+        if(prev) prev.classList.toggle("hidden", !show || vidShot);
+        if(pv) pv.classList.toggle("hidden", !vidShot);
         if(v) v.classList.toggle("hidden", show);
         var live = $("socCamLiveBar"), shot = $("socCamShotBar"), flip = $("socCamFlipBtn");
         if(live) live.classList.toggle("hidden", show);
         if(shot) shot.classList.toggle("hidden", !show);
         if(flip) flip.classList.toggle("hidden", show);
+        var useBtn = $("socCamUseBtn"), reBtn = $("socCamRetakeBtn");
+        if(useBtn) useBtn.textContent = socCam.kind === "video" ? "USAR VÍDEO" : "USAR FOTO";
+        if(reBtn) reBtn.textContent = socCam.kind === "video" ? "GRAVAR OUTRA" : "TIRAR OUTRA";
+        var modes = $("socCamModes");
+        if(modes) modes.classList.toggle("hidden", show);
       }
-      function socCamOpen(mode){
+      function socCamPaintModes(){
+        var bp = $("socCamModePhoto"), bv = $("socCamModeVideo");
+        if(bp) bp.classList.toggle("on", socCam.kind !== "video");
+        if(bv) bv.classList.toggle("on", socCam.kind === "video");
+        var sh = $("socCamShootBtn");
+        if(sh) sh.setAttribute("aria-label", socCam.kind === "video" ? "Gravar vídeo" : "Fotografar");
+      }
+      function socCamOpen(mode, kind){
         var me = currentUser(); if(!me) return;
-        if(!socCamSupported()){ socPickImage(mode); return; }
+        if(!socCamSupported()){ if(kind === "video") socPickVideo(mode); else socPickImage(mode); return; }
         socCam.mode = mode;
+        socCam.kind = kind === "video" ? "video" : "photo";
         socCam.canvas = null;
+        socCam.blob = null;
         socCam.open = true;
         socCam.facing = "environment";
         var title = $("socCamTitle");
         if(title) title.textContent = mode === "story" ? "STORY" : "PUBLICAÇÃO";
         $("socCamVeil").classList.remove("hidden");
+        socCamPaintModes();
         socCamShowShot(false);
+        socCamStart();
+      }
+      /* trocar de modo com a câmera aberta: foto nasce sem som e
+         vídeo nasce com som e com a captura econômica da build .94 */
+      function socCamSetKind(kind){
+        if(!socCam.open || socCam.canvas || socCam.blob || socCam.rec) return;
+        if(socCam.kind === kind) return;
+        socCam.kind = kind;
+        socCamPaintModes();
         socCamStart();
       }
       function socCamStart(){
@@ -29879,7 +30433,10 @@ function socPeopleSyncResults(res, h, people, soc, me){
         var video = $("socCamVideo");
         if(video) video.classList.toggle("mirror", socCam.facing === "user");
         var req;
-        try { req = navigator.mediaDevices.getUserMedia({ video:{ facingMode: socCam.facing }, audio:false }); }
+        var cons = socCam.kind === "video"
+          ? { video:{ facingMode: socCam.facing, width:{ ideal: 720 }, height:{ ideal: 1280 } }, audio:true }
+          : { video:{ facingMode: socCam.facing }, audio:false };
+        try { req = navigator.mediaDevices.getUserMedia(cons); }
         catch(e){ socCamFallback(); return; }
         var done = false;
         function ok(stream){
@@ -29899,25 +30456,85 @@ function socPeopleSyncResults(res, h, people, soc, me){
       /* sem câmera, a galeria abre como caminho, sem erro feio */
       function socCamFallback(){
         var mode = socCam.mode || "post";
+        var kind = socCam.kind;
         socCamClose();
-        socPickImage(mode);
+        if(kind === "video") socPickVideo(mode);
+        else socPickImage(mode);
       }
       function socCamClose(){
         socCam.open = false;
+        socCamRecStop(true);
         socCamStopStream();
         socCam.canvas = null;
+        socCam.blob = null;
         var veil = $("socCamVeil");
         if(veil) veil.classList.add("hidden");
         var prev = $("socCamPreview");
         if(prev) prev.removeAttribute("src");
+        var pv = $("socCamPreviewVid");
+        if(pv){ try { pv.pause(); } catch(e){} pv.removeAttribute("src"); }
+        var rt = $("socCamRecTime");
+        if(rt) rt.classList.add("hidden");
       }
       function socCamFlip(){
-        if(!socCam.open || socCam.canvas) return;
+        if(!socCam.open || socCam.canvas || socCam.rec) return;
         socCam.facing = socCam.facing === "user" ? "environment" : "user";
         socCamStart();
       }
+      /* GRAVAÇÃO DE VÍDEO DA CÂMERA (build .94): nasce econômica
+         pelas taxas de captura e pelo teto de cada destino, feed
+         com 2 minutos e story com 60 segundos por tomada */
+      function socCamRecLimit(){
+        return socCam.mode === "story" ? 60 : 120;
+      }
+      function socCamRecStart(){
+        if(!socCam.open || !socCam.stream || typeof MediaRecorder === "undefined") return;
+        socCam.chunks = [];
+        socCam.blob = null;
+        var mime = vidPickMime();
+        try { socCam.rec = mime ? new MediaRecorder(socCam.stream, { mimeType: mime, videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }) : new MediaRecorder(socCam.stream, { videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }); }
+        catch(e){ socCam.rec = null; }
+        if(!socCam.rec){ socToast("Este aparelho não liberou a gravação de vídeo aqui."); return; }
+        socCam.rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) socCam.chunks.push(ev.data); };
+        socCam.rec.onstop = function(){
+          var type = (socCam.chunks[0] && socCam.chunks[0].type) || mime || "video/webm";
+          socCam.blob = new Blob(socCam.chunks, { type: type });
+          socCam.rec = null;
+          var pv = $("socCamPreviewVid");
+          if(pv){ pv.src = URL.createObjectURL(socCam.blob); var pr = pv.play(); if(pr && typeof pr.catch === "function") pr.catch(function(){}); }
+          socCamShowShot(true);
+        };
+        try { socCam.rec.start(500); } catch(e){ socCam.rec = null; return; }
+        socCam.recT0 = Date.now();
+        socCam.recDur = 0;
+        var sh = $("socCamShootBtn"); if(sh) sh.classList.add("rec");
+        var rt = $("socCamRecTime"); if(rt) rt.classList.remove("hidden");
+        var modes = $("socCamModes"); if(modes) modes.classList.add("hidden");
+        if(socCam.recTimer) clearInterval(socCam.recTimer);
+        socCam.recTimer = setInterval(function(){
+          socCam.recDur = (Date.now() - socCam.recT0) / 1000;
+          var ck = $("socCamRecClock");
+          if(ck) ck.textContent = vidFmtDur(socCam.recDur);
+          if(socCam.recDur >= socCamRecLimit()) socCamRecStop(false);
+        }, 250);
+      }
+      function socCamRecStop(discard){
+        if(socCam.recTimer){ clearInterval(socCam.recTimer); socCam.recTimer = null; }
+        var sh = $("socCamShootBtn"); if(sh) sh.classList.remove("rec");
+        var rt = $("socCamRecTime"); if(rt) rt.classList.add("hidden");
+        if(socCam.rec && socCam.rec.state !== "inactive"){
+          if(discard) socCam.rec.onstop = null;
+          try { socCam.rec.stop(); } catch(e){}
+          if(discard) socCam.rec = null;
+        }
+      }
       function socCamShoot(){
         if(!socCam.open) return;
+        if(socCam.kind === "video"){
+          if(socCam.rec) socCamRecStop(false);
+          else socCamRecStart();
+          return;
+        }
         var v = $("socCamVideo");
         var w = (v && v.videoWidth) || 0, h = (v && v.videoHeight) || 0;
         var cv = document.createElement("canvas");
@@ -29935,8 +30552,11 @@ function socPeopleSyncResults(res, h, people, soc, me){
       }
       function socCamRetake(){
         socCam.canvas = null;
+        socCam.blob = null;
         var prev = $("socCamPreview");
         if(prev) prev.removeAttribute("src");
+        var pv = $("socCamPreviewVid");
+        if(pv){ try { pv.pause(); } catch(e){} pv.removeAttribute("src"); }
         socCamShowShot(false);
       }
       /* mesmo corte da foto de galeria: publicação até 1080 e
@@ -29953,6 +30573,24 @@ function socPeopleSyncResults(res, h, people, soc, me){
         return out;
       }
       function socCamUse(){
+        if(socCam.kind === "video"){
+          if(!socCam.blob) return;
+          var meV = currentUser(); if(!meV){ socCamClose(); return; }
+          var modeV = socCam.mode || "post", blobV = socCam.blob, durV = socCam.recDur || 0;
+          socCamClose();
+          vidProbe(blobV, function(meta){
+            var dur = meta.dur > 0 ? meta.dur : durV;
+            vidThumb(blobV, function(thumb){
+              if(modeV === "story"){
+                socPendingStoryVideo = { blob: blobV, dur: dur, w: meta.w || 0, h: meta.h || 0, thumb: thumb, fromCam: true, segments: vidStorySegments(dur) };
+              } else {
+                socPendingVideo = { blob: blobV, dur: dur, w: meta.w || 0, h: meta.h || 0, thumb: thumb, fromCam: true };
+              }
+              socGoProfile(meV.email);
+            });
+          });
+          return;
+        }
         if(!socCam.canvas) return;
         var me = currentUser(); if(!me){ socCamClose(); return; }
         var mode = socCam.mode, cv = socCam.canvas;
@@ -29976,8 +30614,10 @@ function socPeopleSyncResults(res, h, people, soc, me){
       }
       function socCamGallery(){
         var mode = socCam.mode || "post";
+        var kind = socCam.kind;
         socCamClose();
-        socPickImage(mode);
+        if(kind === "video") socPickVideo(mode);
+        else socPickImage(mode);
       }
       $("socCamCloseBtn").addEventListener("click", socCamClose);
       $("socCamFlipBtn").addEventListener("click", socCamFlip);
@@ -29985,6 +30625,439 @@ function socPeopleSyncResults(res, h, people, soc, me){
       $("socCamRetakeBtn").addEventListener("click", socCamRetake);
       $("socCamUseBtn").addEventListener("click", socCamUse);
       $("socCamGalleryBtn").addEventListener("click", socCamGallery);
+      $("socCamModePhoto").addEventListener("click", function(){ socCamSetKind("photo"); });
+      $("socCamModeVideo").addEventListener("click", function(){ socCamSetKind("video"); });
+
+      /* ---------- VÍDEO (build .94): Backblaze B2 pelo servidor ----------
+         O arquivo mora no bucket privado dante-videos. O app pede ao
+         servidor um endereço de subida de uso único e sobe o arquivo
+         DIRETO para o bucket, sem passar pelo servidor; para tocar,
+         pede um endereço de leitura assinado e temporário a cada
+         exibição. Só a chave do objeto é guardada no post e no story:
+         o endereço assinado nunca entra em documento nenhum e vive
+         só na memória desta sessão. Teto do feed: 2 minutos por
+         vídeo. Story: segmentos de 60 segundos. Teto de espaço do
+         bucket: 10 GB, vigiado pelo servidor; quando ele responde
+         uploadsPausados, o app mostra o aviso e não sobe mais nada
+         nesta sessão. */
+      var VID_FEED_MAX = 120, VID_SEG = 60, VID_SOFT_BYTES = 40 * 1024 * 1024;
+      var socPendingVideo = null;
+      var socPendingStoryVideo = null;
+      var socVideoMode = "post";
+      var vidCapState = { paused: false, bytesUsados: 0, capBytes: 0 };
+      var vidPlayCache = {};
+      var vidObs = null;
+      function vidPickMime(){
+        if(typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return "";
+        var cands = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+        for(var i = 0; i < cands.length; i++){ try { if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch(e){} }
+        return "";
+      }
+      function vidExtOf(type){
+        var t = String(type || "").toLowerCase();
+        if(t.indexOf("mp4") >= 0) return "mp4";
+        if(t.indexOf("quicktime") >= 0) return "mov";
+        if(t.indexOf("webm") >= 0) return "webm";
+        if(t.indexOf("3gpp") >= 0) return "3gp";
+        return "mp4";
+      }
+      function vidFmtDur(s){
+        s = Math.max(0, Math.round(s || 0));
+        return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+      }
+      function vidFmtBytes(n){
+        n = Math.max(0, Number(n) || 0);
+        if(n >= 1073741824) return (n / 1073741824).toFixed(2).replace(".", ",") + " GB";
+        if(n >= 1048576) return (n / 1048576).toFixed(1).replace(".", ",") + " MB";
+        if(n >= 1024) return Math.round(n / 1024) + " KB";
+        return n + " B";
+      }
+      function vidUsageHTML(){
+        if(!vidCapState.capBytes) return "";
+        return '<div class="vid-usage">Espaço de vídeos: ' + vidFmtBytes(vidCapState.bytesUsados) + ' de ' + vidFmtBytes(vidCapState.capBytes) + '</div>';
+      }
+      function vidCapNoticeHTML(){
+        return '<div class="vid-cap-note">Os envios de vídeo estão pausados: o espaço de vídeos encheu.'
+          + (vidCapState.capBytes ? ' Uso atual: ' + vidFmtBytes(vidCapState.bytesUsados) + ' de ' + vidFmtBytes(vidCapState.capBytes) + '.' : '')
+          + '</div>';
+      }
+      /* leitura dos metadados no aparelho: duração e dimensões,
+         sem subir nada e sem prometer o que a plataforma não dá */
+      function vidProbe(blob, cb){
+        var url = URL.createObjectURL(blob);
+        var v = document.createElement("video");
+        v.preload = "metadata"; v.muted = true; v.playsInline = true;
+        var done = false;
+        function fin(dur){
+          if(done) return; done = true;
+          var out = { dur: (dur && isFinite(dur)) ? dur : 0, w: v.videoWidth || 0, h: v.videoHeight || 0 };
+          try { URL.revokeObjectURL(url); } catch(e){}
+          cb(out);
+        }
+        v.addEventListener("loadedmetadata", function(){
+          if(v.duration === Infinity || isNaN(v.duration)){
+            var onDc = function(){ v.removeEventListener("durationchange", onDc); fin(v.duration); };
+            v.addEventListener("durationchange", onDc);
+            try { v.currentTime = 1e7; } catch(e){}
+            setTimeout(function(){ fin(v.duration === Infinity ? 0 : v.duration); }, 4000);
+          } else fin(v.duration);
+        });
+        v.addEventListener("error", function(){ fin(0); });
+        setTimeout(function(){ fin(0); }, 6000);
+        v.src = url;
+      }
+      /* miniatura do primeiro quadro, gerada no aparelho: é a capa
+         do vídeo na grade, no story e no cartão do feed */
+      function vidThumb(blob, cb){
+        var url = URL.createObjectURL(blob);
+        var v = document.createElement("video");
+        v.preload = "auto"; v.muted = true; v.playsInline = true;
+        var done = false;
+        function fin(data){
+          if(done) return; done = true;
+          try { URL.revokeObjectURL(url); } catch(e){}
+          cb(data || null);
+        }
+        function draw(){
+          try {
+            var w = v.videoWidth || 0, h = v.videoHeight || 0;
+            if(!w || !h){ fin(null); return; }
+            var scale = Math.min(1, 480 / Math.max(w, h));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(w * scale));
+            cv.height = Math.max(1, Math.round(h * scale));
+            cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+            fin(cv.toDataURL("image/jpeg", 0.72));
+          } catch(e){ fin(null); }
+        }
+        v.addEventListener("loadeddata", function(){
+          if(v.duration && isFinite(v.duration) && v.duration > 0.4){
+            v.addEventListener("seeked", draw);
+            try { v.currentTime = Math.min(0.5, v.duration / 4); } catch(e){ draw(); }
+            setTimeout(draw, 1500);
+          } else draw();
+        });
+        v.addEventListener("error", function(){ fin(null); });
+        setTimeout(function(){ fin(null); }, 6000);
+        v.src = url;
+      }
+      /* segmentos de story: janelas de 60 segundos calculadas na
+         escolha do vídeo; cada janela vira um story próprio sobre
+         o mesmo objeto guardado, sem recodificar nada */
+      function vidStorySegments(dur){
+        var total = Math.max(0, Math.round(dur || 0));
+        if(total <= 0) return [{ start: 0, dur: 0 }];
+        var out = [];
+        for(var s = 0; s < total; s += VID_SEG) out.push({ start: s, dur: Math.min(VID_SEG, total - s) });
+        return out;
+      }
+      function vidCapUpdate(data){
+        if(!data) return;
+        if(typeof data.bytesUsados === "number") vidCapState.bytesUsados = data.bytesUsados;
+        if(typeof data.capBytes === "number") vidCapState.capBytes = data.capBytes;
+        if(data.uploadsPausados) vidCapState.paused = true;
+      }
+      function vidRequestUpload(blob, dur, cb){
+        danteServerPost("/video/upload-url", {
+          ext: vidExtOf(blob.type), contentType: blob.type || "video/mp4",
+          sizeBytes: blob.size, durationSec: Math.round(dur || 0)
+        }, 15000, function(ok, data){
+          if(ok && data && data.ok && data.uploadUrl && data.key){ vidCapUpdate(data); cb(null, data); return; }
+          if(ok && data && data.error === "limite_atingido"){ vidCapUpdate(data); vidCapState.paused = true; cb({ cap: true }); return; }
+          cb({ msg: "falha" });
+        });
+      }
+      /* a subida em si: PUT direto no endereço assinado, com o tipo
+         real do arquivo e a barra de progresso do navegador */
+      function vidPut(url, blob, contentType, onProg, cb){
+        var xhr = new XMLHttpRequest();
+        xhr.open("PUT", url, true);
+        try { xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream"); } catch(e){}
+        if(xhr.upload) xhr.upload.onprogress = function(ev){ if(ev.lengthComputable && onProg) onProg(Math.round(ev.loaded / ev.total * 100)); };
+        xhr.onload = function(){
+          if(xhr.status >= 200 && xhr.status < 300){ if(onProg) onProg(100); cb(null); }
+          else cb({ msg: "put" });
+        };
+        xhr.onerror = function(){ cb({ msg: "rede" }); };
+        xhr.send(blob);
+      }
+      /* redução de arquivo de galeria grande: o caminho que a
+         plataforma web realmente oferece é tocar o vídeo uma vez
+         capturando o fluxo em taxa menor. Qualquer falha devolve o
+         arquivo original, sem prometer transcodificação de servidor */
+      function vidReencode(blob, cb){
+        var url = URL.createObjectURL(blob);
+        var v = document.createElement("video");
+        v.muted = true; v.playsInline = true; v.preload = "auto";
+        var done = false;
+        function fin(out){ if(done) return; done = true; try { URL.revokeObjectURL(url); } catch(e){} cb(out || null); }
+        v.addEventListener("loadedmetadata", function(){
+          try {
+            if(!v.captureStream || typeof MediaRecorder === "undefined"){ fin(null); return; }
+            var stream = v.captureStream();
+            var mime = vidPickMime();
+            var rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
+            var chunks = [];
+            rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+            rec.onstop = function(){
+              var type = (chunks[0] && chunks[0].type) || mime || "video/webm";
+              var nb = new Blob(chunks, { type: type });
+              fin(nb.size > 0 && nb.size < blob.size ? nb : null);
+            };
+            v.addEventListener("ended", function(){ try { rec.stop(); } catch(e){} });
+            rec.start(500);
+            var p = v.play();
+            if(p && typeof p.catch === "function") p.catch(function(){ try { rec.stop(); } catch(e){} fin(null); });
+          } catch(e){ fin(null); }
+        });
+        v.addEventListener("error", function(){ fin(null); });
+        setTimeout(function(){ fin(null); }, 180000);
+        v.src = url;
+      }
+      /* preparo antes da subida: gravação da câmera já nasce
+         econômica pelas taxas de captura; arquivo de galeria acima
+         do razoável passa pela redução local quando ela é possível */
+      function vidPrepare(blob, fromCam, cb){
+        if(fromCam || !blob || blob.size <= VID_SOFT_BYTES){ cb(blob); return; }
+        vidReencode(blob, function(nb){ cb(nb || blob); });
+      }
+      /* pipeline completo: prepara, pede o endereço, sobe direto e
+         só confirma com a chave na mão. O post nasce depois disto */
+      function vidUpload(blob, dur, onProg, cb){
+        if(vidCapState.paused){ cb({ cap: true }); return; }
+        vidPrepare(blob, false, function(prepared){
+          vidRequestUpload(prepared, dur, function(err, data){
+            if(err){ cb(err); return; }
+            vidPut(data.uploadUrl, prepared, prepared.type || blob.type, onProg, function(perr){
+              if(perr){ cb(perr); return; }
+              cb(null, { key: data.key });
+            });
+          });
+        });
+      }
+      function vidPlayUrl(key, cb){
+        if(!key){ cb(null); return; }
+        var hit = vidPlayCache[key];
+        if(hit && Date.now() < hit.until){ cb(hit.url); return; }
+        danteServerPost("/video/play-url", { key: key }, 12000, function(ok, data){
+          if(ok && data && data.ok && data.playUrl){
+            var ttl = typeof data.expiresInSec === "number" ? data.expiresInSec : 7200;
+            vidPlayCache[key] = { url: data.playUrl, until: Date.now() + Math.max(60, ttl - 300) * 1000 };
+            cb(data.playUrl);
+          } else cb(null);
+        });
+      }
+      /* o vídeo que entra na tela pede o endereço na hora e toca
+         sem som; o toque nele alterna o som. O evento de play dele,
+         pelo ouvinte da rede, pausa a música como nas outras mídias */
+      function vidAttach(el){
+        if(!el) return;
+        if(el.dataset.vidState === "loading") return;
+        if(el.dataset.vidState === "ready"){ if(el.paused){ var pp = el.play(); if(pp && typeof pp.catch === "function") pp.catch(function(){}); } return; }
+        var key = el.getAttribute("data-vid-key");
+        if(!key) return;
+        el.dataset.vidState = "loading";
+        vidPlayUrl(key, function(url){
+          if(!url){ el.dataset.vidState = "denied"; return; }
+          el.src = url;
+          el.dataset.vidState = "ready";
+          el.addEventListener("playing", function(){
+            var b = document.querySelector('[data-vid-badge="' + el.getAttribute("data-post") + '"]');
+            if(b) b.classList.add("off");
+          });
+          var p = el.play(); if(p && typeof p.catch === "function") p.catch(function(){});
+        });
+      }
+      function vidScan(){
+        var els = document.querySelectorAll(".ig-post-vid");
+        if(!els.length){ if(vidObs){ vidObs.disconnect(); vidObs = null; } return; }
+        if(typeof IntersectionObserver === "undefined"){ els.forEach(function(el){ vidAttach(el); }); return; }
+        if(vidObs) vidObs.disconnect();
+        vidObs = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(en.isIntersecting) vidAttach(en.target);
+            else { try { en.target.pause(); } catch(e){} }
+          });
+        }, { root: $("socialBody"), rootMargin: "240px", threshold: 0.3 });
+        els.forEach(function(el){ vidObs.observe(el); });
+      }
+      function vidPauseAll(){
+        document.querySelectorAll(".ig-post-vid").forEach(function(el){ try { el.pause(); } catch(e){} });
+        var sv = $("storyVideo");
+        if(sv){ try { sv.pause(); } catch(e){} }
+      }
+      try {
+        var vidMoT = null;
+        var vidMo = new MutationObserver(function(){
+          if(vidMoT) return;
+          vidMoT = setTimeout(function(){ vidMoT = null; try { vidScan(); } catch(e){} }, 150);
+        });
+        vidMo.observe($("socialBody"), { childList: true, subtree: true });
+        $("socialBody").addEventListener("click", function(ev){
+          var vel = ev.target && ev.target.closest ? ev.target.closest(".ig-post-vid") : null;
+          if(!vel) return;
+          vel.muted = !vel.muted;
+          if(vel.paused){ var vp = vel.play(); if(vp && typeof vp.catch === "function") vp.catch(function(){}); }
+        });
+        document.addEventListener("visibilitychange", function(){ if(document.hidden) vidPauseAll(); });
+      } catch(e){}
+      /* ---------- compositores de vídeo ---------- */
+      function socVideoComposerHTML(){
+        var p = socPendingVideo; if(!p) return "";
+        if(!p.url) p.url = URL.createObjectURL(p.blob);
+        return '<div class="soc-composer"><h4>NOVO VÍDEO</h4>'
+          + '<video class="preview" src="' + p.url + '" controls playsinline></video>'
+          + '<div class="vid-usage">Duração de ' + vidFmtDur(p.dur) + ' · ' + vidFmtBytes(p.blob.size) + '</div>'
+          + '<textarea id="socVidCaption" maxlength="2200" rows="2" placeholder="Escreva uma legenda"></textarea>'
+          + (vidCapState.paused ? '<div class="vid-usage">Os envios de vídeo estão pausados: o espaço de vídeos encheu.</div>' : '')
+          + '<div class="vid-prog hidden" id="socVidProg"><i id="socVidProgFill"></i></div>'
+          + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-video">CANCELAR</button>'
+          + '<button type="button" class="btn" data-act="publish-video">PUBLICAR</button></div>'
+          + '<div class="cp-msg hidden" id="socVidMsg"></div>'
+          + vidUsageHTML()
+          + '</div>';
+      }
+      function socStoryVideoComposerHTML(){
+        var p = socPendingStoryVideo; if(!p) return "";
+        if(!p.url) p.url = URL.createObjectURL(p.blob);
+        var segs = p.segments || vidStorySegments(p.dur);
+        return '<div class="soc-composer"><h4>NOVO STORY EM VÍDEO</h4>'
+          + '<video class="preview" src="' + p.url + '" controls playsinline></video>'
+          + '<div class="vid-usage">Duração de ' + vidFmtDur(p.dur) + ' · ' + vidFmtBytes(p.blob.size)
+          + (segs.length > 1 ? ' · vira ' + segs.length + ' partes de até 60 segundos' : '') + '</div>'
+          + '<textarea id="socStoryVidCaption" maxlength="150" rows="2" placeholder="Escreva uma legenda curta"></textarea>'
+          + (vidCapState.paused ? '<div class="vid-usage">Os envios de vídeo estão pausados: o espaço de vídeos encheu.</div>' : '')
+          + '<div class="vid-prog hidden" id="socStoryVidProg"><i id="socStoryVidProgFill"></i></div>'
+          + '<div class="cp-actions"><button type="button" class="btn btn-ghost" data-act="cancel-story-video">CANCELAR</button>'
+          + '<button type="button" class="btn" data-act="publish-story-video">PUBLICAR STORY</button></div>'
+          + '<div class="cp-msg hidden" id="socStoryVidMsg"></div>'
+          + vidUsageHTML()
+          + '</div>';
+      }
+      function vidClearPendingVideo(){
+        if(socPendingVideo && socPendingVideo.url){ try { URL.revokeObjectURL(socPendingVideo.url); } catch(e){} }
+        socPendingVideo = null;
+      }
+      function vidClearPendingStoryVideo(){
+        if(socPendingStoryVideo && socPendingStoryVideo.url){ try { URL.revokeObjectURL(socPendingStoryVideo.url); } catch(e){} }
+        socPendingStoryVideo = null;
+      }
+      /* publicação de vídeo do feed: a subida vem primeiro, com a
+         barra andando, e o post só nasce quando ela confirma. A
+         legenda passa pelo mesmo sentinela das fotos (build .90) */
+      function vidPublishPost(){
+        var me = currentUser(); if(!me || !socPendingVideo) return;
+        var pend = socPendingVideo;
+        var msgEl = $("socVidMsg");
+        function fail(txt){ var b = document.querySelector('[data-act="publish-video"]'); if(b) b.disabled = false; if(msgEl){ msgEl.textContent = txt; msgEl.classList.remove("hidden"); } }
+        if(vidCapState.paused){ fail("Os envios de vídeo estão pausados: o espaço de vídeos encheu."); return; }
+        var capEl = $("socVidCaption");
+        var caption = capEl ? capEl.value.trim().slice(0, 2200) : "";
+        var btn = document.querySelector('[data-act="publish-video"]');
+        if(btn) btn.disabled = true;
+        var bar = $("socVidProg"), fill = $("socVidProgFill");
+        if(bar) bar.classList.remove("hidden");
+        vidUpload(pend.blob, pend.dur, function(pct){ if(fill) fill.style.width = pct + "%"; }, function(err, res){
+          if(err){
+            if(err.cap){ fail("Os envios de vídeo estão pausados: o espaço de vídeos encheu."); socRerender(); }
+            else fail("O envio falhou. Confira a conexão e tente de novo.");
+            return;
+          }
+          var soc2 = loadSocial();
+          var newPid = "p" + Date.now() + Math.floor(Math.random() * 999);
+          var mentions = socMentionsIn(caption).filter(function(e){ return e !== me.email; });
+          soc2.posts.push({
+            id: newPid, email: me.email, type: "video", img: null, audio: null,
+            videoKey: res.key, videoDur: Math.round(pend.dur || 0), thumb: pend.thumb || null,
+            caption: caption, music: null,
+            w: pend.w || 0, h: pend.h || 0,
+            ts: Date.now(), reactions: {}, comments: [], tagged: mentions
+          });
+          socFollowersOf(soc2, me.email).forEach(function(f){ socNotify(soc2, f, "post", me.email, newPid, ""); });
+          mentions.forEach(function(mn){ socNotify(soc2, mn, "marcacao", me.email, newPid, ""); });
+          if(saveSocial(soc2)){
+            try { danteModScan({ surface: "post", authorEmail: me.email, text: caption, contentRef: modPostRef(soc2, { email: me.email, id: newPid }) }); } catch(e){}
+            vidClearPendingVideo();
+            socProfileTab = "grid";
+            socGoFeed();
+            socToast("Vídeo publicado.");
+            setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600);
+          } else fail("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
+        });
+      }
+      /* story em vídeo: uma subida só e um story por segmento de
+         60 segundos, todos sobre a mesma chave guardada */
+      function vidPublishStoryVideo(){
+        var me = currentUser(); if(!me || !socPendingStoryVideo) return;
+        var pend = socPendingStoryVideo;
+        var msgEl = $("socStoryVidMsg");
+        function fail(txt){ var b = document.querySelector('[data-act="publish-story-video"]'); if(b) b.disabled = false; if(msgEl){ msgEl.textContent = txt; msgEl.classList.remove("hidden"); } }
+        if(vidCapState.paused){ fail("Os envios de vídeo estão pausados: o espaço de vídeos encheu."); return; }
+        var capEl = $("socStoryVidCaption");
+        var caption = capEl ? capEl.value.trim().slice(0, 150) : "";
+        var btn = document.querySelector('[data-act="publish-story-video"]');
+        if(btn) btn.disabled = true;
+        var bar = $("socStoryVidProg"), fill = $("socStoryVidProgFill");
+        if(bar) bar.classList.remove("hidden");
+        vidUpload(pend.blob, pend.dur, function(pct){ if(fill) fill.style.width = pct + "%"; }, function(err, res){
+          if(err){
+            if(err.cap){ fail("Os envios de vídeo estão pausados: o espaço de vídeos encheu."); socRerender(); }
+            else fail("O envio falhou. Confira a conexão e tente de novo.");
+            return;
+          }
+          var socSt = loadSocial();
+          var segs = pend.segments || vidStorySegments(pend.dur);
+          var firstId = null;
+          segs.forEach(function(sg, i){
+            var sid = "s" + Date.now() + Math.floor(Math.random() * 999) + "x" + i;
+            if(!firstId) firstId = sid;
+            socSt.stories.push({
+              id: sid, email: me.email, img: null,
+              videoKey: res.key, videoDur: Math.round(pend.dur || 0),
+              segStart: sg.start, segDur: sg.dur, thumb: pend.thumb || null,
+              caption: i === 0 ? caption : "", music: null, ts: Date.now() + i
+            });
+            if(typeof storyOutboxAdd === "function") storyOutboxAdd(sid);
+          });
+          socFollowersOf(socSt, me.email).forEach(function(f){ socNotify(socSt, f, "story", me.email, null, ""); });
+          if(saveSocial(socSt)){
+            try { danteModScan({ surface: "story", authorEmail: me.email, text: caption, contentRef: modStoryRef(socSt, { email: me.email, id: firstId }) }); } catch(e){}
+            vidClearPendingStoryVideo();
+            socGoFeed();
+            socToast("Story de vídeo publicado. Ele some em 24 horas e fica guardado para os destaques.");
+            setTimeout(function(){ if(typeof cloudPullSocial === "function") cloudPullSocial(true); }, 2600);
+          } else fail("O espaço deste aparelho encheu. Apague publicações antigas e tente de novo.");
+        });
+      }
+      /* escolher vídeo da galeria: sonda a duração no aparelho,
+         aplica o teto do destino e monta a miniatura antes de abrir
+         o compositor, igual ao caminho da foto */
+      function socPickVideo(mode){
+        socVideoMode = mode || "post";
+        $("socVideoInput").click();
+      }
+      $("socVideoInput").addEventListener("change", function(){
+        var file = this.files && this.files[0];
+        this.value = "";
+        if(!file) return;
+        var me = currentUser(); if(!me) return;
+        var mode = socVideoMode || "post";
+        vidProbe(file, function(meta){
+          var dur = meta.dur || 0;
+          if(mode !== "story" && dur > VID_FEED_MAX + 0.5){
+            socToast("Este vídeo passa de 2 minutos. O feed aceita vídeos de até 2 minutos.");
+            return;
+          }
+          vidThumb(file, function(thumb){
+            if(mode === "story"){
+              socPendingStoryVideo = { blob: file, dur: dur, w: meta.w || 0, h: meta.h || 0, thumb: thumb, fromCam: false, segments: vidStorySegments(dur) };
+            } else {
+              socPendingVideo = { blob: file, dur: dur, w: meta.w || 0, h: meta.h || 0, thumb: thumb, fromCam: false };
+            }
+            socGoProfile(me.email);
+          });
+        });
+      });
 
       /* ---------- gravação de áudio ---------- */
       function socRecMsg(txt){
@@ -30225,6 +31298,10 @@ function socPeopleSyncResults(res, h, people, soc, me){
           return;
         }
         if(act === "cancel-post"){ socPendingPostImg = null; socPostMusic = null; renderSocProfile(me.email); return; }
+        if(act === "cancel-video"){ vidClearPendingVideo(); socRerender(); return; }
+        if(act === "publish-video"){ vidPublishPost(); return; }
+        if(act === "cancel-story-video"){ vidClearPendingStoryVideo(); socRerender(); return; }
+        if(act === "publish-story-video"){ vidPublishStoryVideo(); return; }
         if(act === "music-open"){ openMusicPicker(el.getAttribute("data-target")); return; }
         if(act === "music-remove"){
           if(el.getAttribute("data-target") === "story"){ socStoryMusic = null; }
@@ -30955,6 +32032,7 @@ function socPeopleSyncResults(res, h, people, soc, me){
         savePlace();
         var me = currentUser(); if(!me) return;
         if(kind === "photo") socCamOpen("post");
+        else if(kind === "video") socCamOpen("post", "video");
         else if(kind === "text") openSocTextComposer();
         else if(kind === "story") socCamOpen("story");
         else if(kind === "audio"){
